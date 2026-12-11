@@ -1,0 +1,45 @@
+# Läuft bei jedem Pull Request und bei jedem Push auf main.
+name: Prüfen
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Werkzeuge installieren
+        run: pip install -r requirements-dev.txt
+
+      - name: Alle Python-Dateien lassen sich übersetzen
+        run: python -m compileall -q findus werkzeuge export ontologie tests
+
+      - name: JSON-Dateien sind gültig
+        run: |
+          for f in $(git ls-files '*.json'); do
+            python -m json.tool "$f" > /dev/null || { echo "ungültig: $f"; exit 1; }
+          done
+
+      - name: Ontologie ist aktuell (build.py erzeugt keine Änderung)
+        run: |
+          cd ontologie && python build.py
+          cd .. && git diff --exit-code -- ontologie \
+            || { echo "quelle.py geändert, aber build.py nicht ausgeführt"; exit 1; }
+
+      - name: Keine Zugangsdaten im Code
+        run: |
+          if git grep -nE "postgres(ql)?://[^ :'\"]+:[^@ '\"*]+@" -- ':!*.md' ':!.env.example' \
+             | grep -vE ':(\*\*\*|GEHEIM|PASSWORT|pw|passwort)@'; then
+            echo "Verbindungszeichenfolge mit Passwort gefunden"; exit 1
+          fi
+
+      - name: Tests
+        run: python -m pytest -q tests/

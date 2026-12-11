@@ -24,6 +24,20 @@ Der Name „FINDUS“ steht für das größte Teilprojekt, die Werkzeugverwaltun
 4. Änderungen laufen über **Branches und Pull Requests**. `main` bleibt lauffähig.
 5. Die Datenbank wird nur über **Migrationen** in `db/migrations/` geändert, nicht von Hand.
 
+## Arbeitsweise (Branch → Pull Request → Prüfung → main)
+
+1. Neuen Branch anlegen, z. B. `findus/zoller-format` oder `fix/plantafel-ampel`.
+2. Änderungen committen und den Branch pushen.
+3. Auf GitHub einen Pull Request nach `main` öffnen. Die Prüfung (`.github/workflows/pruefen.yml`) läuft automatisch:
+   - Python-Dateien lassen sich übersetzen.
+   - JSON-Dateien sind gültig.
+   - Die Ontologie ist neu gebaut.
+   - Es stehen keine Passwörter in Verbindungszeichenfolgen.
+   - Die Tests laufen durch.
+4. Erst wenn die Prüfung grün ist: Pull Request zusammenführen („Squash and merge“).
+
+Lokal dieselben Tests ausführen: `pip install -r requirements-dev.txt` und dann `python -m pytest tests/`.
+
 ## Schnellstart FINDUS-Server (Test mit SQLite)
 
 ```bash
