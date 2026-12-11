@@ -1,0 +1,843 @@
+# -*- coding: utf-8 -*-
+"""
+CNCnow-Ontologie – einzige Quelle (v0.2, Stand 27.11.2026).
+
+Aus dieser Datei erzeugt build.py:
+  cncnow.ttl            OWL/SKOS (Turtle) für Protégé, GraphDB, rdflib …
+  ONTOLOGIE.md          lesbare Übersicht für Menschen und andere Claude-Projekte
+  ontologie_pg.sql      Ladeskript für eine EIGENE PostgreSQL-Datenbank (nicht Prodat!)
+  cncnow.json           maschinenlesbar, z. B. für Skripte oder Grafana
+
+Änderungen IMMER hier machen, dann `python3 build.py` laufen lassen.
+
+Status-Werte:
+  bestätigt   – in Praxis/Test verifiziert (laut Projektnotizen)
+  dokumentiert– steht so in den Projektnotizen, nicht ausdrücklich getestet
+  Annahme     – Arbeitsannahme, bitte prüfen
+  Vorschlag   – Konzept, noch nicht umgesetzt/getestet
+  offen       – Bedeutung ungeklärt
+
+v0.2: Modul findus ergänzt (Werkzeugexemplar, Chip, Messwert, Einsatz, Systeme, Schnittstellen;
+      Entscheidung WinTool/ValueFacturing → Prodat + FINDUS).
+"""
+
+VERSION = "0.1"
+STAND = "27.11.2026"
+BASIS = "http://cncnow.local/ont#"
+
+MODULE = {
+    "kern":      "Produkt, Auftrag, Ressource, Person – die gemeinsamen Grundbegriffe",
+    "maschine":  "EMCO-Dreh-Fräszentren, Kanäle, Spindeln, Revolver, Portal, Steuerungsvariablen",
+    "werkzeug":  "Werkzeuge, Halterketten, Schnittstellen, Inventar, Einstellmaße, Korrektur",
+    "nc_cam":    "Esprit, ARC-Archiv, NC-Programme, NC-Arbeitsgänge, Synchronisation",
+    "dokumente": "Rüstblatt, Werkzeugraum, Korrekturliste, Merkmalszeichnung, Skripte",
+    "planung":   "Prodat-ERP, Plantafel, Bedarf/Deckung, Schichten, Personal, Grafana-Alarme",
+}
+
+# ---------------------------------------------------------------- Klassen
+# (id, label, oberklasse, modul, definition, extras)
+K = []
+def C(id, label, ober, modul, defi, **kw):
+    K.append(dict(id=id, label=label, ober=ober, modul=modul, definition=defi, **kw))
+
+# --- kern
+C("Ressource", "Ressource", None, "kern", "Alles, was zur Fertigung Kapazität bereitstellt (Maschine, Kostenstelle, Mitarbeiter, Werkzeug).")
+C("Kostenstelle", "Kostenstelle", "Ressource", "kern", "Organisations- und Kapazitätseinheit in Prodat. Bei den Maschinen ist die KS-Nummer gleich der Maschinennummer.", prodat="ksv (ks_abt)", synonyme=["KS"])
+C("Kopfkostenstelle", "Kopfkostenstelle", "Kostenstelle", "kern", "Übergeordnete Kostenstelle, die Maschinen zur Kapazitätsüberwachung bündelt (z. B. EMCO).", prodat="ksv.ks_top_ksabt / ks_allg1 = 'Kopfkostenstelle'")
+C("Maschine", "Maschine", "Kostenstelle", "kern", "Werkzeugmaschine; zugleich Prodat-Kostenstelle mit gleicher Nummer.", synonyme=["Anlage"])
+C("Mitarbeiter", "Mitarbeiter", "Ressource", "kern", "Person mit Personalnummer (MA-Nr.). In der Ontologie nur als Rolle/Fähigkeit, ohne Namen und ohne einzelne MA-Nummern (Datenschutz; Kreyenberg hat keinen Betriebsrat).", prodat="llv (ll_minr)")
+C("Rolle", "Rolle", None, "kern", "Fachliche Rolle einer Person im Fertigungsablauf.")
+C("Produkt", "Produkt", None, "kern", "Oberbegriff für Artikel und physische Teile.")
+C("Artikel", "Artikel", "Produkt", "kern", "Stammdatensatz eines Teils/Materials in Prodat (Artikelnummer).", prodat="art (ak_nr)", synonyme=["Artikelnummer", "Teil"])
+C("Werkstoff", "Werkstoff", None, "kern", "Material des Artikels.", prodat="art.ak_mat")
+C("Zeichnung", "Zeichnung", None, "kern", "Technische Zeichnung mit Zeichnungsnummer und Index, ggf. mit Prüfblasen (Inventor-Stempel-PDF).", prodat="art.ak_znr / ak_idx")
+C("Merkmal", "Prüfmerkmal", None, "kern", "Einzelnes Maß/Merkmal der Zeichnung, gekennzeichnet durch eine nummerierte Prüfblase.", synonyme=["Prüfblase", "Blase", "Maß"])
+C("Werkstueck", "Werkstück", "Produkt", "kern", "Physisches Teil in einem Bearbeitungszustand.")
+C("Rohteil", "Rohteil (RT)", "Werkstueck", "kern", "Unbearbeitetes Werkstück (z. B. Abschnitt von der Palette, WORKPIECE im ARC).", synonyme=["RT"])
+C("Fertigteil", "Fertigteil (FT)", "Werkstueck", "kern", "Fertig bearbeitetes Werkstück nach der GSP.", synonyme=["FT"])
+C("Reststueck", "Reststück", "Werkstueck", "kern", "Rest in der HSP (Portalauftrag 3).")
+C("Auftrag", "Auftrag", None, "kern", "Oberbegriff für Kunden-, interne und Fertigungsaufträge.")
+C("Fertigungsauftrag", "Fertigungsauftrag (ABK)", "Auftrag", "kern", "Arbeitsbegleitkarte: Auftrag, einen Artikel in einer Menge zu fertigen.", prodat="abk (ab_ix)", synonyme=["ABK", "Arbeitsbegleitkarte"])
+C("PlanArbeitsgang", "Arbeitsgang (Prodat)", None, "kern", "Arbeitsgang eines Fertigungsauftrags im ERP (AG-Nr. a2_n) mit Kostenstelle, Soll-Zeiten und Planterminen. NICHT der NC-Arbeitsgang.", prodat="ab2 (a2_id, a2_n)", synonyme=["AG", "Prodat-AG"], verwechsle=["NCArbeitsgang"])
+C("Arbeitsplan", "Arbeitsplan (ASK)", None, "kern", "Fertigungsvariante eines Artikels mit Soll-AGs.", prodat="opl / op2")
+C("Kundenauftrag", "Kundenauftragsposition", "Auftrag", "kern", "Verkaufsauftragsposition (ag_lkn nicht '#').", prodat="auftg")
+C("Materialposition", "Materialposition", "Auftrag", "kern", "Materialbedarf einer ABK (ag_astat = 'I', ag_parentabk = ABK).", prodat="auftg (ag_astat='I')", status="bestätigt")
+C("Bestellung", "Bestellung", "Auftrag", "kern", "Einkaufsbestellung (ld_code E), interne Bestellung (I) oder Rahmen (R).", prodat="ldsdok")
+C("Wareneingang", "Wareneingang", None, "kern", "Zugang zu einer Bestellung.", prodat="wendat")
+C("Lagerbestand", "Lagerbestand", None, "kern", "Menge je Artikel und Lagerort, immer SUM(lg_anztot).", prodat="lag")
+C("Qualitaetsabweichung", "Qualitätsabweichung (QAB)", None, "kern", "Prüfauftrag / Abweichung mit Kosten und Entscheid.", prodat="qab")
+C("BDERueckmeldung", "BDE-Rückmeldung", None, "kern", "Stempelung von Rüst- oder Fertigungszeit und Menge auf einen AG.", prodat="bdea", synonyme=["Stempelung"])
+
+# --- maschine
+C("DrehFraeszentrum", "Dreh-Fräszentrum EMCO", "Maschine", "maschine", "EMCO Hyperturn/Twin mit Haupt- und Gegenspindel, Revolver und ggf. Frässpindel.")
+C("Maschinenkomponente", "Maschinenkomponente", None, "maschine", "Baugruppe einer Maschine.")
+C("Kanal", "NC-Kanal", None, "maschine", "Sinumerik-Kanal mit eigenem Programm. HT65: K1 Frässpindel, K2 unterer Revolver, K4 Portal.", verwechsle=["Kostenstelle"])
+C("Spindel", "Spindel", "Maschinenkomponente", "maschine", "Rotierende Werkstück- oder Werkzeugspindel, gewählt mit SETMS(n).")
+C("Werkstueckspindel", "Werkstückspindel", "Spindel", "maschine", "Spindel, die das Werkstück spannt (HSP, GSP).")
+C("Werkzeugspindel", "Werkzeugspindel", "Spindel", "maschine", "Spindel, die ein Werkzeug antreibt (Frässpindel, angetriebene Werkzeuge).")
+C("Revolver", "Revolver", "Maschinenkomponente", "maschine", "Werkzeugrevolver mit Stationen (HT65: BMT55, 12 Stationen).")
+C("RevolverStation", "Revolverstation", "Maschinenkomponente", "maschine", "Platz im Revolver. Esprit-Station > 12 = zweiter Platz derselben Station (Doppelhalter).", status="dokumentiert")
+C("Werkzeugmagazin", "Werkzeugmagazin", "Maschinenkomponente", "maschine", "Magazin der Frässpindel (HSK-A63).")
+C("Portallader", "Portallader", "Maschinenkomponente", "maschine", "Beladeportal, gesteuert über Kanal 4 (PORTAL_DIENST).", synonyme=["Portal"])
+C("Greifer", "Greifer", "Maschinenkomponente", "maschine", "Portalgreifer: RTG (Rohteilgreifer) und FTG (Fertigteilgreifer).")
+C("Ablageort", "Ablageort", None, "maschine", "Ziel für entladene Teile: Palette, Stauband, Prüfteil.")
+C("Betriebsart", "Betriebsart (Customer Mask)", None, "maschine", "Zyklusvariante: erstes Teil, Produktion, letztes Teil – gesteuert über _HSP/_GSP.")
+C("Steuerungsvariable", "Steuerungsvariable", None, "maschine", "Variable der Sinumerik (R-Parameter, globale RG-Parameter, GUD).")
+C("RParameter", "R-Parameter", "Steuerungsvariable", "maschine", "Kanallokaler R-Parameter, z. B. R57 Hochdruck, R60 Z-Übergabe.", verwechsle=["RGParameter"])
+C("RGParameter", "Globaler R-Parameter RG[n]", "Steuerungsvariable", "maschine", "Kanalübergreifender Parameter; Schnittstelle zwischen K1/K2 und Portal-Kanal K4.", verwechsle=["RParameter"])
+C("GUDVariable", "GUD-Variable", "Steuerungsvariable", "maschine", "Globale Anwenderdaten, z. B. _HSP/_GSP aus der Customer Mask.")
+C("Nullpunkt", "Nullpunktverschiebung", None, "maschine", "G54 (HSP) / G55 (GSP), berechnet in PARAMETER.SPF.")
+C("PortalAuftrag", "Portalauftrag", None, "maschine", "Code in RG[30], den K1/K2 an das Portal schicken.", status="Vorschlag")
+C("Handshake", "Handshake", None, "maschine", "Vier-Phasen-Quittung RG[30]/RG[31] zwischen Maschine und Portal.", status="Vorschlag")
+
+# --- werkzeug
+C("Werkzeug", "Werkzeug (CAM/NC)", "Ressource", "werkzeug", "Schneidwerkzeug mit Werkzeug-ID wie in Esprit und im NC (T=\"<ID>\"), inkl. Einstellmaß.", verwechsle=["Inventarposition", "WerkzeugArtikel"], synonyme=["WZ", "T-Nummer"])
+C("WerkzeugArtikel", "Werkzeug als Prodat-Artikel", "Artikel", "werkzeug", "Werkzeug als Lager-/Einkaufsartikel (Artikelklasse WKZ1001 …).", prodat="art (ak_ac LIKE 'WKZ%')", verwechsle=["Werkzeug"])
+C("Drehwerkzeug", "Drehwerkzeug", "Werkzeug", "werkzeug", "Werkzeug für Außen-/Innendrehen, Stechen, Gewinde.")
+C("Fraeser", "Fräser", "Werkzeug", "werkzeug", "Rotierendes Fräswerkzeug (Frässpindel oder angetrieben).")
+C("Bohrwerkzeug", "Bohrwerkzeug", "Werkzeug", "werkzeug", "Bohrer, Reibahle, Senker. Durchmesser nicht über Verschleiß korrigierbar.")
+C("Werkzeugkomponente", "Werkzeugkomponente", None, "werkzeug", "Einzelteil einer Halterkette.", synonyme=["Halter", "Bauteil"])
+C("Grundhalter", "Grundhalter BMT55 (starr)", "Werkzeugkomponente", "werkzeug", "Starrer Revolverhalter (WTO, Sauter, MT, EWS, Arno, Horn).", quelle="Inventar_Grundhalter_Starr_HU.xlsx")
+C("AngetriebenerHalter", "Angetriebener Halter", "Werkzeugkomponente", "werkzeug", "Angetriebenes Werkzeug (AWZ) radial/axial, z. B. WTO 420525027-55.", quelle="Inventar_AWZ_HU.xlsx", synonyme=["AWZ"])
+C("Klemmhalter", "Klemmhalter", "Werkzeugkomponente", "werkzeug", "Halter für Wendeschneidplatten; Name = WinTool-Syntax, z. B. A25-AL80-L-W08-IK.", quelle="Inventar_HU.xlsx")
+C("Bohrstange", "Bohrstange", "Werkzeugkomponente", "werkzeug", "Innendrehhalter (I…-AL…).")
+C("Adapter", "Adapter/Reduzierbuchse", "Werkzeugkomponente", "werkzeug", "Zwischenstück, z. B. REDBU-D16, ER25-Vorbau.")
+C("Werkzeugfutter", "Werkzeugfutter", "Werkzeugkomponente", "werkzeug", "Spannt das Werkzeug: Schrumpffutter, Spannzangenfutter, Weldon.")
+C("Schrumpffutter", "Schrumpffutter", "Werkzeugfutter", "werkzeug", "HSK-A63-Schrumpffutter; Name trägt Ø und Auskraglänge A (SCHR-D16X75IK).")
+C("Spannzangenfutter", "Spannzangenfutter", "Werkzeugfutter", "werkzeug", "ER-/PG-Spannzangenfutter (PG10X120 → A = 120).")
+C("Schneidplatte", "Wendeschneidplatte", "Werkzeugkomponente", "werkzeug", "Wechselbare Schneide.")
+C("Werkzeugbaugruppe", "Werkzeugbaugruppe (Halterkette)", None, "werkzeug", "Grundhalter → Zwischenstücke → Werkzeug, wie in der .esprit gespeichert.", synonyme=["Zusammenbau", "Halterkette"])
+C("Werkzeugschnittstelle", "Werkzeugschnittstelle", None, "werkzeug", "Mechanische Schnittstelle Maschine–Halter (BMT55, HSK-A63).")
+C("Inventarliste", "Inventarliste", None, "werkzeug", "Excel-Bestandsliste Werk 2 (Inventar_HU, Grundhalter, AWZ, Spannzangen).")
+C("Inventarposition", "Inventarposition", None, "werkzeug", "Physisch vorhandenes Bauteil mit Ident-Nr., Hersteller, Artikelnr., Zustand, Bestand.", verwechsle=["Werkzeug"])
+C("Werkstueckspannmittel", "Werkstückspannmittel", None, "werkzeug", "Spannt das Werkstück: Spannzange SK65BZI/SK45BZI/SKZ100BZ, Backen.", quelle="Spannzangenbestand_Werk_2_BZI65.xlsx")
+C("Korrekturregister", "Korrekturregister", None, "werkzeug", "Werkzeug + D-Nummer; getrennte D = getrennt korrigierbar.", synonyme=["D-Nummer", "Schneide"])
+C("Korrekturregel", "Korrekturregel", None, "werkzeug", "Formel Merkmalsart → Verschleißkorrektur (ΔX, ΔZ, ΔR, ΔL), Ziel Toleranzmitte.")
+C("Plausibilitaetspruefung", "Plausibilitätsprüfung", None, "werkzeug", "Automatischer Prüfpunkt in gen.py (z. B. Einstellmaß = 0).")
+
+# --- nc_cam
+C("Datei", "Datei", None, "nc_cam", "Datei als Informationsträger.")
+C("EspritDokument", "Esprit-Dokument (.esprit)", "Datei", "nc_cam", "Binärer ESPRIT-EDGE-Container: Werkzeugtechnologie, Halterketten, Parasolid-Modell, Features.")
+C("ARCArchiv", "ARC-Archiv (.arc)", "Datei", "nc_cam", "Sinumerik-Archiv aus dem EMCO-Postprozessor (latin-1, Abschnitte %_N_…).")
+C("NCProgramm", "NC-Programm", "Datei", "nc_cam", "Sinumerik-Programm.")
+C("Hauptprogramm", "Hauptprogramm (.MPF)", "NCProgramm", "nc_cam", "z. B. 1_MAIN_MPF (K1), 2_MAIN_MPF (K2), PORTAL_DIENST.MPF (K4).")
+C("Unterprogramm", "Unterprogramm (.SPF)", "NCProgramm", "nc_cam", "z. B. PARAMETER_SPF, TOOLLIST_SPF, PORTAL_AUFTRAG.SPF.")
+C("Werkzeugliste", "Werkzeugliste", "Datei", "nc_cam", "TOOLLIST_SPF im ARC bzw. .prnx-Report aus Esprit.")
+C("PRNXReport", "Esprit-Werkzeugreport (.prnx)", "Werkzeugliste", "nc_cam", "DevExpress-Druckvorschau, gzip-XML.")
+C("GDMLModul", "Halter-/Adaptermodul (.gdml)", "Datei", "nc_cam", "XML mit Montagepunkten HA_x/TA_x und Facettengeometrie.")
+C("ParasolidModell", "Parasolid-Modell (.x_b)", "Datei", "nc_cam", "Aus der .esprit extrahiertes 3D-Modell.")
+C("Postprozessor", "Postprozessor", None, "nc_cam", "Erzeugt das ARC aus Esprit; Name steht im Programmkopf.")
+C("Kundenmakro", "Esprit-Kundenmakro", None, "nc_cam", "Makro, das Portalaufrufe und RG-Steuerung ins NC schreibt (PARKEN, ENTLADEN, BELADEN, ZYKLUSENDE).", status="Vorschlag")
+C("NCArbeitsgang", "NC-Arbeitsgang (Esprit-Operation)", None, "nc_cam", "Block GROUP_BEGIN(0,\"NNN: Name\") … GROUP_END mit aktivem Werkzeug. NICHT der Prodat-AG.", verwechsle=["PlanArbeitsgang"], synonyme=["Operation", "AG (im Rüstblatt)"])
+C("Zyklus", "Bearbeitungszyklus", None, "nc_cam", "Sinumerik-Zyklus, z. B. CYCLE81/82 (Bohren, MCALL), CYCLE800 (Schwenken).")
+C("Synchronmarke", "Synchronmarke WAITM", None, "nc_cam", "WAITM(n,1,2): Wartemarke zwischen K1 und K2; erzeugt Esprit. Nie mit K4.", status="bestätigt")
+C("Synchronabschnitt", "Synchronabschnitt", None, "nc_cam", "Bereich zwischen zwei WAITM; Taktzeit = Summe des längeren Kanals je Abschnitt.")
+C("Schnittdaten", "Schnittdaten", None, "nc_cam", "vc/n, f, Vorschubart G94/G95/G96, LIMS.")
+
+# --- dokumente
+C("Dokument", "Dokument", None, "dokumente", "Erzeugte Unterlage (HTML/PDF/JSON).")
+C("Ruestblatt", "Rüstblatt (Einrichter)", "Dokument", "dokumente", "4 A4-Blätter: Spannung+Ablauf, Revolverplan+Magazin, Arbeitsgänge+Taktzeit, Synchronplan+Prüfpunkte+Freigabe.", synonyme=["Einrichterunterlage"])
+C("Werkzeugraumunterlage", "Werkzeugraum-Unterlage", "Dokument", "dokumente", "Deckblatt + je Werkzeug (HSK-A63) bzw. Revolverstation (BMT55) eine Karte.")
+C("Werkzeugkarte", "Werkzeugkarte", "Dokument", "dokumente", "Zusammenbauzeichnung, Stückliste mit Inventar, Soll/Ist-Felder, Prüfpunkte.")
+C("Korrekturliste", "Korrekturliste", "Dokument", "dokumente", "Je Korrekturregister: Merkmale, Achse, Formel, mitbeeinflusste Merkmale.")
+C("Merkmalszeichnung", "Zeichnung „Merkmale nach Werkzeug“", "Dokument", "dokumente", "Zeichnung, jede Prüfblase in der Farbe des fertigenden Werkzeugs + Legende.")
+C("MerkmalZuordnung", "Merkmal-Zuordnung (zuordnung.json)", "Dokument", "dokumente", "Blase → Werkzeug, AG, Sicherheit; geprüft gespeichert unter claude/merkmale/.")
+C("Zuordnungssicherheit", "Zuordnungssicherheit", None, "dokumente", "s = sicher, w = wahrscheinlich, u = unsicher, offen.")
+C("Layoutkonfiguration", "Layoutkonfiguration (layout.json)", "Dokument", "dokumente", "Gestaltung, vom Anwender änderbar.")
+C("Skript", "Skript", "Datei", "dokumente", "Python-Baustein der Rüstblatt-Pipeline.")
+
+# --- planung
+C("Plantafel", "Plantafel", None, "planung", "Kapazitäts- und Reihenfolgeplanung je Maschine; eigene Version in Grafana ersetzt PRODAT-Plantafel.")
+C("Bedarf", "Bedarf", None, "planung", "Kundenbedarf oder Materialbedarf anderer ABKs mit Termin und Menge.")
+C("Deckung", "Deckung", None, "planung", "Lagerbestand bzw. offene ABK/Bestellung, die kumuliert einen Bedarf deckt.")
+C("Ampelstatus", "Ampelstatus", None, "planung", "Terminstatus eines AG in der Plantafel.")
+C("Materiallage", "Materiallage", None, "planung", "lagernd / bestellt / fehlt je ABK.")
+C("Schicht", "Schicht", None, "planung", "Zeitfenster mit/ohne Personal.")
+C("Faehigkeit", "Fähigkeit", None, "planung", "Rüsten oder Bedienen bestimmter Maschinen mit Faktor.", status="dokumentiert")
+C("Transportzeit", "Transportzeit", None, "planung", "Zuschlag zwischen AGs (intern/extern).")
+C("Problemregel", "Problemregel", None, "planung", "Serverseitige Regel, die ein Problem als Alarm meldet (alarm_probleme.sql).")
+C("GrafanaDashboard", "Grafana-Dashboard", "Dokument", "planung", "Dashboard in Grafana 11.4.")
+C("Datenquelle", "Grafana-Datenquelle", None, "planung", "Datasource, z. B. PostgreSQL Prodat lesend.")
+C("Benachrichtigungskanal", "Benachrichtigungskanal", None, "planung", "Contact Point, z. B. Microsoft Teams Workflow-Webhook.")
+
+# ---------------------------------------------------------------- Eigenschaften
+P_ = []
+def P(id, label, dom, rng, art, defi, **kw):
+    P_.append(dict(id=id, label=label, domain=dom, range=rng, art=art, definition=defi, **kw))
+
+# Objekt-Eigenschaften
+P("fertigtArtikel", "fertigt Artikel", "Fertigungsauftrag", "Artikel", "obj", "ABK → Fertigungsartikel.", prodat="abk.ab_ap_nr")
+P("hatArbeitsgang", "hat Arbeitsgang", "Fertigungsauftrag", "PlanArbeitsgang", "obj", "ABK → AG.", prodat="ab2.a2_ab_ix")
+P("geplantAuf", "geplant auf", "PlanArbeitsgang", "Kostenstelle", "obj", "Plan-KS des AG: COALESCE(a2w_oks, a2_ks).", prodat="ab2_wkstplan.a2w_oks / ab2.a2_ks")
+P("hatVorgaenger", "hat Vorgänger", "PlanArbeitsgang", "PlanArbeitsgang", "obj", "Vorheriger AG derselben ABK.")
+P("deckt", "deckt", "Deckung", "Bedarf", "obj", "Zuordnung Deckung → frühester gedeckter Bedarf.")
+P("bedarfFuer", "Bedarf für", "Bedarf", "Artikel", "obj", "Artikel des Bedarfs.")
+P("rueckgemeldetAuf", "rückgemeldet auf", "BDERueckmeldung", "PlanArbeitsgang", "obj", "bdea.ba_ix = a2_ab_ix AND ba_op = a2_n.", prodat="bdea.ba_ix, ba_op")
+P("gehoertZuKopfkostenstelle", "gehört zu Kopfkostenstelle", "Maschine", "Kopfkostenstelle", "obj", "Bündelung zur Kapa-Überwachung.", prodat="ksv.ks_top_ksabt")
+P("beschreibtArtikel", "beschreibt Artikel", "Zeichnung", "Artikel", "obj", "Zeichnung gehört zum Artikel.")
+P("ersetzt", "ersetzt", "Zeichnung", "Zeichnung", "obj", "Neue Zeichnung ersetzt ältere (z. B. ZN103458_c ersetzt ZN102421).")
+P("hatMerkmal", "hat Merkmal", "Zeichnung", "Merkmal", "obj", "Prüfblase auf der Zeichnung.")
+P("fertigbearbeitetVon", "fertig bearbeitet von", "Merkmal", "Werkzeug", "obj", "Werkzeug, das das Maß fertig erzeugt (Farbe in der Merkmalszeichnung).")
+P("entstehtIn", "entsteht in", "Merkmal", "NCArbeitsgang", "obj", "NC-Arbeitsgang, der das Merkmal fertigt.")
+P("korrigierbarUeber", "korrigierbar über", "Merkmal", "Korrekturregister", "obj", "Register, über das das Maß korrigiert wird.")
+P("beeinflusst", "beeinflusst (mitverschoben)", "Merkmal", "Merkmal", "obj", "Merkmale mit gleichem Register und gleicher Achse verschieben sich mit.")
+P("zuordnungSicherheit", "Zuordnungssicherheit", "Merkmal", "Zuordnungssicherheit", "obj", "s/w/u/offen.")
+P("hatKanal", "hat Kanal", "Maschine", "Kanal", "obj", "NC-Kanäle der Maschine.")
+P("hatKomponente", "hat Komponente", "Maschine", "Maschinenkomponente", "obj", "Spindeln, Revolver, Magazin, Portal.")
+P("steuert", "steuert", "Kanal", "Maschinenkomponente", "obj", "Kanal → gesteuerte Komponente.")
+P("hatStation", "hat Station", "Revolver", "RevolverStation", "obj", "Stationen des Revolvers.")
+P("hatSchnittstelle", "hat Schnittstelle", None, "Werkzeugschnittstelle", "obj", "Revolver/Magazin/Halter → BMT55 bzw. HSK-A63.")
+P("bestuecktMit", "bestückt mit", None, "Werkzeugbaugruppe", "obj", "Station oder Magazinplatz → Baugruppe.")
+P("bestehtAus", "besteht aus", "Werkzeugbaugruppe", "Werkzeugkomponente", "obj", "Reihenfolge Grundhalter → Zwischenstücke.")
+P("traegtWerkzeug", "trägt Werkzeug", "Werkzeugbaugruppe", "Werkzeug", "obj", "Schneidwerkzeug am Ende der Kette.")
+P("entsprichtInventar", "entspricht Inventarposition", "Werkzeugkomponente", "Inventarposition", "obj", "Zuordnung Esprit-Halter → Bestand (komponenten.match). Mehrdeutig möglich.")
+P("stehtIn", "steht in", "Inventarposition", "Inventarliste", "obj", "Quelle der Position.")
+P("zuletztAn", "zuletzt an", "Inventarposition", "Maschine", "obj", "Spalte „Kostenstelle“ in Inventar_AWZ.")
+P("hatRegister", "hat Korrekturregister", "Werkzeug", "Korrekturregister", "obj", "D-Nummern des Werkzeugs.")
+P("nutztWerkzeug", "nutzt Werkzeug", "NCArbeitsgang", "Werkzeug", "obj", "Aktives Werkzeug (erstes T im Block; Folge-AG erben).")
+P("laeuftInKanal", "läuft in Kanal", "NCArbeitsgang", "Kanal", "obj", "K1 oder K2.")
+P("bearbeitetAn", "bearbeitet an", "NCArbeitsgang", "Werkstueckspindel", "obj", "HSP oder GSP (G54/G55, CH1/CH2 im Namen).")
+P("liegtInAbschnitt", "liegt in Abschnitt", "NCArbeitsgang", "Synchronabschnitt", "obj", "max(aktueller Abschnitt, WAITM vor der MSG-Zeile).")
+P("nutztZyklus", "nutzt Zyklus", "NCArbeitsgang", "Zyklus", "obj", "Verwendete Zyklen.")
+P("hatSchnittdaten", "hat Schnittdaten", "NCArbeitsgang", "Schnittdaten", "obj", "")
+P("enthaeltProgramm", "enthält Programm", "ARCArchiv", "NCProgramm", "obj", "Abschnitte %_N_….")
+P("erzeugtAus", "erzeugt aus", None, None, "obj", "Herkunft eines Artefakts (ARC aus Esprit, Rüstblatt aus ARC …).")
+P("erzeugtVon", "erzeugt von", None, "Skript", "obj", "Skript, das das Dokument/die Datei erzeugt.")
+P("ruftAuf", "ruft auf", "NCProgramm", "NCProgramm", "obj", "Unterprogrammaufruf.")
+P("schreibt", "schreibt Variable", None, "Steuerungsvariable", "obj", "Programm/Kanal/Makro schreibt Variable.")
+P("liest", "liest Variable", None, "Steuerungsvariable", "obj", "Programm/Kanal liest Variable.")
+P("laeuftIn", "läuft in Kanal", "NCProgramm", "Kanal", "obj", "Programm → Kanal.")
+P("hatFaehigkeit", "hat Fähigkeit", "Rolle", "Faehigkeit", "obj", "")
+P("faehigkeitFuer", "Fähigkeit für", "Faehigkeit", "Maschine", "obj", "")
+P("liestAus", "liest aus", "GrafanaDashboard", "Datenquelle", "obj", "")
+P("meldetUeber", "meldet über", "Problemregel", "Benachrichtigungskanal", "obj", "")
+P("definiertIn", "definiert in", None, "Dokument", "obj", "Projektdokument mit der ausführlichen Beschreibung.")
+
+# Daten-Eigenschaften
+P("nummer", "Nummer", None, "xsd:string", "dat", "Fachliche Nummer (Maschinen-, KS-, Artikel-, AG-, RG-Nummer …).")
+P("maschinentyp", "Maschinentyp", "Maschine", "xsd:string", "dat", "")
+P("normkapazitaet_h", "Normkapazität [h/Woche]", "Kostenstelle", "xsd:decimal", "dat", "", prodat="ksv.ks_nk")
+P("leistungsgrad", "Leistungsgrad (soll/anwesend)", "Maschine", "xsd:decimal", "dat", "BDE 12 Monate, Stand 26.11.2026; > 1 in der Plantafel auf 1,0 begrenzt.")
+P("bedienverhaeltnis", "Bedienverhältnis (Maschinen je Bediener)", "Maschine", "xsd:decimal", "dat", "Gemessen, Ø 2,3.")
+P("portal", "Portal", "Maschine", "xsd:string", "dat", "links/rechts/keins.")
+P("materialMaxDurchmesser_mm", "Material max. Ø [mm]", "Maschine", "xsd:decimal", "dat", "")
+P("werkzeugId", "Werkzeug-ID", "Werkzeug", "xsd:string", "dat", "ID in Esprit/NC, z. B. HSP_V, ECO_D12.")
+P("einstellmass_mm", "Einstellmaß L [mm]", "Werkzeug", "xsd:decimal", "dat", "ToolOffsetX/Y/Z aus Esprit. 0 = nicht vermessen.")
+P("auskraglaenge_A_mm", "Auskraglänge A des Futters [mm]", "Werkzeugfutter", "xsd:decimal", "dat", "Aus dem Halternamen (SCHR-D16X75IK → 75).")
+P("ausspannlaenge_mm", "Ausspannlänge [mm]", "Werkzeug", "xsd:decimal", "dat", "= Einstellmaß L − A; soll AL im Namen entsprechen.")
+P("ausladung_AL_mm", "Ausladung AL [mm]", "Werkzeugkomponente", "xsd:decimal", "dat", "„AL“ im WinTool-Namen = Ausladung (bestätigt durch Inventarliste).", status="bestätigt")
+P("durchmesser_mm", "Durchmesser [mm]", None, "xsd:decimal", "dat", "")
+P("schneidenradius_mm", "Schneidenradius [mm]", "Werkzeug", "xsd:decimal", "dat", "ToolNoseRadius.")
+P("dNummer", "D-Nummer", "Korrekturregister", "xsd:integer", "dat", "")
+P("achse", "Korrekturachse", None, "xsd:string", "dat", "X, Z, R oder L.")
+P("formel", "Formel", None, "xsd:string", "dat", "")
+P("identNr", "Ident-Nr.", "Inventarposition", "xsd:string", "dat", "")
+P("wintoolSyntax", "WinTool-Syntax", "Werkzeugkomponente", "xsd:string", "dat", "Entspricht genau dem Halternamen in Esprit.", status="bestätigt")
+P("sollmass", "Sollmaß", "Merkmal", "xsd:string", "dat", "")
+P("toleranz", "Toleranz", "Merkmal", "xsd:string", "dat", "ISO-286-Kurzzeichen oder Abmaße.")
+P("blasenNr", "Blasen-Nr.", "Merkmal", "xsd:integer", "dat", "")
+P("bedeutung", "Bedeutung", None, "xsd:string", "dat", "Bedeutung eines Codes/Parameters.")
+P("wert", "Wert/Code", None, "xsd:string", "dat", "")
+P("prioritaet", "Priorität", "Problemregel", "xsd:integer", "dat", "1 = höchste.")
+P("regel", "Regel", None, "xsd:string", "dat", "Fachliche Regel in Worten/SQL-Kurzform.")
+P("zeitraum", "Zeitraum", "Schicht", "xsd:string", "dat", "")
+P("uid", "UID", None, "xsd:string", "dat", "Grafana-UID.")
+P("dateiname", "Dateiname/Pfad", None, "xsd:string", "dat", "")
+
+# Annotationen (gelten für alles)
+ANNOT = [
+    ("status", "Status", "bestätigt / dokumentiert / Annahme / Vorschlag / offen"),
+    ("prodat", "Prodat-Abbildung", "Tabelle/Spalte in der Prodat-PostgreSQL"),
+    ("quelle", "Quelle", "Datei oder Projektdokument, aus dem der Begriff stammt"),
+    ("modul", "Modul", "Ontologie-Modul"),
+    ("nichtVerwechselnMit", "nicht verwechseln mit", "Ähnlich benannter, aber anderer Begriff"),
+]
+
+# ---------------------------------------------------------------- Instanzen
+I_ = []
+def I(id, klasse, label, props=(), status=None, notiz=None):
+    I_.append(dict(id=id, klasse=klasse, label=label, props=list(props), status=status, notiz=notiz))
+R = lambda x: ("ref", x)   # Verweis auf Instanz/Klasse
+
+# Kostenstellen / Maschinen
+I("KS_EMCO", "Kopfkostenstelle", "EMCO (Kapa-Überwachung HU Drehen)", [("normkapazitaet_h", "334.08")])
+I("KS_60", "Kostenstelle", "KS 60 Fremdvergabe", [("nummer", "60")])
+I("KS_5001", "Kostenstelle", "KS 5001 NC-Programmierung", [("nummer", "5001")])
+for nr, typ, kapa, lg, bv, portal in [
+    ("7193", "EMCO Hyperturn 65 Powermill", "91", "0.87", "2.44", "links"),
+    ("7194", "EMCO Hyperturn 65 Powermill", "91", "0.91", "2.39", "links"),
+    ("7232", "EMCO Hyperturn 65 Powermill Big Bore", "91", "1.03", "2.60", "rechts"),
+    ("7158", "EMCO Hyperturn 65-1000 Duoturn", "91", "0.98", "2.27", None),
+    ("7159", "EMCO Hyperturn 65-1000 Duoturn", "72", "1.13", "2.56", None),
+    ("7072", "EMCO Twin 65 RG II", "40", "0.75", "2.06", None),
+]:
+    p = [("nummer", nr), ("maschinentyp", typ), ("normkapazitaet_h", kapa), ("leistungsgrad", lg),
+         ("bedienverhaeltnis", bv), ("gehoertZuKopfkostenstelle", R("KS_EMCO"))]
+    if portal: p.append(("portal", portal))
+    if nr == "7072": p.append(("materialMaxDurchmesser_mm", "65"))
+    I("M" + nr, "DrehFraeszentrum", "Maschine " + nr, p, notiz="Leistungsgrad/Bedienverhältnis: BDE-Auswertung 12 Monate (Stückzeit-Buchung), Stand 26.11.2026.")
+I("M7044", "Maschine", "Maschine 7044 (Testmaschine Plantafel)", [("nummer", "7044")], notiz="Einzelmaschine, Rüsten nur Frühschicht, Spät nur Mitbetreuung.")
+
+# Kanäle / Komponenten HT65 (Referenz 7193)
+I("HT65_K1", "Kanal", "Kanal 1 (Frässpindel, Magazin)", [("nummer", "1"), ("steuert", R("Fraesspindel")), ("steuert", R("HT65_Magazin"))], status="dokumentiert", notiz="Referenz Maschine 7193.")
+I("HT65_K2", "Kanal", "Kanal 2 (unterer Revolver)", [("nummer", "2"), ("steuert", R("HT65_Revolver"))], status="dokumentiert")
+I("HT65_K4", "Kanal", "Kanal 4 (Portal)", [("nummer", "4"), ("steuert", R("HT65_Portal"))], status="Vorschlag", notiz="Universell, keine WAITM mit K4, nur RG-Parameter.")
+I("HSP", "Werkstueckspindel", "Hauptspindel (HSP)", [("bedeutung", "SETMS(1), Nullpunkt G54, CH1 im AG-Namen")])
+I("GSP", "Werkstueckspindel", "Gegenspindel (GSP)", [("bedeutung", "SETMS(2), Nullpunkt G55, CH2 im AG-Namen")])
+I("AngetriebeneWZ", "Werkzeugspindel", "Antrieb angetriebene Werkzeuge", [("bedeutung", "SETMS(4)")])
+I("Fraesspindel", "Werkzeugspindel", "Frässpindel (Spindel 3)", [("hatSchnittstelle", R("HSK_A63"))])
+I("HT65_Revolver", "Revolver", "Unterer Revolver BMT55, 12 Stationen", [("hatSchnittstelle", R("BMT55"))])
+I("HT65_Magazin", "Werkzeugmagazin", "Werkzeugmagazin Frässpindel", [("hatSchnittstelle", R("HSK_A63"))])
+I("HT65_Portal", "Portallader", "Portallader", [])
+I("RTG", "Greifer", "Rohteilgreifer (RTG)")
+I("FTG", "Greifer", "Fertigteilgreifer (FTG)")
+# Verknüpfung Maschine 7193 → Kanäle/Komponenten
+for inst in I_:
+    if inst["id"] == "M7193":
+        inst["props"] += [("hatKanal", R("HT65_K1")), ("hatKanal", R("HT65_K2")), ("hatKanal", R("HT65_K4")),
+                          ("hatKomponente", R("HSP")), ("hatKomponente", R("GSP")), ("hatKomponente", R("Fraesspindel")),
+                          ("hatKomponente", R("HT65_Revolver")), ("hatKomponente", R("HT65_Magazin")), ("hatKomponente", R("HT65_Portal"))]
+
+I("BMT55", "Werkzeugschnittstelle", "BMT55", [("bedeutung", "Revolverschnittstelle, Anlagefläche 64 × 64; Bezugspunkt Mitte Schnittstelle")])
+I("HSK_A63", "Werkzeugschnittstelle", "HSK-A63", [("bedeutung", "Bund Ø63, Kegel ca. 32 lang; Bezugsebene HSK-Planfläche")])
+
+# Betriebsarten
+I("BA_ErstesTeil", "Betriebsart", "Erstes Teil (nur HSP)", [("bedeutung", "_HSP=1, _GSP=2 (nur Übergabe)")], status="Annahme")
+I("BA_Produktion", "Betriebsart", "Produktion (beide Seiten)", [("bedeutung", "_HSP=1, _GSP=1")], status="Annahme")
+I("BA_LetztesTeil", "Betriebsart", "Letztes Teil (nur GSP)", [("bedeutung", "_HSP=0, _GSP=1")], status="Annahme")
+I("GUD_HSP", "GUDVariable", "_HSP", [("bedeutung", "Customer Mask: HSP-Bearbeitung aktiv")], status="bestätigt")
+I("GUD_GSP", "GUDVariable", "_GSP", [("bedeutung", "Customer Mask: GSP-Bearbeitung aktiv")], status="bestätigt")
+
+# Nullpunkte, R-Parameter
+I("G54", "Nullpunkt", "G54 (HSP)", [("formel", "R62+R63+R64+R74")])
+I("G55", "Nullpunkt", "G55 (GSP)", [("formel", "R60−R65−R66−R67")])
+for nr, bed in [("57", "Hochdruck-Kühlung"), ("58", "Wasser"), ("59", "Spülung"), ("60", "Z-Lage GSP / Übergabe (Z3=R60 beim Parken)"), ("74", "Nullpunktanteil, in PARAMETER (Esprit) gesetzt (−0,35)")]:
+    I("R" + nr, "RParameter", "R" + nr, [("nummer", nr), ("bedeutung", bed)])
+
+# RG-Parameter
+RG = [
+    ("30", "Portalauftrag (1 FT aus GSP, 2 RT in HSP, 3 Reststück aus HSP, 9 Grundstellung)", "Vorschlag", "K1/K2"),
+    ("31", "Quittung = erledigter Auftrag", "Vorschlag", "K4"),
+    ("32", "Portalstatus: 0 bereit, n = arbeitet an Auftrag n", "Vorschlag", "K4"),
+    ("33", "Portalbetrieb: 1 Portal, 0 Hand (PORTAL_AUFTRAG macht M0)", "Vorschlag", "PARAMETER_MAIN"),
+    ("34", "Losende: kein Rohteil mehr → Zyklusende M30", "Vorschlag", "K4"),
+    ("35", "Ablagewunsch FT: 0 nach PARAMETER_MAIN, 1 Palette, 2 Stauband, 3 Prüfteil", "Vorschlag", "Esprit-Makro"),
+    ("1", "Teilezähler (ENTLADEN)", "dokumentiert", None),
+    ("2", "Ablageplatz (+10 je Teil, offen)", "dokumentiert", None),
+    ("5", "FT auf Stauband", "dokumentiert", None),
+    ("6", "Stauband leeren", "dokumentiert", None),
+    ("7", "Stangenende", "dokumentiert", None),
+    ("9", "Greiferzustand: 0 leer, 1 RT, 2 FT, 3 beide, 4 Reststück", "dokumentiert", None),
+    ("40", "Stapelhöhe", "dokumentiert", None),
+    ("57", "RT zentrieren", "dokumentiert", None),
+    ("58", "Maschinennummer", "dokumentiert", None),
+    ("59", "FT auskippen", "dokumentiert", None),
+    ("60", "Reihenfolge RTG auf / HSP zu beim Beladen", "dokumentiert", None),
+    ("80", "Stückzahl-Stopp Standzeit (9999 = aus)", "dokumentiert", None),
+]
+for nr, bed, st, schreiber in RG:
+    n = f"RG[{nr}]" + (f" – schreibt {schreiber}" if schreiber else "")
+    I("RG" + nr, "RGParameter", n, [("nummer", nr), ("bedeutung", bed)], status=st,
+      notiz="Frei an allen Portalmaschinen? noch nicht verifiziert." if st == "Vorschlag" else None)
+I("RG42_50", "RGParameter", "RG[42]–RG[50]", [("bedeutung", "Palette Q1 Teil 1–9")])
+I("RG21_25", "RGParameter", "RG[21/22/24/25]", [("bedeutung", "alter Handshake, entfällt")], status="Vorschlag")
+
+for code, bed in [("1", "Fertigteil aus GSP entladen"), ("2", "Rohteil in HSP beladen"), ("3", "Reststück aus HSP"), ("9", "Grundstellung")]:
+    I("PA" + code, "PortalAuftrag", f"Portalauftrag {code}", [("wert", code), ("bedeutung", bed), ("schreibt", R("RG30"))], status="Vorschlag")
+I("HS_Portal", "Handshake", "Handshake Maschine–Portal",
+  [("regel", "1) Maschine RG30=Auftrag 2) Portal RG31=Auftrag (draußen, Klappe zu) 3) Maschine RG30=0 4) Portal RG31=0; neuer Auftrag erst bei RG31=0; Timeout ~5 min → Meldung + M0")], status="Vorschlag")
+for code, n in [("0", "nach PARAMETER_MAIN"), ("1", "Palette"), ("2", "Stauband"), ("3", "Prüfteil")]:
+    I("Ablage" + code, "Ablageort", f"Ablage {code}: {n}", [("wert", code)])
+
+# Programme
+for name, kl, kanal, bed in [
+    ("1_MAIN_MPF", "Hauptprogramm", "HT65_K1", "Kanal 1, aus Esprit"),
+    ("2_MAIN_MPF", "Hauptprogramm", "HT65_K2", "Kanal 2, aus Esprit"),
+    ("PORTAL_DIENST_MPF", "Hauptprogramm", "HT65_K4", "Ersetzt PORTAL_MAIN; Auftragsschleife"),
+    ("PORTAL_AUFTRAG_SPF", "Unterprogramm", None, "Aufruf aus Esprit-Makro in K1/K2; Handshake, Timeout"),
+    ("ENTLADEN_GSP_SPF", "Unterprogramm", "HT65_K4", "FT aus GSP entnehmen"),
+    ("BELADEN_HSP_SPF", "Unterprogramm", "HT65_K4", "RT in HSP laden"),
+    ("STAUBAND_TAKTEN_SPF", "Unterprogramm", "HT65_K4", "Band takten mit G4 F=Zeit"),
+    ("PARAMETER_SPF", "Unterprogramm", None, "Nullpunkte, Spanndruck H1/H2, Kühlung"),
+    ("TOOLLIST_SPF", "Werkzeugliste", None, "Werkzeugliste im ARC, getrennt WZG CH1/CH2"),
+]:
+    p = [("dateiname", name.replace("_MPF", ".MPF").replace("_SPF", ".SPF")), ("bedeutung", bed)]
+    if kanal: p.append(("laeuftIn", R(kanal)))
+    st = "Vorschlag" if name.startswith(("PORTAL", "ENTLADEN", "BELADEN", "STAUBAND")) else None
+    I(name, kl, name.replace("_MPF", ".MPF").replace("_SPF", ".SPF"), p, status=st)
+for i in I_:
+    if i["id"] == "PORTAL_AUFTRAG_SPF":
+        i["props"] += [("schreibt", R("RG30")), ("liest", R("RG31")), ("liest", R("RG33"))]
+    if i["id"] == "PORTAL_DIENST_MPF":
+        i["props"] += [("liest", R("RG30")), ("schreibt", R("RG31")), ("schreibt", R("RG32")), ("schreibt", R("RG34")), ("liest", R("RG35")),
+                       ("ruftAuf", R("ENTLADEN_GSP_SPF")), ("ruftAuf", R("BELADEN_HSP_SPF")), ("ruftAuf", R("STAUBAND_TAKTEN_SPF"))]
+
+for z, b in [("CYCLE81", "Bohren (MCALL)"), ("CYCLE82", "Bohren mit Verweilzeit (MCALL)"), ("CYCLE800", "Schwenken; B90 = radiale Werkzeugachse")]:
+    I(z, "Zyklus", z, [("bedeutung", b)])
+
+for m, b in [("PARKEN", "K1 Z3=R60, WAITM(10); K2 parken"), ("ENTLADEN", "K2: SPOS, PORTAL_AUFTRAG(1,Ablage) – im Block IF _GSP==1"),
+             ("BELADEN", "K1: SPOS, PORTAL_AUFTRAG(2) – im Block IF _HSP==1"), ("ZYKLUSENDE", "GOTOS bzw. M30 bei Losende"),
+             ("UEBERGABE", "Übergabe HSP→GSP parametrisch (R30–R33, FXS)")]:
+    I("Makro_" + m, "Kundenmakro", f"Esprit-Makro {m}", [("bedeutung", b)], status="Vorschlag")
+
+# Korrekturregeln
+for id, merk, achse, f in [
+    ("KR_DmGedreht", "Ø gedreht (außen/innen)", "X", "ΔX = Soll − Ist (Durchmesserwert)"),
+    ("KR_FraesInnen", "Ø/Breite gefräst mit G41/G42, innen", "R", "ΔR = (Ist − Soll)/2"),
+    ("KR_FraesAussen", "Ø/Breite gefräst mit G41/G42, außen", "R", "ΔR = (Soll − Ist)/2"),
+    ("KR_FraesOhneG41", "Ø/Breite gefräst ohne G41/G42", "-", "nicht korrigierbar"),
+    ("KR_Bohrer", "Bohrer-/Reibahlen-Ø", "-", "nicht korrigierbar, Werkzeug prüfen"),
+    ("KR_TiefeStirn", "Tiefe ab Stirn (Drehen)", "Z", "ΔZ = Ist − Soll"),
+    ("KR_LaengeDreh", "Länge/Dicke bis gedrehte Fläche", "Z", "ΔZ = Soll − Ist"),
+    ("KR_Fraestiefe", "Frästiefe", "L", "ΔL = Ist − Soll"),
+    ("KR_Restdicke", "Restdicke", "L", "ΔL = Soll − Ist"),
+    ("KR_Fase", "Fase mit Fasenfräser", "L", "ΔL = Ist − Soll"),
+    ("KR_FormLage", "Form/Lage, Rauheit, Winkel, Radien", "-", "nicht über Verschleiß"),
+]:
+    I(id, "Korrekturregel", merk, [("achse", achse), ("formel", f)], status="dokumentiert",
+      notiz="Ziel Toleranzmitte; Vorzeichen je Revolverseite und Durchmesser/Radius an 7193 noch zu bestätigen.")
+
+for id, regel in [
+    ("PP_Einstellmass0", "Einstellmaß = 0 → Werkzeug nicht vermessen"),
+    ("PP_Ausspannung", "Ausspannung (L − A) ≠ AL im Namen"),
+    ("PP_Schrumpf", "Schrumpffutter-Ø passt nicht zum Werkzeug-Ø"),
+    ("PP_FutterNr", "Futter-Nummer (#…) ≠ Werkzeug-ID"),
+    ("PP_Inventar", "Bauteil im Inventar mehrdeutig oder nicht vorhanden"),
+]:
+    I(id, "Plausibilitaetspruefung", regel, [("regel", regel), ("erzeugtVon", R("gen_py"))])
+
+for c, b in [("s", "sicher"), ("w", "wahrscheinlich"), ("u", "unsicher"), ("offen", "offen (rot)"), ("ALLG", "allgemeine Angabe / Schriftfeld")]:
+    I("ZS_" + c, "Zuordnungssicherheit", f"{c} = {b}", [("wert", c)])
+
+# Inventarlisten
+for id, d, b in [("Inv_HU", "Inventar_HU.xlsx", "Klemmhalter, Bohrstangen, Adapter"),
+                 ("Inv_Grundhalter", "Inventar_Grundhalter_Starr_HU.xlsx", "starre BMT55-Grundhalter"),
+                 ("Inv_AWZ", "Inventar_AWZ_HU.xlsx", "angetriebene Halter; Spalte Kostenstelle = Maschine zuletzt"),
+                 ("Inv_Spannzangen", "Spannzangenbestand_Werk_2_BZI65.xlsx", "Werkstück-Spannzangen; noch nicht im Rüstblatt")]:
+    I(id, "Inventarliste", d, [("dateiname", d), ("bedeutung", b)])
+
+# Skripte
+for s, b in [("pipeline_py", "Gesamtablauf"), ("ruestblatt_extract_py", "ARC, .esprit, .prnx lesen"),
+             ("komponenten_py", "Inventar laden, Halter zuordnen"), ("holders_py", "Halterketten deuten"),
+             ("draw_py", "SVG-Zusammenbauzeichnungen"), ("nc_analyse_py", "Schnittweg, Zeiten, X/Z-Bereiche je AG"),
+             ("gen_py", "HTML Werkzeugraum + Rüstblatt, Plausibilitätsprüfungen"), ("zuordnung_py", "Prüfblasen → Werkzeug-Vorschlag"),
+             ("korrektur_py", "Korrekturliste"), ("markieren_py", "Zeichnung einfärben")]:
+    I(s, "Skript", s.replace("_py", ".py"), [("dateiname", "claude/werkzeuge/" + s.replace("_py", ".py")), ("bedeutung", b)])
+I("layout_json", "Layoutkonfiguration", "layout.json", [("dateiname", "claude/werkzeuge/layout.json")])
+
+# Beispiel-Auftrag
+I("Art_ZN102421", "Artikel", "ZN102421 Planetenträger i20", [("nummer", "ZN102421")], notiz="Erstes Rüstblatt-Beispiel, Maschine 7193, Taktzeit ≈ 23:55 min (Schätzung).")
+I("Z_ZN102421_C", "Zeichnung", "ZN102421 Index C", [("beschreibtArtikel", R("Art_ZN102421"))])
+I("Z_ZN103458_c", "Zeichnung", "ZN103458_c", [("ersetzt", R("Z_ZN102421_C")), ("beschreibtArtikel", R("Art_ZN102421"))],
+  notiz="133 Blasen, 24 automatisch sicher zugeordnet; geprüfte Zuordnung claude/merkmale/ZN103458_c.zuordnung.json")
+I("Art_49221010_1", "Artikel", "49221010-1", [("nummer", "49221010-1")], notiz="Dauerläufer auf 7232/7159/7158; Bedarf über Artikel zugeordnet.")
+
+# Planung
+for id, n, z in [("S_Frueh", "Frühschicht", "Mo–Fr 06:00–14:30"), ("S_Spaet", "Spätschicht", "Mo–Do 14:00–23:45"),
+                 ("S_Mannlos", "Mannlos", "Nächte Mo–Do, Fr 14:30 – Mo 06:00, Feiertage SH"),
+                 ("S_Sonder", "Sonderschicht", "Samstag, nur zum Defizitabbau (mitpln oder Szenario)")]:
+    I(id, "Schicht", n, [("zeitraum", z)])
+for id, n, r in [("A_Rot", "rot", "Ende inkl. Nachfolge-AG + Transport nach Bedarfstermin"), ("A_Gelb", "gelb", "Puffer < 3 AT"),
+                 ("A_Grau", "grau", "kein offener Bedarf (Lagerfertigung, Lückenfüller)"), ("A_Fett", "fett = bereit", "Vorgänger erledigt bzw. Material abgebucht"),
+                 ("A_Unterstrichen", "unterstrichen", "Termin verschoben (ag_termv)")]:
+    I(id, "Ampelstatus", n, [("regel", r)])
+for id, n in [("ML_lagernd", "lagernd"), ("ML_bestellt", "bestellt"), ("ML_fehlt", "fehlt")]:
+    I(id, "Materiallage", n, [("wert", n)])
+for id, n, z in [("T_intern", "intern", "15 min / 4 h (Zuordnung offen)"), ("T_int_ext", "intern → extern", "2 Tage"),
+                 ("T_ext_int", "extern → intern", "1 Tag"), ("T_ext_ext", "extern → extern", "3 Tage")]:
+    I(id, "Transportzeit", n, [("wert", z)])
+
+for id, n, r in [("Rolle_Einrichter", "Einrichter/Rüster", "rüstet und bedient; Rüsten bindet voll (mit Faktor)"),
+                 ("Rolle_Bediener", "Bediener", "bedient anteilig (Bedienverhältnis)"),
+                 ("Rolle_Programmierer", "NC-Programmierer (KS 5001)", "erstellt Esprit/ARC"),
+                 ("Rolle_Werkzeugraum", "Werkzeugraum/Voreinstellung", "baut Halterketten, misst Einstellmaße")]:
+    I(id, "Rolle", n, [("bedeutung", r)])
+I("F_RuestenEMCO", "Faehigkeit", "Rüsten EMCO", [("faehigkeitFuer", R("M7193")), ("faehigkeitFuer", R("M7194")), ("faehigkeitFuer", R("M7232")), ("faehigkeitFuer", R("M7158")), ("faehigkeitFuer", R("M7159"))])
+I("F_Bedienen", "Faehigkeit", "Bedienen EMCO + 7072", [("faehigkeitFuer", R("M7072"))])
+
+for id, prio, n, r in [("PR_Termin", 1, "Bedarfstermin überschritten", "Kundenbezug und Bedarfstermin < heute"),
+                       ("PR_MatFehlt", 1, "Material fehlt", "mat_lage = 'fehlt'"),
+                       ("PR_MatSpaet", 2, "Material kommt zu spät", "bestellt und Materialtermin > Bedarfstermin − 3 Tage"),
+                       ("PR_Planstart", 2, "Planstart überschritten, nicht startbar", "Planstart < jetzt, nicht begonnen, Vorgänger offen oder Material bestellt/fehlt"),
+                       ("PR_NCfehlt", 3, "NC-Programm fehlt, Start < 2 Tage", "a2w_ncdone nicht gesetzt, Planstart < jetzt + 2 Tage")]:
+    I(id, "Problemregel", n, [("prioritaet", str(prio)), ("regel", r), ("meldetUeber", R("Teams"))])
+I("Teams", "Benachrichtigungskanal", "Microsoft Teams (Workflow-Webhook)")
+I("DS_Prodat", "Datenquelle", "Prodat PostgreSQL (lesend)", [("uid", "aea9klmchyl1cf")])
+I("DB_Plantafel", "GrafanaDashboard", "Plantafel (Entwurf v4)", [("dateiname", "claude/plantafel/plantafel_dashboard.json"), ("liestAus", R("DS_Prodat"))])
+I("DB_Test7044", "GrafanaDashboard", "Plantafel Test 7044", [("uid", "plantafel-test-7044"), ("liestAus", R("DS_Prodat"))])
+
+# ---------------------------------------------------------------- Begriffsfallen
+BEGRIFFSFALLEN = [
+    ("Arbeitsgang", "Prodat-AG (ab2.a2_n, Kostenstelle, Soll-Zeit) ≠ NC-Arbeitsgang (GROUP_BEGIN „NNN: Name“ in Esprit/ARC). Eine Prodat-AG „Drehen 7193“ enthält viele NC-Arbeitsgänge.", ["PlanArbeitsgang", "NCArbeitsgang"]),
+    ("Werkzeug", "Esprit/NC-Werkzeug (T=\"ID\", Einstellmaß) ≠ Inventarposition (physisches Teil, Ident-Nr.) ≠ Prodat-Artikel der Klasse WKZ…", ["Werkzeug", "Inventarposition", "WerkzeugArtikel"]),
+    ("Kanal / Kostenstelle", "„Kanal 2“ ist ein NC-Kanal der Steuerung, keine Kostenstelle. Maschinen-Nr. = KS-Nr.", ["Kanal", "Kostenstelle"]),
+    ("R-Parameter / RG", "R57 (kanallokal, Hochdruck) ≠ RG[57] (global, RT zentrieren). Gleiche Nummer, andere Bedeutung!", ["RParameter", "RGParameter"]),
+    ("A / AL / L", "A = Auskraglänge des Futters (Name), AL = Ausladung im WinTool-Namen, L = Einstellmaß aus Esprit. Ausspannung = L − A ≈ AL.", ["Werkzeugfutter", "Werkzeugkomponente", "Werkzeug"]),
+    ("Station > 12", "Esprit-Station 13–24 = zweiter Platz derselben BMT55-Station (Doppelhalter), keine eigene Station.", ["RevolverStation"]),
+    ("radial / axial", "Inventar führt WTO 420525027-55 als RADIAL, Esprit nutzt es auf der GSP-Stirn. Bedeutung an der HT65 offen.", ["AngetriebenerHalter"]),
+    ("Spindel 3", "Frässpindel heißt Spindel 3; SETMS(4) sind die angetriebenen Werkzeuge.", ["Spindel"]),
+]
+
+OFFEN = [
+    "RG[30]–RG[35] an allen Portalmaschinen frei?",
+    "_HSP/_GSP-Werte je Betriebsart bestätigen; sind sie aus dem NC beschreibbar (GUD)?",
+    "Korrektur-Vorzeichen je Revolverseite; X-Verschleiß an 7193 als Durchmesser oder Radius?",
+    "radial/axial bei angetriebenen Haltern an der HT65.",
+    "ag_astat-Codes (E, I, R …), ak_bes = Bestellt?, TRecnoParam param9/10/11.",
+    "Transportzeit intern: wann 15 min, wann 4 h?",
+    "Bedeutung M89/M90; RG[2] +10 je Teil.",
+]
+
+# =================================================================== Modul findus (ab v0.2)
+# Werkzeugpass, Exemplare, Messwerte, Einsatz, Systemlandschaft. Quelle: Chat 23.–27.11.2026, FINDUS-Prototyp.
+VERSION = "0.2"
+MODULE["findus"] = "FINDUS: Werkzeugpass, Exemplare mit Chip, Messwerte, Einsatz, Systemlandschaft und Schnittstellen"
+
+C("Komplettwerkzeug", "Komplettwerkzeug (KPW)", "Werkzeugbaugruppe", "findus", "Typ eines zusammengebauten Werkzeugs mit eindeutiger KPW-ID (laut Prozessdoku Fräserei 6-stellig; WinTool-Handout nannte 5-stellig – prüfen): Stückliste aus Komponenten plus Sollgeometrie. Beschreibt WAS gebaut wird, nicht das einzelne Stück.", synonyme=["KPW", "KPW-Nummer", "Komplettwerkzeugnummer"], verwechsle=["Werkzeugexemplar"], status="Vorschlag")
+C("Werkzeugexemplar", "Werkzeugexemplar (physische ID)", None, "findus", "Ein real zusammengebautes Komplettwerkzeug, eindeutig über die Chip-UID. Trägt Messwerte und Einsatzhistorie vom Zusammenbau bis zum Zerlegen.", synonyme=["Exemplar", "phys. ID", "physisches Werkzeug"], verwechsle=["Komplettwerkzeug", "Inventarposition"], status="Vorschlag")
+C("RFIDChip", "RFID-Chip (Neosid NeoTAG)", None, "findus", "HF-Datenträger 13,56 MHz, ISO/IEC 15693, NFC Forum Type 5 am Halter. FINDUS nutzt nur die feste UID als Identität; Messdaten liegen führend in der Datenbank.", synonyme=["Chip", "Datenträger", "Tag"], status="Vorschlag")
+C("Messwert", "Messwert", None, "findus", "Messung eines Exemplars (Länge Z/X, Radius, Verschleiß, Standzeit) mit Zeitpunkt und Quelle (Zoller, Steuerung, manuell). Wird nie überschrieben, nur ergänzt.", status="Vorschlag")
+C("Einsatz", "Einsatz", None, "findus", "Aufenthalt eines Exemplars an einem Ort (Maschine mit T-Nummer/Platz oder Lagerort) von–bis, optional für eine ABK. Ersetzt die WinTool-/VF-Sicht 'Werkzeug in Maschine'.", status="Vorschlag")
+C("Werkzeugpass", "Werkzeugpass", "Dokument", "findus", "Sicht auf ein Exemplar: aktuelle Messwerte, aktueller Ort, Messhistorie. Ziel: jederzeit wissen, welche Messwerte ein zusammengebautes Werkzeug hat – auch außerhalb der Maschine.", status="Vorschlag")
+C("Lagerort", "Lagerort (Werkzeugraum)", None, "findus", "Ort außerhalb der Maschine: Werkzeugregal, Vorbereitungsregal, Rückgaberegal.", status="Vorschlag")
+C("Buchung", "Buchung (Journal)", None, "findus", "Protokollierter Vorgang: Zusammenbau, Messung, Auftrag, Rückgabe, Umlagerung, Zerlegen, Nachbuchen. Mit Zeitpunkt und Person (nur ID).", status="Vorschlag")
+C("ITSystem", "IT-System", None, "findus", "Software/Plattform in der Werkzeug- und Fertigungsdatenkette.", status="dokumentiert")
+C("Datenschnittstelle", "Datenschnittstelle", None, "findus", "Technischer Zugang zu einer Steuerung oder einem System (OPC UA, CMI, Netzlaufwerk, ODBC).", status="dokumentiert")
+
+P("istExemplarVon", "ist Exemplar von", "Werkzeugexemplar", "Komplettwerkzeug", "obj", "Exemplar → KPW-Typ.")
+P("hatChip", "hat Chip", "Werkzeugexemplar", "RFIDChip", "obj", "Identität des Exemplars.")
+P("hatMesswert", "hat Messwert", "Werkzeugexemplar", "Messwert", "obj", "Alle Messungen, chronologisch.")
+P("hatEinsatz", "hat Einsatz", "Werkzeugexemplar", "Einsatz", "obj", "Aufenthalte; genau einer ohne Ende = aktueller Ort.")
+P("einsatzAn", "Einsatz an", "Einsatz", None, "obj", "Maschine oder Lagerort.")
+P("einsatzFuer", "Einsatz für", "Einsatz", "Fertigungsauftrag", "obj", "ABK, für die das Exemplar bereitgestellt/eingesetzt wurde.")
+P("gemessenMit", "gemessen mit", "Messwert", "ITSystem", "obj", "Quelle: Zoller, Steuerung (über OPC UA) oder manuell.")
+P("ersetztDurch", "wird ersetzt durch", "ITSystem", "ITSystem", "obj", "Geplante Ablösung.")
+P("angebundenUeber", "angebunden über", None, "Datenschnittstelle", "obj", "System/Maschine → Schnittstelle.")
+P("fuehrendFuer", "führend für", "ITSystem", "xsd:string", "dat", "Welche Daten das System führend hält.")
+P("chipUid", "Chip-UID", "RFIDChip", "xsd:string", "dat", "ISO-15693-UID, 8 Byte hex, beginnt mit E0.")
+P("standzeit_prozent", "Reststandzeit [%]", "Werkzeugexemplar", "xsd:decimal", "dat", "")
+P("verschleiss_mm", "Verschleißkorrektur [mm]", "Messwert", "xsd:decimal", "dat", "Aus der Steuerung zurückgelesen.")
+P("zeitpunkt", "Zeitpunkt", None, "xsd:string", "dat", "ISO-8601.")
+
+# Systeme
+I("Sys_Prodat", "ITSystem", "Prodat (ERP, PostgreSQL)", [("fuehrendFuer", "Artikel inkl. Werkzeugkomponenten, Lagerbestand, ABK/AG, Termine, Kosten"), ("angebundenUeber", R("SS_ProdatLesend"))], status="dokumentiert", notiz="Testphase FINDUS: nur lesend auf Prodat. Später schreibt FINDUS direkt in die Prodat-Datenbank (Entscheidung Anwender 11.12.2026, wurde schon früher so gemacht). Langfristig wird Prodat abgelöst; FINDUS-Datenbank wird führend.")
+I("Sys_FINDUS", "ITSystem", "FINDUS (Fertigungsnahe Informationsplattform für Disposition und Übersicht von Schneidwerkzeugen)", [("fuehrendFuer", "Komplettwerkzeug-Stamm, Exemplare (Chip-UID), Messwerte, Einsatz, Journal, NC-Freigabe-Metadaten")], status="Vorschlag", notiz="Eigenes Schema findus in eigener PostgreSQL-DB; UI als Web-App, Auswertung in Grafana. Prototyp mit Testdatenbank existiert (27.11.2026).")
+I("Sys_WinTool", "ITSystem", "WinTool (SQL Server, WTData.dbo)", [("ersetztDurch", R("Sys_FINDUS")), ("fuehrendFuer", "bisher: KPW-Stamm (tools/toolparts), Komponenten (parts), Werkzeuglisten (toollists/toollist), Zusammenbauzeichnungen aus DXF-Vorlagen")], status="Vorschlag", notiz="Entscheidung des Anwenders 27.11.2026: WinTool spielt künftig keine Rolle; Abbildung über Prodat + FINDUS. Daten einmalig per ODBC (DSN wintool) migrieren.")
+I("Sys_ValueFacturing", "ITSystem", "ValueFacturing (Reinhausen)", [("ersetztDurch", R("Sys_FINDUS")), ("fuehrendFuer", "bisher an DMG: Werkzeug-Management, Zoller-Voreinstellprogramm, Postprozessor, Datenübertragung, NC-Management")], status="Vorschlag", notiz="Ablösegrund: kein RFID, Messwerte gehen beim Ausbau aus der Maschine verloren.")
+I("Sys_Zoller", "ITSystem", "Zoller Einstell- und Messgerät", [], status="dokumentiert", notiz="Offen: kann die Zoller-Software Chip-UID speichern/exportieren und ohne VF an Heidenhain/Siemens übertragen?")
+I("Sys_Esprit", "ITSystem", "Esprit (CAM)", [("fuehrendFuer", "Halterketten je Programm, Einstellmaß L, Werkzeugliste je NC-Programm")], status="dokumentiert")
+I("Sys_Grafana", "ITSystem", "Grafana", [], status="dokumentiert")
+# Schnittstellen
+I("SS_OPCUA_Heidenhain", "Datenschnittstelle", "OPC UA (Heidenhain, DMG)", [("bedeutung", "vorhanden; Werkzeugtabelle/Standzeit lesen, ggf. Programme übertragen")], status="dokumentiert")
+I("SS_OPCUA_Siemens", "Datenschnittstelle", "OPC UA (Siemens Sinumerik, EMCO)", [("bedeutung", "vorhanden; Werkzeugdaten lesen, ggf. Programme übertragen")], status="dokumentiert")
+I("SS_CMI_Siemens", "Datenschnittstelle", "CMI (Siemens)", [("bedeutung", "im Einsatz laut Anwender; genaue Bedeutung/Umfang offen")], status="offen")
+I("SS_ProdatLesend", "Datenschnittstelle", "Prodat PostgreSQL lesend", [("bedeutung", "Views/Abfragen, Grafana-Datenquelle aea9klmchyl1cf")], status="dokumentiert")
+# Lagerorte
+for id, n in [("LO_Rueckgabe", "Rückgaberegal"), ("LO_Vorbereitung", "Vorbereitungsregal"), ("LO_Werkzeugregal", "Werkzeugregal (WR-…)")]:
+    I(id, "Lagerort", n, [], status="Vorschlag")
+
+BEGRIFFSFALLEN.append(("Komplettwerkzeug / Exemplar", "KPW 10423 ist ein TYP (Stückliste, Sollmaße). Das Exemplar mit Chip E0:04:… ist EIN gebautes Stück mit eigenen Messwerten. Zwei gleiche KPW in einer Maschine = zwei Exemplare.", ["Komplettwerkzeug", "Werkzeugexemplar"]))
+BEGRIFFSFALLEN.append(("Exemplar / Inventarposition", "Inventarposition = einzelne Komponente im Bestand (Halter, Futter). Exemplar = zusammengebautes Werkzeug aus mehreren Komponenten.", ["Werkzeugexemplar", "Inventarposition"]))
+OFFEN += [
+    "Speist WinTool heute die Esprit-Werkzeugbibliothek? Wenn ja: Esprit oder FINDUS wird führend für Halterketten/Sollgeometrie.",
+    "KPW als Prodat-Stückliste abbilden oder nur in FINDUS?",
+    "Zoller: Chip-UID beim Messen speichern/exportieren; Übertragung an Heidenhain/Siemens ohne ValueFacturing?",
+    "Siemens 'CMI': Bedeutung und Umfang.",
+    "OPC UA: Dateizugriff für NC-Programme je Steuerungsversion verfügbar?",
+]
+
+# --- Zoller-Anbindung (aus VF-Hilfe „SettingDevice Adapter Zoller“, 30.11.2026)
+I("SS_ZollerDbService", "Datenschnittstelle", "Zoller DB-Service (REST am Einstellgerät)", [("bedeutung", "Zoller-Produkt auf dem Einstellgerät; HTTP/HTTPS, Benutzer/Passwort; legt Werkzeugdatensätze (TransferType Tool) oder Einrichteblätter (SettingSheet) an; Rückmeldung der Messergebnisse aktiv per REST-Aufruf vom Gerät")], status="dokumentiert", notiz="Gehört zu Zoller, nicht zu VF – FINDUS kann dieselbe Schnittstelle nutzen.")
+I("SS_ZollerAustausch", "Datenschnittstelle", "Zoller Austauschverzeichnis (XML über UNC-Freigabe)", [("bedeutung", "Soll-Daten als XML in TargetData-Ordner, Montagegrafiken in ToolGraphics; Ist-Daten zurück über Pilot-Ausgabe 'Ausgabe der Daten zur Maschine' (PostProcessorId Zoller.Dnc.StandardFormatter.PilotXmlFormatter), zyklisch abgefragt")], status="dokumentiert", notiz="Einfachster Weg für FINDUS ohne VF.")
+for i in I_:
+    if i["id"] == "Sys_Zoller":
+        i["props"] += [("angebundenUeber", R("SS_ZollerDbService")), ("angebundenUeber", R("SS_ZollerAustausch"))]
+P("zollerFeld", "Zoller-XML-Feld", None, "xsd:string", "dat", "Feld im Zoller-Werkzeugdatensatz.")
+I("ZF_LongComment", "Datenschnittstelle", "Zoller-Feld LongComment", [("zollerFeld", "LongComment"), ("bedeutung", "Freitext, wird in der Standard-XML-Ausgabe zurückgegeben; VF legt dort eigene Felder als JSON ab → Träger für Chip-UID")], status="Vorschlag")
+I("ZF_DuploNo", "Datenschnittstelle", "Zoller-Feld DuploNo", [("zollerFeld", "DuploNo"), ("bedeutung", "Schwesterwerkzeug-Nummer je ToolId; mögliche Exemplar-Kennung neben der UID")], status="Annahme")
+OFFEN += [
+    "VF-Hilfe zum Rückweg (Adapter SettingDevice.Adapters.Receiver): Format der Ist-Daten, welche Felder kommen zurück?",
+    "Zoller-Werkzeugdatensätze (Messschritte, AdapterId) bleiben nach VF-Abschaltung in der Zoller-DB? Wer pflegt neue?",
+]
+
+# --- 30.11.2026: Abkürzung KPW statt KW (Verwechslung mit Kalenderwoche); Programmnummer aus der ABK
+P("hatNCProgramm", "hat NC-Programm", "PlanArbeitsgang", "NCProgramm", "obj", "Die NC-Programmnummer steht in Prodat am Arbeitsgang der ABK.", prodat="ab2.a2_ncnr", status="bestätigt")
+BEGRIFFSFALLEN.append(("KPW / KW", "Komplettwerkzeug wird mit KPW abgekürzt, nie mit KW – KW bedeutet immer Kalenderwoche.", ["Komplettwerkzeug"]))
+
+# --- 30.11.2026: Ist-Prozess „ERP-gestützte NC-Programmerstellung“ (Fräserei, DMG) und Datenbank-Verknüpfungen
+C("NCProgrammnummer", "NC-Programmnummer", None, "nc_cam", "Wird im Prodat-Modul „NC-Programmnummer“ fortlaufend je VF-Kostenstellengruppe vergeben (z. B. AB0001, AB0002) und in ASK und ABK geschrieben; die WinTool-NC-Mappe heißt genauso.", status="dokumentiert")
+C("NCLebenslauf", "NC-Lebenslauf", "Dokument", "nc_cam", "Änderungsprotokoll eines NC-Programms; Änderungen an der Maschine werden mit Namenskürzel eingetragen.", status="dokumentiert")
+C("VFAGStatus", "VF-AG-Status", None, "planung", "Status eines Arbeitsgangs zwischen Prodat und ValueFacturing (per SOAP), z. B. „Programm wird erstellt“, „Neu“.", status="dokumentiert")
+C("Werkzeugbedarf", "Werkzeugbedarf (Brutto/Netto)", None, "findus", "Brutto = alle Werkzeug-IDs aus den TOOL CALL-Sätzen des NC-Programms; Netto = Brutto minus Inhalt des Werkzeugmagazins der Kostenstelle. Netto wird ausgelagert, montiert, vermessen, bereitgestellt.", status="dokumentiert")
+I("Sys_SolidCAM", "ITSystem", "SolidCAM (CAM Fräserei)", [("fuehrendFuer", "CAM-Programme Fräserei, Postprozessor-Einstellungen; Komplettwerkzeuge werden aus WinTool importiert")], status="dokumentiert", notiz="NC-Programme gehen per IntegrationPackage (.xml) in die WinTool-NC-Mappe. Nach WinTool-Ablösung braucht der Werkzeugimport eine neue Quelle.")
+for i in I_:
+    if i["id"] == "Sys_Esprit":
+        i["notiz"] = "CAM der Dreherei (EMCO). Die Fräserei (DMG) nutzt SolidCAM."
+    if i["id"] == "Sys_WinTool":
+        i["props"].append(("fuehrendFuer", "Speicherort NC-Mappen (Programme, Quelle für VF), Komponenten, Komplettwerkzeuge; liefert Werkzeuge an SolidCAM"))
+    if i["id"] == "Sys_ValueFacturing":
+        i["props"].append(("fuehrendFuer", "parst NC-Programm (TOOL CALL), prüft Magazin der KS, Netto-Liste, Bereitstellung, Programmübertragung an die Maschine und zurück nach WinTool; speichert selbst keine NC-Daten"))
+I("SS_Prodat_VF_SOAP", "Datenschnittstelle", "Prodat ↔ VF (SOAP, Modul VF-Synchronisation)", [("bedeutung", "Prodat → VF: ABK-Index, AG-Nr., Kostenstelle, PT-AT, NC-Programmnummer, VF-AG-Status; VF → Prodat: VF-AG-Status")], status="dokumentiert", notiz="Kandidat: FINDUS übernimmt dieselbe Schnittstelle.")
+I("SS_IntegrationPackage", "Datenschnittstelle", "SolidCAM → WinTool (IntegrationPackage .xml)", [("bedeutung", "NC-Programme zur Einlagerung in NC-Mappen")], status="dokumentiert")
+I("Regel_ToolCallName", "Plausibilitaetspruefung", "Heidenhain: Werkzeuge per Name aufrufen", [("regel", "TOOL CALL mit KPW-ID (Name), nicht mit Platznummer")], status="dokumentiert")
+for s, n in [("VFS_Erstellung", "Programm wird erstellt"), ("VFS_Neu", "Neu")]:
+    I(s, "VFAGStatus", n, [("wert", n)], status="dokumentiert")
+OFFEN += [
+    "hyperMILL-Werkzeugdatenbank ↔ FINDUS: welche Seite ist führend für Komplettwerkzeuge der Fräserei?",
+    "Kann FINDUS die Prodat-SOAP-Schnittstelle der VF-Synchronisation übernehmen (gleiche Nachrichten)?",
+    "KPW-ID: WinTool zeigt 5-stellige ToolNr (z. B. 10003), Prozessdoku nennt 6 Stellen – Nummernkreis für FINDUS festlegen.",
+    "Zusammenbauskizzen Fräserei: draw.py arbeitet mit Esprit-Halterketten (Dreherei); für SolidCAM/WinTool-Werkzeuge andere Geometriequelle nötig.",
+]
+
+# --- 30.11.2026: Fräserei wechselt auf hyperMILL
+for i in I_:
+    if i["id"] == "Sys_SolidCAM":
+        i["status"] = "Vorschlag"
+        i["label"] = "SolidCAM (CAM Fräserei, läuft aus)"
+        i["props"].append(("ersetztDurch", R("Sys_hyperMILL")))
+I("Sys_hyperMILL", "ITSystem", "hyperMILL (CAM Fräserei, neu)", [("fuehrendFuer", "Fräsprogramme (DMG); Erstellung der Werkzeuglisten noch offen")], status="dokumentiert",
+  notiz="Übergang: Werkzeuglisten zunächst von Hand in WinTool; später extrahiert FINDUS sie beim Ablegen des Programms selbst (TOOL CALL-Sätze, Werkzeugaufruf per KPW-ID).")
+
+# --- 30.11.2026: Nummernkreis Komplettwerkzeuge
+C("FremdID", "Fremd-ID eines Komplettwerkzeugs", None, "findus", "Kennung desselben Komplettwerkzeugs in einem anderen System (hyperMILL, Esprit, WinTool). Zuordnung KPW-ID ↔ Fremd-ID je System, eindeutig pro System.", status="Vorschlag")
+P("hatFremdID", "hat Fremd-ID", "Komplettwerkzeug", "FremdID", "obj", "Abgleich der KPW-ID mit den IDs in hyperMILL und Esprit.")
+I("Regel_KPWNummernkreis", "Plausibilitaetspruefung", "FINDUS vergibt die KPW-ID", [("regel", "FINDUS ist führend für den Nummernkreis der Komplettwerkzeuge; hyperMILL und Esprit führen ihre Technologie- und Geometriedaten selbst und werden über Fremd-IDs abgeglichen. Beim Ablegen eines Programms werden unbekannte Werkzeug-IDs gemeldet.")], status="Vorschlag")
+I("Prodat_ncdone", "Datenschnittstelle", "Prodat-Felder NC-Programm am AG", [("bedeutung", "ab2.a2_ncnr = NC-Programmnummer; ab2_wkstplan.a2w_ncdone = Programm fertig; ab2.a2_vfjobid = VF-Auftrags-ID; a2w_ncby = wer programmiert hat (personenbezogen, nicht in Auswertungen)")], status="bestätigt")
+
+# --- 30.11.2026: WinTool-Datenmodell (INFORMATION_SCHEMA, Power Query/ODBC DSN wintool)
+I("WT_Tabellen", "Datenschnittstelle", "WinTool-Tabellen (WTData.dbo)", [("bedeutung",
+  "ToolLists(Nr, Ident = NC-Programm, Descript, MachineNr, NCP, FileName) → ToolList(ToolListNr, ToolNr = KPW-ID, T = T-Nummer/Platz, D, H, S, Time) → Tools(Nr = KPW-ID, Descript, DMC, Length, CRadius, X1/Z1/R1 mit Min/Max, ToolLife, Locked, ReplacedBy, Drawing = Zeichnung als Binärdaten) → ToolParts(ToolNr, Pos, PartID, Nbr = Menge) → Parts(ID, UNr = Komponentennummer, Descript, Cutter, Adapter)")],
+  status="bestätigt", notiz="Kein Revolver/Station in ToolList (Handout-Annahme falsch). Personenfelder (Who, MSign, GSign, USign) nicht übernehmen. [Order] und [T-Number] in SQL klammern.")
+
+# --- 02.12.2026: Standort HU, Bestand Drehbereich, WinTool-Geometrie
+C("Standort", "Standort (Werk)", None, "kern", "Werk bzw. Fertigungsstandort, dem Kostenstellen, Maschinen und Bestände zugeordnet sind.", status="dokumentiert")
+P("amStandort", "am Standort", "Kostenstelle", "Standort", "obj", "Zuordnung einer Kostenstelle/Maschine zu einem Werk.")
+I("Standort_HU", "Standort", "Henstedt-Ulzburg (HU, Werk 2)", [("nummer", "HU")], status="bestätigt",
+  notiz="Kürzel HU = Henstedt-Ulzburg (Werk 2). NICHT Ungarn. Kommt vor in Dateinamen (Inventar_HU, Inventar_AWZ_HU) und Bezeichnungen (EMCO-Kapa „HU Drehen“).")
+for i in I_:
+    if i["id"] == "KS_EMCO" or (i["id"].startswith("M7") and any(p[0] == "gehoertZuKopfkostenstelle" for p in i["props"])):
+        i["props"].append(("amStandort", R("Standort_HU")))
+BEGRIFFSFALLEN.append(("HU", "HU heißt Henstedt-Ulzburg (Werk 2), nicht Ungarn.", ["Standort"]))
+I("Bestand_Drehen_HU", "Inventarliste", "Werkzeugbestand EMCO-Drehbereich HU (Findus.xlsm, Blatt „Werkzeuge“)",
+  [("bedeutung", "Artikelnummer, Bezeichnung, Gesamtbestand, Menge je Maschine 7158/7159/7232/7193/7194/7066/7072, im Werkzeugraum, Standardlagerplatz; Standort Henstedt-Ulzburg")],
+  status="dokumentiert", notiz="Betrifft nur den EMCO-Drehbereich, nicht den DMG-Pilot (Fräserei). Relevant, wenn FINDUS auf die EMCOs ausgeweitet wird.")
+I("WT_Geometrie", "Datenschnittstelle", "WinTool-Geometrie der Komponenten (Parts, PartPics, ToolParts)", [("bedeutung",
+  "Parts: DMC = Durchmesser, Length = Gesamtlänge, CLength = Schneidenlänge, UseLength = nutzbare Länge, NeckDia = Halsdurchmesser, DMNose/ZNose = Nase, ZMax = Einspanntiefe, Teeth = Zähnezahl, PartPicID → PartPics. "
+  "PartPics: PartShape = Kontur im WinTool-eigenen Format (Kennung „WTC_1.8“, nicht offen), DXFFullFileName = Pfad der ursprünglich importierten DXF-Datei, Ref/Size = Bezugspunkte. "
+  "ToolParts.AdjZVal = Ausspannlänge je Komplettwerkzeug. Tools.Drawing = aus der Kontur generierte 2D-Ansicht (ebenfalls proprietär).")],
+  status="bestätigt", notiz="Zusammenbauskizzen im FINDUS-Prototyp werden aus diesen Maßen schematisch gezeichnet. Echte Umrisse nur aus DXF: zentral liegen nur PG-Aufnahmen und PG-Zangen (\\\\fs1\\Datenaustausch\\…); übrige DXF-Pfade zeigen auf temporäre Ordner einzelner Rechner und enthalten Benutzerkürzel (nicht übernehmen).")
+OFFEN[:] = [o for o in OFFEN if not o.startswith("Zusammenbauskizzen Fräserei")]
+OFFEN += ["WinTool Tools.Locked ist bei 44 von 47 Werkzeugen gesetzt – Bedeutung klären (gesperrt? freigegeben? übertragen?).",
+          "Echte Konturen für Skizzen: DXF-Ordner PG-Aufnahmen/PG-Zangen von \\\\fs1 bereitstellen; für übrige Komponenten Herstellermodelle (STEP/DXF) nötig."]
+
+# --- 02.12.2026: Chip ist fest mit einer Aufnahme verheiratet
+P("festVerbundenMit", "fest verbunden mit", "RFIDChip", "Inventarposition", "obj", "Beim Initialisieren wird der Chip einmal fest mit einer physischen Aufnahme (Spindelseite, z. B. PG10X80, SCHR-D8X80-IK) verbunden. Die Verbindung bleibt über alle Aufbauten bestehen.", status="bestätigt")
+P("aufgebautAuf", "aufgebaut auf", "Werkzeugexemplar", "Inventarposition", "obj", "Das Exemplar ist die aktuelle Montage eines Komplettwerkzeugs auf einer Aufnahme mit Chip. Pro Aufnahme höchstens ein Exemplar gleichzeitig.", status="Vorschlag")
+I("Regel_ChipAufnahme", "Plausibilitaetspruefung", "Chip ↔ Aufnahme fest, Aufbau nur passend", [("regel", "1) Initialisieren: Chip-UID einmal einer Aufnahme (Komponentennummer + optional Inventar-Nr.) zuordnen. 2) Aufbauen: nur Komplettwerkzeuge, deren Stückliste genau diese Aufnahme enthält; Aufnahme muss frei sein. 3) Zerlegen: Montage samt Messhistorie wird archiviert, Chip bleibt an der Aufnahme, Aufnahme ist wieder frei.")], status="Vorschlag", notiz="Umgesetzt im FINDUS-Prototyp (Sammlungen aufnahmen, exemplare, montagen).")
+BEGRIFFSFALLEN.append(("Chip / Exemplar", "Die Chip-UID identifiziert die AUFNAHME dauerhaft, nicht das Komplettwerkzeug. Das Exemplar ist die jeweils aktuelle Montage auf dieser Aufnahme; nach dem Zerlegen trägt derselbe Chip später ein anderes (passendes) KPW.", ["RFIDChip", "Werkzeugexemplar"]))
+OFFEN += ["Wird ein Chip bei Verschleiß/Verlust der Aufnahme deaktiviert oder auf eine neue Aufnahme umgesetzt (dann neue Initialisierung)?"]
+
+# =================================================================== Nachtrag 04.12.2026 (anderer Thread: Parallellauf 105733)
+C("Spindelbelegung", "Spindelbelegung", None, "nc_cam", "Welche Werkstückspindel (HSP/GSP) ein NC-Arbeitsgang nutzt und wie: drehend (G96/G95, SETMS) oder positioniert (SPOS/C-Achse, TRANSMIT).", status="dokumentiert")
+C("Parallellaufanalyse", "Parallellaufanalyse", "Dokument", "dokumente", "Zeiten je Synchronabschnitt und Kanal, Wartezeiten, Umsortierungsvorschlag nach Spindelbelegung.", status="dokumentiert")
+P("belegt", "belegt Spindel", "NCArbeitsgang", "Spindelbelegung", "obj", "Spindel und Art der Nutzung.")
+I("Regel_Spindelkonflikt", "Plausibilitaetspruefung", "K1 und K2 nur auf verschiedenen Werkstückspindeln gleichzeitig",
+  [("regel", "Zwei Kanäle dürfen parallel arbeiten, wenn sie verschiedene Werkstückspindeln belegen. Gleiche Spindel → nacheinander (drehend und C-Achse schließen sich aus). WAITM so setzen, dass jeder Abschnitt je Kanal eine andere Spindel nutzt.")], status="dokumentiert")
+I("Regel_WAITMimIF", "Plausibilitaetspruefung", "WAITM innerhalb einer Operation bricht den _HSP/_GSP-Block",
+  [("regel", "Steht WAITM mitten in einer Operation, schließt der Post den IF _HSP/_GSP-Block davor; Bearbeitung danach läuft ungeschützt, bei _HSP=0 mit falschem Werkzeug. Prüfen: keine Bewegung außerhalb IF in MAIN-Programmen.")],
+  status="bestätigt", notiz="Gefunden in 105733 AG 025 und 027 (04.12.2026).")
+I("Art_105733", "Artikel", "105733 Deckel EK43 Steigung 0,75", [("nummer", "105733")],
+  notiz="Maschine 7193, Kunde Hemro; Parallellauf-Analyse claude/analysen/105733_parallellauf.md: Taktzeit Schätzung 484 s → ≈ 400 s durch Umsortieren.")
+P("werkzeugwechselzeit_s", "Werkzeugwechselzeit [s]", None, "xsd:decimal", "dat", "Dauer eines Werkzeugwechsels; Grundlage der Taktzeitschätzung.")
+for i in I_:
+    if i["id"] == "HT65_Revolver":
+        i["props"].append(("werkzeugwechselzeit_s", "10"))
+    if i["id"] == "HT65_Magazin":
+        i["props"].append(("werkzeugwechselzeit_s", "30"))
+        i["notiz"] = "Wechsel Frässpindel ca. 30 s, Revolver ca. 10 s (Angabe Anwender 04.12.2026). Bei 105733 sind 510 s von 766 s in K1 Wechselzeit."
+I("Regel_WechselEngpass", "Plausibilitaetspruefung", "Wechsel in Kanal 1 vermeiden", [("regel", "Ein M06 in K1 kostet ca. 30 s, ein Revolverwechsel ca. 10 s. Werkzeuge nicht doppelt einwechseln, Operationen ohne B-Achse wenn möglich auf den Revolver legen.")], status="dokumentiert")
+
+# =================================================================== 04.12.2026: WinTool-Vollexport ausgewertet (FINDUS)
+I("WT_Bestand", "Datenschnittstelle", "WinTool-Datenbestand (Export 04.12.2026)", [("bedeutung",
+  "4.037 Komplettwerkzeuge (Tools.Nr 10000–14081, durchgehend 5-stellig) mit 10.853 Stücklistenzeilen; 57.065 Komponenten, davon nur 3.882 eigene (OwnerNr 0 'WinTool Anwender', 2.291 in Stücklisten benutzt), der Rest sind Herstellerkataloge (Hoffmann 43.417, CERATIZIT 8.133, D'Andrea 1.218, WinTool-Katalog 415); "
+  "5.916 Werkzeuglisten (ToolLists.Ident = NC-Programmnummer, meist 'VF-Werkzeugliste') mit 53.675 Positionen; 5.798 NC-Mappen auf 64 NC-Maschinen; SiteParts (Bestand) praktisch ungenutzt; Locked=1 bei 3.620 von 4.037 Werkzeugen.")],
+  status="bestätigt", notiz="Export per Excel-Makro als CSV (Personenfelder und Bilddaten entfernt). Import nach FINDUS: claude/findus/server/wintool_import.py.")
+I("WT_CAMtools", "Datenschnittstelle", "WinTool CAMtools (Übertragung an CAM)", [("bedeutung",
+  "Matrix Werkzeug × CAM-System mit Flag Transferred. Übertragen: hyperMILL 3.439, SolidCAM 2.764, ESPRIT EDGE 116, Esprit 14. Das CAM führt das Werkzeug unter derselben Nummer (Tools.Nr = KPW-ID) – keine eigene Fremd-ID.")],
+  status="bestätigt")
+I("Regel_NCNummer", "Plausibilitaetspruefung", "NC-Programmnummer = NC-Maschinenkürzel + laufende Nummer",
+  [("regel", "Die ersten zwei Buchstaben der NC-Programmnummer sind das Kürzel der NC-Maschine bzw. VF-Kostenstellengruppe (z. B. AJ = DMF 220, AB = Hermle C250U, AU = EMCO PM), danach eine 5-stellige laufende Nummer (AJ00033). 64 Kürzel in WinTool.NCMachines.")],
+  status="bestätigt")
+for sid, name, bed in [("BBT30", "BBT30", "Steilkegel-Schnittstelle (332 Komplettwerkzeuge in WinTool)"),
+                       ("HSK_T63", "HSK-T-063", "HSK für Dreh-Fräsen (4 Komplettwerkzeuge in WinTool)")]:
+    I(sid, "Werkzeugschnittstelle", name, [("bedeutung", bed)], status="bestätigt")
+BEGRIFFSFALLEN.append(("WinTool 'Machines'", "In WinTool heißen die Werkzeugträger/Schnittstellen 'Machines' (01 HSK-A-063: 3.661 Werkzeuge, 03 BBT30: 332, 14 BMT 55: 40, 02 HSK-T-063: 4). Die echten Maschinen stehen in NCMachines (Kürzel wie AJ, AB).", ["Werkzeugschnittstelle", "Maschine"]))
+BEGRIFFSFALLEN.append(("NC-Mappe: Kunde/Artikel", "WinTool.NCFolders.Descript2/Descript3 enthalten Artikelbezeichnung und Kundenname – werden nicht nach FINDUS übernommen.", ["NCProgrammnummer"]))
+OFFEN[:] = [o for o in OFFEN if not o.startswith("KPW-ID: WinTool zeigt 5-stellige") and not o.startswith("hyperMILL-Werkzeugdatenbank ↔ FINDUS")]
+OFFEN += ["KPW-Nummernkreis: WinTool nutzt 10000–14081 (5-stellig) – FINDUS setzt fort ab 14082? (6-stellig laut Prozessdoku nicht bestätigt).",
+          "WinTool Locked=1 (3.620 von 4.037): Bedeutung 'freigegeben/schreibgeschützt' annehmen und bestätigen."]
+OFFEN[:] = [o for o in OFFEN if not o.startswith("WinTool Tools.Locked ist bei 44 von 47")]
+
+# =================================================================== 09.12.2026: Aufträge aus Prodat, Verbrauchswerkzeuge (FINDUS)
+C("Verbrauchswerkzeug", "Verbrauchswerkzeug (schneidende Komponente)", "WerkzeugArtikel", "findus", "Schneidende Komponente, die verbraucht und nachgebucht wird: Bohrer, Senker, Reibahle, Fräser, Gewindewerkzeug, Wende-, Stech- und Gewindeplatte. Lager-Artikel mit Bestand, ohne Chip.", status="dokumentiert", verwechsle=["Komplettwerkzeug", "Werkzeugexemplar"])
+C("AusgabeSystem", "Werkzeugausgabesystem (Hänel)", None, "findus", "Lagerautomat mit Tableaus und Fächern; führt den physischen Bestand der Verbrauchswerkzeuge in HU.", status="dokumentiert")
+P("liegtIn", "liegt in", "Verbrauchswerkzeug", "AusgabeSystem", "obj", "Platz im Hänel: Tableau + Fach (z. B. T7 F7/7); ein Artikel kann mehrere Plätze haben.")
+P("verbautIn", "verbaut in", "Verbrauchswerkzeug", "Komplettwerkzeug", "obj", "Komplettwerkzeuge, deren WinTool-Stückliste die Komponente enthält.")
+I("Haenel_HU", "AusgabeSystem", "Hänel-Werkzeugausgabe HU", [("bedeutung", "26 Tableaus, ca. 1.320 Plätze; Export .amd (Semikolon-CSV); Prodat-Lagerort 'HU | WKZ'")], status="dokumentiert",
+  notiz="Inventurabgleich 09.12.2026: claude/inventur/haenel-hu-inventur.md.")
+I("Regel_Schneidend", "Plausibilitaetspruefung", "Verbrauchswerkzeug = schneidende Komponente",
+  [("regel", "Schneidend, wenn die WinTool-Komponente (Parts.UID = Prodat-Artikelnr., OwnerNr 0) Cutter=1 hat. Ohne WinTool-Satz über die Bezeichnung (Bohrer, Fräser, Gewinde, Wende-/Stechplatte, ISO-Plattenbezeichnung). Halter, Backen, Spannmittel und Hilfsmittel nie. Typ aus WinTool-Maske: Bohr-/Senk-/Reibwerkzeuge, Fräser mit Schaft/Bohrung, Gewinde, Schneidplatten, Stechen/Gewinden.")],
+  status="dokumentiert", notiz="claude/findus/server/verbrauch_import.py; Stand 09.12.2026: 1.201 Verbrauchswerkzeuge (702 über WinTool, 499 über Text), 546 in Komplettwerkzeugen verbaut.")
+I("Regel_AuftraegeWerk2", "Plausibilitaetspruefung", "FINDUS-Aufträge = offene AG in Werk 2",
+  [("regel", "ab2 offen (a2_ende, ab_done nicht gesetzt), Plan-KS COALESCE(a2w_oks, a2_ks) mit ksv.ks_bz ILIKE 'Werk 2%', ohne KS 60, ohne 5xxx, ohne ks_ausw/ks_sperr, Planstart < heute + 42 Tage. Ein AG = ein FINDUS-Auftrag (ID ABK-AG). Ohne Artikelbezeichnung, Kunde, Personen.")],
+  status="bestätigt", notiz="claude/findus/server/prodat_auftraege.sql + auftraege_import.py; Neu-Import ergänzt nur Prodat-Felder (Phase, Werkzeugliste, Buchungen bleiben).")
+I("Regel_FilterRolle", "Plausibilitaetspruefung", "Sicht nach Bereich/Kostenstelle, später je Rolle",
+  [("regel", "Aufträge, Engpass und Werkzeugbau zeigen nur den gewählten Bereich (ksv.ks_bz) und die Kostenstelle; Auswahl je Gerät gespeichert. Ziel: Rolle/Benutzer bekommt Bereiche/KS zugeordnet und der Filter wird nach der Anmeldung gesetzt.")],
+  status="Vorschlag")
+BEGRIFFSFALLEN.append(("Verbrauchswerkzeug / Komplettwerkzeug", "Verbrauchswerkzeug = Lagerartikel (Bohrer, Platte) mit Bestand im Hänel. Komplettwerkzeug = montierter Typ aus Aufnahme + Schneide. Eine Schneide ist Komponente vieler KPW.", ["Verbrauchswerkzeug", "Komplettwerkzeug"]))
+OFFEN += ["Hänel-Bestand oder Prodat-Bestand führend für Verbrauchswerkzeuge? (Inventur 09.12.: 27 Plätze mit Differenz, 124 nicht in Prodat)",
+          "Nachbuchen in FINDUS soll auch den Hänel- bzw. Prodat-Bestand mindern – über welche Schnittstelle?"]
+
+# =================================================================== 10.12.2026: Zoller-Einmessen in FINDUS
+I("Regel_ZollerEinmessen", "Plausibilitaetspruefung", "Einmessen am Zoller über Chip-UID",
+  [("regel", "Zusammenbauen ohne Handwerte → Exemplar 'messen = offen', FINDUS legt Messauftrag (KPW = ToolId, Chip-UID im LongComment, Sollwerte, Stückliste) im Zoller-Auftragsordner ab. Zoller misst und legt Ist-Daten als XML in einen Share-Ordner (oder REST toolMeasurementResult); FINDUS liest alle 5 s, ordnet über die UID zu, hängt Messwert an, setzt 'messen = ok'. Ungemessene Werkzeuge werden in Werkzeugpass und Buchen markiert.")],
+  status="Vorschlag", notiz="Server: --zoller-ein / --zoller-aus (starten.bat ZOLLER_EIN/ZOLLER_AUS). Format des Messauftrags vorläufig, bis eine echte Zoller-Datei aus dem Share vorliegt.")
+for i in I_:
+    if i["id"] == "SS_ZollerAustausch":
+        i["notiz"] = "Einfachster Weg für FINDUS ohne VF. Anwender bekommt Zugriff auf den Share-Ordner, in dem der Zoller Dateien ablegt (10.12.2026); Beispieldatei steht noch aus."
+OFFEN += ["Zoller-Share: genaues XML-Format der Ist-Daten und der Soll-Daten (TargetData) anhand einer echten Datei festlegen; Pfad des Shares."]
+
+# =================================================================== 10.12.2026: WinTool-Handbuch (HA-002, Rev. 3.0) und Messvorgabe
+I("WT_Messvorgabe", "Datenschnittstelle", "WinTool-Messvorgabe je Komplettwerkzeug (Tools)", [("bedeutung",
+  "Bis zu 3 Messpunkte: Z1/X1 (Soll-Länge / Soll-Durchmesser, X1 = 0 → nur Länge), Z2/X2 (11 Werkzeuge), Z3/X3 (ungenutzt); R1 = Schneidenradius (877); "
+  "Toleranzen Z1Min/Max (4), X1Min/Max (12), R1Min/Max (0); Focus1 = Messfokus am Einstellgerät (21 bei 2.302 KPW: Fräser, Durchmesser + Länge; 05 bei 1.556: Bohrer/Fase, Länge an der Spitze; 04 bei 102); "
+  "Prog1 = Messprogramm (fast immer 1); AWV1 (130, Bedeutung offen). Z1 = Gesamtlänge bei 3.893 von 4.035 KPW, X1 = DMC bei 2.290.")],
+  status="bestätigt", notiz="Import in FINDUS als kpw.mess; Messauftrag an den Zoller und Soll/Ist-Vergleich im Werkzeugpass.")
+I("WT_Komponentenpflege", "Datenschnittstelle", "WinTool-Komponentenpflege laut Handbuch HA-002", [("bedeutung",
+  "Bezeichnung nach Benennungsschema (Fräsen/Drehen), EDV-Nr. = Prodat-Artikelnr. (Parts.UID), Bestellnummer mit _XXX = Lieferantenkürzel (Parts.MID), "
+  "Pflichtfelder je Geometrie, wirksame Länge = Gesamtlänge − Nullpunkt (Nullpunkt-Tabellen nach Schaft-Ø), Fügebedingungen (ZYL-A/B/E, FDL-xx, VKT), "
+  "Kennzeichen ist Schneide / ist namensgebend / ist Messpunkt (Parts.Cutter, NameGiving, MeasurePoint – Messpunkt nur 1× gesetzt), einstellbare Länge/Ø mit Min/Max (Parts.AdjZ, ZMin/ZMax, DMChange, DMMin/DMMax).")],
+  status="dokumentiert", notiz="Quelle: WinTool-Handbuch HA-002 Rev. 3.0 (Findus-Ordner). Benennungsschema = Grundlage für Texterkennung (verbrauch_import.py) und Skizzen.")
+I("Regel_Benennung", "Plausibilitaetspruefung", "WinTool-Benennungsschema", [("regel",
+  "Kürzel-Durchmesser-Zusatz, Dezimal mit Komma: BO-D3,3(-HSS)(-IK), NCA-D8, ZBO-A-1,25, STBO-M6, WPBO-D40, REIBE-D8H7-VHM, M5-SL-ALU, GEWFR-M10x1-ALU, M6-FORMER, FR-D16-ALU-IK, SRFR, MK-D50, FASE, VRFASE, VIERTEL, TORUS, SAEGE, ALESA, TNUT, SCHWALBE, KUGEL; "
+  "Aufnahmen WELDON-D6x60-IK, ER16x100, PG10x120, HYDRO, MK-AUF, SCHR-D8x80-IK, SPKAUF; Spannmittel SPZ-ER16-D4, EPZ-PG10-D6-IK; Drehen A25-AL80-L-D11, I-D32-AL160-R-W08-IK, DVK-HSP, BST-32, AGW-AX-ER25, REDBU-8, HSKT-D11. Herstellersuffix -HORN, -ISCAR, -FIRE, -TISI …")],
+  status="dokumentiert")
+OFFEN += ["WinTool Focus1-Codes (21/05/04) und AWV1: Bedeutung am Zoller bestätigen (Messfokus/Bildfenster?)."]
+
+# --- 10.12.2026: OPC UA an den DMG
+for i in I_:
+    if i["id"] == "SS_OPCUA_Heidenhain":
+        i["props"].append(("bedeutung", "HEIDENHAIN OPC UA NC Server: Werkzeugdaten lesen/schreiben (Tool data management ab NC-Software 17 auf TNC 640/TNC7/TNC 620), NC-Programme importieren (Automation ab 11), gesperrte Werkzeuge erkennen; je verbundene Anwendung eine Software-Option (SIK 56–61); X.509-Zertifikate, SignAndEncrypt; Rechte über Benutzerverwaltung der Steuerung."))
+        i["notiz"] = "Laut Anwender (10.12.2026) ist die OPC-UA-Lizenz an fast allen Maschinen vorhanden. Je Maschine prüfen: NC-Software-Stand, ob die Option durch VF belegt ist."
+OFFEN += ["OPC UA je DMG: Steuerungstyp, NC-Software (≥ 17 für Werkzeugdaten), freie Option neben VF, Weg den VF heute nutzt (OPC UA oder Heidenhain-DNC)."]
+
+# --- 10.12.2026: erste DMG-Steuerung fotografiert
+I("Steuerung_iTNC530_alt", "Datenschnittstelle", "DMG mit iTNC 530, NC-Software 340490-04 SP6", [("bedeutung",
+  "Ältere iTNC 530 (Einprozessor, Stand ca. 2008, PLC 4A0000_HEDR_01E). Der HEIDENHAIN OPC UA NC Server ist nur für TNC 640 (ab 34059x-10), TNC 620 und TNC7 erhältlich – nicht für die iTNC 530. "
+  "Möglicher Weg: LSV2-Protokoll über Ethernet (wie TNCremo; Dateien wie TOOL.T und NC-Programme lesen/schreiben) bzw. Option HEIDENHAIN DNC.")],
+  status="dokumentiert", notiz="Foto vom MOD-Menü einer DMG (Maschine ohne Nummer im Bild), 10.12.2026. Welche DMG welche Steuerung hat, ist offen.")
+OFFEN += ["Liste aller DMG mit Steuerungstyp und NC-Software; welche haben TNC 640/TNC7 (OPC UA möglich), welche iTNC 530 (LSV2/DNC)?",
+          "Über welchen Weg spricht ValueFacturing heute mit den iTNC 530 (LSV2, DNC, Netzlaufwerk)?"]
+
+# --- 10.12.2026: Maschinendaten in Prodat (Kostenstellenparameter)
+for i in I_:
+    if i["id"] == "M7044":
+        i["label"] = "Maschine 7044 – DMU 50 eVolution mit Bestücker (Werk 2 Fräsen)"
+        i["props"] += [("maschinentyp", "DMU 50 eVolution, Fräsmaschine, Baujahr 2008, Steuerung Heidenhain iTNC 530"), ("amStandort", R("Standort_HU"))]
+I("Prodat_KSParameter", "Datenschnittstelle", "Prodat-Kostenstellenparameter (Maske Kostenstelle → Maschinendaten)", [("bedeutung",
+  "Je Kostenstelle frei definierbare Parameter in Gruppen, z. B. 'Netzwerkeigenschaften' und 'Spezifikationen' (Baujahr, Seriennummer, Steuerung, Leistungsaufnahme, Gewicht, Nutzfläche, Maschinentyp, Abmessungen) sowie Kennzeichen wie 'Bestücker'. "
+  "Tabelle/View noch zu ermitteln (vermutlich TRecnoParam-Mechanismus wie bei ab2, Join über ksv.dbrid).")],
+  status="Annahme", notiz="Prodat: ksv + Parameter-Tabelle (offen). Quelle für die Steuerungsliste aller Maschinen (OPC UA ja/nein).")
+OFFEN += ["Prodat: In welcher Tabelle/View liegen die Kostenstellenparameter (Steuerung, Baujahr, Netzwerkeigenschaften)?"]
+
+# --- 10.12.2026: Maschinenliste Werk 2 aus Prodat-Kostenstellenparametern
+for i in I_:
+    if i["id"] == "Prodat_KSParameter":
+        i["status"] = "bestätigt"
+        i["props"] = [("bedeutung", "Views trecnoparam.pivot__by__ksv_spezifikationen__view (ks.steuerung, ks.baujahr, ks.seriennummer, ksv.maschinnentyp …), _maschineneigenschaften__view (ks.werkzeugaufnahme, ks.wzkapa, ks.achsen, Verfahrwege …), _maschinenkonfiguration__view (ks.best, ks.3dtaster, ks.werkzeugbruch, ks.gegenspindel …), _netzwerkeigenschaften__view (ks.ip, ks.mac, ks.schnittstelle LAN/Seriell); Join tbl_dbrid = ksv.dbrid.")]
+        i["notiz"] = "IP/MAC nicht in Chats/Projektdokumente übernehmen – FINDUS liest sie auf dem eigenen Server direkt aus Prodat."
+I("Maschinenpark_W2", "Inventarliste", "Steuerungen Werk 2 (Prodat, 10.12.2026)", [("bedeutung",
+  "Heidenhain iTNC 530: 7035 DMC 635 V (2009), 7044 DMU 50 eVo (2008), 7137 DMU 60 eVo (iTNC 530 HSCI, 2014) → kein Heidenhain OPC UA, Weg LSV2/DNC. "
+  "Siemens 840D(sl): 7033 DMC 60 H (840D, 2008), 7166/7167 MillTap 700 (2018), 7193/7194/7232 EMCO (840D sl), 7072 TWIN 65 (840D, seriell). "
+  "Steuerung in Prodat leer: 7087 DMP 70 (2023), 7093 DMU 70 eVo (2007), 7173 DMU 60 eVo, 7207/7223 DMU 40 eVo, 7158/7159 EMCO, 7221 Chiron. Einstellgerät: 7229 Zoller Hyperion 500.")],
+  status="dokumentiert", notiz="Tabelle 'Maschinen' in der FINDUS-Roadmap.")
+OFFEN += ["Steuerung für 7087, 7093, 7173, 7207, 7223, 7158, 7159, 7221 in Prodat nachtragen; Baujahr 7173/7207/7223 prüfen.",
+          "Welche Maschinen haben tatsächlich eine OPC-UA-Lizenz (Siemens Access MyMachine/OPC UA?)"]
+
+# --- 10.12.2026: Standardwerkzeug
+P("standardwerkzeug", "ist Standardwerkzeug", "Komplettwerkzeug", "xsd:boolean", "dat", "Bleibt dauerhaft montiert: nach dem Einsatz komplett einlagern, nicht zerlegen.")
+I("Regel_Standardwerkzeug", "Plausibilitaetspruefung", "Standardwerkzeuge werden nicht zerlegt",
+  [("regel", "Ein als Standard gekennzeichnetes Komplettwerkzeug (FINDUS kpw.standard) bleibt nach dem Einsatz montiert und wird komplett eingelagert. Zerlegen nur als Ausnahme (Defekt, Schneidenwechsel, Ausmusterung) mit Warnhinweis. Das Kennzeichen wird in FINDUS gepflegt und bleibt beim WinTool-Neuimport erhalten.")],
+  status="bestätigt", notiz="Anforderung Anwender 10.12.2026; umgesetzt im FINDUS-Prototyp.")
+
+# --- 10.12.2026: Ideen für später (Brainstorming, NICHT umsetzen ohne Auftrag)
+I("FINDUS_Ideen", "Dokument", "FINDUS – Ideenspeicher (Stand 11.12.2026)", [("bedeutung",
+  "Rüst-Oberfläche mit Fotos (ansehen und am Gerät hinterlegen), Fotos mit Tags/Textfeldern, 3D-Viewer, Zeichnungen anzeigen, Prüfplan und Prüfmittel inkl. Bereitschaft, "
+  "Chat/Ticketsystem für Störungen, Bildschirm spiegeln (Link auf Hallenmonitor), Zielbild: jeder Mitarbeiter hat ein FINDUS-Gerät für Fertigungsbuchungen (BDE) und PZE, "
+  "Mehrmaschinenbedienung mit Zeitanteilen je Maschine für die Deckungsbeitragsrechnung, morgendlicher Arbeitsvorrat personenbezogen; (11.12.) Standzeitwarnung an den Bediener; Zeiss-Messmaschinen: Verwaltung der NC-Messprogramme und Messtasterverwaltung (Tastersysteme mit vielen Tastkugeln, Aufbau analog KPW: Komponenten → Tastersystem → Tastkugel mit Kalibrierwerten).")],
+  status="Vorschlag", notiz="In der Roadmap als Status 'Idee' (Bereich Vision). Personenbezogene Punkte (PZE, Zeitanteile je Person, persönlicher Arbeitsvorrat) sind Beschäftigtendaten (DSGVO/BDSG): vor Umsetzung Zweck, Umfang, Speicherdauer und Information der Mitarbeiter klären, ggf. Datenschutzbeauftragten einbinden. Es gibt keinen Betriebsrat.")
+
+# --- 10.12.2026: Rückweg von der Maschine (Ausbau)
+I("Regel_Ausbau", "Plausibilitaetspruefung", "Ausbau: andere Maschine, einlagern oder zerlegen",
+  [("regel", "Beim Ausbau (Scan an der Maschine) werden Verschleiß DL/DR, Reststandzeit und Zustand als Messwert 'Ausbau #Maschine' angehängt. Ziele: 1) direkt auf andere Maschine – Länge, Radius, Verschleiß gehen mit, kein neues Einmessen; Vorschlag, wenn ein anderer offener Auftrag dasselbe KPW braucht; "
+              "2) komplett einlagern – Vorschlag bei Standardwerkzeug; 3) zerlegen – Montage wird archiviert, Schneide: Lager / Nachschleifen / Verschrotten. Später liest FINDUS die Werte selbst aus der Werkzeugtabelle (LSV2/OPC UA).")],
+  status="Vorschlag", notiz="Umgesetzt im FINDUS-Prototyp 10.12.2026 (Ansicht 'Ausbauen').")
+
+# --- 10.12.2026: Wann bekommt die Maschine die Werkzeugdaten?
+I("Entscheidung_Uebertragung", "Plausibilitaetspruefung", "Auslöser für das Schreiben in die Werkzeugtabelle (offen)",
+  [("regel", "Die Steuerung holt nichts selbst; FINDUS schreibt (LSV2/OPC UA). Variante A: FINDUS-gesteuert nach Einmessen/Buchung. Variante B (Empfehlung): Scan-gesteuert – an der Maschine Chip + QR-Code der Maschine/des Beladeplatzes scannen; FINDUS prüft Zielmaschine, Messwert/Toleranz, freien Platz und schreibt erst dann. "
+              "Ausbau ebenso per Doppel-Scan: Werte lesen, Zeile freigeben. Umbuchen A→B ohne Regal: Ausbau-Scan an A, Einbau-Scan an B. Fehlerbild B = fehlende Daten (sicher) statt falsche Daten an falscher Maschine.")],
+  status="Vorschlag", notiz="Offen: T-Nummern-Vergabe (frei/fest je KPW), Ablauf bei Bestücker/Roboter (7035, 7044, 7137), Schreiben während Bearbeitung (LSV2-Test), QR je Maschine oder je Beladeplatz.")
+OFFEN += ["Auslöser der Datenübertragung an die Maschine festlegen (FINDUS-gesteuert oder Doppel-Scan an der Maschine)."]
+
+# --- 10.12.2026: Festlegungen zur Übertragung
+for i in I_:
+    if i["id"] == "Entscheidung_Uebertragung":
+        i["notiz"] = ("Stand 10.12.2026: QR-Code je Maschine (nicht je Beladeplatz – Platzinfo kommt über Werkzeugliste/Tabelle). "
+                      "Ausbau nur per Chip-Scan, die Maschine ist aus der Buchung bekannt. T-Nummer = KPW-Nummer (z. B. T10067): in den WinTool-Werkzeuglisten "
+                      "ist bei 44.414 von 53.675 Positionen T = KPW, bei den Fräs-NC-Kürzeln (AB, AL, AA, AI …) fast 100 %; Abweichungen fast nur in Listen ohne NC-Maschinenkürzel. "
+                      "Noch offen: Bestücker/Roboter und Schreiben während der Bearbeitung (LSV2-Test).")
+I("Regel_TNummerKPW", "Plausibilitaetspruefung", "T-Nummer = KPW-Nummer (Fräserei)", [("regel", "In den Fräsprogrammen ist die Werkzeugnummer gleich der KPW-Nummer (TOOL CALL 10067). FINDUS schreibt die Zeile T = KPW in die Werkzeugtabelle.")],
+  status="Annahme", notiz="Belegt durch WinTool-Werkzeuglisten; am NC-Programm zu bestätigen.")
+
+# --- 11.12.2026: Bestandsführung Verbrauchswerkzeuge
+OFFEN[:] = [o for o in OFFEN if not o.startswith("Hänel-Bestand oder Prodat-Bestand führend") and not o.startswith("Nachbuchen in FINDUS soll auch")]
+I("Regel_BestandMaster", "Plausibilitaetspruefung", "Bestand: Übergang Prodat → FINDUS, Hänel Slave",
+  [("regel", "Ziel: Prodat wird langfristig abgelöst, die FINDUS-Datenbank wird führend. Übergang: Prodat führt den Bestand (lag, Lagerort 'HU | WKZ'); "
+              "FINDUS liest Prodat-Änderungen zurück (lagerlog, SUM(lg_anztot)). Testphase: FINDUS schreibt NICHT in die Prodat-Datenbank, sondern erzeugt Buchungssätze "
+              "im Prodat-Format nur in der eigenen DB (Status 'vorbereitet') und gleicht sie mit Prodat ab. Danach schreibt FINDUS die Buchungssätze direkt in die Prodat-Datenbank "
+              "(wie schon früher praktiziert). Jeder Buchungssatz hat eine eindeutige ID (keine Doppelbuchung). Hänel bleibt vorerst Slave.")],
+  status="bestätigt", notiz="Entscheidung Anwender 11.12.2026 (korrigiert: keine offizielle Schnittstelle nötig, direkter DB-Weg später gewollt).")
+OFFEN += ["Prodat lagerlog/lag: welche Felder muss ein Buchungssatz füllen (Vorlage aus früheren direkten Schreibzugriffen)?",
+          "Hänel: wie kommen Entnahmen heute nach Prodat, und bekommt Hänel den Bestand von Prodat?"]
+I("Regel_LagerVsInventar", "Plausibilitaetspruefung", "Lagerbuchung nur für schneidende Verbrauchswerkzeuge",
+  [("regel", "Nur schneidende Verbrauchswerkzeuge erhalten echte Lagerbuchungen (Bestand am Lagerort 'HU | WKZ', Grundlage für die Beschaffung). "
+              "Aufnahmen und andere nicht schneidende Komponenten ohne direkten Verschleiß werden als Inventar geführt (Einzelstück mit Standort, keine Bestandsbuchung), analog zu den Prüfmitteln in Prodat. "
+              "Prodat-Entnahme an HU | WKZ erfolgt heute als Lagerabgang (Tabelle lifsch: l_ks_abt = Kostenstelle, l_ab_ix = ABK, l_azutx = Text → lagerlog.lo_txt); lagerlog wird nur von Prodat-Triggern geschrieben. "
+              "Prodat hat eine eingebaute Hänel-Anbindung: haenel_aktion ist eine kurzlebige Warteschlange, Prodat schreibt daraus .job-Dateien in den Ordner haenel.hl_outpath, die Hänel abholt und selbst bucht. Format Lagerbewegung: 1. Zeile Kennung als Freitext in Anführungszeichen (z. B. \"FINDUS-00001\"), danach je Position \"Hänel-Artikelnr\";\"+\" oder \"-\";Menge (Semikolon, cp1252). FINDUS erzeugt dieselben Dateien als Lagerbelege (Testphase nur vorbereitet, Schalter --haenel-aus). Rückweg vermutlich über haenel.hm_inpath. "
+              "Hänel-Artikelnummer = art.ak_nrhl: in Prodat bereits harmonisierte Artikelnummer, damit der Hänel keine Leseprobleme hat (bestätigt 11.12.2026); Schlüssel für den Abgleich Hänel ↔ Prodat und für die .job-Aufträge.")],
+  status="bestätigt", notiz="Entscheidung Anwender 11.12.2026; Befund claude/findus/server/prodat_lager_befund.md")
+
+
+# --- 11.12.2026: echtes Zoller-Format, Prodat-Lagerabgang → Hänel, Inventar, Zeiss
+I("Zoller_VF_Format", "Datenschnittstelle", "Zoller-Dateiformat (ValueFacturing-Schnittstelle)",
+  [("bedeutung", "Ist: EinstellSystemIstDaten/KopfDaten/Auftrag@GUID; WerkzeugDaten/KomplettWerkzeug@Id (= KPW) @DuploNr; "
+                 "EinstellSchneide: Laenge1 = Z, Quer = X als RADIUS, Radius = Schneidenradius, Winkel1/2; ValueFacturingTFK1–5 aus dem Auftrag zurückgespiegelt; mehrere Werkzeuge je Datei. "
+                 "Soll: Data/SettingSheet (SettingSheetId, LongComment, ToolList/ToolInList/Tool mit ToolId/TNo = KPW, Steps mit ZNominal/XNominal/Toleranzen, CES = WinTool-Fokus). "
+                 "WinTool X1 = Durchmesser, Zoller X = Radius (XNominal = X1/2). Ablage KST 7229: IstDatenProduktiv (VF verschiebt nach Archive/Error), IstDatenTest, SollDaten(Test), Etikettdateien (Crystal-Report-Etikett).")],
+  status="bestätigt", notiz="Geprüft an echten Dateien KST 7229 Zoller-Hyp-1 und KST 7202 Zoller-Vent-1 (Venturion 450), 11.12.2026. FINDUS: eigener Nummernkreis 9xxxxxxx für SettingSheetId, Chip-UID in LongComment/TFK1 (Rückspiegelung noch am Zoller testen).")
+I("Regel_ProdatLagerabgangHaenel", "Plausibilitaetspruefung", "Prodat-Lagerabgang steuert den Hänel",
+  [("regel", "Ein INSERT in lifsch mindert lag, schreibt lagerlog '-' und erzeugt bei Hänel-Lagerort automatisch haenel_aktion (→ .job an den Lift). "
+             "Solange Prodat führt, schreibt FINDUS nur den Lagerabgang in Prodat und KEINE eigene .job-Datei (sonst doppelte Hänel-Buchung). "
+             "Schreibender DB-Benutzer braucht die Gruppe SYS.Lager-Haenel. Heutige Texte in l_azutx enthalten Personennamen – nicht nach FINDUS übernehmen.")],
+  status="bestätigt", notiz="Quelltext lifsch__a_i, haenel_aktion__b_iu (11.12.2026).")
+I("Prodat_Inventar", "Datenschnittstelle", "Prodat-Inventar (artinventar, artinventarausgabe)",
+  [("bedeutung", "artinventar: Einzelstück je Artikel (ainv_nr, Seriennummer, Ort, Kategorie/Typ, Prüfzyklus, letzte/nächste Prüfung, Freigabe, ABK, Werkzeug-Verweis). "
+                 "artinventarausgabe: Ausgabe an Ort/Person/Auftrag mit Datum, geplanter und tatsächlicher Rückgabe, ABK. Vorbild für Aufnahmen (Einbau = Ausgabe) und Messtaster (Prüfzyklus = Kalibrierung).")],
+  status="dokumentiert")
+I("Zeiss_Tastersystem", "Dokument", "Zeiss-Tastersysteme (Idee)",
+  [("bedeutung", "Tastersystem QT42xxx aus Tasterelementen (Wechselteller, Verlängerung, Würfel, Taststifte mit Zeiss-Best.-Nr.); Antastelemente mit Nummer und Richtungsname (1_-Z, 2_+Y, 3_+X, 4_-Y, 5_-X, 6_-Z); "
+                 "Abbildung analog KPW (System = KPW, Antastelement = Messpunkt, Kalibrierhistorie je Element). Details claude/findus/zeiss-taster.md.")],
+  status="Vorschlag")
+OFFEN += ["Zoller: spiegelt der Zoller ValueFacturingTFK1 (Chip-UID) zurück, und misst er ohne AdapterId/Messprogramm im Soll? Test über SollDatenTest/IstDatenTest.",
+          "Zeiss: Software (Calypso?), Ablage der Messprogramme, Export der Kalibrierwerte; sind QT42xxx feste Stammnummern?"]

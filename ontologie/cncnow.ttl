@@ -1,0 +1,2764 @@
+@prefix cnc:     <http://cncnow.local/ont#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# Erzeugt aus quelle.py – nicht von Hand ändern.
+
+<http://cncnow.local/ont> a owl:Ontology ;
+    rdfs:label "CNCnow – Ontologie Fertigung Werk 2 (EMCO, Esprit, Prodat)"@de ;
+    owl:versionInfo "0.2" ;
+    dcterms:modified "27.11.2026" ;
+    rdfs:comment "Gemeinsame Begriffe für Rüstblatt, Portal, Plantafel und Prodat-Auswertungen."@de .
+
+cnc:status a owl:AnnotationProperty ;
+    rdfs:label "Status"@de ;
+    rdfs:comment "bestätigt / dokumentiert / Annahme / Vorschlag / offen"@de .
+
+cnc:prodat a owl:AnnotationProperty ;
+    rdfs:label "Prodat-Abbildung"@de ;
+    rdfs:comment "Tabelle/Spalte in der Prodat-PostgreSQL"@de .
+
+cnc:quelle a owl:AnnotationProperty ;
+    rdfs:label "Quelle"@de ;
+    rdfs:comment "Datei oder Projektdokument, aus dem der Begriff stammt"@de .
+
+cnc:modul a owl:AnnotationProperty ;
+    rdfs:label "Modul"@de ;
+    rdfs:comment "Ontologie-Modul"@de .
+
+cnc:nichtVerwechselnMit a owl:AnnotationProperty ;
+    rdfs:label "nicht verwechseln mit"@de ;
+    rdfs:comment "Ähnlich benannter, aber anderer Begriff"@de .
+
+
+# ==================================================================
+# Modul kern: Produkt, Auftrag, Ressource, Person – die gemeinsamen Grundbegriffe
+# ==================================================================
+
+cnc:Ressource a owl:Class ;
+    rdfs:label "Ressource"@de ;
+    skos:definition "Alles, was zur Fertigung Kapazität bereitstellt (Maschine, Kostenstelle, Mitarbeiter, Werkzeug)."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "kern" .
+
+cnc:Kostenstelle a owl:Class ;
+    rdfs:label "Kostenstelle"@de ;
+    rdfs:subClassOf cnc:Ressource ;
+    skos:definition "Organisations- und Kapazitätseinheit in Prodat. Bei den Maschinen ist die KS-Nummer gleich der Maschinennummer."@de ;
+    skos:altLabel "KS"@de ;
+    cnc:prodat "ksv (ks_abt)" ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "kern" .
+
+cnc:Kopfkostenstelle a owl:Class ;
+    rdfs:label "Kopfkostenstelle"@de ;
+    rdfs:subClassOf cnc:Kostenstelle ;
+    skos:definition "Übergeordnete Kostenstelle, die Maschinen zur Kapazitätsüberwachung bündelt (z. B. EMCO)."@de ;
+    cnc:prodat "ksv.ks_top_ksabt / ks_allg1 = 'Kopfkostenstelle'" ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "kern" .
+
+cnc:Maschine a owl:Class ;
+    rdfs:label "Maschine"@de ;
+    rdfs:subClassOf cnc:Kostenstelle ;
+    skos:definition "Werkzeugmaschine; zugleich Prodat-Kostenstelle mit gleicher Nummer."@de ;
+    skos:altLabel "Anlage"@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "kern" .
+
+cnc:Mitarbeiter a owl:Class ;
+    rdfs:label "Mitarbeiter"@de ;
+    rdfs:subClassOf cnc:Ressource ;
+    skos:definition "Person mit Personalnummer (MA-Nr.). In der Ontologie nur als Rolle/Fähigkeit, ohne Namen und ohne einzelne MA-Nummern (Datenschutz; Kreyenberg hat keinen Betriebsrat)."@de ;
+    cnc:prodat "llv (ll_minr)" ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "kern" .
+
+cnc:Rolle a owl:Class ;
+    rdfs:label "Rolle"@de ;
+    skos:definition "Fachliche Rolle einer Person im Fertigungsablauf."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "kern" .
+
+cnc:Produkt a owl:Class ;
+    rdfs:label "Produkt"@de ;
+    skos:definition "Oberbegriff für Artikel und physische Teile."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "kern" .
+
+cnc:Artikel a owl:Class ;
+    rdfs:label "Artikel"@de ;
+    rdfs:subClassOf cnc:Produkt ;
+    skos:definition "Stammdatensatz eines Teils/Materials in Prodat (Artikelnummer)."@de ;
+    skos:altLabel "Artikelnummer"@de ;
+    skos:altLabel "Teil"@de ;
+    cnc:prodat "art (ak_nr)" ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "kern" .
+
+cnc:Werkstoff a owl:Class ;
+    rdfs:label "Werkstoff"@de ;
+    skos:definition "Material des Artikels."@de ;
+    cnc:prodat "art.ak_mat" ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "kern" .
+
+cnc:Zeichnung a owl:Class ;
+    rdfs:label "Zeichnung"@de ;
+    skos:definition "Technische Zeichnung mit Zeichnungsnummer und Index, ggf. mit Prüfblasen (Inventor-Stempel-PDF)."@de ;
+    cnc:prodat "art.ak_znr / ak_idx" ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "kern" .
+
+cnc:Merkmal a owl:Class ;
+    rdfs:label "Prüfmerkmal"@de ;
+    skos:definition "Einzelnes Maß/Merkmal der Zeichnung, gekennzeichnet durch eine nummerierte Prüfblase."@de ;
+    skos:altLabel "Prüfblase"@de ;
+    skos:altLabel "Blase"@de ;
+    skos:altLabel "Maß"@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "kern" .
+
+cnc:Werkstueck a owl:Class ;
+    rdfs:label "Werkstück"@de ;
+    rdfs:subClassOf cnc:Produkt ;
+    skos:definition "Physisches Teil in einem Bearbeitungszustand."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "kern" .
+
+cnc:Rohteil a owl:Class ;
+    rdfs:label "Rohteil (RT)"@de ;
+    rdfs:subClassOf cnc:Werkstueck ;
+    skos:definition "Unbearbeitetes Werkstück (z. B. Abschnitt von der Palette, WORKPIECE im ARC)."@de ;
+    skos:altLabel "RT"@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "kern" .
+
+cnc:Fertigteil a owl:Class ;
+    rdfs:label "Fertigteil (FT)"@de ;
+    rdfs:subClassOf cnc:Werkstueck ;
+    skos:definition "Fertig bearbeitetes Werkstück nach der GSP."@de ;
+    skos:altLabel "FT"@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "kern" .
+
+cnc:Reststueck a owl:Class ;
+    rdfs:label "Reststück"@de ;
+    rdfs:subClassOf cnc:Werkstueck ;
+    skos:definition "Rest in der HSP (Portalauftrag 3)."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "kern" .
+
+cnc:Auftrag a owl:Class ;
+    rdfs:label "Auftrag"@de ;
+    skos:definition "Oberbegriff für Kunden-, interne und Fertigungsaufträge."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "kern" .
+
+cnc:Fertigungsauftrag a owl:Class ;
+    rdfs:label "Fertigungsauftrag (ABK)"@de ;
+    rdfs:subClassOf cnc:Auftrag ;
+    skos:definition "Arbeitsbegleitkarte: Auftrag, einen Artikel in einer Menge zu fertigen."@de ;
+    skos:altLabel "ABK"@de ;
+    skos:altLabel "Arbeitsbegleitkarte"@de ;
+    cnc:prodat "abk (ab_ix)" ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "kern" .
+
+cnc:PlanArbeitsgang a owl:Class ;
+    rdfs:label "Arbeitsgang (Prodat)"@de ;
+    skos:definition "Arbeitsgang eines Fertigungsauftrags im ERP (AG-Nr. a2_n) mit Kostenstelle, Soll-Zeiten und Planterminen. NICHT der NC-Arbeitsgang."@de ;
+    skos:altLabel "AG"@de ;
+    skos:altLabel "Prodat-AG"@de ;
+    cnc:prodat "ab2 (a2_id, a2_n)" ;
+    cnc:nichtVerwechselnMit cnc:NCArbeitsgang ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "kern" .
+
+cnc:Arbeitsplan a owl:Class ;
+    rdfs:label "Arbeitsplan (ASK)"@de ;
+    skos:definition "Fertigungsvariante eines Artikels mit Soll-AGs."@de ;
+    cnc:prodat "opl / op2" ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "kern" .
+
+cnc:Kundenauftrag a owl:Class ;
+    rdfs:label "Kundenauftragsposition"@de ;
+    rdfs:subClassOf cnc:Auftrag ;
+    skos:definition "Verkaufsauftragsposition (ag_lkn nicht '#')."@de ;
+    cnc:prodat "auftg" ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "kern" .
+
+cnc:Materialposition a owl:Class ;
+    rdfs:label "Materialposition"@de ;
+    rdfs:subClassOf cnc:Auftrag ;
+    skos:definition "Materialbedarf einer ABK (ag_astat = 'I', ag_parentabk = ABK)."@de ;
+    cnc:prodat "auftg (ag_astat='I')" ;
+    cnc:status "bestätigt"@de ;
+    cnc:modul "kern" .
+
+cnc:Bestellung a owl:Class ;
+    rdfs:label "Bestellung"@de ;
+    rdfs:subClassOf cnc:Auftrag ;
+    skos:definition "Einkaufsbestellung (ld_code E), interne Bestellung (I) oder Rahmen (R)."@de ;
+    cnc:prodat "ldsdok" ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "kern" .
+
+cnc:Wareneingang a owl:Class ;
+    rdfs:label "Wareneingang"@de ;
+    skos:definition "Zugang zu einer Bestellung."@de ;
+    cnc:prodat "wendat" ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "kern" .
+
+cnc:Lagerbestand a owl:Class ;
+    rdfs:label "Lagerbestand"@de ;
+    skos:definition "Menge je Artikel und Lagerort, immer SUM(lg_anztot)."@de ;
+    cnc:prodat "lag" ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "kern" .
+
+cnc:Qualitaetsabweichung a owl:Class ;
+    rdfs:label "Qualitätsabweichung (QAB)"@de ;
+    skos:definition "Prüfauftrag / Abweichung mit Kosten und Entscheid."@de ;
+    cnc:prodat "qab" ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "kern" .
+
+cnc:BDERueckmeldung a owl:Class ;
+    rdfs:label "BDE-Rückmeldung"@de ;
+    skos:definition "Stempelung von Rüst- oder Fertigungszeit und Menge auf einen AG."@de ;
+    skos:altLabel "Stempelung"@de ;
+    cnc:prodat "bdea" ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "kern" .
+
+cnc:Standort a owl:Class ;
+    rdfs:label "Standort (Werk)"@de ;
+    skos:definition "Werk bzw. Fertigungsstandort, dem Kostenstellen, Maschinen und Bestände zugeordnet sind."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "kern" .
+
+
+# ==================================================================
+# Modul maschine: EMCO-Dreh-Fräszentren, Kanäle, Spindeln, Revolver, Portal, Steuerungsvariablen
+# ==================================================================
+
+cnc:DrehFraeszentrum a owl:Class ;
+    rdfs:label "Dreh-Fräszentrum EMCO"@de ;
+    rdfs:subClassOf cnc:Maschine ;
+    skos:definition "EMCO Hyperturn/Twin mit Haupt- und Gegenspindel, Revolver und ggf. Frässpindel."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "maschine" .
+
+cnc:Maschinenkomponente a owl:Class ;
+    rdfs:label "Maschinenkomponente"@de ;
+    skos:definition "Baugruppe einer Maschine."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "maschine" .
+
+cnc:Kanal a owl:Class ;
+    rdfs:label "NC-Kanal"@de ;
+    skos:definition "Sinumerik-Kanal mit eigenem Programm. HT65: K1 Frässpindel, K2 unterer Revolver, K4 Portal."@de ;
+    cnc:nichtVerwechselnMit cnc:Kostenstelle ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "maschine" .
+
+cnc:Spindel a owl:Class ;
+    rdfs:label "Spindel"@de ;
+    rdfs:subClassOf cnc:Maschinenkomponente ;
+    skos:definition "Rotierende Werkstück- oder Werkzeugspindel, gewählt mit SETMS(n)."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "maschine" .
+
+cnc:Werkstueckspindel a owl:Class ;
+    rdfs:label "Werkstückspindel"@de ;
+    rdfs:subClassOf cnc:Spindel ;
+    skos:definition "Spindel, die das Werkstück spannt (HSP, GSP)."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "maschine" .
+
+cnc:Werkzeugspindel a owl:Class ;
+    rdfs:label "Werkzeugspindel"@de ;
+    rdfs:subClassOf cnc:Spindel ;
+    skos:definition "Spindel, die ein Werkzeug antreibt (Frässpindel, angetriebene Werkzeuge)."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "maschine" .
+
+cnc:Revolver a owl:Class ;
+    rdfs:label "Revolver"@de ;
+    rdfs:subClassOf cnc:Maschinenkomponente ;
+    skos:definition "Werkzeugrevolver mit Stationen (HT65: BMT55, 12 Stationen)."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "maschine" .
+
+cnc:RevolverStation a owl:Class ;
+    rdfs:label "Revolverstation"@de ;
+    rdfs:subClassOf cnc:Maschinenkomponente ;
+    skos:definition "Platz im Revolver. Esprit-Station > 12 = zweiter Platz derselben Station (Doppelhalter)."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "maschine" .
+
+cnc:Werkzeugmagazin a owl:Class ;
+    rdfs:label "Werkzeugmagazin"@de ;
+    rdfs:subClassOf cnc:Maschinenkomponente ;
+    skos:definition "Magazin der Frässpindel (HSK-A63)."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "maschine" .
+
+cnc:Portallader a owl:Class ;
+    rdfs:label "Portallader"@de ;
+    rdfs:subClassOf cnc:Maschinenkomponente ;
+    skos:definition "Beladeportal, gesteuert über Kanal 4 (PORTAL_DIENST)."@de ;
+    skos:altLabel "Portal"@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "maschine" .
+
+cnc:Greifer a owl:Class ;
+    rdfs:label "Greifer"@de ;
+    rdfs:subClassOf cnc:Maschinenkomponente ;
+    skos:definition "Portalgreifer: RTG (Rohteilgreifer) und FTG (Fertigteilgreifer)."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "maschine" .
+
+cnc:Ablageort a owl:Class ;
+    rdfs:label "Ablageort"@de ;
+    skos:definition "Ziel für entladene Teile: Palette, Stauband, Prüfteil."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "maschine" .
+
+cnc:Betriebsart a owl:Class ;
+    rdfs:label "Betriebsart (Customer Mask)"@de ;
+    skos:definition "Zyklusvariante: erstes Teil, Produktion, letztes Teil – gesteuert über _HSP/_GSP."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "maschine" .
+
+cnc:Steuerungsvariable a owl:Class ;
+    rdfs:label "Steuerungsvariable"@de ;
+    skos:definition "Variable der Sinumerik (R-Parameter, globale RG-Parameter, GUD)."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "maschine" .
+
+cnc:RParameter a owl:Class ;
+    rdfs:label "R-Parameter"@de ;
+    rdfs:subClassOf cnc:Steuerungsvariable ;
+    skos:definition "Kanallokaler R-Parameter, z. B. R57 Hochdruck, R60 Z-Übergabe."@de ;
+    cnc:nichtVerwechselnMit cnc:RGParameter ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "maschine" .
+
+cnc:RGParameter a owl:Class ;
+    rdfs:label "Globaler R-Parameter RG[n]"@de ;
+    rdfs:subClassOf cnc:Steuerungsvariable ;
+    skos:definition "Kanalübergreifender Parameter; Schnittstelle zwischen K1/K2 und Portal-Kanal K4."@de ;
+    cnc:nichtVerwechselnMit cnc:RParameter ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "maschine" .
+
+cnc:GUDVariable a owl:Class ;
+    rdfs:label "GUD-Variable"@de ;
+    rdfs:subClassOf cnc:Steuerungsvariable ;
+    skos:definition "Globale Anwenderdaten, z. B. _HSP/_GSP aus der Customer Mask."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "maschine" .
+
+cnc:Nullpunkt a owl:Class ;
+    rdfs:label "Nullpunktverschiebung"@de ;
+    skos:definition "G54 (HSP) / G55 (GSP), berechnet in PARAMETER.SPF."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "maschine" .
+
+cnc:PortalAuftrag a owl:Class ;
+    rdfs:label "Portalauftrag"@de ;
+    skos:definition "Code in RG[30], den K1/K2 an das Portal schicken."@de ;
+    cnc:status "Vorschlag"@de ;
+    cnc:modul "maschine" .
+
+cnc:Handshake a owl:Class ;
+    rdfs:label "Handshake"@de ;
+    skos:definition "Vier-Phasen-Quittung RG[30]/RG[31] zwischen Maschine und Portal."@de ;
+    cnc:status "Vorschlag"@de ;
+    cnc:modul "maschine" .
+
+
+# ==================================================================
+# Modul werkzeug: Werkzeuge, Halterketten, Schnittstellen, Inventar, Einstellmaße, Korrektur
+# ==================================================================
+
+cnc:Werkzeug a owl:Class ;
+    rdfs:label "Werkzeug (CAM/NC)"@de ;
+    rdfs:subClassOf cnc:Ressource ;
+    skos:definition "Schneidwerkzeug mit Werkzeug-ID wie in Esprit und im NC (T=\"<ID>\"), inkl. Einstellmaß."@de ;
+    skos:altLabel "WZ"@de ;
+    skos:altLabel "T-Nummer"@de ;
+    cnc:nichtVerwechselnMit cnc:Inventarposition ;
+    cnc:nichtVerwechselnMit cnc:WerkzeugArtikel ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "werkzeug" .
+
+cnc:WerkzeugArtikel a owl:Class ;
+    rdfs:label "Werkzeug als Prodat-Artikel"@de ;
+    rdfs:subClassOf cnc:Artikel ;
+    skos:definition "Werkzeug als Lager-/Einkaufsartikel (Artikelklasse WKZ1001 …)."@de ;
+    cnc:prodat "art (ak_ac LIKE 'WKZ%')" ;
+    cnc:nichtVerwechselnMit cnc:Werkzeug ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "werkzeug" .
+
+cnc:Drehwerkzeug a owl:Class ;
+    rdfs:label "Drehwerkzeug"@de ;
+    rdfs:subClassOf cnc:Werkzeug ;
+    skos:definition "Werkzeug für Außen-/Innendrehen, Stechen, Gewinde."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "werkzeug" .
+
+cnc:Fraeser a owl:Class ;
+    rdfs:label "Fräser"@de ;
+    rdfs:subClassOf cnc:Werkzeug ;
+    skos:definition "Rotierendes Fräswerkzeug (Frässpindel oder angetrieben)."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "werkzeug" .
+
+cnc:Bohrwerkzeug a owl:Class ;
+    rdfs:label "Bohrwerkzeug"@de ;
+    rdfs:subClassOf cnc:Werkzeug ;
+    skos:definition "Bohrer, Reibahle, Senker. Durchmesser nicht über Verschleiß korrigierbar."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "werkzeug" .
+
+cnc:Werkzeugkomponente a owl:Class ;
+    rdfs:label "Werkzeugkomponente"@de ;
+    skos:definition "Einzelteil einer Halterkette."@de ;
+    skos:altLabel "Halter"@de ;
+    skos:altLabel "Bauteil"@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "werkzeug" .
+
+cnc:Grundhalter a owl:Class ;
+    rdfs:label "Grundhalter BMT55 (starr)"@de ;
+    rdfs:subClassOf cnc:Werkzeugkomponente ;
+    skos:definition "Starrer Revolverhalter (WTO, Sauter, MT, EWS, Arno, Horn)."@de ;
+    cnc:quelle "Inventar_Grundhalter_Starr_HU.xlsx" ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "werkzeug" .
+
+cnc:AngetriebenerHalter a owl:Class ;
+    rdfs:label "Angetriebener Halter"@de ;
+    rdfs:subClassOf cnc:Werkzeugkomponente ;
+    skos:definition "Angetriebenes Werkzeug (AWZ) radial/axial, z. B. WTO 420525027-55."@de ;
+    skos:altLabel "AWZ"@de ;
+    cnc:quelle "Inventar_AWZ_HU.xlsx" ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "werkzeug" .
+
+cnc:Klemmhalter a owl:Class ;
+    rdfs:label "Klemmhalter"@de ;
+    rdfs:subClassOf cnc:Werkzeugkomponente ;
+    skos:definition "Halter für Wendeschneidplatten; Name = WinTool-Syntax, z. B. A25-AL80-L-W08-IK."@de ;
+    cnc:quelle "Inventar_HU.xlsx" ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "werkzeug" .
+
+cnc:Bohrstange a owl:Class ;
+    rdfs:label "Bohrstange"@de ;
+    rdfs:subClassOf cnc:Werkzeugkomponente ;
+    skos:definition "Innendrehhalter (I…-AL…)."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "werkzeug" .
+
+cnc:Adapter a owl:Class ;
+    rdfs:label "Adapter/Reduzierbuchse"@de ;
+    rdfs:subClassOf cnc:Werkzeugkomponente ;
+    skos:definition "Zwischenstück, z. B. REDBU-D16, ER25-Vorbau."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "werkzeug" .
+
+cnc:Werkzeugfutter a owl:Class ;
+    rdfs:label "Werkzeugfutter"@de ;
+    rdfs:subClassOf cnc:Werkzeugkomponente ;
+    skos:definition "Spannt das Werkzeug: Schrumpffutter, Spannzangenfutter, Weldon."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "werkzeug" .
+
+cnc:Schrumpffutter a owl:Class ;
+    rdfs:label "Schrumpffutter"@de ;
+    rdfs:subClassOf cnc:Werkzeugfutter ;
+    skos:definition "HSK-A63-Schrumpffutter; Name trägt Ø und Auskraglänge A (SCHR-D16X75IK)."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "werkzeug" .
+
+cnc:Spannzangenfutter a owl:Class ;
+    rdfs:label "Spannzangenfutter"@de ;
+    rdfs:subClassOf cnc:Werkzeugfutter ;
+    skos:definition "ER-/PG-Spannzangenfutter (PG10X120 → A = 120)."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "werkzeug" .
+
+cnc:Schneidplatte a owl:Class ;
+    rdfs:label "Wendeschneidplatte"@de ;
+    rdfs:subClassOf cnc:Werkzeugkomponente ;
+    skos:definition "Wechselbare Schneide."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "werkzeug" .
+
+cnc:Werkzeugbaugruppe a owl:Class ;
+    rdfs:label "Werkzeugbaugruppe (Halterkette)"@de ;
+    skos:definition "Grundhalter → Zwischenstücke → Werkzeug, wie in der .esprit gespeichert."@de ;
+    skos:altLabel "Zusammenbau"@de ;
+    skos:altLabel "Halterkette"@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "werkzeug" .
+
+cnc:Werkzeugschnittstelle a owl:Class ;
+    rdfs:label "Werkzeugschnittstelle"@de ;
+    skos:definition "Mechanische Schnittstelle Maschine–Halter (BMT55, HSK-A63)."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "werkzeug" .
+
+cnc:Inventarliste a owl:Class ;
+    rdfs:label "Inventarliste"@de ;
+    skos:definition "Excel-Bestandsliste Werk 2 (Inventar_HU, Grundhalter, AWZ, Spannzangen)."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "werkzeug" .
+
+cnc:Inventarposition a owl:Class ;
+    rdfs:label "Inventarposition"@de ;
+    skos:definition "Physisch vorhandenes Bauteil mit Ident-Nr., Hersteller, Artikelnr., Zustand, Bestand."@de ;
+    cnc:nichtVerwechselnMit cnc:Werkzeug ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "werkzeug" .
+
+cnc:Werkstueckspannmittel a owl:Class ;
+    rdfs:label "Werkstückspannmittel"@de ;
+    skos:definition "Spannt das Werkstück: Spannzange SK65BZI/SK45BZI/SKZ100BZ, Backen."@de ;
+    cnc:quelle "Spannzangenbestand_Werk_2_BZI65.xlsx" ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "werkzeug" .
+
+cnc:Korrekturregister a owl:Class ;
+    rdfs:label "Korrekturregister"@de ;
+    skos:definition "Werkzeug + D-Nummer; getrennte D = getrennt korrigierbar."@de ;
+    skos:altLabel "D-Nummer"@de ;
+    skos:altLabel "Schneide"@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "werkzeug" .
+
+cnc:Korrekturregel a owl:Class ;
+    rdfs:label "Korrekturregel"@de ;
+    skos:definition "Formel Merkmalsart → Verschleißkorrektur (ΔX, ΔZ, ΔR, ΔL), Ziel Toleranzmitte."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "werkzeug" .
+
+cnc:Plausibilitaetspruefung a owl:Class ;
+    rdfs:label "Plausibilitätsprüfung"@de ;
+    skos:definition "Automatischer Prüfpunkt in gen.py (z. B. Einstellmaß = 0)."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "werkzeug" .
+
+
+# ==================================================================
+# Modul nc_cam: Esprit, ARC-Archiv, NC-Programme, NC-Arbeitsgänge, Synchronisation
+# ==================================================================
+
+cnc:Datei a owl:Class ;
+    rdfs:label "Datei"@de ;
+    skos:definition "Datei als Informationsträger."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "nc_cam" .
+
+cnc:EspritDokument a owl:Class ;
+    rdfs:label "Esprit-Dokument (.esprit)"@de ;
+    rdfs:subClassOf cnc:Datei ;
+    skos:definition "Binärer ESPRIT-EDGE-Container: Werkzeugtechnologie, Halterketten, Parasolid-Modell, Features."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "nc_cam" .
+
+cnc:ARCArchiv a owl:Class ;
+    rdfs:label "ARC-Archiv (.arc)"@de ;
+    rdfs:subClassOf cnc:Datei ;
+    skos:definition "Sinumerik-Archiv aus dem EMCO-Postprozessor (latin-1, Abschnitte %_N_…)."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "nc_cam" .
+
+cnc:NCProgramm a owl:Class ;
+    rdfs:label "NC-Programm"@de ;
+    rdfs:subClassOf cnc:Datei ;
+    skos:definition "Sinumerik-Programm."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "nc_cam" .
+
+cnc:Hauptprogramm a owl:Class ;
+    rdfs:label "Hauptprogramm (.MPF)"@de ;
+    rdfs:subClassOf cnc:NCProgramm ;
+    skos:definition "z. B. 1_MAIN_MPF (K1), 2_MAIN_MPF (K2), PORTAL_DIENST.MPF (K4)."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "nc_cam" .
+
+cnc:Unterprogramm a owl:Class ;
+    rdfs:label "Unterprogramm (.SPF)"@de ;
+    rdfs:subClassOf cnc:NCProgramm ;
+    skos:definition "z. B. PARAMETER_SPF, TOOLLIST_SPF, PORTAL_AUFTRAG.SPF."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "nc_cam" .
+
+cnc:Werkzeugliste a owl:Class ;
+    rdfs:label "Werkzeugliste"@de ;
+    rdfs:subClassOf cnc:Datei ;
+    skos:definition "TOOLLIST_SPF im ARC bzw. .prnx-Report aus Esprit."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "nc_cam" .
+
+cnc:PRNXReport a owl:Class ;
+    rdfs:label "Esprit-Werkzeugreport (.prnx)"@de ;
+    rdfs:subClassOf cnc:Werkzeugliste ;
+    skos:definition "DevExpress-Druckvorschau, gzip-XML."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "nc_cam" .
+
+cnc:GDMLModul a owl:Class ;
+    rdfs:label "Halter-/Adaptermodul (.gdml)"@de ;
+    rdfs:subClassOf cnc:Datei ;
+    skos:definition "XML mit Montagepunkten HA_x/TA_x und Facettengeometrie."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "nc_cam" .
+
+cnc:ParasolidModell a owl:Class ;
+    rdfs:label "Parasolid-Modell (.x_b)"@de ;
+    rdfs:subClassOf cnc:Datei ;
+    skos:definition "Aus der .esprit extrahiertes 3D-Modell."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "nc_cam" .
+
+cnc:Postprozessor a owl:Class ;
+    rdfs:label "Postprozessor"@de ;
+    skos:definition "Erzeugt das ARC aus Esprit; Name steht im Programmkopf."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "nc_cam" .
+
+cnc:Kundenmakro a owl:Class ;
+    rdfs:label "Esprit-Kundenmakro"@de ;
+    skos:definition "Makro, das Portalaufrufe und RG-Steuerung ins NC schreibt (PARKEN, ENTLADEN, BELADEN, ZYKLUSENDE)."@de ;
+    cnc:status "Vorschlag"@de ;
+    cnc:modul "nc_cam" .
+
+cnc:NCArbeitsgang a owl:Class ;
+    rdfs:label "NC-Arbeitsgang (Esprit-Operation)"@de ;
+    skos:definition "Block GROUP_BEGIN(0,\"NNN: Name\") … GROUP_END mit aktivem Werkzeug. NICHT der Prodat-AG."@de ;
+    skos:altLabel "Operation"@de ;
+    skos:altLabel "AG (im Rüstblatt)"@de ;
+    cnc:nichtVerwechselnMit cnc:PlanArbeitsgang ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "nc_cam" .
+
+cnc:Zyklus a owl:Class ;
+    rdfs:label "Bearbeitungszyklus"@de ;
+    skos:definition "Sinumerik-Zyklus, z. B. CYCLE81/82 (Bohren, MCALL), CYCLE800 (Schwenken)."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "nc_cam" .
+
+cnc:Synchronmarke a owl:Class ;
+    rdfs:label "Synchronmarke WAITM"@de ;
+    skos:definition "WAITM(n,1,2): Wartemarke zwischen K1 und K2; erzeugt Esprit. Nie mit K4."@de ;
+    cnc:status "bestätigt"@de ;
+    cnc:modul "nc_cam" .
+
+cnc:Synchronabschnitt a owl:Class ;
+    rdfs:label "Synchronabschnitt"@de ;
+    skos:definition "Bereich zwischen zwei WAITM; Taktzeit = Summe des längeren Kanals je Abschnitt."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "nc_cam" .
+
+cnc:Schnittdaten a owl:Class ;
+    rdfs:label "Schnittdaten"@de ;
+    skos:definition "vc/n, f, Vorschubart G94/G95/G96, LIMS."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "nc_cam" .
+
+cnc:NCProgrammnummer a owl:Class ;
+    rdfs:label "NC-Programmnummer"@de ;
+    skos:definition "Wird im Prodat-Modul „NC-Programmnummer“ fortlaufend je VF-Kostenstellengruppe vergeben (z. B. AB0001, AB0002) und in ASK und ABK geschrieben; die WinTool-NC-Mappe heißt genauso."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "nc_cam" .
+
+cnc:NCLebenslauf a owl:Class ;
+    rdfs:label "NC-Lebenslauf"@de ;
+    rdfs:subClassOf cnc:Dokument ;
+    skos:definition "Änderungsprotokoll eines NC-Programms; Änderungen an der Maschine werden mit Namenskürzel eingetragen."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "nc_cam" .
+
+cnc:Spindelbelegung a owl:Class ;
+    rdfs:label "Spindelbelegung"@de ;
+    skos:definition "Welche Werkstückspindel (HSP/GSP) ein NC-Arbeitsgang nutzt und wie: drehend (G96/G95, SETMS) oder positioniert (SPOS/C-Achse, TRANSMIT)."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "nc_cam" .
+
+
+# ==================================================================
+# Modul dokumente: Rüstblatt, Werkzeugraum, Korrekturliste, Merkmalszeichnung, Skripte
+# ==================================================================
+
+cnc:Dokument a owl:Class ;
+    rdfs:label "Dokument"@de ;
+    skos:definition "Erzeugte Unterlage (HTML/PDF/JSON)."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "dokumente" .
+
+cnc:Ruestblatt a owl:Class ;
+    rdfs:label "Rüstblatt (Einrichter)"@de ;
+    rdfs:subClassOf cnc:Dokument ;
+    skos:definition "4 A4-Blätter: Spannung+Ablauf, Revolverplan+Magazin, Arbeitsgänge+Taktzeit, Synchronplan+Prüfpunkte+Freigabe."@de ;
+    skos:altLabel "Einrichterunterlage"@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "dokumente" .
+
+cnc:Werkzeugraumunterlage a owl:Class ;
+    rdfs:label "Werkzeugraum-Unterlage"@de ;
+    rdfs:subClassOf cnc:Dokument ;
+    skos:definition "Deckblatt + je Werkzeug (HSK-A63) bzw. Revolverstation (BMT55) eine Karte."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "dokumente" .
+
+cnc:Werkzeugkarte a owl:Class ;
+    rdfs:label "Werkzeugkarte"@de ;
+    rdfs:subClassOf cnc:Dokument ;
+    skos:definition "Zusammenbauzeichnung, Stückliste mit Inventar, Soll/Ist-Felder, Prüfpunkte."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "dokumente" .
+
+cnc:Korrekturliste a owl:Class ;
+    rdfs:label "Korrekturliste"@de ;
+    rdfs:subClassOf cnc:Dokument ;
+    skos:definition "Je Korrekturregister: Merkmale, Achse, Formel, mitbeeinflusste Merkmale."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "dokumente" .
+
+cnc:Merkmalszeichnung a owl:Class ;
+    rdfs:label "Zeichnung „Merkmale nach Werkzeug“"@de ;
+    rdfs:subClassOf cnc:Dokument ;
+    skos:definition "Zeichnung, jede Prüfblase in der Farbe des fertigenden Werkzeugs + Legende."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "dokumente" .
+
+cnc:MerkmalZuordnung a owl:Class ;
+    rdfs:label "Merkmal-Zuordnung (zuordnung.json)"@de ;
+    rdfs:subClassOf cnc:Dokument ;
+    skos:definition "Blase → Werkzeug, AG, Sicherheit; geprüft gespeichert unter claude/merkmale/."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "dokumente" .
+
+cnc:Zuordnungssicherheit a owl:Class ;
+    rdfs:label "Zuordnungssicherheit"@de ;
+    skos:definition "s = sicher, w = wahrscheinlich, u = unsicher, offen."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "dokumente" .
+
+cnc:Layoutkonfiguration a owl:Class ;
+    rdfs:label "Layoutkonfiguration (layout.json)"@de ;
+    rdfs:subClassOf cnc:Dokument ;
+    skos:definition "Gestaltung, vom Anwender änderbar."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "dokumente" .
+
+cnc:Skript a owl:Class ;
+    rdfs:label "Skript"@de ;
+    rdfs:subClassOf cnc:Datei ;
+    skos:definition "Python-Baustein der Rüstblatt-Pipeline."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "dokumente" .
+
+cnc:Parallellaufanalyse a owl:Class ;
+    rdfs:label "Parallellaufanalyse"@de ;
+    rdfs:subClassOf cnc:Dokument ;
+    skos:definition "Zeiten je Synchronabschnitt und Kanal, Wartezeiten, Umsortierungsvorschlag nach Spindelbelegung."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "dokumente" .
+
+
+# ==================================================================
+# Modul planung: Prodat-ERP, Plantafel, Bedarf/Deckung, Schichten, Personal, Grafana-Alarme
+# ==================================================================
+
+cnc:Plantafel a owl:Class ;
+    rdfs:label "Plantafel"@de ;
+    skos:definition "Kapazitäts- und Reihenfolgeplanung je Maschine; eigene Version in Grafana ersetzt PRODAT-Plantafel."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "planung" .
+
+cnc:Bedarf a owl:Class ;
+    rdfs:label "Bedarf"@de ;
+    skos:definition "Kundenbedarf oder Materialbedarf anderer ABKs mit Termin und Menge."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "planung" .
+
+cnc:Deckung a owl:Class ;
+    rdfs:label "Deckung"@de ;
+    skos:definition "Lagerbestand bzw. offene ABK/Bestellung, die kumuliert einen Bedarf deckt."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "planung" .
+
+cnc:Ampelstatus a owl:Class ;
+    rdfs:label "Ampelstatus"@de ;
+    skos:definition "Terminstatus eines AG in der Plantafel."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "planung" .
+
+cnc:Materiallage a owl:Class ;
+    rdfs:label "Materiallage"@de ;
+    skos:definition "lagernd / bestellt / fehlt je ABK."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "planung" .
+
+cnc:Schicht a owl:Class ;
+    rdfs:label "Schicht"@de ;
+    skos:definition "Zeitfenster mit/ohne Personal."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "planung" .
+
+cnc:Faehigkeit a owl:Class ;
+    rdfs:label "Fähigkeit"@de ;
+    skos:definition "Rüsten oder Bedienen bestimmter Maschinen mit Faktor."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "planung" .
+
+cnc:Transportzeit a owl:Class ;
+    rdfs:label "Transportzeit"@de ;
+    skos:definition "Zuschlag zwischen AGs (intern/extern)."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "planung" .
+
+cnc:Problemregel a owl:Class ;
+    rdfs:label "Problemregel"@de ;
+    skos:definition "Serverseitige Regel, die ein Problem als Alarm meldet (alarm_probleme.sql)."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "planung" .
+
+cnc:GrafanaDashboard a owl:Class ;
+    rdfs:label "Grafana-Dashboard"@de ;
+    rdfs:subClassOf cnc:Dokument ;
+    skos:definition "Dashboard in Grafana 11.4."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "planung" .
+
+cnc:Datenquelle a owl:Class ;
+    rdfs:label "Grafana-Datenquelle"@de ;
+    skos:definition "Datasource, z. B. PostgreSQL Prodat lesend."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "planung" .
+
+cnc:Benachrichtigungskanal a owl:Class ;
+    rdfs:label "Benachrichtigungskanal"@de ;
+    skos:definition "Contact Point, z. B. Microsoft Teams Workflow-Webhook."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "planung" .
+
+cnc:VFAGStatus a owl:Class ;
+    rdfs:label "VF-AG-Status"@de ;
+    skos:definition "Status eines Arbeitsgangs zwischen Prodat und ValueFacturing (per SOAP), z. B. „Programm wird erstellt“, „Neu“."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "planung" .
+
+
+# ==================================================================
+# Modul findus: FINDUS: Werkzeugpass, Exemplare mit Chip, Messwerte, Einsatz, Systemlandschaft und Schnittstellen
+# ==================================================================
+
+cnc:Komplettwerkzeug a owl:Class ;
+    rdfs:label "Komplettwerkzeug (KPW)"@de ;
+    rdfs:subClassOf cnc:Werkzeugbaugruppe ;
+    skos:definition "Typ eines zusammengebauten Werkzeugs mit eindeutiger KPW-ID (laut Prozessdoku Fräserei 6-stellig; WinTool-Handout nannte 5-stellig – prüfen): Stückliste aus Komponenten plus Sollgeometrie. Beschreibt WAS gebaut wird, nicht das einzelne Stück."@de ;
+    skos:altLabel "KPW"@de ;
+    skos:altLabel "KPW-Nummer"@de ;
+    skos:altLabel "Komplettwerkzeugnummer"@de ;
+    cnc:nichtVerwechselnMit cnc:Werkzeugexemplar ;
+    cnc:status "Vorschlag"@de ;
+    cnc:modul "findus" .
+
+cnc:Werkzeugexemplar a owl:Class ;
+    rdfs:label "Werkzeugexemplar (physische ID)"@de ;
+    skos:definition "Ein real zusammengebautes Komplettwerkzeug, eindeutig über die Chip-UID. Trägt Messwerte und Einsatzhistorie vom Zusammenbau bis zum Zerlegen."@de ;
+    skos:altLabel "Exemplar"@de ;
+    skos:altLabel "phys. ID"@de ;
+    skos:altLabel "physisches Werkzeug"@de ;
+    cnc:nichtVerwechselnMit cnc:Komplettwerkzeug ;
+    cnc:nichtVerwechselnMit cnc:Inventarposition ;
+    cnc:status "Vorschlag"@de ;
+    cnc:modul "findus" .
+
+cnc:RFIDChip a owl:Class ;
+    rdfs:label "RFID-Chip (Neosid NeoTAG)"@de ;
+    skos:definition "HF-Datenträger 13,56 MHz, ISO/IEC 15693, NFC Forum Type 5 am Halter. FINDUS nutzt nur die feste UID als Identität; Messdaten liegen führend in der Datenbank."@de ;
+    skos:altLabel "Chip"@de ;
+    skos:altLabel "Datenträger"@de ;
+    skos:altLabel "Tag"@de ;
+    cnc:status "Vorschlag"@de ;
+    cnc:modul "findus" .
+
+cnc:Messwert a owl:Class ;
+    rdfs:label "Messwert"@de ;
+    skos:definition "Messung eines Exemplars (Länge Z/X, Radius, Verschleiß, Standzeit) mit Zeitpunkt und Quelle (Zoller, Steuerung, manuell). Wird nie überschrieben, nur ergänzt."@de ;
+    cnc:status "Vorschlag"@de ;
+    cnc:modul "findus" .
+
+cnc:Einsatz a owl:Class ;
+    rdfs:label "Einsatz"@de ;
+    skos:definition "Aufenthalt eines Exemplars an einem Ort (Maschine mit T-Nummer/Platz oder Lagerort) von–bis, optional für eine ABK. Ersetzt die WinTool-/VF-Sicht 'Werkzeug in Maschine'."@de ;
+    cnc:status "Vorschlag"@de ;
+    cnc:modul "findus" .
+
+cnc:Werkzeugpass a owl:Class ;
+    rdfs:label "Werkzeugpass"@de ;
+    rdfs:subClassOf cnc:Dokument ;
+    skos:definition "Sicht auf ein Exemplar: aktuelle Messwerte, aktueller Ort, Messhistorie. Ziel: jederzeit wissen, welche Messwerte ein zusammengebautes Werkzeug hat – auch außerhalb der Maschine."@de ;
+    cnc:status "Vorschlag"@de ;
+    cnc:modul "findus" .
+
+cnc:Lagerort a owl:Class ;
+    rdfs:label "Lagerort (Werkzeugraum)"@de ;
+    skos:definition "Ort außerhalb der Maschine: Werkzeugregal, Vorbereitungsregal, Rückgaberegal."@de ;
+    cnc:status "Vorschlag"@de ;
+    cnc:modul "findus" .
+
+cnc:Buchung a owl:Class ;
+    rdfs:label "Buchung (Journal)"@de ;
+    skos:definition "Protokollierter Vorgang: Zusammenbau, Messung, Auftrag, Rückgabe, Umlagerung, Zerlegen, Nachbuchen. Mit Zeitpunkt und Person (nur ID)."@de ;
+    cnc:status "Vorschlag"@de ;
+    cnc:modul "findus" .
+
+cnc:ITSystem a owl:Class ;
+    rdfs:label "IT-System"@de ;
+    skos:definition "Software/Plattform in der Werkzeug- und Fertigungsdatenkette."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "findus" .
+
+cnc:Datenschnittstelle a owl:Class ;
+    rdfs:label "Datenschnittstelle"@de ;
+    skos:definition "Technischer Zugang zu einer Steuerung oder einem System (OPC UA, CMI, Netzlaufwerk, ODBC)."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "findus" .
+
+cnc:Werkzeugbedarf a owl:Class ;
+    rdfs:label "Werkzeugbedarf (Brutto/Netto)"@de ;
+    skos:definition "Brutto = alle Werkzeug-IDs aus den TOOL CALL-Sätzen des NC-Programms; Netto = Brutto minus Inhalt des Werkzeugmagazins der Kostenstelle. Netto wird ausgelagert, montiert, vermessen, bereitgestellt."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "findus" .
+
+cnc:FremdID a owl:Class ;
+    rdfs:label "Fremd-ID eines Komplettwerkzeugs"@de ;
+    skos:definition "Kennung desselben Komplettwerkzeugs in einem anderen System (hyperMILL, Esprit, WinTool). Zuordnung KPW-ID ↔ Fremd-ID je System, eindeutig pro System."@de ;
+    cnc:status "Vorschlag"@de ;
+    cnc:modul "findus" .
+
+cnc:Verbrauchswerkzeug a owl:Class ;
+    rdfs:label "Verbrauchswerkzeug (schneidende Komponente)"@de ;
+    rdfs:subClassOf cnc:WerkzeugArtikel ;
+    skos:definition "Schneidende Komponente, die verbraucht und nachgebucht wird: Bohrer, Senker, Reibahle, Fräser, Gewindewerkzeug, Wende-, Stech- und Gewindeplatte. Lager-Artikel mit Bestand, ohne Chip."@de ;
+    cnc:nichtVerwechselnMit cnc:Komplettwerkzeug ;
+    cnc:nichtVerwechselnMit cnc:Werkzeugexemplar ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "findus" .
+
+cnc:AusgabeSystem a owl:Class ;
+    rdfs:label "Werkzeugausgabesystem (Hänel)"@de ;
+    skos:definition "Lagerautomat mit Tableaus und Fächern; führt den physischen Bestand der Verbrauchswerkzeuge in HU."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "findus" .
+
+
+# ==================================================================
+# Eigenschaften
+# ==================================================================
+
+cnc:fertigtArtikel a owl:ObjectProperty ;
+    rdfs:label "fertigt Artikel"@de ;
+    rdfs:domain cnc:Fertigungsauftrag ;
+    rdfs:range cnc:Artikel ;
+    skos:definition "ABK → Fertigungsartikel."@de ;
+    cnc:prodat "abk.ab_ap_nr" .
+
+cnc:hatArbeitsgang a owl:ObjectProperty ;
+    rdfs:label "hat Arbeitsgang"@de ;
+    rdfs:domain cnc:Fertigungsauftrag ;
+    rdfs:range cnc:PlanArbeitsgang ;
+    skos:definition "ABK → AG."@de ;
+    cnc:prodat "ab2.a2_ab_ix" .
+
+cnc:geplantAuf a owl:ObjectProperty ;
+    rdfs:label "geplant auf"@de ;
+    rdfs:domain cnc:PlanArbeitsgang ;
+    rdfs:range cnc:Kostenstelle ;
+    skos:definition "Plan-KS des AG: COALESCE(a2w_oks, a2_ks)."@de ;
+    cnc:prodat "ab2_wkstplan.a2w_oks / ab2.a2_ks" .
+
+cnc:hatVorgaenger a owl:ObjectProperty ;
+    rdfs:label "hat Vorgänger"@de ;
+    rdfs:domain cnc:PlanArbeitsgang ;
+    rdfs:range cnc:PlanArbeitsgang ;
+    skos:definition "Vorheriger AG derselben ABK."@de .
+
+cnc:deckt a owl:ObjectProperty ;
+    rdfs:label "deckt"@de ;
+    rdfs:domain cnc:Deckung ;
+    rdfs:range cnc:Bedarf ;
+    skos:definition "Zuordnung Deckung → frühester gedeckter Bedarf."@de .
+
+cnc:bedarfFuer a owl:ObjectProperty ;
+    rdfs:label "Bedarf für"@de ;
+    rdfs:domain cnc:Bedarf ;
+    rdfs:range cnc:Artikel ;
+    skos:definition "Artikel des Bedarfs."@de .
+
+cnc:rueckgemeldetAuf a owl:ObjectProperty ;
+    rdfs:label "rückgemeldet auf"@de ;
+    rdfs:domain cnc:BDERueckmeldung ;
+    rdfs:range cnc:PlanArbeitsgang ;
+    skos:definition "bdea.ba_ix = a2_ab_ix AND ba_op = a2_n."@de ;
+    cnc:prodat "bdea.ba_ix, ba_op" .
+
+cnc:gehoertZuKopfkostenstelle a owl:ObjectProperty ;
+    rdfs:label "gehört zu Kopfkostenstelle"@de ;
+    rdfs:domain cnc:Maschine ;
+    rdfs:range cnc:Kopfkostenstelle ;
+    skos:definition "Bündelung zur Kapa-Überwachung."@de ;
+    cnc:prodat "ksv.ks_top_ksabt" .
+
+cnc:beschreibtArtikel a owl:ObjectProperty ;
+    rdfs:label "beschreibt Artikel"@de ;
+    rdfs:domain cnc:Zeichnung ;
+    rdfs:range cnc:Artikel ;
+    skos:definition "Zeichnung gehört zum Artikel."@de .
+
+cnc:ersetzt a owl:ObjectProperty ;
+    rdfs:label "ersetzt"@de ;
+    rdfs:domain cnc:Zeichnung ;
+    rdfs:range cnc:Zeichnung ;
+    skos:definition "Neue Zeichnung ersetzt ältere (z. B. ZN103458_c ersetzt ZN102421)."@de .
+
+cnc:hatMerkmal a owl:ObjectProperty ;
+    rdfs:label "hat Merkmal"@de ;
+    rdfs:domain cnc:Zeichnung ;
+    rdfs:range cnc:Merkmal ;
+    skos:definition "Prüfblase auf der Zeichnung."@de .
+
+cnc:fertigbearbeitetVon a owl:ObjectProperty ;
+    rdfs:label "fertig bearbeitet von"@de ;
+    rdfs:domain cnc:Merkmal ;
+    rdfs:range cnc:Werkzeug ;
+    skos:definition "Werkzeug, das das Maß fertig erzeugt (Farbe in der Merkmalszeichnung)."@de .
+
+cnc:entstehtIn a owl:ObjectProperty ;
+    rdfs:label "entsteht in"@de ;
+    rdfs:domain cnc:Merkmal ;
+    rdfs:range cnc:NCArbeitsgang ;
+    skos:definition "NC-Arbeitsgang, der das Merkmal fertigt."@de .
+
+cnc:korrigierbarUeber a owl:ObjectProperty ;
+    rdfs:label "korrigierbar über"@de ;
+    rdfs:domain cnc:Merkmal ;
+    rdfs:range cnc:Korrekturregister ;
+    skos:definition "Register, über das das Maß korrigiert wird."@de .
+
+cnc:beeinflusst a owl:ObjectProperty ;
+    rdfs:label "beeinflusst (mitverschoben)"@de ;
+    rdfs:domain cnc:Merkmal ;
+    rdfs:range cnc:Merkmal ;
+    skos:definition "Merkmale mit gleichem Register und gleicher Achse verschieben sich mit."@de .
+
+cnc:zuordnungSicherheit a owl:ObjectProperty ;
+    rdfs:label "Zuordnungssicherheit"@de ;
+    rdfs:domain cnc:Merkmal ;
+    rdfs:range cnc:Zuordnungssicherheit ;
+    skos:definition "s/w/u/offen."@de .
+
+cnc:hatKanal a owl:ObjectProperty ;
+    rdfs:label "hat Kanal"@de ;
+    rdfs:domain cnc:Maschine ;
+    rdfs:range cnc:Kanal ;
+    skos:definition "NC-Kanäle der Maschine."@de .
+
+cnc:hatKomponente a owl:ObjectProperty ;
+    rdfs:label "hat Komponente"@de ;
+    rdfs:domain cnc:Maschine ;
+    rdfs:range cnc:Maschinenkomponente ;
+    skos:definition "Spindeln, Revolver, Magazin, Portal."@de .
+
+cnc:steuert a owl:ObjectProperty ;
+    rdfs:label "steuert"@de ;
+    rdfs:domain cnc:Kanal ;
+    rdfs:range cnc:Maschinenkomponente ;
+    skos:definition "Kanal → gesteuerte Komponente."@de .
+
+cnc:hatStation a owl:ObjectProperty ;
+    rdfs:label "hat Station"@de ;
+    rdfs:domain cnc:Revolver ;
+    rdfs:range cnc:RevolverStation ;
+    skos:definition "Stationen des Revolvers."@de .
+
+cnc:hatSchnittstelle a owl:ObjectProperty ;
+    rdfs:label "hat Schnittstelle"@de ;
+    rdfs:range cnc:Werkzeugschnittstelle ;
+    skos:definition "Revolver/Magazin/Halter → BMT55 bzw. HSK-A63."@de .
+
+cnc:bestuecktMit a owl:ObjectProperty ;
+    rdfs:label "bestückt mit"@de ;
+    rdfs:range cnc:Werkzeugbaugruppe ;
+    skos:definition "Station oder Magazinplatz → Baugruppe."@de .
+
+cnc:bestehtAus a owl:ObjectProperty ;
+    rdfs:label "besteht aus"@de ;
+    rdfs:domain cnc:Werkzeugbaugruppe ;
+    rdfs:range cnc:Werkzeugkomponente ;
+    skos:definition "Reihenfolge Grundhalter → Zwischenstücke."@de .
+
+cnc:traegtWerkzeug a owl:ObjectProperty ;
+    rdfs:label "trägt Werkzeug"@de ;
+    rdfs:domain cnc:Werkzeugbaugruppe ;
+    rdfs:range cnc:Werkzeug ;
+    skos:definition "Schneidwerkzeug am Ende der Kette."@de .
+
+cnc:entsprichtInventar a owl:ObjectProperty ;
+    rdfs:label "entspricht Inventarposition"@de ;
+    rdfs:domain cnc:Werkzeugkomponente ;
+    rdfs:range cnc:Inventarposition ;
+    skos:definition "Zuordnung Esprit-Halter → Bestand (komponenten.match). Mehrdeutig möglich."@de .
+
+cnc:stehtIn a owl:ObjectProperty ;
+    rdfs:label "steht in"@de ;
+    rdfs:domain cnc:Inventarposition ;
+    rdfs:range cnc:Inventarliste ;
+    skos:definition "Quelle der Position."@de .
+
+cnc:zuletztAn a owl:ObjectProperty ;
+    rdfs:label "zuletzt an"@de ;
+    rdfs:domain cnc:Inventarposition ;
+    rdfs:range cnc:Maschine ;
+    skos:definition "Spalte „Kostenstelle“ in Inventar_AWZ."@de .
+
+cnc:hatRegister a owl:ObjectProperty ;
+    rdfs:label "hat Korrekturregister"@de ;
+    rdfs:domain cnc:Werkzeug ;
+    rdfs:range cnc:Korrekturregister ;
+    skos:definition "D-Nummern des Werkzeugs."@de .
+
+cnc:nutztWerkzeug a owl:ObjectProperty ;
+    rdfs:label "nutzt Werkzeug"@de ;
+    rdfs:domain cnc:NCArbeitsgang ;
+    rdfs:range cnc:Werkzeug ;
+    skos:definition "Aktives Werkzeug (erstes T im Block; Folge-AG erben)."@de .
+
+cnc:laeuftInKanal a owl:ObjectProperty ;
+    rdfs:label "läuft in Kanal"@de ;
+    rdfs:domain cnc:NCArbeitsgang ;
+    rdfs:range cnc:Kanal ;
+    skos:definition "K1 oder K2."@de .
+
+cnc:bearbeitetAn a owl:ObjectProperty ;
+    rdfs:label "bearbeitet an"@de ;
+    rdfs:domain cnc:NCArbeitsgang ;
+    rdfs:range cnc:Werkstueckspindel ;
+    skos:definition "HSP oder GSP (G54/G55, CH1/CH2 im Namen)."@de .
+
+cnc:liegtInAbschnitt a owl:ObjectProperty ;
+    rdfs:label "liegt in Abschnitt"@de ;
+    rdfs:domain cnc:NCArbeitsgang ;
+    rdfs:range cnc:Synchronabschnitt ;
+    skos:definition "max(aktueller Abschnitt, WAITM vor der MSG-Zeile)."@de .
+
+cnc:nutztZyklus a owl:ObjectProperty ;
+    rdfs:label "nutzt Zyklus"@de ;
+    rdfs:domain cnc:NCArbeitsgang ;
+    rdfs:range cnc:Zyklus ;
+    skos:definition "Verwendete Zyklen."@de .
+
+cnc:hatSchnittdaten a owl:ObjectProperty ;
+    rdfs:label "hat Schnittdaten"@de ;
+    rdfs:domain cnc:NCArbeitsgang ;
+    rdfs:range cnc:Schnittdaten .
+
+cnc:enthaeltProgramm a owl:ObjectProperty ;
+    rdfs:label "enthält Programm"@de ;
+    rdfs:domain cnc:ARCArchiv ;
+    rdfs:range cnc:NCProgramm ;
+    skos:definition "Abschnitte %_N_…."@de .
+
+cnc:erzeugtAus a owl:ObjectProperty ;
+    rdfs:label "erzeugt aus"@de ;
+    skos:definition "Herkunft eines Artefakts (ARC aus Esprit, Rüstblatt aus ARC …)."@de .
+
+cnc:erzeugtVon a owl:ObjectProperty ;
+    rdfs:label "erzeugt von"@de ;
+    rdfs:range cnc:Skript ;
+    skos:definition "Skript, das das Dokument/die Datei erzeugt."@de .
+
+cnc:ruftAuf a owl:ObjectProperty ;
+    rdfs:label "ruft auf"@de ;
+    rdfs:domain cnc:NCProgramm ;
+    rdfs:range cnc:NCProgramm ;
+    skos:definition "Unterprogrammaufruf."@de .
+
+cnc:schreibt a owl:ObjectProperty ;
+    rdfs:label "schreibt Variable"@de ;
+    rdfs:range cnc:Steuerungsvariable ;
+    skos:definition "Programm/Kanal/Makro schreibt Variable."@de .
+
+cnc:liest a owl:ObjectProperty ;
+    rdfs:label "liest Variable"@de ;
+    rdfs:range cnc:Steuerungsvariable ;
+    skos:definition "Programm/Kanal liest Variable."@de .
+
+cnc:laeuftIn a owl:ObjectProperty ;
+    rdfs:label "läuft in Kanal"@de ;
+    rdfs:domain cnc:NCProgramm ;
+    rdfs:range cnc:Kanal ;
+    skos:definition "Programm → Kanal."@de .
+
+cnc:hatFaehigkeit a owl:ObjectProperty ;
+    rdfs:label "hat Fähigkeit"@de ;
+    rdfs:domain cnc:Rolle ;
+    rdfs:range cnc:Faehigkeit .
+
+cnc:faehigkeitFuer a owl:ObjectProperty ;
+    rdfs:label "Fähigkeit für"@de ;
+    rdfs:domain cnc:Faehigkeit ;
+    rdfs:range cnc:Maschine .
+
+cnc:liestAus a owl:ObjectProperty ;
+    rdfs:label "liest aus"@de ;
+    rdfs:domain cnc:GrafanaDashboard ;
+    rdfs:range cnc:Datenquelle .
+
+cnc:meldetUeber a owl:ObjectProperty ;
+    rdfs:label "meldet über"@de ;
+    rdfs:domain cnc:Problemregel ;
+    rdfs:range cnc:Benachrichtigungskanal .
+
+cnc:definiertIn a owl:ObjectProperty ;
+    rdfs:label "definiert in"@de ;
+    rdfs:range cnc:Dokument ;
+    skos:definition "Projektdokument mit der ausführlichen Beschreibung."@de .
+
+cnc:nummer a owl:DatatypeProperty ;
+    rdfs:label "Nummer"@de ;
+    rdfs:range xsd:string ;
+    skos:definition "Fachliche Nummer (Maschinen-, KS-, Artikel-, AG-, RG-Nummer …)."@de .
+
+cnc:maschinentyp a owl:DatatypeProperty ;
+    rdfs:label "Maschinentyp"@de ;
+    rdfs:domain cnc:Maschine ;
+    rdfs:range xsd:string .
+
+cnc:normkapazitaet_h a owl:DatatypeProperty ;
+    rdfs:label "Normkapazität [h/Woche]"@de ;
+    rdfs:domain cnc:Kostenstelle ;
+    rdfs:range xsd:decimal ;
+    cnc:prodat "ksv.ks_nk" .
+
+cnc:leistungsgrad a owl:DatatypeProperty ;
+    rdfs:label "Leistungsgrad (soll/anwesend)"@de ;
+    rdfs:domain cnc:Maschine ;
+    rdfs:range xsd:decimal ;
+    skos:definition "BDE 12 Monate, Stand 26.11.2026; > 1 in der Plantafel auf 1,0 begrenzt."@de .
+
+cnc:bedienverhaeltnis a owl:DatatypeProperty ;
+    rdfs:label "Bedienverhältnis (Maschinen je Bediener)"@de ;
+    rdfs:domain cnc:Maschine ;
+    rdfs:range xsd:decimal ;
+    skos:definition "Gemessen, Ø 2,3."@de .
+
+cnc:portal a owl:DatatypeProperty ;
+    rdfs:label "Portal"@de ;
+    rdfs:domain cnc:Maschine ;
+    rdfs:range xsd:string ;
+    skos:definition "links/rechts/keins."@de .
+
+cnc:materialMaxDurchmesser_mm a owl:DatatypeProperty ;
+    rdfs:label "Material max. Ø [mm]"@de ;
+    rdfs:domain cnc:Maschine ;
+    rdfs:range xsd:decimal .
+
+cnc:werkzeugId a owl:DatatypeProperty ;
+    rdfs:label "Werkzeug-ID"@de ;
+    rdfs:domain cnc:Werkzeug ;
+    rdfs:range xsd:string ;
+    skos:definition "ID in Esprit/NC, z. B. HSP_V, ECO_D12."@de .
+
+cnc:einstellmass_mm a owl:DatatypeProperty ;
+    rdfs:label "Einstellmaß L [mm]"@de ;
+    rdfs:domain cnc:Werkzeug ;
+    rdfs:range xsd:decimal ;
+    skos:definition "ToolOffsetX/Y/Z aus Esprit. 0 = nicht vermessen."@de .
+
+cnc:auskraglaenge_A_mm a owl:DatatypeProperty ;
+    rdfs:label "Auskraglänge A des Futters [mm]"@de ;
+    rdfs:domain cnc:Werkzeugfutter ;
+    rdfs:range xsd:decimal ;
+    skos:definition "Aus dem Halternamen (SCHR-D16X75IK → 75)."@de .
+
+cnc:ausspannlaenge_mm a owl:DatatypeProperty ;
+    rdfs:label "Ausspannlänge [mm]"@de ;
+    rdfs:domain cnc:Werkzeug ;
+    rdfs:range xsd:decimal ;
+    skos:definition "= Einstellmaß L − A; soll AL im Namen entsprechen."@de .
+
+cnc:ausladung_AL_mm a owl:DatatypeProperty ;
+    rdfs:label "Ausladung AL [mm]"@de ;
+    rdfs:domain cnc:Werkzeugkomponente ;
+    rdfs:range xsd:decimal ;
+    skos:definition "„AL“ im WinTool-Namen = Ausladung (bestätigt durch Inventarliste)."@de ;
+    cnc:status "bestätigt"@de .
+
+cnc:durchmesser_mm a owl:DatatypeProperty ;
+    rdfs:label "Durchmesser [mm]"@de ;
+    rdfs:range xsd:decimal .
+
+cnc:schneidenradius_mm a owl:DatatypeProperty ;
+    rdfs:label "Schneidenradius [mm]"@de ;
+    rdfs:domain cnc:Werkzeug ;
+    rdfs:range xsd:decimal ;
+    skos:definition "ToolNoseRadius."@de .
+
+cnc:dNummer a owl:DatatypeProperty ;
+    rdfs:label "D-Nummer"@de ;
+    rdfs:domain cnc:Korrekturregister ;
+    rdfs:range xsd:integer .
+
+cnc:achse a owl:DatatypeProperty ;
+    rdfs:label "Korrekturachse"@de ;
+    rdfs:range xsd:string ;
+    skos:definition "X, Z, R oder L."@de .
+
+cnc:formel a owl:DatatypeProperty ;
+    rdfs:label "Formel"@de ;
+    rdfs:range xsd:string .
+
+cnc:identNr a owl:DatatypeProperty ;
+    rdfs:label "Ident-Nr."@de ;
+    rdfs:domain cnc:Inventarposition ;
+    rdfs:range xsd:string .
+
+cnc:wintoolSyntax a owl:DatatypeProperty ;
+    rdfs:label "WinTool-Syntax"@de ;
+    rdfs:domain cnc:Werkzeugkomponente ;
+    rdfs:range xsd:string ;
+    skos:definition "Entspricht genau dem Halternamen in Esprit."@de ;
+    cnc:status "bestätigt"@de .
+
+cnc:sollmass a owl:DatatypeProperty ;
+    rdfs:label "Sollmaß"@de ;
+    rdfs:domain cnc:Merkmal ;
+    rdfs:range xsd:string .
+
+cnc:toleranz a owl:DatatypeProperty ;
+    rdfs:label "Toleranz"@de ;
+    rdfs:domain cnc:Merkmal ;
+    rdfs:range xsd:string ;
+    skos:definition "ISO-286-Kurzzeichen oder Abmaße."@de .
+
+cnc:blasenNr a owl:DatatypeProperty ;
+    rdfs:label "Blasen-Nr."@de ;
+    rdfs:domain cnc:Merkmal ;
+    rdfs:range xsd:integer .
+
+cnc:bedeutung a owl:DatatypeProperty ;
+    rdfs:label "Bedeutung"@de ;
+    rdfs:range xsd:string ;
+    skos:definition "Bedeutung eines Codes/Parameters."@de .
+
+cnc:wert a owl:DatatypeProperty ;
+    rdfs:label "Wert/Code"@de ;
+    rdfs:range xsd:string .
+
+cnc:prioritaet a owl:DatatypeProperty ;
+    rdfs:label "Priorität"@de ;
+    rdfs:domain cnc:Problemregel ;
+    rdfs:range xsd:integer ;
+    skos:definition "1 = höchste."@de .
+
+cnc:regel a owl:DatatypeProperty ;
+    rdfs:label "Regel"@de ;
+    rdfs:range xsd:string ;
+    skos:definition "Fachliche Regel in Worten/SQL-Kurzform."@de .
+
+cnc:zeitraum a owl:DatatypeProperty ;
+    rdfs:label "Zeitraum"@de ;
+    rdfs:domain cnc:Schicht ;
+    rdfs:range xsd:string .
+
+cnc:uid a owl:DatatypeProperty ;
+    rdfs:label "UID"@de ;
+    rdfs:range xsd:string ;
+    skos:definition "Grafana-UID."@de .
+
+cnc:dateiname a owl:DatatypeProperty ;
+    rdfs:label "Dateiname/Pfad"@de ;
+    rdfs:range xsd:string .
+
+cnc:istExemplarVon a owl:ObjectProperty ;
+    rdfs:label "ist Exemplar von"@de ;
+    rdfs:domain cnc:Werkzeugexemplar ;
+    rdfs:range cnc:Komplettwerkzeug ;
+    skos:definition "Exemplar → KPW-Typ."@de .
+
+cnc:hatChip a owl:ObjectProperty ;
+    rdfs:label "hat Chip"@de ;
+    rdfs:domain cnc:Werkzeugexemplar ;
+    rdfs:range cnc:RFIDChip ;
+    skos:definition "Identität des Exemplars."@de .
+
+cnc:hatMesswert a owl:ObjectProperty ;
+    rdfs:label "hat Messwert"@de ;
+    rdfs:domain cnc:Werkzeugexemplar ;
+    rdfs:range cnc:Messwert ;
+    skos:definition "Alle Messungen, chronologisch."@de .
+
+cnc:hatEinsatz a owl:ObjectProperty ;
+    rdfs:label "hat Einsatz"@de ;
+    rdfs:domain cnc:Werkzeugexemplar ;
+    rdfs:range cnc:Einsatz ;
+    skos:definition "Aufenthalte; genau einer ohne Ende = aktueller Ort."@de .
+
+cnc:einsatzAn a owl:ObjectProperty ;
+    rdfs:label "Einsatz an"@de ;
+    rdfs:domain cnc:Einsatz ;
+    skos:definition "Maschine oder Lagerort."@de .
+
+cnc:einsatzFuer a owl:ObjectProperty ;
+    rdfs:label "Einsatz für"@de ;
+    rdfs:domain cnc:Einsatz ;
+    rdfs:range cnc:Fertigungsauftrag ;
+    skos:definition "ABK, für die das Exemplar bereitgestellt/eingesetzt wurde."@de .
+
+cnc:gemessenMit a owl:ObjectProperty ;
+    rdfs:label "gemessen mit"@de ;
+    rdfs:domain cnc:Messwert ;
+    rdfs:range cnc:ITSystem ;
+    skos:definition "Quelle: Zoller, Steuerung (über OPC UA) oder manuell."@de .
+
+cnc:ersetztDurch a owl:ObjectProperty ;
+    rdfs:label "wird ersetzt durch"@de ;
+    rdfs:domain cnc:ITSystem ;
+    rdfs:range cnc:ITSystem ;
+    skos:definition "Geplante Ablösung."@de .
+
+cnc:angebundenUeber a owl:ObjectProperty ;
+    rdfs:label "angebunden über"@de ;
+    rdfs:range cnc:Datenschnittstelle ;
+    skos:definition "System/Maschine → Schnittstelle."@de .
+
+cnc:fuehrendFuer a owl:DatatypeProperty ;
+    rdfs:label "führend für"@de ;
+    rdfs:domain cnc:ITSystem ;
+    rdfs:range xsd:string ;
+    skos:definition "Welche Daten das System führend hält."@de .
+
+cnc:chipUid a owl:DatatypeProperty ;
+    rdfs:label "Chip-UID"@de ;
+    rdfs:domain cnc:RFIDChip ;
+    rdfs:range xsd:string ;
+    skos:definition "ISO-15693-UID, 8 Byte hex, beginnt mit E0."@de .
+
+cnc:standzeit_prozent a owl:DatatypeProperty ;
+    rdfs:label "Reststandzeit [%]"@de ;
+    rdfs:domain cnc:Werkzeugexemplar ;
+    rdfs:range xsd:decimal .
+
+cnc:verschleiss_mm a owl:DatatypeProperty ;
+    rdfs:label "Verschleißkorrektur [mm]"@de ;
+    rdfs:domain cnc:Messwert ;
+    rdfs:range xsd:decimal ;
+    skos:definition "Aus der Steuerung zurückgelesen."@de .
+
+cnc:zeitpunkt a owl:DatatypeProperty ;
+    rdfs:label "Zeitpunkt"@de ;
+    rdfs:range xsd:string ;
+    skos:definition "ISO-8601."@de .
+
+cnc:zollerFeld a owl:DatatypeProperty ;
+    rdfs:label "Zoller-XML-Feld"@de ;
+    rdfs:range xsd:string ;
+    skos:definition "Feld im Zoller-Werkzeugdatensatz."@de .
+
+cnc:hatNCProgramm a owl:ObjectProperty ;
+    rdfs:label "hat NC-Programm"@de ;
+    rdfs:domain cnc:PlanArbeitsgang ;
+    rdfs:range cnc:NCProgramm ;
+    skos:definition "Die NC-Programmnummer steht in Prodat am Arbeitsgang der ABK."@de ;
+    cnc:prodat "ab2.a2_ncnr" ;
+    cnc:status "bestätigt"@de .
+
+cnc:hatFremdID a owl:ObjectProperty ;
+    rdfs:label "hat Fremd-ID"@de ;
+    rdfs:domain cnc:Komplettwerkzeug ;
+    rdfs:range cnc:FremdID ;
+    skos:definition "Abgleich der KPW-ID mit den IDs in hyperMILL und Esprit."@de .
+
+cnc:amStandort a owl:ObjectProperty ;
+    rdfs:label "am Standort"@de ;
+    rdfs:domain cnc:Kostenstelle ;
+    rdfs:range cnc:Standort ;
+    skos:definition "Zuordnung einer Kostenstelle/Maschine zu einem Werk."@de .
+
+cnc:festVerbundenMit a owl:ObjectProperty ;
+    rdfs:label "fest verbunden mit"@de ;
+    rdfs:domain cnc:RFIDChip ;
+    rdfs:range cnc:Inventarposition ;
+    skos:definition "Beim Initialisieren wird der Chip einmal fest mit einer physischen Aufnahme (Spindelseite, z. B. PG10X80, SCHR-D8X80-IK) verbunden. Die Verbindung bleibt über alle Aufbauten bestehen."@de ;
+    cnc:status "bestätigt"@de .
+
+cnc:aufgebautAuf a owl:ObjectProperty ;
+    rdfs:label "aufgebaut auf"@de ;
+    rdfs:domain cnc:Werkzeugexemplar ;
+    rdfs:range cnc:Inventarposition ;
+    skos:definition "Das Exemplar ist die aktuelle Montage eines Komplettwerkzeugs auf einer Aufnahme mit Chip. Pro Aufnahme höchstens ein Exemplar gleichzeitig."@de ;
+    cnc:status "Vorschlag"@de .
+
+cnc:belegt a owl:ObjectProperty ;
+    rdfs:label "belegt Spindel"@de ;
+    rdfs:domain cnc:NCArbeitsgang ;
+    rdfs:range cnc:Spindelbelegung ;
+    skos:definition "Spindel und Art der Nutzung."@de .
+
+cnc:werkzeugwechselzeit_s a owl:DatatypeProperty ;
+    rdfs:label "Werkzeugwechselzeit [s]"@de ;
+    rdfs:range xsd:decimal ;
+    skos:definition "Dauer eines Werkzeugwechsels; Grundlage der Taktzeitschätzung."@de .
+
+cnc:liegtIn a owl:ObjectProperty ;
+    rdfs:label "liegt in"@de ;
+    rdfs:domain cnc:Verbrauchswerkzeug ;
+    rdfs:range cnc:AusgabeSystem ;
+    skos:definition "Platz im Hänel: Tableau + Fach (z. B. T7 F7/7); ein Artikel kann mehrere Plätze haben."@de .
+
+cnc:verbautIn a owl:ObjectProperty ;
+    rdfs:label "verbaut in"@de ;
+    rdfs:domain cnc:Verbrauchswerkzeug ;
+    rdfs:range cnc:Komplettwerkzeug ;
+    skos:definition "Komplettwerkzeuge, deren WinTool-Stückliste die Komponente enthält."@de .
+
+cnc:standardwerkzeug a owl:DatatypeProperty ;
+    rdfs:label "ist Standardwerkzeug"@de ;
+    rdfs:domain cnc:Komplettwerkzeug ;
+    rdfs:range xsd:boolean ;
+    skos:definition "Bleibt dauerhaft montiert: nach dem Einsatz komplett einlagern, nicht zerlegen."@de .
+
+
+# ==================================================================
+# Instanzen
+# ==================================================================
+
+cnc:KS_EMCO a owl:NamedIndividual, cnc:Kopfkostenstelle ;
+    rdfs:label "EMCO (Kapa-Überwachung HU Drehen)"@de ;
+    cnc:normkapazitaet_h "334.08"^^xsd:decimal ;
+    cnc:amStandort cnc:Standort_HU .
+
+cnc:KS_60 a owl:NamedIndividual, cnc:Kostenstelle ;
+    rdfs:label "KS 60 Fremdvergabe"@de ;
+    cnc:nummer "60" .
+
+cnc:KS_5001 a owl:NamedIndividual, cnc:Kostenstelle ;
+    rdfs:label "KS 5001 NC-Programmierung"@de ;
+    cnc:nummer "5001" .
+
+cnc:M7193 a owl:NamedIndividual, cnc:DrehFraeszentrum ;
+    rdfs:label "Maschine 7193"@de ;
+    cnc:nummer "7193" ;
+    cnc:maschinentyp "EMCO Hyperturn 65 Powermill" ;
+    cnc:normkapazitaet_h "91"^^xsd:decimal ;
+    cnc:leistungsgrad "0.87"^^xsd:decimal ;
+    cnc:bedienverhaeltnis "2.44"^^xsd:decimal ;
+    cnc:gehoertZuKopfkostenstelle cnc:KS_EMCO ;
+    cnc:portal "links" ;
+    cnc:hatKanal cnc:HT65_K1 ;
+    cnc:hatKanal cnc:HT65_K2 ;
+    cnc:hatKanal cnc:HT65_K4 ;
+    cnc:hatKomponente cnc:HSP ;
+    cnc:hatKomponente cnc:GSP ;
+    cnc:hatKomponente cnc:Fraesspindel ;
+    cnc:hatKomponente cnc:HT65_Revolver ;
+    cnc:hatKomponente cnc:HT65_Magazin ;
+    cnc:hatKomponente cnc:HT65_Portal ;
+    cnc:amStandort cnc:Standort_HU ;
+    rdfs:comment "Leistungsgrad/Bedienverhältnis: BDE-Auswertung 12 Monate (Stückzeit-Buchung), Stand 26.11.2026."@de .
+
+cnc:M7194 a owl:NamedIndividual, cnc:DrehFraeszentrum ;
+    rdfs:label "Maschine 7194"@de ;
+    cnc:nummer "7194" ;
+    cnc:maschinentyp "EMCO Hyperturn 65 Powermill" ;
+    cnc:normkapazitaet_h "91"^^xsd:decimal ;
+    cnc:leistungsgrad "0.91"^^xsd:decimal ;
+    cnc:bedienverhaeltnis "2.39"^^xsd:decimal ;
+    cnc:gehoertZuKopfkostenstelle cnc:KS_EMCO ;
+    cnc:portal "links" ;
+    cnc:amStandort cnc:Standort_HU ;
+    rdfs:comment "Leistungsgrad/Bedienverhältnis: BDE-Auswertung 12 Monate (Stückzeit-Buchung), Stand 26.11.2026."@de .
+
+cnc:M7232 a owl:NamedIndividual, cnc:DrehFraeszentrum ;
+    rdfs:label "Maschine 7232"@de ;
+    cnc:nummer "7232" ;
+    cnc:maschinentyp "EMCO Hyperturn 65 Powermill Big Bore" ;
+    cnc:normkapazitaet_h "91"^^xsd:decimal ;
+    cnc:leistungsgrad "1.03"^^xsd:decimal ;
+    cnc:bedienverhaeltnis "2.60"^^xsd:decimal ;
+    cnc:gehoertZuKopfkostenstelle cnc:KS_EMCO ;
+    cnc:portal "rechts" ;
+    cnc:amStandort cnc:Standort_HU ;
+    rdfs:comment "Leistungsgrad/Bedienverhältnis: BDE-Auswertung 12 Monate (Stückzeit-Buchung), Stand 26.11.2026."@de .
+
+cnc:M7158 a owl:NamedIndividual, cnc:DrehFraeszentrum ;
+    rdfs:label "Maschine 7158"@de ;
+    cnc:nummer "7158" ;
+    cnc:maschinentyp "EMCO Hyperturn 65-1000 Duoturn" ;
+    cnc:normkapazitaet_h "91"^^xsd:decimal ;
+    cnc:leistungsgrad "0.98"^^xsd:decimal ;
+    cnc:bedienverhaeltnis "2.27"^^xsd:decimal ;
+    cnc:gehoertZuKopfkostenstelle cnc:KS_EMCO ;
+    cnc:amStandort cnc:Standort_HU ;
+    rdfs:comment "Leistungsgrad/Bedienverhältnis: BDE-Auswertung 12 Monate (Stückzeit-Buchung), Stand 26.11.2026."@de .
+
+cnc:M7159 a owl:NamedIndividual, cnc:DrehFraeszentrum ;
+    rdfs:label "Maschine 7159"@de ;
+    cnc:nummer "7159" ;
+    cnc:maschinentyp "EMCO Hyperturn 65-1000 Duoturn" ;
+    cnc:normkapazitaet_h "72"^^xsd:decimal ;
+    cnc:leistungsgrad "1.13"^^xsd:decimal ;
+    cnc:bedienverhaeltnis "2.56"^^xsd:decimal ;
+    cnc:gehoertZuKopfkostenstelle cnc:KS_EMCO ;
+    cnc:amStandort cnc:Standort_HU ;
+    rdfs:comment "Leistungsgrad/Bedienverhältnis: BDE-Auswertung 12 Monate (Stückzeit-Buchung), Stand 26.11.2026."@de .
+
+cnc:M7072 a owl:NamedIndividual, cnc:DrehFraeszentrum ;
+    rdfs:label "Maschine 7072"@de ;
+    cnc:nummer "7072" ;
+    cnc:maschinentyp "EMCO Twin 65 RG II" ;
+    cnc:normkapazitaet_h "40"^^xsd:decimal ;
+    cnc:leistungsgrad "0.75"^^xsd:decimal ;
+    cnc:bedienverhaeltnis "2.06"^^xsd:decimal ;
+    cnc:gehoertZuKopfkostenstelle cnc:KS_EMCO ;
+    cnc:materialMaxDurchmesser_mm "65"^^xsd:decimal ;
+    cnc:amStandort cnc:Standort_HU ;
+    rdfs:comment "Leistungsgrad/Bedienverhältnis: BDE-Auswertung 12 Monate (Stückzeit-Buchung), Stand 26.11.2026."@de .
+
+cnc:M7044 a owl:NamedIndividual, cnc:Maschine ;
+    rdfs:label "Maschine 7044 – DMU 50 eVolution mit Bestücker (Werk 2 Fräsen)"@de ;
+    cnc:nummer "7044" ;
+    cnc:maschinentyp "DMU 50 eVolution, Fräsmaschine, Baujahr 2008, Steuerung Heidenhain iTNC 530" ;
+    cnc:amStandort cnc:Standort_HU ;
+    rdfs:comment "Einzelmaschine, Rüsten nur Frühschicht, Spät nur Mitbetreuung."@de .
+
+cnc:HT65_K1 a owl:NamedIndividual, cnc:Kanal ;
+    rdfs:label "Kanal 1 (Frässpindel, Magazin)"@de ;
+    cnc:nummer "1" ;
+    cnc:steuert cnc:Fraesspindel ;
+    cnc:steuert cnc:HT65_Magazin ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Referenz Maschine 7193."@de .
+
+cnc:HT65_K2 a owl:NamedIndividual, cnc:Kanal ;
+    rdfs:label "Kanal 2 (unterer Revolver)"@de ;
+    cnc:nummer "2" ;
+    cnc:steuert cnc:HT65_Revolver ;
+    cnc:status "dokumentiert"@de .
+
+cnc:HT65_K4 a owl:NamedIndividual, cnc:Kanal ;
+    rdfs:label "Kanal 4 (Portal)"@de ;
+    cnc:nummer "4" ;
+    cnc:steuert cnc:HT65_Portal ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Universell, keine WAITM mit K4, nur RG-Parameter."@de .
+
+cnc:HSP a owl:NamedIndividual, cnc:Werkstueckspindel ;
+    rdfs:label "Hauptspindel (HSP)"@de ;
+    cnc:bedeutung "SETMS(1), Nullpunkt G54, CH1 im AG-Namen" .
+
+cnc:GSP a owl:NamedIndividual, cnc:Werkstueckspindel ;
+    rdfs:label "Gegenspindel (GSP)"@de ;
+    cnc:bedeutung "SETMS(2), Nullpunkt G55, CH2 im AG-Namen" .
+
+cnc:AngetriebeneWZ a owl:NamedIndividual, cnc:Werkzeugspindel ;
+    rdfs:label "Antrieb angetriebene Werkzeuge"@de ;
+    cnc:bedeutung "SETMS(4)" .
+
+cnc:Fraesspindel a owl:NamedIndividual, cnc:Werkzeugspindel ;
+    rdfs:label "Frässpindel (Spindel 3)"@de ;
+    cnc:hatSchnittstelle cnc:HSK_A63 .
+
+cnc:HT65_Revolver a owl:NamedIndividual, cnc:Revolver ;
+    rdfs:label "Unterer Revolver BMT55, 12 Stationen"@de ;
+    cnc:hatSchnittstelle cnc:BMT55 ;
+    cnc:werkzeugwechselzeit_s "10"^^xsd:decimal .
+
+cnc:HT65_Magazin a owl:NamedIndividual, cnc:Werkzeugmagazin ;
+    rdfs:label "Werkzeugmagazin Frässpindel"@de ;
+    cnc:hatSchnittstelle cnc:HSK_A63 ;
+    cnc:werkzeugwechselzeit_s "30"^^xsd:decimal ;
+    rdfs:comment "Wechsel Frässpindel ca. 30 s, Revolver ca. 10 s (Angabe Anwender 04.12.2026). Bei 105733 sind 510 s von 766 s in K1 Wechselzeit."@de .
+
+cnc:HT65_Portal a owl:NamedIndividual, cnc:Portallader ;
+    rdfs:label "Portallader"@de .
+
+cnc:RTG a owl:NamedIndividual, cnc:Greifer ;
+    rdfs:label "Rohteilgreifer (RTG)"@de .
+
+cnc:FTG a owl:NamedIndividual, cnc:Greifer ;
+    rdfs:label "Fertigteilgreifer (FTG)"@de .
+
+cnc:BMT55 a owl:NamedIndividual, cnc:Werkzeugschnittstelle ;
+    rdfs:label "BMT55"@de ;
+    cnc:bedeutung "Revolverschnittstelle, Anlagefläche 64 × 64; Bezugspunkt Mitte Schnittstelle" .
+
+cnc:HSK_A63 a owl:NamedIndividual, cnc:Werkzeugschnittstelle ;
+    rdfs:label "HSK-A63"@de ;
+    cnc:bedeutung "Bund Ø63, Kegel ca. 32 lang; Bezugsebene HSK-Planfläche" .
+
+cnc:BA_ErstesTeil a owl:NamedIndividual, cnc:Betriebsart ;
+    rdfs:label "Erstes Teil (nur HSP)"@de ;
+    cnc:bedeutung "_HSP=1, _GSP=2 (nur Übergabe)" ;
+    cnc:status "Annahme"@de .
+
+cnc:BA_Produktion a owl:NamedIndividual, cnc:Betriebsart ;
+    rdfs:label "Produktion (beide Seiten)"@de ;
+    cnc:bedeutung "_HSP=1, _GSP=1" ;
+    cnc:status "Annahme"@de .
+
+cnc:BA_LetztesTeil a owl:NamedIndividual, cnc:Betriebsart ;
+    rdfs:label "Letztes Teil (nur GSP)"@de ;
+    cnc:bedeutung "_HSP=0, _GSP=1" ;
+    cnc:status "Annahme"@de .
+
+cnc:GUD_HSP a owl:NamedIndividual, cnc:GUDVariable ;
+    rdfs:label "_HSP"@de ;
+    cnc:bedeutung "Customer Mask: HSP-Bearbeitung aktiv" ;
+    cnc:status "bestätigt"@de .
+
+cnc:GUD_GSP a owl:NamedIndividual, cnc:GUDVariable ;
+    rdfs:label "_GSP"@de ;
+    cnc:bedeutung "Customer Mask: GSP-Bearbeitung aktiv" ;
+    cnc:status "bestätigt"@de .
+
+cnc:G54 a owl:NamedIndividual, cnc:Nullpunkt ;
+    rdfs:label "G54 (HSP)"@de ;
+    cnc:formel "R62+R63+R64+R74" .
+
+cnc:G55 a owl:NamedIndividual, cnc:Nullpunkt ;
+    rdfs:label "G55 (GSP)"@de ;
+    cnc:formel "R60−R65−R66−R67" .
+
+cnc:R57 a owl:NamedIndividual, cnc:RParameter ;
+    rdfs:label "R57"@de ;
+    cnc:nummer "57" ;
+    cnc:bedeutung "Hochdruck-Kühlung" .
+
+cnc:R58 a owl:NamedIndividual, cnc:RParameter ;
+    rdfs:label "R58"@de ;
+    cnc:nummer "58" ;
+    cnc:bedeutung "Wasser" .
+
+cnc:R59 a owl:NamedIndividual, cnc:RParameter ;
+    rdfs:label "R59"@de ;
+    cnc:nummer "59" ;
+    cnc:bedeutung "Spülung" .
+
+cnc:R60 a owl:NamedIndividual, cnc:RParameter ;
+    rdfs:label "R60"@de ;
+    cnc:nummer "60" ;
+    cnc:bedeutung "Z-Lage GSP / Übergabe (Z3=R60 beim Parken)" .
+
+cnc:R74 a owl:NamedIndividual, cnc:RParameter ;
+    rdfs:label "R74"@de ;
+    cnc:nummer "74" ;
+    cnc:bedeutung "Nullpunktanteil, in PARAMETER (Esprit) gesetzt (−0,35)" .
+
+cnc:RG30 a owl:NamedIndividual, cnc:RGParameter ;
+    rdfs:label "RG[30] – schreibt K1/K2"@de ;
+    cnc:nummer "30" ;
+    cnc:bedeutung "Portalauftrag (1 FT aus GSP, 2 RT in HSP, 3 Reststück aus HSP, 9 Grundstellung)" ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Frei an allen Portalmaschinen? noch nicht verifiziert."@de .
+
+cnc:RG31 a owl:NamedIndividual, cnc:RGParameter ;
+    rdfs:label "RG[31] – schreibt K4"@de ;
+    cnc:nummer "31" ;
+    cnc:bedeutung "Quittung = erledigter Auftrag" ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Frei an allen Portalmaschinen? noch nicht verifiziert."@de .
+
+cnc:RG32 a owl:NamedIndividual, cnc:RGParameter ;
+    rdfs:label "RG[32] – schreibt K4"@de ;
+    cnc:nummer "32" ;
+    cnc:bedeutung "Portalstatus: 0 bereit, n = arbeitet an Auftrag n" ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Frei an allen Portalmaschinen? noch nicht verifiziert."@de .
+
+cnc:RG33 a owl:NamedIndividual, cnc:RGParameter ;
+    rdfs:label "RG[33] – schreibt PARAMETER_MAIN"@de ;
+    cnc:nummer "33" ;
+    cnc:bedeutung "Portalbetrieb: 1 Portal, 0 Hand (PORTAL_AUFTRAG macht M0)" ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Frei an allen Portalmaschinen? noch nicht verifiziert."@de .
+
+cnc:RG34 a owl:NamedIndividual, cnc:RGParameter ;
+    rdfs:label "RG[34] – schreibt K4"@de ;
+    cnc:nummer "34" ;
+    cnc:bedeutung "Losende: kein Rohteil mehr → Zyklusende M30" ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Frei an allen Portalmaschinen? noch nicht verifiziert."@de .
+
+cnc:RG35 a owl:NamedIndividual, cnc:RGParameter ;
+    rdfs:label "RG[35] – schreibt Esprit-Makro"@de ;
+    cnc:nummer "35" ;
+    cnc:bedeutung "Ablagewunsch FT: 0 nach PARAMETER_MAIN, 1 Palette, 2 Stauband, 3 Prüfteil" ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Frei an allen Portalmaschinen? noch nicht verifiziert."@de .
+
+cnc:RG1 a owl:NamedIndividual, cnc:RGParameter ;
+    rdfs:label "RG[1]"@de ;
+    cnc:nummer "1" ;
+    cnc:bedeutung "Teilezähler (ENTLADEN)" ;
+    cnc:status "dokumentiert"@de .
+
+cnc:RG2 a owl:NamedIndividual, cnc:RGParameter ;
+    rdfs:label "RG[2]"@de ;
+    cnc:nummer "2" ;
+    cnc:bedeutung "Ablageplatz (+10 je Teil, offen)" ;
+    cnc:status "dokumentiert"@de .
+
+cnc:RG5 a owl:NamedIndividual, cnc:RGParameter ;
+    rdfs:label "RG[5]"@de ;
+    cnc:nummer "5" ;
+    cnc:bedeutung "FT auf Stauband" ;
+    cnc:status "dokumentiert"@de .
+
+cnc:RG6 a owl:NamedIndividual, cnc:RGParameter ;
+    rdfs:label "RG[6]"@de ;
+    cnc:nummer "6" ;
+    cnc:bedeutung "Stauband leeren" ;
+    cnc:status "dokumentiert"@de .
+
+cnc:RG7 a owl:NamedIndividual, cnc:RGParameter ;
+    rdfs:label "RG[7]"@de ;
+    cnc:nummer "7" ;
+    cnc:bedeutung "Stangenende" ;
+    cnc:status "dokumentiert"@de .
+
+cnc:RG9 a owl:NamedIndividual, cnc:RGParameter ;
+    rdfs:label "RG[9]"@de ;
+    cnc:nummer "9" ;
+    cnc:bedeutung "Greiferzustand: 0 leer, 1 RT, 2 FT, 3 beide, 4 Reststück" ;
+    cnc:status "dokumentiert"@de .
+
+cnc:RG40 a owl:NamedIndividual, cnc:RGParameter ;
+    rdfs:label "RG[40]"@de ;
+    cnc:nummer "40" ;
+    cnc:bedeutung "Stapelhöhe" ;
+    cnc:status "dokumentiert"@de .
+
+cnc:RG57 a owl:NamedIndividual, cnc:RGParameter ;
+    rdfs:label "RG[57]"@de ;
+    cnc:nummer "57" ;
+    cnc:bedeutung "RT zentrieren" ;
+    cnc:status "dokumentiert"@de .
+
+cnc:RG58 a owl:NamedIndividual, cnc:RGParameter ;
+    rdfs:label "RG[58]"@de ;
+    cnc:nummer "58" ;
+    cnc:bedeutung "Maschinennummer" ;
+    cnc:status "dokumentiert"@de .
+
+cnc:RG59 a owl:NamedIndividual, cnc:RGParameter ;
+    rdfs:label "RG[59]"@de ;
+    cnc:nummer "59" ;
+    cnc:bedeutung "FT auskippen" ;
+    cnc:status "dokumentiert"@de .
+
+cnc:RG60 a owl:NamedIndividual, cnc:RGParameter ;
+    rdfs:label "RG[60]"@de ;
+    cnc:nummer "60" ;
+    cnc:bedeutung "Reihenfolge RTG auf / HSP zu beim Beladen" ;
+    cnc:status "dokumentiert"@de .
+
+cnc:RG80 a owl:NamedIndividual, cnc:RGParameter ;
+    rdfs:label "RG[80]"@de ;
+    cnc:nummer "80" ;
+    cnc:bedeutung "Stückzahl-Stopp Standzeit (9999 = aus)" ;
+    cnc:status "dokumentiert"@de .
+
+cnc:RG42_50 a owl:NamedIndividual, cnc:RGParameter ;
+    rdfs:label "RG[42]–RG[50]"@de ;
+    cnc:bedeutung "Palette Q1 Teil 1–9" .
+
+cnc:RG21_25 a owl:NamedIndividual, cnc:RGParameter ;
+    rdfs:label "RG[21/22/24/25]"@de ;
+    cnc:bedeutung "alter Handshake, entfällt" ;
+    cnc:status "Vorschlag"@de .
+
+cnc:PA1 a owl:NamedIndividual, cnc:PortalAuftrag ;
+    rdfs:label "Portalauftrag 1"@de ;
+    cnc:wert "1" ;
+    cnc:bedeutung "Fertigteil aus GSP entladen" ;
+    cnc:schreibt cnc:RG30 ;
+    cnc:status "Vorschlag"@de .
+
+cnc:PA2 a owl:NamedIndividual, cnc:PortalAuftrag ;
+    rdfs:label "Portalauftrag 2"@de ;
+    cnc:wert "2" ;
+    cnc:bedeutung "Rohteil in HSP beladen" ;
+    cnc:schreibt cnc:RG30 ;
+    cnc:status "Vorschlag"@de .
+
+cnc:PA3 a owl:NamedIndividual, cnc:PortalAuftrag ;
+    rdfs:label "Portalauftrag 3"@de ;
+    cnc:wert "3" ;
+    cnc:bedeutung "Reststück aus HSP" ;
+    cnc:schreibt cnc:RG30 ;
+    cnc:status "Vorschlag"@de .
+
+cnc:PA9 a owl:NamedIndividual, cnc:PortalAuftrag ;
+    rdfs:label "Portalauftrag 9"@de ;
+    cnc:wert "9" ;
+    cnc:bedeutung "Grundstellung" ;
+    cnc:schreibt cnc:RG30 ;
+    cnc:status "Vorschlag"@de .
+
+cnc:HS_Portal a owl:NamedIndividual, cnc:Handshake ;
+    rdfs:label "Handshake Maschine–Portal"@de ;
+    cnc:regel "1) Maschine RG30=Auftrag 2) Portal RG31=Auftrag (draußen, Klappe zu) 3) Maschine RG30=0 4) Portal RG31=0; neuer Auftrag erst bei RG31=0; Timeout ~5 min → Meldung + M0" ;
+    cnc:status "Vorschlag"@de .
+
+cnc:Ablage0 a owl:NamedIndividual, cnc:Ablageort ;
+    rdfs:label "Ablage 0: nach PARAMETER_MAIN"@de ;
+    cnc:wert "0" .
+
+cnc:Ablage1 a owl:NamedIndividual, cnc:Ablageort ;
+    rdfs:label "Ablage 1: Palette"@de ;
+    cnc:wert "1" .
+
+cnc:Ablage2 a owl:NamedIndividual, cnc:Ablageort ;
+    rdfs:label "Ablage 2: Stauband"@de ;
+    cnc:wert "2" .
+
+cnc:Ablage3 a owl:NamedIndividual, cnc:Ablageort ;
+    rdfs:label "Ablage 3: Prüfteil"@de ;
+    cnc:wert "3" .
+
+cnc:1_MAIN_MPF a owl:NamedIndividual, cnc:Hauptprogramm ;
+    rdfs:label "1_MAIN.MPF"@de ;
+    cnc:dateiname "1_MAIN.MPF" ;
+    cnc:bedeutung "Kanal 1, aus Esprit" ;
+    cnc:laeuftIn cnc:HT65_K1 .
+
+cnc:2_MAIN_MPF a owl:NamedIndividual, cnc:Hauptprogramm ;
+    rdfs:label "2_MAIN.MPF"@de ;
+    cnc:dateiname "2_MAIN.MPF" ;
+    cnc:bedeutung "Kanal 2, aus Esprit" ;
+    cnc:laeuftIn cnc:HT65_K2 .
+
+cnc:PORTAL_DIENST_MPF a owl:NamedIndividual, cnc:Hauptprogramm ;
+    rdfs:label "PORTAL_DIENST.MPF"@de ;
+    cnc:dateiname "PORTAL_DIENST.MPF" ;
+    cnc:bedeutung "Ersetzt PORTAL_MAIN; Auftragsschleife" ;
+    cnc:laeuftIn cnc:HT65_K4 ;
+    cnc:liest cnc:RG30 ;
+    cnc:schreibt cnc:RG31 ;
+    cnc:schreibt cnc:RG32 ;
+    cnc:schreibt cnc:RG34 ;
+    cnc:liest cnc:RG35 ;
+    cnc:ruftAuf cnc:ENTLADEN_GSP_SPF ;
+    cnc:ruftAuf cnc:BELADEN_HSP_SPF ;
+    cnc:ruftAuf cnc:STAUBAND_TAKTEN_SPF ;
+    cnc:status "Vorschlag"@de .
+
+cnc:PORTAL_AUFTRAG_SPF a owl:NamedIndividual, cnc:Unterprogramm ;
+    rdfs:label "PORTAL_AUFTRAG.SPF"@de ;
+    cnc:dateiname "PORTAL_AUFTRAG.SPF" ;
+    cnc:bedeutung "Aufruf aus Esprit-Makro in K1/K2; Handshake, Timeout" ;
+    cnc:schreibt cnc:RG30 ;
+    cnc:liest cnc:RG31 ;
+    cnc:liest cnc:RG33 ;
+    cnc:status "Vorschlag"@de .
+
+cnc:ENTLADEN_GSP_SPF a owl:NamedIndividual, cnc:Unterprogramm ;
+    rdfs:label "ENTLADEN_GSP.SPF"@de ;
+    cnc:dateiname "ENTLADEN_GSP.SPF" ;
+    cnc:bedeutung "FT aus GSP entnehmen" ;
+    cnc:laeuftIn cnc:HT65_K4 ;
+    cnc:status "Vorschlag"@de .
+
+cnc:BELADEN_HSP_SPF a owl:NamedIndividual, cnc:Unterprogramm ;
+    rdfs:label "BELADEN_HSP.SPF"@de ;
+    cnc:dateiname "BELADEN_HSP.SPF" ;
+    cnc:bedeutung "RT in HSP laden" ;
+    cnc:laeuftIn cnc:HT65_K4 ;
+    cnc:status "Vorschlag"@de .
+
+cnc:STAUBAND_TAKTEN_SPF a owl:NamedIndividual, cnc:Unterprogramm ;
+    rdfs:label "STAUBAND_TAKTEN.SPF"@de ;
+    cnc:dateiname "STAUBAND_TAKTEN.SPF" ;
+    cnc:bedeutung "Band takten mit G4 F=Zeit" ;
+    cnc:laeuftIn cnc:HT65_K4 ;
+    cnc:status "Vorschlag"@de .
+
+cnc:PARAMETER_SPF a owl:NamedIndividual, cnc:Unterprogramm ;
+    rdfs:label "PARAMETER.SPF"@de ;
+    cnc:dateiname "PARAMETER.SPF" ;
+    cnc:bedeutung "Nullpunkte, Spanndruck H1/H2, Kühlung" .
+
+cnc:TOOLLIST_SPF a owl:NamedIndividual, cnc:Werkzeugliste ;
+    rdfs:label "TOOLLIST.SPF"@de ;
+    cnc:dateiname "TOOLLIST.SPF" ;
+    cnc:bedeutung "Werkzeugliste im ARC, getrennt WZG CH1/CH2" .
+
+cnc:CYCLE81 a owl:NamedIndividual, cnc:Zyklus ;
+    rdfs:label "CYCLE81"@de ;
+    cnc:bedeutung "Bohren (MCALL)" .
+
+cnc:CYCLE82 a owl:NamedIndividual, cnc:Zyklus ;
+    rdfs:label "CYCLE82"@de ;
+    cnc:bedeutung "Bohren mit Verweilzeit (MCALL)" .
+
+cnc:CYCLE800 a owl:NamedIndividual, cnc:Zyklus ;
+    rdfs:label "CYCLE800"@de ;
+    cnc:bedeutung "Schwenken; B90 = radiale Werkzeugachse" .
+
+cnc:Makro_PARKEN a owl:NamedIndividual, cnc:Kundenmakro ;
+    rdfs:label "Esprit-Makro PARKEN"@de ;
+    cnc:bedeutung "K1 Z3=R60, WAITM(10); K2 parken" ;
+    cnc:status "Vorschlag"@de .
+
+cnc:Makro_ENTLADEN a owl:NamedIndividual, cnc:Kundenmakro ;
+    rdfs:label "Esprit-Makro ENTLADEN"@de ;
+    cnc:bedeutung "K2: SPOS, PORTAL_AUFTRAG(1,Ablage) – im Block IF _GSP==1" ;
+    cnc:status "Vorschlag"@de .
+
+cnc:Makro_BELADEN a owl:NamedIndividual, cnc:Kundenmakro ;
+    rdfs:label "Esprit-Makro BELADEN"@de ;
+    cnc:bedeutung "K1: SPOS, PORTAL_AUFTRAG(2) – im Block IF _HSP==1" ;
+    cnc:status "Vorschlag"@de .
+
+cnc:Makro_ZYKLUSENDE a owl:NamedIndividual, cnc:Kundenmakro ;
+    rdfs:label "Esprit-Makro ZYKLUSENDE"@de ;
+    cnc:bedeutung "GOTOS bzw. M30 bei Losende" ;
+    cnc:status "Vorschlag"@de .
+
+cnc:Makro_UEBERGABE a owl:NamedIndividual, cnc:Kundenmakro ;
+    rdfs:label "Esprit-Makro UEBERGABE"@de ;
+    cnc:bedeutung "Übergabe HSP→GSP parametrisch (R30–R33, FXS)" ;
+    cnc:status "Vorschlag"@de .
+
+cnc:KR_DmGedreht a owl:NamedIndividual, cnc:Korrekturregel ;
+    rdfs:label "Ø gedreht (außen/innen)"@de ;
+    cnc:achse "X" ;
+    cnc:formel "ΔX = Soll − Ist (Durchmesserwert)" ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Ziel Toleranzmitte; Vorzeichen je Revolverseite und Durchmesser/Radius an 7193 noch zu bestätigen."@de .
+
+cnc:KR_FraesInnen a owl:NamedIndividual, cnc:Korrekturregel ;
+    rdfs:label "Ø/Breite gefräst mit G41/G42, innen"@de ;
+    cnc:achse "R" ;
+    cnc:formel "ΔR = (Ist − Soll)/2" ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Ziel Toleranzmitte; Vorzeichen je Revolverseite und Durchmesser/Radius an 7193 noch zu bestätigen."@de .
+
+cnc:KR_FraesAussen a owl:NamedIndividual, cnc:Korrekturregel ;
+    rdfs:label "Ø/Breite gefräst mit G41/G42, außen"@de ;
+    cnc:achse "R" ;
+    cnc:formel "ΔR = (Soll − Ist)/2" ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Ziel Toleranzmitte; Vorzeichen je Revolverseite und Durchmesser/Radius an 7193 noch zu bestätigen."@de .
+
+cnc:KR_FraesOhneG41 a owl:NamedIndividual, cnc:Korrekturregel ;
+    rdfs:label "Ø/Breite gefräst ohne G41/G42"@de ;
+    cnc:achse "-" ;
+    cnc:formel "nicht korrigierbar" ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Ziel Toleranzmitte; Vorzeichen je Revolverseite und Durchmesser/Radius an 7193 noch zu bestätigen."@de .
+
+cnc:KR_Bohrer a owl:NamedIndividual, cnc:Korrekturregel ;
+    rdfs:label "Bohrer-/Reibahlen-Ø"@de ;
+    cnc:achse "-" ;
+    cnc:formel "nicht korrigierbar, Werkzeug prüfen" ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Ziel Toleranzmitte; Vorzeichen je Revolverseite und Durchmesser/Radius an 7193 noch zu bestätigen."@de .
+
+cnc:KR_TiefeStirn a owl:NamedIndividual, cnc:Korrekturregel ;
+    rdfs:label "Tiefe ab Stirn (Drehen)"@de ;
+    cnc:achse "Z" ;
+    cnc:formel "ΔZ = Ist − Soll" ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Ziel Toleranzmitte; Vorzeichen je Revolverseite und Durchmesser/Radius an 7193 noch zu bestätigen."@de .
+
+cnc:KR_LaengeDreh a owl:NamedIndividual, cnc:Korrekturregel ;
+    rdfs:label "Länge/Dicke bis gedrehte Fläche"@de ;
+    cnc:achse "Z" ;
+    cnc:formel "ΔZ = Soll − Ist" ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Ziel Toleranzmitte; Vorzeichen je Revolverseite und Durchmesser/Radius an 7193 noch zu bestätigen."@de .
+
+cnc:KR_Fraestiefe a owl:NamedIndividual, cnc:Korrekturregel ;
+    rdfs:label "Frästiefe"@de ;
+    cnc:achse "L" ;
+    cnc:formel "ΔL = Ist − Soll" ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Ziel Toleranzmitte; Vorzeichen je Revolverseite und Durchmesser/Radius an 7193 noch zu bestätigen."@de .
+
+cnc:KR_Restdicke a owl:NamedIndividual, cnc:Korrekturregel ;
+    rdfs:label "Restdicke"@de ;
+    cnc:achse "L" ;
+    cnc:formel "ΔL = Soll − Ist" ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Ziel Toleranzmitte; Vorzeichen je Revolverseite und Durchmesser/Radius an 7193 noch zu bestätigen."@de .
+
+cnc:KR_Fase a owl:NamedIndividual, cnc:Korrekturregel ;
+    rdfs:label "Fase mit Fasenfräser"@de ;
+    cnc:achse "L" ;
+    cnc:formel "ΔL = Ist − Soll" ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Ziel Toleranzmitte; Vorzeichen je Revolverseite und Durchmesser/Radius an 7193 noch zu bestätigen."@de .
+
+cnc:KR_FormLage a owl:NamedIndividual, cnc:Korrekturregel ;
+    rdfs:label "Form/Lage, Rauheit, Winkel, Radien"@de ;
+    cnc:achse "-" ;
+    cnc:formel "nicht über Verschleiß" ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Ziel Toleranzmitte; Vorzeichen je Revolverseite und Durchmesser/Radius an 7193 noch zu bestätigen."@de .
+
+cnc:PP_Einstellmass0 a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Einstellmaß = 0 → Werkzeug nicht vermessen"@de ;
+    cnc:regel "Einstellmaß = 0 → Werkzeug nicht vermessen" ;
+    cnc:erzeugtVon cnc:gen_py .
+
+cnc:PP_Ausspannung a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Ausspannung (L − A) ≠ AL im Namen"@de ;
+    cnc:regel "Ausspannung (L − A) ≠ AL im Namen" ;
+    cnc:erzeugtVon cnc:gen_py .
+
+cnc:PP_Schrumpf a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Schrumpffutter-Ø passt nicht zum Werkzeug-Ø"@de ;
+    cnc:regel "Schrumpffutter-Ø passt nicht zum Werkzeug-Ø" ;
+    cnc:erzeugtVon cnc:gen_py .
+
+cnc:PP_FutterNr a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Futter-Nummer (#…) ≠ Werkzeug-ID"@de ;
+    cnc:regel "Futter-Nummer (#…) ≠ Werkzeug-ID" ;
+    cnc:erzeugtVon cnc:gen_py .
+
+cnc:PP_Inventar a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Bauteil im Inventar mehrdeutig oder nicht vorhanden"@de ;
+    cnc:regel "Bauteil im Inventar mehrdeutig oder nicht vorhanden" ;
+    cnc:erzeugtVon cnc:gen_py .
+
+cnc:ZS_s a owl:NamedIndividual, cnc:Zuordnungssicherheit ;
+    rdfs:label "s = sicher"@de ;
+    cnc:wert "s" .
+
+cnc:ZS_w a owl:NamedIndividual, cnc:Zuordnungssicherheit ;
+    rdfs:label "w = wahrscheinlich"@de ;
+    cnc:wert "w" .
+
+cnc:ZS_u a owl:NamedIndividual, cnc:Zuordnungssicherheit ;
+    rdfs:label "u = unsicher"@de ;
+    cnc:wert "u" .
+
+cnc:ZS_offen a owl:NamedIndividual, cnc:Zuordnungssicherheit ;
+    rdfs:label "offen = offen (rot)"@de ;
+    cnc:wert "offen" .
+
+cnc:ZS_ALLG a owl:NamedIndividual, cnc:Zuordnungssicherheit ;
+    rdfs:label "ALLG = allgemeine Angabe / Schriftfeld"@de ;
+    cnc:wert "ALLG" .
+
+cnc:Inv_HU a owl:NamedIndividual, cnc:Inventarliste ;
+    rdfs:label "Inventar_HU.xlsx"@de ;
+    cnc:dateiname "Inventar_HU.xlsx" ;
+    cnc:bedeutung "Klemmhalter, Bohrstangen, Adapter" .
+
+cnc:Inv_Grundhalter a owl:NamedIndividual, cnc:Inventarliste ;
+    rdfs:label "Inventar_Grundhalter_Starr_HU.xlsx"@de ;
+    cnc:dateiname "Inventar_Grundhalter_Starr_HU.xlsx" ;
+    cnc:bedeutung "starre BMT55-Grundhalter" .
+
+cnc:Inv_AWZ a owl:NamedIndividual, cnc:Inventarliste ;
+    rdfs:label "Inventar_AWZ_HU.xlsx"@de ;
+    cnc:dateiname "Inventar_AWZ_HU.xlsx" ;
+    cnc:bedeutung "angetriebene Halter; Spalte Kostenstelle = Maschine zuletzt" .
+
+cnc:Inv_Spannzangen a owl:NamedIndividual, cnc:Inventarliste ;
+    rdfs:label "Spannzangenbestand_Werk_2_BZI65.xlsx"@de ;
+    cnc:dateiname "Spannzangenbestand_Werk_2_BZI65.xlsx" ;
+    cnc:bedeutung "Werkstück-Spannzangen; noch nicht im Rüstblatt" .
+
+cnc:pipeline_py a owl:NamedIndividual, cnc:Skript ;
+    rdfs:label "pipeline.py"@de ;
+    cnc:dateiname "claude/werkzeuge/pipeline.py" ;
+    cnc:bedeutung "Gesamtablauf" .
+
+cnc:ruestblatt_extract_py a owl:NamedIndividual, cnc:Skript ;
+    rdfs:label "ruestblatt_extract.py"@de ;
+    cnc:dateiname "claude/werkzeuge/ruestblatt_extract.py" ;
+    cnc:bedeutung "ARC, .esprit, .prnx lesen" .
+
+cnc:komponenten_py a owl:NamedIndividual, cnc:Skript ;
+    rdfs:label "komponenten.py"@de ;
+    cnc:dateiname "claude/werkzeuge/komponenten.py" ;
+    cnc:bedeutung "Inventar laden, Halter zuordnen" .
+
+cnc:holders_py a owl:NamedIndividual, cnc:Skript ;
+    rdfs:label "holders.py"@de ;
+    cnc:dateiname "claude/werkzeuge/holders.py" ;
+    cnc:bedeutung "Halterketten deuten" .
+
+cnc:draw_py a owl:NamedIndividual, cnc:Skript ;
+    rdfs:label "draw.py"@de ;
+    cnc:dateiname "claude/werkzeuge/draw.py" ;
+    cnc:bedeutung "SVG-Zusammenbauzeichnungen" .
+
+cnc:nc_analyse_py a owl:NamedIndividual, cnc:Skript ;
+    rdfs:label "nc_analyse.py"@de ;
+    cnc:dateiname "claude/werkzeuge/nc_analyse.py" ;
+    cnc:bedeutung "Schnittweg, Zeiten, X/Z-Bereiche je AG" .
+
+cnc:gen_py a owl:NamedIndividual, cnc:Skript ;
+    rdfs:label "gen.py"@de ;
+    cnc:dateiname "claude/werkzeuge/gen.py" ;
+    cnc:bedeutung "HTML Werkzeugraum + Rüstblatt, Plausibilitätsprüfungen" .
+
+cnc:zuordnung_py a owl:NamedIndividual, cnc:Skript ;
+    rdfs:label "zuordnung.py"@de ;
+    cnc:dateiname "claude/werkzeuge/zuordnung.py" ;
+    cnc:bedeutung "Prüfblasen → Werkzeug-Vorschlag" .
+
+cnc:korrektur_py a owl:NamedIndividual, cnc:Skript ;
+    rdfs:label "korrektur.py"@de ;
+    cnc:dateiname "claude/werkzeuge/korrektur.py" ;
+    cnc:bedeutung "Korrekturliste" .
+
+cnc:markieren_py a owl:NamedIndividual, cnc:Skript ;
+    rdfs:label "markieren.py"@de ;
+    cnc:dateiname "claude/werkzeuge/markieren.py" ;
+    cnc:bedeutung "Zeichnung einfärben" .
+
+cnc:layout_json a owl:NamedIndividual, cnc:Layoutkonfiguration ;
+    rdfs:label "layout.json"@de ;
+    cnc:dateiname "claude/werkzeuge/layout.json" .
+
+cnc:Art_ZN102421 a owl:NamedIndividual, cnc:Artikel ;
+    rdfs:label "ZN102421 Planetenträger i20"@de ;
+    cnc:nummer "ZN102421" ;
+    rdfs:comment "Erstes Rüstblatt-Beispiel, Maschine 7193, Taktzeit ≈ 23:55 min (Schätzung)."@de .
+
+cnc:Z_ZN102421_C a owl:NamedIndividual, cnc:Zeichnung ;
+    rdfs:label "ZN102421 Index C"@de ;
+    cnc:beschreibtArtikel cnc:Art_ZN102421 .
+
+cnc:Z_ZN103458_c a owl:NamedIndividual, cnc:Zeichnung ;
+    rdfs:label "ZN103458_c"@de ;
+    cnc:ersetzt cnc:Z_ZN102421_C ;
+    cnc:beschreibtArtikel cnc:Art_ZN102421 ;
+    rdfs:comment "133 Blasen, 24 automatisch sicher zugeordnet; geprüfte Zuordnung claude/merkmale/ZN103458_c.zuordnung.json"@de .
+
+cnc:Art_49221010_1 a owl:NamedIndividual, cnc:Artikel ;
+    rdfs:label "49221010-1"@de ;
+    cnc:nummer "49221010-1" ;
+    rdfs:comment "Dauerläufer auf 7232/7159/7158; Bedarf über Artikel zugeordnet."@de .
+
+cnc:S_Frueh a owl:NamedIndividual, cnc:Schicht ;
+    rdfs:label "Frühschicht"@de ;
+    cnc:zeitraum "Mo–Fr 06:00–14:30" .
+
+cnc:S_Spaet a owl:NamedIndividual, cnc:Schicht ;
+    rdfs:label "Spätschicht"@de ;
+    cnc:zeitraum "Mo–Do 14:00–23:45" .
+
+cnc:S_Mannlos a owl:NamedIndividual, cnc:Schicht ;
+    rdfs:label "Mannlos"@de ;
+    cnc:zeitraum "Nächte Mo–Do, Fr 14:30 – Mo 06:00, Feiertage SH" .
+
+cnc:S_Sonder a owl:NamedIndividual, cnc:Schicht ;
+    rdfs:label "Sonderschicht"@de ;
+    cnc:zeitraum "Samstag, nur zum Defizitabbau (mitpln oder Szenario)" .
+
+cnc:A_Rot a owl:NamedIndividual, cnc:Ampelstatus ;
+    rdfs:label "rot"@de ;
+    cnc:regel "Ende inkl. Nachfolge-AG + Transport nach Bedarfstermin" .
+
+cnc:A_Gelb a owl:NamedIndividual, cnc:Ampelstatus ;
+    rdfs:label "gelb"@de ;
+    cnc:regel "Puffer < 3 AT" .
+
+cnc:A_Grau a owl:NamedIndividual, cnc:Ampelstatus ;
+    rdfs:label "grau"@de ;
+    cnc:regel "kein offener Bedarf (Lagerfertigung, Lückenfüller)" .
+
+cnc:A_Fett a owl:NamedIndividual, cnc:Ampelstatus ;
+    rdfs:label "fett = bereit"@de ;
+    cnc:regel "Vorgänger erledigt bzw. Material abgebucht" .
+
+cnc:A_Unterstrichen a owl:NamedIndividual, cnc:Ampelstatus ;
+    rdfs:label "unterstrichen"@de ;
+    cnc:regel "Termin verschoben (ag_termv)" .
+
+cnc:ML_lagernd a owl:NamedIndividual, cnc:Materiallage ;
+    rdfs:label "lagernd"@de ;
+    cnc:wert "lagernd" .
+
+cnc:ML_bestellt a owl:NamedIndividual, cnc:Materiallage ;
+    rdfs:label "bestellt"@de ;
+    cnc:wert "bestellt" .
+
+cnc:ML_fehlt a owl:NamedIndividual, cnc:Materiallage ;
+    rdfs:label "fehlt"@de ;
+    cnc:wert "fehlt" .
+
+cnc:T_intern a owl:NamedIndividual, cnc:Transportzeit ;
+    rdfs:label "intern"@de ;
+    cnc:wert "15 min / 4 h (Zuordnung offen)" .
+
+cnc:T_int_ext a owl:NamedIndividual, cnc:Transportzeit ;
+    rdfs:label "intern → extern"@de ;
+    cnc:wert "2 Tage" .
+
+cnc:T_ext_int a owl:NamedIndividual, cnc:Transportzeit ;
+    rdfs:label "extern → intern"@de ;
+    cnc:wert "1 Tag" .
+
+cnc:T_ext_ext a owl:NamedIndividual, cnc:Transportzeit ;
+    rdfs:label "extern → extern"@de ;
+    cnc:wert "3 Tage" .
+
+cnc:Rolle_Einrichter a owl:NamedIndividual, cnc:Rolle ;
+    rdfs:label "Einrichter/Rüster"@de ;
+    cnc:bedeutung "rüstet und bedient; Rüsten bindet voll (mit Faktor)" .
+
+cnc:Rolle_Bediener a owl:NamedIndividual, cnc:Rolle ;
+    rdfs:label "Bediener"@de ;
+    cnc:bedeutung "bedient anteilig (Bedienverhältnis)" .
+
+cnc:Rolle_Programmierer a owl:NamedIndividual, cnc:Rolle ;
+    rdfs:label "NC-Programmierer (KS 5001)"@de ;
+    cnc:bedeutung "erstellt Esprit/ARC" .
+
+cnc:Rolle_Werkzeugraum a owl:NamedIndividual, cnc:Rolle ;
+    rdfs:label "Werkzeugraum/Voreinstellung"@de ;
+    cnc:bedeutung "baut Halterketten, misst Einstellmaße" .
+
+cnc:F_RuestenEMCO a owl:NamedIndividual, cnc:Faehigkeit ;
+    rdfs:label "Rüsten EMCO"@de ;
+    cnc:faehigkeitFuer cnc:M7193 ;
+    cnc:faehigkeitFuer cnc:M7194 ;
+    cnc:faehigkeitFuer cnc:M7232 ;
+    cnc:faehigkeitFuer cnc:M7158 ;
+    cnc:faehigkeitFuer cnc:M7159 .
+
+cnc:F_Bedienen a owl:NamedIndividual, cnc:Faehigkeit ;
+    rdfs:label "Bedienen EMCO + 7072"@de ;
+    cnc:faehigkeitFuer cnc:M7072 .
+
+cnc:PR_Termin a owl:NamedIndividual, cnc:Problemregel ;
+    rdfs:label "Bedarfstermin überschritten"@de ;
+    cnc:prioritaet "1"^^xsd:integer ;
+    cnc:regel "Kundenbezug und Bedarfstermin < heute" ;
+    cnc:meldetUeber cnc:Teams .
+
+cnc:PR_MatFehlt a owl:NamedIndividual, cnc:Problemregel ;
+    rdfs:label "Material fehlt"@de ;
+    cnc:prioritaet "1"^^xsd:integer ;
+    cnc:regel "mat_lage = 'fehlt'" ;
+    cnc:meldetUeber cnc:Teams .
+
+cnc:PR_MatSpaet a owl:NamedIndividual, cnc:Problemregel ;
+    rdfs:label "Material kommt zu spät"@de ;
+    cnc:prioritaet "2"^^xsd:integer ;
+    cnc:regel "bestellt und Materialtermin > Bedarfstermin − 3 Tage" ;
+    cnc:meldetUeber cnc:Teams .
+
+cnc:PR_Planstart a owl:NamedIndividual, cnc:Problemregel ;
+    rdfs:label "Planstart überschritten, nicht startbar"@de ;
+    cnc:prioritaet "2"^^xsd:integer ;
+    cnc:regel "Planstart < jetzt, nicht begonnen, Vorgänger offen oder Material bestellt/fehlt" ;
+    cnc:meldetUeber cnc:Teams .
+
+cnc:PR_NCfehlt a owl:NamedIndividual, cnc:Problemregel ;
+    rdfs:label "NC-Programm fehlt, Start < 2 Tage"@de ;
+    cnc:prioritaet "3"^^xsd:integer ;
+    cnc:regel "a2w_ncdone nicht gesetzt, Planstart < jetzt + 2 Tage" ;
+    cnc:meldetUeber cnc:Teams .
+
+cnc:Teams a owl:NamedIndividual, cnc:Benachrichtigungskanal ;
+    rdfs:label "Microsoft Teams (Workflow-Webhook)"@de .
+
+cnc:DS_Prodat a owl:NamedIndividual, cnc:Datenquelle ;
+    rdfs:label "Prodat PostgreSQL (lesend)"@de ;
+    cnc:uid "aea9klmchyl1cf" .
+
+cnc:DB_Plantafel a owl:NamedIndividual, cnc:GrafanaDashboard ;
+    rdfs:label "Plantafel (Entwurf v4)"@de ;
+    cnc:dateiname "claude/plantafel/plantafel_dashboard.json" ;
+    cnc:liestAus cnc:DS_Prodat .
+
+cnc:DB_Test7044 a owl:NamedIndividual, cnc:GrafanaDashboard ;
+    rdfs:label "Plantafel Test 7044"@de ;
+    cnc:uid "plantafel-test-7044" ;
+    cnc:liestAus cnc:DS_Prodat .
+
+cnc:Sys_Prodat a owl:NamedIndividual, cnc:ITSystem ;
+    rdfs:label "Prodat (ERP, PostgreSQL)"@de ;
+    cnc:fuehrendFuer "Artikel inkl. Werkzeugkomponenten, Lagerbestand, ABK/AG, Termine, Kosten" ;
+    cnc:angebundenUeber cnc:SS_ProdatLesend ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Testphase FINDUS: nur lesend auf Prodat. Später schreibt FINDUS direkt in die Prodat-Datenbank (Entscheidung Anwender 11.12.2026, wurde schon früher so gemacht). Langfristig wird Prodat abgelöst; FINDUS-Datenbank wird führend."@de .
+
+cnc:Sys_FINDUS a owl:NamedIndividual, cnc:ITSystem ;
+    rdfs:label "FINDUS (Fertigungsnahe Informationsplattform für Disposition und Übersicht von Schneidwerkzeugen)"@de ;
+    cnc:fuehrendFuer "Komplettwerkzeug-Stamm, Exemplare (Chip-UID), Messwerte, Einsatz, Journal, NC-Freigabe-Metadaten" ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Eigenes Schema findus in eigener PostgreSQL-DB; UI als Web-App, Auswertung in Grafana. Prototyp mit Testdatenbank existiert (27.11.2026)."@de .
+
+cnc:Sys_WinTool a owl:NamedIndividual, cnc:ITSystem ;
+    rdfs:label "WinTool (SQL Server, WTData.dbo)"@de ;
+    cnc:ersetztDurch cnc:Sys_FINDUS ;
+    cnc:fuehrendFuer "bisher: KPW-Stamm (tools/toolparts), Komponenten (parts), Werkzeuglisten (toollists/toollist), Zusammenbauzeichnungen aus DXF-Vorlagen" ;
+    cnc:fuehrendFuer "Speicherort NC-Mappen (Programme, Quelle für VF), Komponenten, Komplettwerkzeuge; liefert Werkzeuge an SolidCAM" ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Entscheidung des Anwenders 27.11.2026: WinTool spielt künftig keine Rolle; Abbildung über Prodat + FINDUS. Daten einmalig per ODBC (DSN wintool) migrieren."@de .
+
+cnc:Sys_ValueFacturing a owl:NamedIndividual, cnc:ITSystem ;
+    rdfs:label "ValueFacturing (Reinhausen)"@de ;
+    cnc:ersetztDurch cnc:Sys_FINDUS ;
+    cnc:fuehrendFuer "bisher an DMG: Werkzeug-Management, Zoller-Voreinstellprogramm, Postprozessor, Datenübertragung, NC-Management" ;
+    cnc:fuehrendFuer "parst NC-Programm (TOOL CALL), prüft Magazin der KS, Netto-Liste, Bereitstellung, Programmübertragung an die Maschine und zurück nach WinTool; speichert selbst keine NC-Daten" ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Ablösegrund: kein RFID, Messwerte gehen beim Ausbau aus der Maschine verloren."@de .
+
+cnc:Sys_Zoller a owl:NamedIndividual, cnc:ITSystem ;
+    rdfs:label "Zoller Einstell- und Messgerät"@de ;
+    cnc:angebundenUeber cnc:SS_ZollerDbService ;
+    cnc:angebundenUeber cnc:SS_ZollerAustausch ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Offen: kann die Zoller-Software Chip-UID speichern/exportieren und ohne VF an Heidenhain/Siemens übertragen?"@de .
+
+cnc:Sys_Esprit a owl:NamedIndividual, cnc:ITSystem ;
+    rdfs:label "Esprit (CAM)"@de ;
+    cnc:fuehrendFuer "Halterketten je Programm, Einstellmaß L, Werkzeugliste je NC-Programm" ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "CAM der Dreherei (EMCO). Die Fräserei (DMG) nutzt SolidCAM."@de .
+
+cnc:Sys_Grafana a owl:NamedIndividual, cnc:ITSystem ;
+    rdfs:label "Grafana"@de ;
+    cnc:status "dokumentiert"@de .
+
+cnc:SS_OPCUA_Heidenhain a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "OPC UA (Heidenhain, DMG)"@de ;
+    cnc:bedeutung "vorhanden; Werkzeugtabelle/Standzeit lesen, ggf. Programme übertragen" ;
+    cnc:bedeutung "HEIDENHAIN OPC UA NC Server: Werkzeugdaten lesen/schreiben (Tool data management ab NC-Software 17 auf TNC 640/TNC7/TNC 620), NC-Programme importieren (Automation ab 11), gesperrte Werkzeuge erkennen; je verbundene Anwendung eine Software-Option (SIK 56–61); X.509-Zertifikate, SignAndEncrypt; Rechte über Benutzerverwaltung der Steuerung." ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Laut Anwender (10.12.2026) ist die OPC-UA-Lizenz an fast allen Maschinen vorhanden. Je Maschine prüfen: NC-Software-Stand, ob die Option durch VF belegt ist."@de .
+
+cnc:SS_OPCUA_Siemens a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "OPC UA (Siemens Sinumerik, EMCO)"@de ;
+    cnc:bedeutung "vorhanden; Werkzeugdaten lesen, ggf. Programme übertragen" ;
+    cnc:status "dokumentiert"@de .
+
+cnc:SS_CMI_Siemens a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "CMI (Siemens)"@de ;
+    cnc:bedeutung "im Einsatz laut Anwender; genaue Bedeutung/Umfang offen" ;
+    cnc:status "offen"@de .
+
+cnc:SS_ProdatLesend a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "Prodat PostgreSQL lesend"@de ;
+    cnc:bedeutung "Views/Abfragen, Grafana-Datenquelle aea9klmchyl1cf" ;
+    cnc:status "dokumentiert"@de .
+
+cnc:LO_Rueckgabe a owl:NamedIndividual, cnc:Lagerort ;
+    rdfs:label "Rückgaberegal"@de ;
+    cnc:status "Vorschlag"@de .
+
+cnc:LO_Vorbereitung a owl:NamedIndividual, cnc:Lagerort ;
+    rdfs:label "Vorbereitungsregal"@de ;
+    cnc:status "Vorschlag"@de .
+
+cnc:LO_Werkzeugregal a owl:NamedIndividual, cnc:Lagerort ;
+    rdfs:label "Werkzeugregal (WR-…)"@de ;
+    cnc:status "Vorschlag"@de .
+
+cnc:SS_ZollerDbService a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "Zoller DB-Service (REST am Einstellgerät)"@de ;
+    cnc:bedeutung "Zoller-Produkt auf dem Einstellgerät; HTTP/HTTPS, Benutzer/Passwort; legt Werkzeugdatensätze (TransferType Tool) oder Einrichteblätter (SettingSheet) an; Rückmeldung der Messergebnisse aktiv per REST-Aufruf vom Gerät" ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Gehört zu Zoller, nicht zu VF – FINDUS kann dieselbe Schnittstelle nutzen."@de .
+
+cnc:SS_ZollerAustausch a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "Zoller Austauschverzeichnis (XML über UNC-Freigabe)"@de ;
+    cnc:bedeutung "Soll-Daten als XML in TargetData-Ordner, Montagegrafiken in ToolGraphics; Ist-Daten zurück über Pilot-Ausgabe 'Ausgabe der Daten zur Maschine' (PostProcessorId Zoller.Dnc.StandardFormatter.PilotXmlFormatter), zyklisch abgefragt" ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Einfachster Weg für FINDUS ohne VF. Anwender bekommt Zugriff auf den Share-Ordner, in dem der Zoller Dateien ablegt (10.12.2026); Beispieldatei steht noch aus."@de .
+
+cnc:ZF_LongComment a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "Zoller-Feld LongComment"@de ;
+    cnc:zollerFeld "LongComment" ;
+    cnc:bedeutung "Freitext, wird in der Standard-XML-Ausgabe zurückgegeben; VF legt dort eigene Felder als JSON ab → Träger für Chip-UID" ;
+    cnc:status "Vorschlag"@de .
+
+cnc:ZF_DuploNo a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "Zoller-Feld DuploNo"@de ;
+    cnc:zollerFeld "DuploNo" ;
+    cnc:bedeutung "Schwesterwerkzeug-Nummer je ToolId; mögliche Exemplar-Kennung neben der UID" ;
+    cnc:status "Annahme"@de .
+
+cnc:Sys_SolidCAM a owl:NamedIndividual, cnc:ITSystem ;
+    rdfs:label "SolidCAM (CAM Fräserei, läuft aus)"@de ;
+    cnc:fuehrendFuer "CAM-Programme Fräserei, Postprozessor-Einstellungen; Komplettwerkzeuge werden aus WinTool importiert" ;
+    cnc:ersetztDurch cnc:Sys_hyperMILL ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "NC-Programme gehen per IntegrationPackage (.xml) in die WinTool-NC-Mappe. Nach WinTool-Ablösung braucht der Werkzeugimport eine neue Quelle."@de .
+
+cnc:SS_Prodat_VF_SOAP a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "Prodat ↔ VF (SOAP, Modul VF-Synchronisation)"@de ;
+    cnc:bedeutung "Prodat → VF: ABK-Index, AG-Nr., Kostenstelle, PT-AT, NC-Programmnummer, VF-AG-Status; VF → Prodat: VF-AG-Status" ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Kandidat: FINDUS übernimmt dieselbe Schnittstelle."@de .
+
+cnc:SS_IntegrationPackage a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "SolidCAM → WinTool (IntegrationPackage .xml)"@de ;
+    cnc:bedeutung "NC-Programme zur Einlagerung in NC-Mappen" ;
+    cnc:status "dokumentiert"@de .
+
+cnc:Regel_ToolCallName a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Heidenhain: Werkzeuge per Name aufrufen"@de ;
+    cnc:regel "TOOL CALL mit KPW-ID (Name), nicht mit Platznummer" ;
+    cnc:status "dokumentiert"@de .
+
+cnc:VFS_Erstellung a owl:NamedIndividual, cnc:VFAGStatus ;
+    rdfs:label "Programm wird erstellt"@de ;
+    cnc:wert "Programm wird erstellt" ;
+    cnc:status "dokumentiert"@de .
+
+cnc:VFS_Neu a owl:NamedIndividual, cnc:VFAGStatus ;
+    rdfs:label "Neu"@de ;
+    cnc:wert "Neu" ;
+    cnc:status "dokumentiert"@de .
+
+cnc:Sys_hyperMILL a owl:NamedIndividual, cnc:ITSystem ;
+    rdfs:label "hyperMILL (CAM Fräserei, neu)"@de ;
+    cnc:fuehrendFuer "Fräsprogramme (DMG); Erstellung der Werkzeuglisten noch offen" ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Übergang: Werkzeuglisten zunächst von Hand in WinTool; später extrahiert FINDUS sie beim Ablegen des Programms selbst (TOOL CALL-Sätze, Werkzeugaufruf per KPW-ID)."@de .
+
+cnc:Regel_KPWNummernkreis a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "FINDUS vergibt die KPW-ID"@de ;
+    cnc:regel "FINDUS ist führend für den Nummernkreis der Komplettwerkzeuge; hyperMILL und Esprit führen ihre Technologie- und Geometriedaten selbst und werden über Fremd-IDs abgeglichen. Beim Ablegen eines Programms werden unbekannte Werkzeug-IDs gemeldet." ;
+    cnc:status "Vorschlag"@de .
+
+cnc:Prodat_ncdone a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "Prodat-Felder NC-Programm am AG"@de ;
+    cnc:bedeutung "ab2.a2_ncnr = NC-Programmnummer; ab2_wkstplan.a2w_ncdone = Programm fertig; ab2.a2_vfjobid = VF-Auftrags-ID; a2w_ncby = wer programmiert hat (personenbezogen, nicht in Auswertungen)" ;
+    cnc:status "bestätigt"@de .
+
+cnc:WT_Tabellen a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "WinTool-Tabellen (WTData.dbo)"@de ;
+    cnc:bedeutung "ToolLists(Nr, Ident = NC-Programm, Descript, MachineNr, NCP, FileName) → ToolList(ToolListNr, ToolNr = KPW-ID, T = T-Nummer/Platz, D, H, S, Time) → Tools(Nr = KPW-ID, Descript, DMC, Length, CRadius, X1/Z1/R1 mit Min/Max, ToolLife, Locked, ReplacedBy, Drawing = Zeichnung als Binärdaten) → ToolParts(ToolNr, Pos, PartID, Nbr = Menge) → Parts(ID, UNr = Komponentennummer, Descript, Cutter, Adapter)" ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Kein Revolver/Station in ToolList (Handout-Annahme falsch). Personenfelder (Who, MSign, GSign, USign) nicht übernehmen. [Order] und [T-Number] in SQL klammern."@de .
+
+cnc:Standort_HU a owl:NamedIndividual, cnc:Standort ;
+    rdfs:label "Henstedt-Ulzburg (HU, Werk 2)"@de ;
+    cnc:nummer "HU" ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Kürzel HU = Henstedt-Ulzburg (Werk 2). NICHT Ungarn. Kommt vor in Dateinamen (Inventar_HU, Inventar_AWZ_HU) und Bezeichnungen (EMCO-Kapa „HU Drehen“)."@de .
+
+cnc:Bestand_Drehen_HU a owl:NamedIndividual, cnc:Inventarliste ;
+    rdfs:label "Werkzeugbestand EMCO-Drehbereich HU (Findus.xlsm, Blatt „Werkzeuge“)"@de ;
+    cnc:bedeutung "Artikelnummer, Bezeichnung, Gesamtbestand, Menge je Maschine 7158/7159/7232/7193/7194/7066/7072, im Werkzeugraum, Standardlagerplatz; Standort Henstedt-Ulzburg" ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Betrifft nur den EMCO-Drehbereich, nicht den DMG-Pilot (Fräserei). Relevant, wenn FINDUS auf die EMCOs ausgeweitet wird."@de .
+
+cnc:WT_Geometrie a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "WinTool-Geometrie der Komponenten (Parts, PartPics, ToolParts)"@de ;
+    cnc:bedeutung "Parts: DMC = Durchmesser, Length = Gesamtlänge, CLength = Schneidenlänge, UseLength = nutzbare Länge, NeckDia = Halsdurchmesser, DMNose/ZNose = Nase, ZMax = Einspanntiefe, Teeth = Zähnezahl, PartPicID → PartPics. PartPics: PartShape = Kontur im WinTool-eigenen Format (Kennung „WTC_1.8“, nicht offen), DXFFullFileName = Pfad der ursprünglich importierten DXF-Datei, Ref/Size = Bezugspunkte. ToolParts.AdjZVal = Ausspannlänge je Komplettwerkzeug. Tools.Drawing = aus der Kontur generierte 2D-Ansicht (ebenfalls proprietär)." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Zusammenbauskizzen im FINDUS-Prototyp werden aus diesen Maßen schematisch gezeichnet. Echte Umrisse nur aus DXF: zentral liegen nur PG-Aufnahmen und PG-Zangen (\\\\fs1\\Datenaustausch\\…); übrige DXF-Pfade zeigen auf temporäre Ordner einzelner Rechner und enthalten Benutzerkürzel (nicht übernehmen)."@de .
+
+cnc:Regel_ChipAufnahme a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Chip ↔ Aufnahme fest, Aufbau nur passend"@de ;
+    cnc:regel "1) Initialisieren: Chip-UID einmal einer Aufnahme (Komponentennummer + optional Inventar-Nr.) zuordnen. 2) Aufbauen: nur Komplettwerkzeuge, deren Stückliste genau diese Aufnahme enthält; Aufnahme muss frei sein. 3) Zerlegen: Montage samt Messhistorie wird archiviert, Chip bleibt an der Aufnahme, Aufnahme ist wieder frei." ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Umgesetzt im FINDUS-Prototyp (Sammlungen aufnahmen, exemplare, montagen)."@de .
+
+cnc:Regel_Spindelkonflikt a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "K1 und K2 nur auf verschiedenen Werkstückspindeln gleichzeitig"@de ;
+    cnc:regel "Zwei Kanäle dürfen parallel arbeiten, wenn sie verschiedene Werkstückspindeln belegen. Gleiche Spindel → nacheinander (drehend und C-Achse schließen sich aus). WAITM so setzen, dass jeder Abschnitt je Kanal eine andere Spindel nutzt." ;
+    cnc:status "dokumentiert"@de .
+
+cnc:Regel_WAITMimIF a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "WAITM innerhalb einer Operation bricht den _HSP/_GSP-Block"@de ;
+    cnc:regel "Steht WAITM mitten in einer Operation, schließt der Post den IF _HSP/_GSP-Block davor; Bearbeitung danach läuft ungeschützt, bei _HSP=0 mit falschem Werkzeug. Prüfen: keine Bewegung außerhalb IF in MAIN-Programmen." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Gefunden in 105733 AG 025 und 027 (04.12.2026)."@de .
+
+cnc:Art_105733 a owl:NamedIndividual, cnc:Artikel ;
+    rdfs:label "105733 Deckel EK43 Steigung 0,75"@de ;
+    cnc:nummer "105733" ;
+    rdfs:comment "Maschine 7193, Kunde Hemro; Parallellauf-Analyse claude/analysen/105733_parallellauf.md: Taktzeit Schätzung 484 s → ≈ 400 s durch Umsortieren."@de .
+
+cnc:Regel_WechselEngpass a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Wechsel in Kanal 1 vermeiden"@de ;
+    cnc:regel "Ein M06 in K1 kostet ca. 30 s, ein Revolverwechsel ca. 10 s. Werkzeuge nicht doppelt einwechseln, Operationen ohne B-Achse wenn möglich auf den Revolver legen." ;
+    cnc:status "dokumentiert"@de .
+
+cnc:WT_Bestand a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "WinTool-Datenbestand (Export 04.12.2026)"@de ;
+    cnc:bedeutung "4.037 Komplettwerkzeuge (Tools.Nr 10000–14081, durchgehend 5-stellig) mit 10.853 Stücklistenzeilen; 57.065 Komponenten, davon nur 3.882 eigene (OwnerNr 0 'WinTool Anwender', 2.291 in Stücklisten benutzt), der Rest sind Herstellerkataloge (Hoffmann 43.417, CERATIZIT 8.133, D'Andrea 1.218, WinTool-Katalog 415); 5.916 Werkzeuglisten (ToolLists.Ident = NC-Programmnummer, meist 'VF-Werkzeugliste') mit 53.675 Positionen; 5.798 NC-Mappen auf 64 NC-Maschinen; SiteParts (Bestand) praktisch ungenutzt; Locked=1 bei 3.620 von 4.037 Werkzeugen." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Export per Excel-Makro als CSV (Personenfelder und Bilddaten entfernt). Import nach FINDUS: claude/findus/server/wintool_import.py."@de .
+
+cnc:WT_CAMtools a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "WinTool CAMtools (Übertragung an CAM)"@de ;
+    cnc:bedeutung "Matrix Werkzeug × CAM-System mit Flag Transferred. Übertragen: hyperMILL 3.439, SolidCAM 2.764, ESPRIT EDGE 116, Esprit 14. Das CAM führt das Werkzeug unter derselben Nummer (Tools.Nr = KPW-ID) – keine eigene Fremd-ID." ;
+    cnc:status "bestätigt"@de .
+
+cnc:Regel_NCNummer a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "NC-Programmnummer = NC-Maschinenkürzel + laufende Nummer"@de ;
+    cnc:regel "Die ersten zwei Buchstaben der NC-Programmnummer sind das Kürzel der NC-Maschine bzw. VF-Kostenstellengruppe (z. B. AJ = DMF 220, AB = Hermle C250U, AU = EMCO PM), danach eine 5-stellige laufende Nummer (AJ00033). 64 Kürzel in WinTool.NCMachines." ;
+    cnc:status "bestätigt"@de .
+
+cnc:BBT30 a owl:NamedIndividual, cnc:Werkzeugschnittstelle ;
+    rdfs:label "BBT30"@de ;
+    cnc:bedeutung "Steilkegel-Schnittstelle (332 Komplettwerkzeuge in WinTool)" ;
+    cnc:status "bestätigt"@de .
+
+cnc:HSK_T63 a owl:NamedIndividual, cnc:Werkzeugschnittstelle ;
+    rdfs:label "HSK-T-063"@de ;
+    cnc:bedeutung "HSK für Dreh-Fräsen (4 Komplettwerkzeuge in WinTool)" ;
+    cnc:status "bestätigt"@de .
+
+cnc:Haenel_HU a owl:NamedIndividual, cnc:AusgabeSystem ;
+    rdfs:label "Hänel-Werkzeugausgabe HU"@de ;
+    cnc:bedeutung "26 Tableaus, ca. 1.320 Plätze; Export .amd (Semikolon-CSV); Prodat-Lagerort 'HU | WKZ'" ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Inventurabgleich 09.12.2026: claude/inventur/haenel-hu-inventur.md."@de .
+
+cnc:Regel_Schneidend a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Verbrauchswerkzeug = schneidende Komponente"@de ;
+    cnc:regel "Schneidend, wenn die WinTool-Komponente (Parts.UID = Prodat-Artikelnr., OwnerNr 0) Cutter=1 hat. Ohne WinTool-Satz über die Bezeichnung (Bohrer, Fräser, Gewinde, Wende-/Stechplatte, ISO-Plattenbezeichnung). Halter, Backen, Spannmittel und Hilfsmittel nie. Typ aus WinTool-Maske: Bohr-/Senk-/Reibwerkzeuge, Fräser mit Schaft/Bohrung, Gewinde, Schneidplatten, Stechen/Gewinden." ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "claude/findus/server/verbrauch_import.py; Stand 09.12.2026: 1.201 Verbrauchswerkzeuge (702 über WinTool, 499 über Text), 546 in Komplettwerkzeugen verbaut."@de .
+
+cnc:Regel_AuftraegeWerk2 a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "FINDUS-Aufträge = offene AG in Werk 2"@de ;
+    cnc:regel "ab2 offen (a2_ende, ab_done nicht gesetzt), Plan-KS COALESCE(a2w_oks, a2_ks) mit ksv.ks_bz ILIKE 'Werk 2%', ohne KS 60, ohne 5xxx, ohne ks_ausw/ks_sperr, Planstart < heute + 42 Tage. Ein AG = ein FINDUS-Auftrag (ID ABK-AG). Ohne Artikelbezeichnung, Kunde, Personen." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "claude/findus/server/prodat_auftraege.sql + auftraege_import.py; Neu-Import ergänzt nur Prodat-Felder (Phase, Werkzeugliste, Buchungen bleiben)."@de .
+
+cnc:Regel_FilterRolle a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Sicht nach Bereich/Kostenstelle, später je Rolle"@de ;
+    cnc:regel "Aufträge, Engpass und Werkzeugbau zeigen nur den gewählten Bereich (ksv.ks_bz) und die Kostenstelle; Auswahl je Gerät gespeichert. Ziel: Rolle/Benutzer bekommt Bereiche/KS zugeordnet und der Filter wird nach der Anmeldung gesetzt." ;
+    cnc:status "Vorschlag"@de .
+
+cnc:Regel_ZollerEinmessen a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Einmessen am Zoller über Chip-UID"@de ;
+    cnc:regel "Zusammenbauen ohne Handwerte → Exemplar 'messen = offen', FINDUS legt Messauftrag (KPW = ToolId, Chip-UID im LongComment, Sollwerte, Stückliste) im Zoller-Auftragsordner ab. Zoller misst und legt Ist-Daten als XML in einen Share-Ordner (oder REST toolMeasurementResult); FINDUS liest alle 5 s, ordnet über die UID zu, hängt Messwert an, setzt 'messen = ok'. Ungemessene Werkzeuge werden in Werkzeugpass und Buchen markiert." ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Server: --zoller-ein / --zoller-aus (starten.bat ZOLLER_EIN/ZOLLER_AUS). Format des Messauftrags vorläufig, bis eine echte Zoller-Datei aus dem Share vorliegt."@de .
+
+cnc:WT_Messvorgabe a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "WinTool-Messvorgabe je Komplettwerkzeug (Tools)"@de ;
+    cnc:bedeutung "Bis zu 3 Messpunkte: Z1/X1 (Soll-Länge / Soll-Durchmesser, X1 = 0 → nur Länge), Z2/X2 (11 Werkzeuge), Z3/X3 (ungenutzt); R1 = Schneidenradius (877); Toleranzen Z1Min/Max (4), X1Min/Max (12), R1Min/Max (0); Focus1 = Messfokus am Einstellgerät (21 bei 2.302 KPW: Fräser, Durchmesser + Länge; 05 bei 1.556: Bohrer/Fase, Länge an der Spitze; 04 bei 102); Prog1 = Messprogramm (fast immer 1); AWV1 (130, Bedeutung offen). Z1 = Gesamtlänge bei 3.893 von 4.035 KPW, X1 = DMC bei 2.290." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Import in FINDUS als kpw.mess; Messauftrag an den Zoller und Soll/Ist-Vergleich im Werkzeugpass."@de .
+
+cnc:WT_Komponentenpflege a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "WinTool-Komponentenpflege laut Handbuch HA-002"@de ;
+    cnc:bedeutung "Bezeichnung nach Benennungsschema (Fräsen/Drehen), EDV-Nr. = Prodat-Artikelnr. (Parts.UID), Bestellnummer mit _XXX = Lieferantenkürzel (Parts.MID), Pflichtfelder je Geometrie, wirksame Länge = Gesamtlänge − Nullpunkt (Nullpunkt-Tabellen nach Schaft-Ø), Fügebedingungen (ZYL-A/B/E, FDL-xx, VKT), Kennzeichen ist Schneide / ist namensgebend / ist Messpunkt (Parts.Cutter, NameGiving, MeasurePoint – Messpunkt nur 1× gesetzt), einstellbare Länge/Ø mit Min/Max (Parts.AdjZ, ZMin/ZMax, DMChange, DMMin/DMMax)." ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Quelle: WinTool-Handbuch HA-002 Rev. 3.0 (Findus-Ordner). Benennungsschema = Grundlage für Texterkennung (verbrauch_import.py) und Skizzen."@de .
+
+cnc:Regel_Benennung a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "WinTool-Benennungsschema"@de ;
+    cnc:regel "Kürzel-Durchmesser-Zusatz, Dezimal mit Komma: BO-D3,3(-HSS)(-IK), NCA-D8, ZBO-A-1,25, STBO-M6, WPBO-D40, REIBE-D8H7-VHM, M5-SL-ALU, GEWFR-M10x1-ALU, M6-FORMER, FR-D16-ALU-IK, SRFR, MK-D50, FASE, VRFASE, VIERTEL, TORUS, SAEGE, ALESA, TNUT, SCHWALBE, KUGEL; Aufnahmen WELDON-D6x60-IK, ER16x100, PG10x120, HYDRO, MK-AUF, SCHR-D8x80-IK, SPKAUF; Spannmittel SPZ-ER16-D4, EPZ-PG10-D6-IK; Drehen A25-AL80-L-D11, I-D32-AL160-R-W08-IK, DVK-HSP, BST-32, AGW-AX-ER25, REDBU-8, HSKT-D11. Herstellersuffix -HORN, -ISCAR, -FIRE, -TISI …" ;
+    cnc:status "dokumentiert"@de .
+
+cnc:Steuerung_iTNC530_alt a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "DMG mit iTNC 530, NC-Software 340490-04 SP6"@de ;
+    cnc:bedeutung "Ältere iTNC 530 (Einprozessor, Stand ca. 2008, PLC 4A0000_HEDR_01E). Der HEIDENHAIN OPC UA NC Server ist nur für TNC 640 (ab 34059x-10), TNC 620 und TNC7 erhältlich – nicht für die iTNC 530. Möglicher Weg: LSV2-Protokoll über Ethernet (wie TNCremo; Dateien wie TOOL.T und NC-Programme lesen/schreiben) bzw. Option HEIDENHAIN DNC." ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Foto vom MOD-Menü einer DMG (Maschine ohne Nummer im Bild), 10.12.2026. Welche DMG welche Steuerung hat, ist offen."@de .
+
+cnc:Prodat_KSParameter a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "Prodat-Kostenstellenparameter (Maske Kostenstelle → Maschinendaten)"@de ;
+    cnc:bedeutung "Views trecnoparam.pivot__by__ksv_spezifikationen__view (ks.steuerung, ks.baujahr, ks.seriennummer, ksv.maschinnentyp …), _maschineneigenschaften__view (ks.werkzeugaufnahme, ks.wzkapa, ks.achsen, Verfahrwege …), _maschinenkonfiguration__view (ks.best, ks.3dtaster, ks.werkzeugbruch, ks.gegenspindel …), _netzwerkeigenschaften__view (ks.ip, ks.mac, ks.schnittstelle LAN/Seriell); Join tbl_dbrid = ksv.dbrid." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "IP/MAC nicht in Chats/Projektdokumente übernehmen – FINDUS liest sie auf dem eigenen Server direkt aus Prodat."@de .
+
+cnc:Maschinenpark_W2 a owl:NamedIndividual, cnc:Inventarliste ;
+    rdfs:label "Steuerungen Werk 2 (Prodat, 10.12.2026)"@de ;
+    cnc:bedeutung "Heidenhain iTNC 530: 7035 DMC 635 V (2009), 7044 DMU 50 eVo (2008), 7137 DMU 60 eVo (iTNC 530 HSCI, 2014) → kein Heidenhain OPC UA, Weg LSV2/DNC. Siemens 840D(sl): 7033 DMC 60 H (840D, 2008), 7166/7167 MillTap 700 (2018), 7193/7194/7232 EMCO (840D sl), 7072 TWIN 65 (840D, seriell). Steuerung in Prodat leer: 7087 DMP 70 (2023), 7093 DMU 70 eVo (2007), 7173 DMU 60 eVo, 7207/7223 DMU 40 eVo, 7158/7159 EMCO, 7221 Chiron. Einstellgerät: 7229 Zoller Hyperion 500." ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Tabelle 'Maschinen' in der FINDUS-Roadmap."@de .
+
+cnc:Regel_Standardwerkzeug a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Standardwerkzeuge werden nicht zerlegt"@de ;
+    cnc:regel "Ein als Standard gekennzeichnetes Komplettwerkzeug (FINDUS kpw.standard) bleibt nach dem Einsatz montiert und wird komplett eingelagert. Zerlegen nur als Ausnahme (Defekt, Schneidenwechsel, Ausmusterung) mit Warnhinweis. Das Kennzeichen wird in FINDUS gepflegt und bleibt beim WinTool-Neuimport erhalten." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Anforderung Anwender 10.12.2026; umgesetzt im FINDUS-Prototyp."@de .
+
+cnc:FINDUS_Ideen a owl:NamedIndividual, cnc:Dokument ;
+    rdfs:label "FINDUS – Ideenspeicher (Stand 11.12.2026)"@de ;
+    cnc:bedeutung "Rüst-Oberfläche mit Fotos (ansehen und am Gerät hinterlegen), Fotos mit Tags/Textfeldern, 3D-Viewer, Zeichnungen anzeigen, Prüfplan und Prüfmittel inkl. Bereitschaft, Chat/Ticketsystem für Störungen, Bildschirm spiegeln (Link auf Hallenmonitor), Zielbild: jeder Mitarbeiter hat ein FINDUS-Gerät für Fertigungsbuchungen (BDE) und PZE, Mehrmaschinenbedienung mit Zeitanteilen je Maschine für die Deckungsbeitragsrechnung, morgendlicher Arbeitsvorrat personenbezogen; (11.12.) Standzeitwarnung an den Bediener; Zeiss-Messmaschinen: Verwaltung der NC-Messprogramme und Messtasterverwaltung (Tastersysteme mit vielen Tastkugeln, Aufbau analog KPW: Komponenten → Tastersystem → Tastkugel mit Kalibrierwerten)." ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "In der Roadmap als Status 'Idee' (Bereich Vision). Personenbezogene Punkte (PZE, Zeitanteile je Person, persönlicher Arbeitsvorrat) sind Beschäftigtendaten (DSGVO/BDSG): vor Umsetzung Zweck, Umfang, Speicherdauer und Information der Mitarbeiter klären, ggf. Datenschutzbeauftragten einbinden. Es gibt keinen Betriebsrat."@de .
+
+cnc:Regel_Ausbau a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Ausbau: andere Maschine, einlagern oder zerlegen"@de ;
+    cnc:regel "Beim Ausbau (Scan an der Maschine) werden Verschleiß DL/DR, Reststandzeit und Zustand als Messwert 'Ausbau #Maschine' angehängt. Ziele: 1) direkt auf andere Maschine – Länge, Radius, Verschleiß gehen mit, kein neues Einmessen; Vorschlag, wenn ein anderer offener Auftrag dasselbe KPW braucht; 2) komplett einlagern – Vorschlag bei Standardwerkzeug; 3) zerlegen – Montage wird archiviert, Schneide: Lager / Nachschleifen / Verschrotten. Später liest FINDUS die Werte selbst aus der Werkzeugtabelle (LSV2/OPC UA)." ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Umgesetzt im FINDUS-Prototyp 10.12.2026 (Ansicht 'Ausbauen')."@de .
+
+cnc:Entscheidung_Uebertragung a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Auslöser für das Schreiben in die Werkzeugtabelle (offen)"@de ;
+    cnc:regel "Die Steuerung holt nichts selbst; FINDUS schreibt (LSV2/OPC UA). Variante A: FINDUS-gesteuert nach Einmessen/Buchung. Variante B (Empfehlung): Scan-gesteuert – an der Maschine Chip + QR-Code der Maschine/des Beladeplatzes scannen; FINDUS prüft Zielmaschine, Messwert/Toleranz, freien Platz und schreibt erst dann. Ausbau ebenso per Doppel-Scan: Werte lesen, Zeile freigeben. Umbuchen A→B ohne Regal: Ausbau-Scan an A, Einbau-Scan an B. Fehlerbild B = fehlende Daten (sicher) statt falsche Daten an falscher Maschine." ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Stand 10.12.2026: QR-Code je Maschine (nicht je Beladeplatz – Platzinfo kommt über Werkzeugliste/Tabelle). Ausbau nur per Chip-Scan, die Maschine ist aus der Buchung bekannt. T-Nummer = KPW-Nummer (z. B. T10067): in den WinTool-Werkzeuglisten ist bei 44.414 von 53.675 Positionen T = KPW, bei den Fräs-NC-Kürzeln (AB, AL, AA, AI …) fast 100 %; Abweichungen fast nur in Listen ohne NC-Maschinenkürzel. Noch offen: Bestücker/Roboter und Schreiben während der Bearbeitung (LSV2-Test)."@de .
+
+cnc:Regel_TNummerKPW a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "T-Nummer = KPW-Nummer (Fräserei)"@de ;
+    cnc:regel "In den Fräsprogrammen ist die Werkzeugnummer gleich der KPW-Nummer (TOOL CALL 10067). FINDUS schreibt die Zeile T = KPW in die Werkzeugtabelle." ;
+    cnc:status "Annahme"@de ;
+    rdfs:comment "Belegt durch WinTool-Werkzeuglisten; am NC-Programm zu bestätigen."@de .
+
+cnc:Regel_BestandMaster a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Bestand: Übergang Prodat → FINDUS, Hänel Slave"@de ;
+    cnc:regel "Ziel: Prodat wird langfristig abgelöst, die FINDUS-Datenbank wird führend. Übergang: Prodat führt den Bestand (lag, Lagerort 'HU | WKZ'); FINDUS liest Prodat-Änderungen zurück (lagerlog, SUM(lg_anztot)). Testphase: FINDUS schreibt NICHT in die Prodat-Datenbank, sondern erzeugt Buchungssätze im Prodat-Format nur in der eigenen DB (Status 'vorbereitet') und gleicht sie mit Prodat ab. Danach schreibt FINDUS die Buchungssätze direkt in die Prodat-Datenbank (wie schon früher praktiziert). Jeder Buchungssatz hat eine eindeutige ID (keine Doppelbuchung). Hänel bleibt vorerst Slave." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Entscheidung Anwender 11.12.2026 (korrigiert: keine offizielle Schnittstelle nötig, direkter DB-Weg später gewollt)."@de .
+
+cnc:Regel_LagerVsInventar a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Lagerbuchung nur für schneidende Verbrauchswerkzeuge"@de ;
+    cnc:regel "Nur schneidende Verbrauchswerkzeuge erhalten echte Lagerbuchungen (Bestand am Lagerort 'HU | WKZ', Grundlage für die Beschaffung). Aufnahmen und andere nicht schneidende Komponenten ohne direkten Verschleiß werden als Inventar geführt (Einzelstück mit Standort, keine Bestandsbuchung), analog zu den Prüfmitteln in Prodat. Prodat-Entnahme an HU | WKZ erfolgt heute als Lagerabgang (Tabelle lifsch: l_ks_abt = Kostenstelle, l_ab_ix = ABK, l_azutx = Text → lagerlog.lo_txt); lagerlog wird nur von Prodat-Triggern geschrieben. Prodat hat eine eingebaute Hänel-Anbindung: haenel_aktion ist eine kurzlebige Warteschlange, Prodat schreibt daraus .job-Dateien in den Ordner haenel.hl_outpath, die Hänel abholt und selbst bucht. Format Lagerbewegung: 1. Zeile Kennung als Freitext in Anführungszeichen (z. B. \"FINDUS-00001\"), danach je Position \"Hänel-Artikelnr\";\"+\" oder \"-\";Menge (Semikolon, cp1252). FINDUS erzeugt dieselben Dateien als Lagerbelege (Testphase nur vorbereitet, Schalter --haenel-aus). Rückweg vermutlich über haenel.hm_inpath. Hänel-Artikelnummer = art.ak_nrhl: in Prodat bereits harmonisierte Artikelnummer, damit der Hänel keine Leseprobleme hat (bestätigt 11.12.2026); Schlüssel für den Abgleich Hänel ↔ Prodat und für die .job-Aufträge." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Entscheidung Anwender 11.12.2026; Befund claude/findus/server/prodat_lager_befund.md"@de .
+
+cnc:Zoller_VF_Format a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "Zoller-Dateiformat (ValueFacturing-Schnittstelle)"@de ;
+    cnc:bedeutung "Ist: EinstellSystemIstDaten/KopfDaten/Auftrag@GUID; WerkzeugDaten/KomplettWerkzeug@Id (= KPW) @DuploNr; EinstellSchneide: Laenge1 = Z, Quer = X als RADIUS, Radius = Schneidenradius, Winkel1/2; ValueFacturingTFK1–5 aus dem Auftrag zurückgespiegelt; mehrere Werkzeuge je Datei. Soll: Data/SettingSheet (SettingSheetId, LongComment, ToolList/ToolInList/Tool mit ToolId/TNo = KPW, Steps mit ZNominal/XNominal/Toleranzen, CES = WinTool-Fokus). WinTool X1 = Durchmesser, Zoller X = Radius (XNominal = X1/2). Ablage KST 7229: IstDatenProduktiv (VF verschiebt nach Archive/Error), IstDatenTest, SollDaten(Test), Etikettdateien (Crystal-Report-Etikett)." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Geprüft an echten Dateien KST 7229 Zoller-Hyp-1 und KST 7202 Zoller-Vent-1 (Venturion 450), 11.12.2026. FINDUS: eigener Nummernkreis 9xxxxxxx für SettingSheetId, Chip-UID in LongComment/TFK1 (Rückspiegelung noch am Zoller testen)."@de .
+
+cnc:Regel_ProdatLagerabgangHaenel a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Prodat-Lagerabgang steuert den Hänel"@de ;
+    cnc:regel "Ein INSERT in lifsch mindert lag, schreibt lagerlog '-' und erzeugt bei Hänel-Lagerort automatisch haenel_aktion (→ .job an den Lift). Solange Prodat führt, schreibt FINDUS nur den Lagerabgang in Prodat und KEINE eigene .job-Datei (sonst doppelte Hänel-Buchung). Schreibender DB-Benutzer braucht die Gruppe SYS.Lager-Haenel. Heutige Texte in l_azutx enthalten Personennamen – nicht nach FINDUS übernehmen." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Quelltext lifsch__a_i, haenel_aktion__b_iu (11.12.2026)."@de .
+
+cnc:Prodat_Inventar a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "Prodat-Inventar (artinventar, artinventarausgabe)"@de ;
+    cnc:bedeutung "artinventar: Einzelstück je Artikel (ainv_nr, Seriennummer, Ort, Kategorie/Typ, Prüfzyklus, letzte/nächste Prüfung, Freigabe, ABK, Werkzeug-Verweis). artinventarausgabe: Ausgabe an Ort/Person/Auftrag mit Datum, geplanter und tatsächlicher Rückgabe, ABK. Vorbild für Aufnahmen (Einbau = Ausgabe) und Messtaster (Prüfzyklus = Kalibrierung)." ;
+    cnc:status "dokumentiert"@de .
+
+cnc:Zeiss_Tastersystem a owl:NamedIndividual, cnc:Dokument ;
+    rdfs:label "Zeiss-Tastersysteme (Idee)"@de ;
+    cnc:bedeutung "Tastersystem QT42xxx aus Tasterelementen (Wechselteller, Verlängerung, Würfel, Taststifte mit Zeiss-Best.-Nr.); Antastelemente mit Nummer und Richtungsname (1_-Z, 2_+Y, 3_+X, 4_-Y, 5_-X, 6_-Z); Abbildung analog KPW (System = KPW, Antastelement = Messpunkt, Kalibrierhistorie je Element). Details claude/findus/zeiss-taster.md." ;
+    cnc:status "Vorschlag"@de .

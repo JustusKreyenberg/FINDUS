@@ -1,0 +1,45 @@
+# Zugangsdaten
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# lokale Datenbanken und Laufzeitdaten
+*.db
+*.sqlite
+*.sqlite3
+logs/
+*.log
+zoller_daten/
+lsv2_*/
+haenel_aus/
+ausgabe/
+
+# Exporte und Importdateien mit Echtdaten (nicht versionieren)
+*.xlsx
+*.xlsm
+*.amd
+*.csv
+wintool_export/
+import_*.json
+
+# Kundendaten / CAM-Dateien
+*.arc
+*.esprit
+*.prnx
+*.x_b
+*.pdf
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

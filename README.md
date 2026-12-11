@@ -1,0 +1,54 @@
+# CNCnow / FINDUS
+
+Ein Repository für alle Bausteine des Projekts **CNCnow** (Kreyenberg, Werk 2 Henstedt-Ulzburg).
+Der Name „FINDUS“ steht für das größte Teilprojekt, die Werkzeugverwaltung. Das Repo enthält aber bewusst alles (Entscheidung 11.12.2026, „Weg 1“).
+
+| Ordner | Inhalt |
+|---|---|
+| `findus/` | FINDUS – Werkzeugpass, Exemplare mit RFID-Chip, Zoller-Anbindung, Hänel, Prodat-Importe. Server unter `findus/server/` (siehe dortige README) |
+| `werkzeuge/` | Rüstblatt-Pipeline für die EMCO-Dreh-Fräszentren: ARC + .esprit → Werkzeugraum, Rüstblatt, Korrekturliste, markierte Zeichnung |
+| `merkmale/` | geprüfte Zuordnungen Prüfblase → Werkzeug je Zeichnung (`<Zeichnung>.zuordnung.json`) |
+| `export/` | LUNA – Ursprung, Nachweise, Ausfuhr (Proforma-XML/PDF, DEXPDF-Import, Schema) |
+| `plantafel/` | Plantafel in Grafana: SQL, Dashboards, Alarmierung |
+| `portal/` | Portallader-NC-Programme (Sinumerik, Kanal 4) und Esprit-Makros |
+| `ontologie/` | Begriffe und Beziehungen des ganzen Projekts. **Nur `quelle.py` bearbeiten**, dann `python3 build.py` |
+| `docs/` | Anleitungen, Dateiformate, Prodat-/Grafana-Handout, Analysen, Inventur |
+| `db/migrations/` | nummerierte SQL-Migrationen für die eigenen Datenbanken (FINDUS, LUNA) – siehe README dort |
+| `tests/` | automatische Tests (pytest) |
+
+## Grundregeln
+
+1. **Keine Zugangsdaten im Repo.** Passwörter, DSNs mit Passwort und Webhook-URLs gehören in eine `.env`-Datei (Vorlage: `.env.example`), die nicht eingecheckt wird.
+2. **Prodat wird nur gelesen**, bis die Testphase abgeschlossen ist (siehe Ontologie `Regel_BestandMaster`). Keine Tabellen oder Views in Prodat anlegen.
+3. **Keine personenbezogenen Daten** in Code, Beispielen oder Auswertungen (Namen, MA-Nummern, Kürzel). Es gibt keinen Betriebsrat. Bei Beschäftigtendaten gilt trotzdem die DSGVO bzw. das BDSG.
+4. Änderungen laufen über **Branches und Pull Requests**. `main` bleibt lauffähig.
+5. Die Datenbank wird nur über **Migrationen** in `db/migrations/` geändert, nicht von Hand.
+
+## Schnellstart FINDUS-Server (Test mit SQLite)
+
+```bash
+cp .env.example .env          # Werte eintragen
+python3 findus/server/server.py --init
+python3 findus/server/server.py --port 8080
+```
+
+## Ontologie neu bauen
+
+```bash
+cd ontologie && python3 build.py
+# → ONTOLOGIE.md, cncnow.ttl, ontologie_pg.sql, cncnow.json
+```
+
+## Noch nicht im Repo (liegen nur lokal bzw. fehlten im Claude-Projekt)
+
+- `findus/server/static/index.html` (Web-Oberfläche)
+- `findus/server/requirements.txt`, `findus.service`, `Caddyfile`
+- `.bat`-Dateien: einrichten, starten, auftraege_laden, verbrauch_laden, wintool_laden, lsv2_test
+- `export/assets/kreyenberg_logo.png`
+- `portal/PARAMETER_MAIN_V2.SPF`
+
+Bitte von der Festplatte ergänzen.
+
+## Herkunft
+
+Alle Dateien stammen aus dem Claude-Projekt „CNCnow“ (Stand 11.12.2026). Die Dokumente nennen noch die alten Pfade `claude/<ordner>/…`. Gemeint ist jeweils derselbe Ordner hier ohne `claude/`.

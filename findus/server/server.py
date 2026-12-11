@@ -1,0 +1,692 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+FINDUS-Server – eigenständiger Betrieb ohne Claude.
+
+Ein Prozess liefert:
+  /                 die FINDUS-Oberfläche (static/index.html)
+  /api/login        Anmeldung (Kürzel + Passwort), Sitzung per Cookie
+  /api/me, /api/logout, /api/profiles
+  /api/sync?since=N geänderte Dokumente seit Änderungsnummer N (die Oberfläche fragt alle 2 s)
+  /api/write        Schreibvorgänge (set / update / add / delete), alle oder keiner
+  /CM3Core.Adapters.SettingDevice.Receiver/api/v1/toolMeasurementResult
+                    Messergebnisse vom Zoller (gleicher Pfad wie bei ValueFacturing)
+
+Daten: PostgreSQL (Produktion, Paket psycopg) oder SQLite (nur zum Ausprobieren).
+Nur Standardbibliothek + psycopg.
+
+Beispiele:
+  python server.py --db "postgresql://findus:***@localhost/findus" --init
+  python server.py --db ... --benutzer-anlegen jukr "Name" admin
+  python server.py --db ... --import daten.json
+  python server.py --db ... --port 8080
+"""
+import argparse, hashlib, hmac, http.cookies, json, os, re, secrets, sys, threading, time
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse, parse_qs
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+STATIC = os.path.join(HIER, "static")
+SAMMLUNGEN = {"kpw", "auftraege", "exemplare", "aufnahmen", "verbrauch", "buchungen", "montagen",
+              "werkzeuglisten", "ncmaschinen", "komponenten", "lagerbelege", "messauftraege"}
+SITZUNG_H = 12  # Stunden
+UID_RE = re.compile(r"E0(?::?[0-9A-Fa-f]{2}){7}")
+
+def jetzt():
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+# ------------------------------------------------------------------ Datenbank
+class DB:
+    """Dünne Schicht über psycopg (PostgreSQL) oder sqlite3 (Test)."""
+
+    def __init__(self, url):
+        self.lock = threading.Lock()      # ein Schreiber zur Zeit – reicht für < 100 Nutzer
+        self._wl = None                   # Index NC-Programm -> Werkzeugliste
+        self.pg = url.startswith("postgres")
+        if self.pg:
+            import psycopg
+            self.con = psycopg.connect(url, autocommit=False)
+            self.ph = "%s"
+            self.T = "findus."
+        else:
+            import sqlite3
+            self.con = sqlite3.connect(url.replace("sqlite:", "") or "findus.db", check_same_thread=False)
+            self.ph = "?"
+            self.T = ""
+
+    def q(self, sql, args=(), one=False, all=False):
+        sql = sql.replace("{T}", self.T).replace("{J}", "jsonb" if self.pg else "text").replace("?", self.ph)
+        cur = self.con.cursor()
+        cur.execute(sql, args)
+        if one:
+            return cur.fetchone()
+        if all:
+            return cur.fetchall()
+        return cur
+
+    def init(self):
+        with self.lock:
+            if self.pg:
+                self.q("CREATE SCHEMA IF NOT EXISTS findus")
+            js = "jsonb" if self.pg else "text"
+            self.q(f"""CREATE TABLE IF NOT EXISTS {{T}}dokument(
+                sammlung text NOT NULL, id text NOT NULL, daten {js} NOT NULL,
+                version integer NOT NULL DEFAULT 1, nr bigint NOT NULL,
+                geloescht boolean NOT NULL DEFAULT false, geaendert text NOT NULL,
+                PRIMARY KEY (sammlung, id))""")
+            self.q("CREATE INDEX IF NOT EXISTS dokument_nr ON {T}dokument(nr)")
+            self.q("""CREATE TABLE IF NOT EXISTS {T}zaehler(name text PRIMARY KEY, wert bigint NOT NULL)""")
+            self.q("""CREATE TABLE IF NOT EXISTS {T}benutzer(
+                kuerzel text PRIMARY KEY, name text NOT NULL, rolle text NOT NULL,
+                pw text NOT NULL, aktiv boolean NOT NULL DEFAULT true)""")
+            self.q("""CREATE TABLE IF NOT EXISTS {T}sitzung(
+                token text PRIMARY KEY, kuerzel text NOT NULL, bis double precision NOT NULL)""")
+            self.q(f"""CREATE TABLE IF NOT EXISTS {{T}}zoller_roh(
+                nr {"bigserial" if self.pg else "integer"} PRIMARY KEY, eingang text NOT NULL,
+                inhalt text NOT NULL, ergebnis text)""")
+            if not self.q("SELECT wert FROM {T}zaehler WHERE name='nr'", one=True):
+                self.q("INSERT INTO {T}zaehler(name,wert) VALUES('nr',0)")
+            self.con.commit()
+
+    def naechster_zaehler(self, name):
+        if not self.q("SELECT wert FROM {T}zaehler WHERE name=?", (name,), one=True):
+            self.q("INSERT INTO {T}zaehler(name,wert) VALUES(?,0)", (name,))
+        self.q("UPDATE {T}zaehler SET wert=wert+1 WHERE name=?", (name,))
+        return self.q("SELECT wert FROM {T}zaehler WHERE name=?", (name,), one=True)[0]
+
+    def naechste_nr(self):
+        self.q("UPDATE {T}zaehler SET wert=wert+1 WHERE name='nr'")
+        return self.q("SELECT wert FROM {T}zaehler WHERE name='nr'", one=True)[0]
+
+    @staticmethod
+    def lade(x):
+        return x if isinstance(x, dict) else json.loads(x)
+
+    def dump(self, d):
+        return json.dumps(d, ensure_ascii=False) if not self.pg else json.dumps(d, ensure_ascii=False)
+
+    # --- Dokumente
+    def sync(self, seit, nur=None, limit_buchungen=500):
+        with self.lock:
+            stand = self.q("SELECT wert FROM {T}zaehler WHERE name='nr'", one=True)[0]
+            rows = self.q("SELECT sammlung,id,daten,version,geloescht FROM {T}dokument WHERE nr>? ORDER BY nr",
+                          (seit,), all=True)
+            self.con.commit()
+        docs = [{"c": r[0], "id": r[1], "d": None if r[4] else self.lade(r[2]), "v": r[3]} for r in rows
+                if not nur or r[0] in nur]
+        if seit == 0:  # Erstabruf: Journal auf die letzten Einträge begrenzen
+            b = [x for x in docs if x["c"] == "buchungen" and x["d"]]
+            b.sort(key=lambda x: x["d"].get("ts", ""), reverse=True)
+            keep = {x["id"] for x in b[:limit_buchungen]}
+            docs = [x for x in docs if x["c"] != "buchungen" or x["id"] in keep]
+            docs = [x for x in docs if x["d"] is not None]
+        return {"nr": stand, "docs": docs}
+
+    def schreiben(self, ops, wer=""):
+        """Alle Operationen in einer Transaktion. Fehler → nichts geschrieben."""
+        res = []
+        with self.lock:
+            try:
+                for op in ops:
+                    c, art = op.get("c"), op.get("op")
+                    if c not in SAMMLUNGEN:
+                        raise ValueError(f"unbekannte Sammlung {c!r}")
+                    i = op.get("id") or secrets.token_hex(10)
+                    if not isinstance(i, str) or len(i) > 200:
+                        raise ValueError("ungültige id")
+                    row = self.q("SELECT daten,version,geloescht FROM {T}dokument WHERE sammlung=? AND id=?"
+                                 + (" FOR UPDATE" if self.pg else ""), (c, i), one=True)
+                    vorh = row is not None and not row[2]
+                    if "ifVersion" in op and (not vorh or row[1] != op["ifVersion"]):
+                        raise KeyError(f"{c}/{i} wurde inzwischen geändert")
+                    if art in ("set", "add"):
+                        daten = op.get("d") or {}
+                    elif art == "merge":
+                        # Import ergänzen: vorhandene Felder (Fortschritt, Werkzeugliste) bleiben, neue Werte überschreiben
+                        daten = self.lade(row[0]) if vorh else {}
+                        daten.update(op.get("d") or {})
+                    elif art == "update":
+                        if not vorh:
+                            raise KeyError(f"{c}/{i} gibt es nicht")
+                        daten = self.lade(row[0])
+                        for k, v in (op.get("d") or {}).items():
+                            if isinstance(v, dict) and v.get("__delete__"):
+                                daten.pop(k, None)
+                            else:
+                                daten[k] = v
+                    elif art == "delete":
+                        daten = None
+                    else:
+                        raise ValueError(f"unbekannte Operation {art!r}")
+                    if c == "werkzeuglisten":
+                        self._wl = None
+                    if c == "buchungen" and daten is not None and art == "add":
+                        daten["wer"] = wer  # nie dem Browser glauben
+                    if c == "lagerbelege" and daten is not None and art == "add":
+                        # Belegnummer vergibt nur der Server (fortlaufend, keine Doppelvergabe)
+                        n = self.naechster_zaehler("beleg")
+                        praefix = wer.upper() if BELEG_KENNUNG == "benutzer" and wer else "FINDUS"
+                        daten["kennung"] = f"{praefix}-{n:05d}"
+                        daten["wer"] = wer
+                        daten["status"] = "vorbereitet"
+                        daten["job"] = haenel_job(daten)
+                        daten["prodat"] = prodat_lagerabgang(daten)
+                    nr = self.naechste_nr()
+                    ver = (row[1] + 1) if row else 1
+                    js = self.dump(daten if daten is not None else {})
+                    if row:
+                        self.q("UPDATE {T}dokument SET daten=CAST(? AS {J}),version=?,nr=?,geloescht=?,geaendert=? WHERE sammlung=? AND id=?",
+                               (js, ver, nr, daten is None, jetzt(), c, i))
+                    else:
+                        self.q("INSERT INTO {T}dokument(sammlung,id,daten,version,nr,geloescht,geaendert) VALUES(?,?,CAST(? AS {J}),?,?,?,?)",
+                               (c, i, js, ver, nr, daten is None, jetzt()))
+                    res.append({"id": i, "v": ver})
+                self.con.commit()
+            except Exception:
+                self.con.rollback()
+                raise
+        return res
+
+    def hole(self, c, i):
+        with self.lock:
+            r = self.q("SELECT daten,version,geloescht FROM {T}dokument WHERE sammlung=? AND id=?", (c, i), one=True)
+            self.con.commit()
+        return (self.lade(r[0]), r[1]) if r and not r[2] else (None, None)
+
+    def finde(self, c, pred):
+        """IDs aller (nicht gelöschten) Dokumente einer Sammlung, für die pred(daten) gilt."""
+        with self.lock:
+            rows = self.q("SELECT id,daten FROM {T}dokument WHERE sammlung=? AND NOT geloescht", (c,), all=True)
+            self.con.commit()
+        return [r[0] for r in rows if pred(self.lade(r[1]))]
+
+    def werkzeugliste(self, ident):
+        """Neueste WinTool-Werkzeugliste zu einer NC-Programmnummer (Index wird bei Änderungen neu gebaut)."""
+        with self.lock:
+            if self._wl is None:
+                rows = self.q("SELECT daten FROM {T}dokument WHERE sammlung='werkzeuglisten' AND NOT geloescht", all=True)
+                self.con.commit()
+                idx = {}
+                for d in (self.lade(r[0]) for r in rows):
+                    k = d.get("ident")
+                    if k and (k not in idx or d.get("geaendert", "") > idx[k].get("geaendert", "")):
+                        idx[k] = d
+                self._wl = idx
+            return self._wl.get(ident)
+
+    # --- Benutzer
+    @staticmethod
+    def pw_hash(pw, salz=None):
+        salz = salz or secrets.token_hex(16)
+        h = hashlib.pbkdf2_hmac("sha256", pw.encode(), salz.encode(), 200_000).hex()
+        return f"pbkdf2${salz}${h}"
+
+    def benutzer_anlegen(self, kuerzel, name, rolle, pw):
+        with self.lock:
+            self.q("DELETE FROM {T}benutzer WHERE kuerzel=?", (kuerzel,))
+            self.q("INSERT INTO {T}benutzer(kuerzel,name,rolle,pw) VALUES(?,?,?,?)",
+                   (kuerzel, name, rolle, self.pw_hash(pw)))
+            self.con.commit()
+
+    def login(self, kuerzel, pw):
+        with self.lock:
+            r = self.q("SELECT pw,aktiv FROM {T}benutzer WHERE kuerzel=?", (kuerzel,), one=True)
+            if not r or not r[1]:
+                self.con.commit(); return None
+            _, salz, h = r[0].split("$")
+            if not hmac.compare_digest(self.pw_hash(pw, salz), r[0]):
+                self.con.commit(); return None
+            tok = secrets.token_urlsafe(32)
+            self.q("DELETE FROM {T}sitzung WHERE bis<?", (time.time(),))
+            self.q("INSERT INTO {T}sitzung(token,kuerzel,bis) VALUES(?,?,?)", (tok, kuerzel, time.time() + SITZUNG_H * 3600))
+            self.con.commit()
+            return tok
+
+    def sitzung(self, tok):
+        if not tok:
+            return None
+        with self.lock:
+            r = self.q("SELECT s.kuerzel,b.name,b.rolle FROM {T}sitzung s JOIN {T}benutzer b ON b.kuerzel=s.kuerzel "
+                       "WHERE s.token=? AND s.bis>? AND b.aktiv", (tok, time.time()), one=True)
+            self.con.commit()
+        return {"id": r[0], "name": r[1], "rolle": r[2]} if r else None
+
+    def logout(self, tok):
+        with self.lock:
+            self.q("DELETE FROM {T}sitzung WHERE token=?", (tok,)); self.con.commit()
+
+    def namen(self, ids):
+        if not ids:
+            return {}
+        with self.lock:
+            rows = self.q("SELECT kuerzel,name FROM {T}benutzer", all=True); self.con.commit()
+        m = dict(rows)
+        return {i: {"name": m.get(i, i)} for i in ids}
+
+
+# ------------------------------------------------------------------ Lagerbelege (Hänel / Prodat)
+BELEG_KENNUNG = "findus"   # "findus" → FINDUS-00001, "benutzer" → <KÜRZEL>-00001
+PRODAT_LAGERORT = "HU | WKZ"
+
+def _menge(x):
+    x = float(x or 0)
+    return str(int(x)) if x == int(x) else str(x).replace(".", ",")
+
+def haenel_job(b):
+    """Hänel-Auftragsdatei: 1. Zeile Kennung (Freitext), dann je Position "Hänel-Artikelnr";"+/-";Menge."""
+    zeilen = [f'"{b["kennung"]}"']
+    for p in b.get("pos") or []:
+        art = str(p.get("hl") or p.get("art") or "").replace('"', "")
+        zeilen.append(f'"{art}";"{b.get("richtung", "-")}";{_menge(p.get("menge"))}')
+    return "\r\n".join(zeilen) + "\r\n"
+
+def prodat_lagerabgang(b):
+    """Vorbereiteter Prodat-Lagerabgang je Position (Tabelle lifsch). Testphase: wird NICHT geschrieben."""
+    return [{"l_aknr": p.get("prodat") or p.get("art"), "l_lgort": PRODAT_LAGERORT, "l_abgg": p.get("menge"),
+             "l_ks_abt": b.get("kst") or None, "abk": b.get("abk") or None, "l_azutx": b["kennung"]}
+            for p in b.get("pos") or []] if b.get("richtung", "-") == "-" else []
+
+def haenel_job_schreiben(db, ordner, beleg_id):
+    """Nur wenn --haenel-aus gesetzt ist: .job-Datei für den Hänel ablegen und Beleg auf 'gesendet' setzen."""
+    b, _ = db.hole("lagerbelege", beleg_id)
+    if not b or b.get("status") != "vorbereitet":
+        return
+    ziel = os.path.join(ordner, b["kennung"] + ".job")
+    tmp = ziel + ".tmp"
+    with open(tmp, "w", encoding="cp1252", errors="replace", newline="") as f:
+        f.write(b["job"])
+    os.replace(tmp, ziel)  # erst vollständig schreiben, dann umbenennen – Hänel liest keine halbe Datei
+    db.schreiben([{"op": "update", "c": "lagerbelege", "id": beleg_id,
+                   "d": {"status": "gesendet", "gesendet": jetzt(), "datei": os.path.basename(ziel)}}], wer="server")
+
+
+# ------------------------------------------------------------------ Zoller
+def _wert(el, name):
+    x = el.find(name)
+    v = x.get("Wert") if x is not None else None
+    try:
+        return None if v in (None, "", "NULL") else float(v.replace(",", "."))
+    except ValueError:
+        return None
+
+
+def zoller_auswerten(db, roh):
+    """Zoller-Ist-Daten → Messwerte an den Exemplaren. Gibt eine Klartext-Meldung zurück.
+
+    Format (ValueFacturing-Schnittstelle des Zoller, geprüft an echten Dateien KST 7229):
+      <EinstellSystemIstDaten><KopfDaten><Auftrag GUID=".."/><EinstellSystem HostName=".."/></KopfDaten>
+      <WerkzeugDaten><KomplettWerkzeug Id="<KPW>" DuploNr="1"><EinstellSchneiden><EinstellSchneide Nr="1">
+        <Laenge1 Wert=".."/> (Z)  <Quer Wert=".."/> (X als RADIUS)  <Radius/> (Schneidenradius)  <Winkel1/> <Winkel2/>
+      … <ValueFacturingTFK1..5> (aus dem Messauftrag zurückgespiegelt)
+    Zuordnung zum Exemplar: 1) Messauftrag von FINDUS (GUID), 2) Chip-UID in TFK1, 3) einziges offenes Exemplar des KPW.
+    """
+    try:
+        root = ET.fromstring(roh.encode("utf-8") if isinstance(roh, str) else roh)
+    except ET.ParseError as e:
+        return f"kein gültiges XML: {e}"
+    if root.tag.split("}")[-1] != "EinstellSystemIstDaten":
+        return zoller_auswerten_alt(db, roh)
+    kopf = root.find("KopfDaten")
+    guid = (kopf.find("Auftrag").get("GUID") if kopf is not None and kopf.find("Auftrag") is not None else "") or ""
+    host = (kopf.find("EinstellSystem").get("HostName") if kopf is not None and kopf.find("EinstellSystem") is not None else "") or ""
+    auftrag, _ = db.hole("messauftraege", str(int(guid))) if guid.isdigit() else (None, None)
+    meldungen = []
+    for k in root.iter("KomplettWerkzeug"):
+        kw, duplo = k.get("Id", ""), k.get("DuploNr", "1")
+        tfk = {t.tag[-4:]: (t.text or "").strip() for t in k if t.tag.startswith("ValueFacturingTFK")}
+        uid = None
+        if auftrag:
+            uid = next((p["uid"] for p in auftrag.get("pos", []) if str(p.get("kw")) == kw and str(p.get("duplo", "1")) == duplo), None)
+        if not uid:
+            m = UID_RE.search(tfk.get("TFK1", "")) or re.fullmatch(r"E0[0-9A-Fa-f]{14}", tfk.get("TFK1", ""))
+            if m:
+                h = re.sub(r"[^0-9A-Fa-f]", "", m.group(0)).upper()
+                uid = ":".join(h[i:i + 2] for i in range(0, 16, 2))
+        if not uid:
+            offen = db.finde("exemplare", lambda d: str(d.get("kw")) == kw and d.get("messen") == "offen" and d.get("aktiv", True))
+            if len(offen) == 1:
+                uid = offen[0]
+            elif len(offen) > 1:
+                meldungen.append(f"KPW {kw}: {len(offen)} offene Exemplare – nicht eindeutig")
+                continue
+        if not uid:
+            meldungen.append(f"KPW {kw}: kein Exemplar in FINDUS")
+            continue
+        e, v = db.hole("exemplare", uid)
+        if not e:
+            meldungen.append(f"KPW {kw}: Chip {uid} unbekannt")
+            continue
+        s1 = k.find("EinstellSchneiden/EinstellSchneide")
+        if s1 is None:
+            meldungen.append(f"KPW {kw}: keine Messwerte")
+            continue
+        quer = _wert(s1, "Quer")
+        mw = {"q": "Zoller", "ts": jetzt(), "z": _wert(s1, "Laenge1") or 0.0,
+              "x": round(2 * quer, 4) if quer is not None else 0.0,   # Zoller liefert X als Radius, FINDUS führt Ø
+              "r": _wert(s1, "Radius") or 0.0, "w1": _wert(s1, "Winkel1"), "w2": _wert(s1, "Winkel2"),
+              "vz": 0, "vx": 0, "auftrag": guid, "geraet": host}
+        db.schreiben([{"op": "update", "c": "exemplare", "id": uid, "ifVersion": v,
+                       "d": {"mw": (e.get("mw") or []) + [mw], "messen": "ok"}},
+                      {"op": "add", "c": "buchungen", "d": {"ts": jetzt(), "typ": "Messung",
+                       "text": f"KPW {kw}: Z {mw['z']:.3f} Ø {mw['x']:.3f} R {mw['r']:.3f} (Zoller {host}, Auftrag {guid})"}}],
+                     wer="zoller")
+        meldungen.append(f"ok: KPW {kw} Chip {uid}")
+    return "; ".join(meldungen) or "keine Werkzeuge in der Datei"
+
+
+def zoller_auswerten_alt(db, roh):
+    """Vorläufiges Format (vor der ersten echten Zoller-Datei) – nur noch Rückfall."""
+    try:
+        root = ET.fromstring(roh)
+    except ET.ParseError as e:
+        return f"kein gültiges XML: {e}"
+    def feld(name):
+        for el in root.iter():
+            if el.tag.split("}")[-1].lower() == name.lower() and (el.text or "").strip():
+                return el.text.strip()
+        return None
+    def zahl(name):
+        v = feld(name)
+        try:
+            return float(v.replace(",", ".")) if v else 0.0
+        except ValueError:
+            return 0.0
+    m = UID_RE.search(feld("LongComment") or "") or UID_RE.search(roh)
+    if not m:
+        return "keine Chip-UID gefunden (LongComment)"
+    hexs = re.sub(r"[^0-9A-Fa-f]", "", m.group(0)).upper()
+    uid = ":".join(hexs[i:i + 2] for i in range(0, 16, 2))
+    e, v = db.hole("exemplare", uid)
+    if not e:
+        return f"Chip {uid} ist keinem Werkzeug zugeordnet"
+    mw = {"q": "Zoller", "ts": feld("MeasureEndTime") or jetzt(), "z": zahl("ZActual"), "x": zahl("XActual"),
+          "r": zahl("RadiusActual"), "vz": 0, "vx": 0}
+    db.schreiben([{"op": "update", "c": "exemplare", "id": uid, "ifVersion": v, "d": {"mw": (e.get("mw") or []) + [mw], "messen": "ok"}},
+                  {"op": "add", "c": "buchungen", "d": {"ts": jetzt(), "typ": "Messung",
+                   "text": f"KPW {e.get('kw')}: Z {mw['z']:.3f} R {mw['r']:.3f} (Zoller)"}}], wer="zoller")
+    return f"ok: KPW {e.get('kw')} Chip {uid}"
+
+
+def zoller_roh_speichern(db, txt, erg):
+    with db.lock:
+        db.q("INSERT INTO {T}zoller_roh(eingang,inhalt,ergebnis) VALUES(?,?,?)", (jetzt(), txt, erg))
+        db.con.commit()
+
+
+def zoller_ordner_beobachten(db, ordner, takt=5, ab=0.0):
+    """Ist-Daten, die der Zoller als XML in einen (Share-)Ordner legt, einlesen.
+    Der Ordner wird nicht verändert; gelesene Dateien merkt sich FINDUS (Name + Änderungszeit)."""
+    with db.lock:
+        db.q("CREATE TABLE IF NOT EXISTS {T}zoller_datei(name text PRIMARY KEY, mtime double precision NOT NULL, ergebnis text)")
+        db.con.commit()
+    while True:
+        try:
+            for n in sorted(os.listdir(ordner)):
+                p = os.path.join(ordner, n)
+                if not n.lower().endswith(".xml") or not os.path.isfile(p):
+                    continue
+                mt = os.path.getmtime(p)
+                if mt < ab:                       # ältere Dateien (z. B. VF-Archiv) nicht nachträglich einlesen
+                    continue
+                if time.time() - mt < 2:          # Zoller schreibt evtl. noch
+                    continue
+                with db.lock:
+                    r = db.q("SELECT mtime FROM {T}zoller_datei WHERE name=?", (n,), one=True)
+                    db.con.commit()
+                if r and abs(r[0] - mt) < 0.001:
+                    continue
+                roh = open(p, "rb").read()
+                txt = roh.decode("utf-8-sig", "replace") if not roh.startswith(b"\xff\xfe") else roh.decode("utf-16")
+                erg = zoller_auswerten(db, txt)
+                zoller_roh_speichern(db, txt, f"[Datei {n}] {erg}")
+                with db.lock:
+                    db.q("DELETE FROM {T}zoller_datei WHERE name=?", (n,))
+                    db.q("INSERT INTO {T}zoller_datei(name,mtime,ergebnis) VALUES(?,?,?)", (n, mt, erg))
+                    db.con.commit()
+                sys.stderr.write(f"{jetzt()} Zoller-Datei {n}: {erg}\n")
+        except Exception as e:  # Share kurz weg o. Ä. – weiter versuchen
+            sys.stderr.write(f"{jetzt()} Zoller-Ordner: {e}\n")
+        time.sleep(takt)
+
+
+def zoller_messauftrag(db, ordner, uid):
+    """Messauftrag (Soll-Daten) für den Zoller ablegen – Format wie die ValueFacturing-Solldaten
+    (<Data><SettingSheet>…, Beispiel KST 7229 00010683_10683.xml). Zoller-X = Radius → WinTool-Ø / 2.
+    SettingSheetId kommt als Auftrag-GUID in den Ist-Daten zurück; TFK1 trägt die Chip-UID."""
+    e, _ = db.hole("exemplare", uid)
+    if not e:
+        return
+    kw = str(e.get("kw"))
+    k, _ = db.hole("kpw", kw)
+    k = k or {}
+    from xml.sax.saxutils import escape as x
+    with db.lock:
+        n = db.naechster_zaehler("messauftrag")
+        db.con.commit()
+    sid = f"{90000000 + n:08d}"      # 9xxxxxxx: eigener Nummernkreis, kollidiert nicht mit ValueFacturing
+    def zahl(v):
+        try:
+            return float(v)
+        except (TypeError, ValueError):
+            return None
+    schritte = []
+    for i, m in enumerate(k.get("mess") or [{}], 1):
+        z, d = zahl(m.get("z")), zahl(m.get("x"))
+        t = [f"<Position>{i}</Position>", "<CorrectionSwitchZ>1</CorrectionSwitchZ>"]
+        if m.get("fokus"):
+            t.append(f"<CES>{x(str(m['fokus']))}</CES>")
+        if z is not None:
+            t.append(f"<ZNominal>{z:g}</ZNominal>")
+            if zahl(m.get("zmax")) is not None: t.append(f"<ZUpperTol>{zahl(m['zmax']) - z:g}</ZUpperTol>")
+            if zahl(m.get("zmin")) is not None: t.append(f"<ZLowerTol>{zahl(m['zmin']) - z:g}</ZLowerTol>")
+        if d is not None:
+            t.append(f"<XNominal>{d / 2:g}</XNominal>")
+            if zahl(m.get("xmax")) is not None: t.append(f"<XUpperTol>{(zahl(m['xmax']) - d) / 2:g}</XUpperTol>")
+            if zahl(m.get("xmin")) is not None: t.append(f"<XLowerTol>{(zahl(m['xmin']) - d) / 2:g}</XLowerTol>")
+        t += ["<DoMeasure>True</DoMeasure>", "<DoPrint>True</DoPrint>"]
+        schritte.append("<Step>" + "".join(t) + "</Step>")
+    uidk = uid.replace(":", "")
+    inhalt = ('<?xml version="1.0" encoding="utf-8" standalone="yes"?>\n<Data><SettingSheet>'
+              f'<SettingSheetId>{sid}</SettingSheetId><LongComment>{x(uidk)}</LongComment><Name>FINDUS</Name>'
+              '<NCProgrammNo></NCProgrammNo><ToolList><ToolInList><Position>1</Position><Tool>'
+              f'<ToolId>{x(kw)}</ToolId><TNo>{x(kw)}</TNo><Description>{x(str(e.get("bez") or k.get("bez") or ""))}</Description>'
+              '<LabelSelect>3</LabelSelect><ToolInv>1</ToolInv><MagazinPosition>-</MagazinPosition><DuploNo>1</DuploNo>'
+              '<VerifiedForMeasuring>True</VerifiedForMeasuring>'
+              f'<ValueFacturingTFK1>{x(uidk)}</ValueFacturingTFK1><ValueFacturingTFK2>1|1</ValueFacturingTFK2>'
+              f'<ValueFacturingTFK3>{sid}</ValueFacturingTFK3>'
+              + "".join(schritte) + '</Tool></ToolInList></ToolList></SettingSheet></Data>\n')
+    db.schreiben([{"op": "set", "c": "messauftraege", "id": str(int(sid)),
+                   "d": {"sid": sid, "ts": jetzt(), "pos": [{"kw": kw, "duplo": "1", "uid": uid}]}}], wer="server")
+    name = f"{sid}_{kw}.xml"
+    tmp = os.path.join(ordner, name + ".tmp")
+    with open(tmp, "w", encoding="utf-8-sig") as f:
+        f.write(inhalt)
+    os.replace(tmp, os.path.join(ordner, name))
+
+
+# ------------------------------------------------------------------ HTTP
+class H(BaseHTTPRequestHandler):
+    db: DB = None
+    zoller_aus = None
+    haenel_aus = None
+    server_version = "FINDUS"
+
+    def log_message(self, fmt, *a):
+        sys.stderr.write("%s %s\n" % (jetzt(), fmt % a))
+
+    def antwort(self, code, obj=None, typ="application/json; charset=utf-8", body=None, kopf=()):
+        b = body if body is not None else json.dumps(obj, ensure_ascii=False).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", typ)
+        self.send_header("Content-Length", str(len(b)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        for k, v in kopf:
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(b)
+
+    def token(self):
+        c = http.cookies.SimpleCookie(self.headers.get("Cookie", ""))
+        return c["findus"].value if "findus" in c else None
+
+    def lesen(self, maxb=2_000_000):
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > maxb:
+            raise ValueError("zu groß")
+        return self.rfile.read(n) if n else b""
+
+    def do_GET(self):
+        u = urlparse(self.path)
+        if u.path in ("/", "/index.html"):
+            return self.datei("index.html", "text/html; charset=utf-8")
+        if u.path.startswith("/static/"):
+            n = os.path.basename(u.path)
+            typ = {"svg": "image/svg+xml", "png": "image/png", "js": "text/javascript; charset=utf-8",
+                   "css": "text/css; charset=utf-8"}.get(n.rsplit(".", 1)[-1], "application/octet-stream")
+            return self.datei(n, typ)
+        me = self.db.sitzung(self.token())
+        if u.path == "/api/me":
+            return self.antwort(200, me) if me else self.antwort(401, {"fehler": "nicht angemeldet"})
+        if not me:
+            return self.antwort(401, {"fehler": "nicht angemeldet"})
+        if u.path == "/api/sync":
+            qs = parse_qs(u.query)
+            seit = int((qs.get("since") or ["0"])[0])
+            nur = set(filter(None, (qs.get("c") or [""])[0].split(","))) or None
+            return self.antwort(200, self.db.sync(seit, nur))
+        if u.path == "/api/werkzeugliste":
+            ident = (parse_qs(u.query).get("ident") or [""])[0]
+            return self.antwort(200, self.db.werkzeugliste(ident))
+        if u.path == "/api/profiles":
+            ids = [x for x in (parse_qs(u.query).get("ids") or [""])[0].split(",") if x]
+            return self.antwort(200, self.db.namen(ids))
+        self.antwort(404, {"fehler": "unbekannt"})
+
+    def datei(self, name, typ):
+        p = os.path.join(STATIC, name)
+        if not os.path.isfile(p):
+            return self.antwort(404, {"fehler": "Datei fehlt"})
+        with open(p, "rb") as f:
+            self.antwort(200, body=f.read(), typ=typ)
+
+    def do_POST(self):
+        u = urlparse(self.path)
+        try:
+            roh = self.lesen()
+        except ValueError:
+            return self.antwort(413, {"fehler": "zu groß"})
+        if u.path.endswith("/toolMeasurementResult"):
+            txt = roh.decode("utf-8", "replace")
+            erg = zoller_auswerten(self.db, txt)
+            zoller_roh_speichern(self.db, txt, erg)
+            self.log_message("Zoller: %s", erg)
+            return self.antwort(200, {"ergebnis": erg})
+        if u.path == "/api/login":
+            try:
+                j = json.loads(roh or b"{}")
+            except ValueError:
+                return self.antwort(400, {"fehler": "ungültig"})
+            tok = self.db.login(str(j.get("kuerzel", "")).strip().lower(), str(j.get("passwort", "")))
+            if not tok:
+                time.sleep(1)
+                return self.antwort(401, {"fehler": "Kürzel oder Passwort falsch"})
+            sec = "; Secure" if self.headers.get("X-Forwarded-Proto") == "https" else ""
+            return self.antwort(200, self.db.sitzung(tok), kopf=[(
+                "Set-Cookie", f"findus={tok}; HttpOnly; SameSite=Lax; Path=/; Max-Age={SITZUNG_H*3600}{sec}")])
+        me = self.db.sitzung(self.token())
+        if not me:
+            return self.antwort(401, {"fehler": "nicht angemeldet"})
+        if u.path == "/api/logout":
+            self.db.logout(self.token())
+            return self.antwort(200, {}, kopf=[("Set-Cookie", "findus=; Path=/; Max-Age=0")])
+        if u.path == "/api/write":
+            if me["rolle"] == "lesen":
+                return self.antwort(403, {"fehler": "nur Leserechte"})
+            try:
+                ops = json.loads(roh).get("ops") or []
+                res = self.db.schreiben(ops, wer=me["id"])
+                if H.zoller_aus:
+                    for op in ops:
+                        if op.get("c") == "exemplare" and (op.get("d") or {}).get("messen") == "offen":
+                            try:
+                                zoller_messauftrag(self.db, H.zoller_aus, op.get("id"))
+                            except OSError as e:
+                                self.log_message("Zoller-Messauftrag nicht geschrieben: %s", e)
+                if H.haenel_aus:
+                    for op, r in zip(ops, res):
+                        if op.get("c") == "lagerbelege" and op.get("op") == "add":
+                            try:
+                                haenel_job_schreiben(self.db, H.haenel_aus, r["id"])
+                            except OSError as e:
+                                self.log_message("Hänel-Auftrag nicht geschrieben: %s", e)
+                return self.antwort(200, {"res": res})
+            except KeyError as e:
+                return self.antwort(409, {"fehler": str(e).strip("'\"")})
+            except (ValueError, TypeError) as e:
+                return self.antwort(400, {"fehler": str(e)})
+        self.antwort(404, {"fehler": "unbekannt"})
+
+
+def main():
+    ap = argparse.ArgumentParser(description="FINDUS-Server")
+    ap.add_argument("--db", default=os.environ.get("FINDUS_DB", "sqlite:findus.db"),
+                    help="postgresql://benutzer:passwort@host/datenbank  oder  sqlite:datei.db (nur Test)")
+    ap.add_argument("--host", default="127.0.0.1", help="hinter Reverse-Proxy: 127.0.0.1 lassen")
+    ap.add_argument("--port", type=int, default=8080)
+    ap.add_argument("--init", action="store_true", help="Tabellen anlegen")
+    ap.add_argument("--benutzer-anlegen", nargs=3, metavar=("KUERZEL", "NAME", "ROLLE"),
+                    help="ROLLE: admin | werkzeugraum | maschine | lesen; Passwort wird abgefragt")
+    ap.add_argument("--import", dest="imp", metavar="DATEI", help="Testdaten (JSON) laden")
+    ap.add_argument("--zoller-ein", metavar="ORDNER", help="Ordner, in den der Zoller Ist-Daten (XML) legt – wird alle 5 s gelesen")
+    ap.add_argument("--zoller-aus", metavar="ORDNER", help="Ordner für Messaufträge (Soll-Daten) an den Zoller")
+    ap.add_argument("--zoller-ab", metavar="JJJJ-MM-TT", help="nur Ist-Dateien ab diesem Datum einlesen (Standard: heute)")
+    ap.add_argument("--haenel-aus", metavar="ORDNER",
+                    help="Ordner, in den der Hänel .job-Aufträge liest. OHNE diese Angabe werden Lagerbelege nur vorbereitet (Testphase). NICHT zusammen mit Lagerabgängen in Prodat verwenden: Prodat schickt den Hänel-Auftrag dann selbst (doppelte Buchung).")
+    ap.add_argument("--beleg-kennung", choices=["findus", "benutzer"], default="findus",
+                    help="Kennung im Hänel-Auftrag: FINDUS-00001 (Standard) oder <Kürzel>-00001")
+    ap.add_argument("--ergaenzen", action="store_true",
+                    help="mit --import: vorhandene Einträge ergänzen statt ersetzen (z. B. Aufträge aus Prodat)")
+    a = ap.parse_args()
+    db = DB(a.db)
+    db.init()
+    if a.benutzer_anlegen:
+        import getpass
+        k, n, r = a.benutzer_anlegen
+        pw = os.environ.get("FINDUS_PW") or getpass.getpass(f"Passwort für {k}: ")
+        db.benutzer_anlegen(k.lower(), n, r, pw)
+        print(f"Benutzer {k} angelegt ({r})")
+        return
+    if a.imp:
+        daten = json.load(open(a.imp, encoding="utf-8"))
+        ops = [{"op": "merge" if a.ergaenzen else "set", "c": c, "id": i, "d": d} for c, docs in daten.items() for i, d in docs.items()]
+        for k in range(0, len(ops), 200):
+            db.schreiben(ops[k:k + 200], wer="import")
+        print(f"{len(ops)} Dokumente importiert")
+        return
+    if a.init:
+        print("Tabellen angelegt")
+        return
+    H.db = db
+    H.zoller_aus = a.zoller_aus
+    H.haenel_aus = a.haenel_aus
+    global BELEG_KENNUNG
+    BELEG_KENNUNG = a.beleg_kennung
+    print(f"Hänel-Aufträge: {'nach ' + a.haenel_aus if a.haenel_aus else 'nur vorbereitet (Testphase, keine Datei)'}")
+    if a.zoller_ein:
+        ab = datetime.strptime(a.zoller_ab, "%Y-%m-%d").timestamp() if a.zoller_ab else \
+            datetime.now().replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+        threading.Thread(target=zoller_ordner_beobachten, args=(db, a.zoller_ein, 5, ab), daemon=True).start()
+        print(f"Zoller-Ist-Daten aus {a.zoller_ein}")
+    if a.zoller_aus:
+        print(f"Zoller-Messaufträge nach {a.zoller_aus}")
+    srv = ThreadingHTTPServer((a.host, a.port), H)
+    print(f"FINDUS läuft auf http://{a.host}:{a.port}  (Datenbank: {'PostgreSQL' if db.pg else 'SQLite'})")
+    srv.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

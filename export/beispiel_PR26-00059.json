@@ -1,0 +1,80 @@
+{
+  "proforma": {
+    "nummer": "PR26-00059",
+    "datum": "2026-11-23",
+    "lieferanten_nr": "005277",
+    "kunden_nr": "31584"
+  },
+  "waehrung": "EUR",
+  "geschaeftsart": "11",
+  "ausfuhrland": "DE",
+  "empfaenger": {
+    "name": "Stryker GmbH",
+    "strasse": "Bohnackerweg 1",
+    "plz": "2545",
+    "ort": "Selzach",
+    "land": "SCHWEIZ",
+    "land_code": "CH"
+  },
+  "lieferbedingungen": {
+    "incoterm": "EXW",
+    "incoterm_text": "Ab Werk exkl. Verpackung",
+    "incoterm_ort": "Norderstedt, Oststraße 51",
+    "unlocode": "DEWLR",
+    "zahlung": "60 Tage netto"
+  },
+  "export": {
+    "declaration_type": "00000200",
+    "kontakt": {"name": "Robin Biewald", "tel": "040521967371", "mail": "r.biewald@kreyenberg.eu"},
+    "gestellung_start": "2026-12-01T07:00:00",
+    "beladung_ende": "2026-12-01T09:00:00"
+  },
+  "positionen": [
+    {"bestellung": "ZP436672", "bestellung_datum": "2026-06-24", "lieferschein": "LS26-06783", "lieferschein_datum": "2026-11-23", "auftrag": "AG26-02252",
+     "artikel": "49221010-3", "bezeichnung": "Unterer Flansch Delta Kupplung Stangenseite", "zeichnung": "4922_1_010_3", "zg_index": "AA",
+     "warennummer": "90211090", "menge": 500, "einheit": "Stk", "e_preis": 11.50, "gewicht_stk": 0.038, "ursprung": "DE",
+     "zusatz": "Medizinbauteil aus Titan zur Fixierung bei offenen Knochenbrüchen",
+     "packmittel": "DH", "anzahl_packstuecke": 2, "masse": "40x30x33cm", "rohmasse": 21.54},
+
+    {"bestellung": "ZP436479", "bestellung_datum": "2026-06-23", "lieferschein": "LS26-06782", "lieferschein_datum": "2026-11-23", "auftrag": "AG26-02233",
+     "artikel": "49221010-1", "bezeichnung": "Oberer Flansch Delta Kupplung Stangenseite", "zeichnung": "4922_1_010_1", "zg_index": "AA",
+     "warennummer": "90211090", "menge": 500, "einheit": "Stk", "e_preis": 12.00, "gewicht_stk": 0.152, "ursprung": "DE",
+     "zusatz": "Medizinbauteil aus Titan zur Fixierung bei offenen Knochenbrüchen",
+     "packmittel": "DH", "anzahl_packstuecke": 1, "masse": "40x30x33cm", "rohmasse": 10.77},
+
+    {"bestellung": "ZP436478", "bestellung_datum": "2026-06-23", "lieferschein": "LS26-06781", "lieferschein_datum": "2026-11-23", "auftrag": "AG26-02232",
+     "artikel": "49221010-1", "bezeichnung": "Oberer Flansch Delta Kupplung Stangenseite", "zeichnung": "4922_1_010_1", "zg_index": "AA",
+     "warennummer": "90211090", "menge": 500, "einheit": "Stk", "e_preis": 12.00, "gewicht_stk": 0.152, "ursprung": "DE",
+     "packmittel": "DH", "anzahl_packstuecke": 1, "masse": "40x30x33cm", "rohmasse": 10.77},
+
+    {"bestellung": "ZP436477", "bestellung_datum": "2026-06-23", "lieferschein": "LS26-06780", "lieferschein_datum": "2026-11-23", "auftrag": "AG26-02231",
+     "artikel": "49221010-1", "bezeichnung": "Oberer Flansch Delta Kupplung Stangenseite", "zeichnung": "4922_1_010_1", "zg_index": "AA",
+     "warennummer": "90211090", "menge": 500, "einheit": "Stk", "e_preis": 12.00, "gewicht_stk": 0.152, "ursprung": "DE",
+     "packmittel": "DH", "anzahl_packstuecke": 1, "masse": "40x30x33cm", "rohmasse": 10.77},
+
+    {"bestellung": "ZP436475", "bestellung_datum": "2026-06-23", "lieferschein": "LS26-06779", "lieferschein_datum": "2026-11-23", "auftrag": "AG26-02197",
+     "artikel": "49221010-1", "bezeichnung": "Oberer Flansch Delta Kupplung Stangenseite", "zeichnung": "4922_1_010_1", "zg_index": "AA",
+     "warennummer": "90211090", "menge": 500, "einheit": "Stk", "e_preis": 12.00, "gewicht_stk": 0.152, "ursprung": "DE",
+     "packmittel": "DH", "anzahl_packstuecke": 1, "masse": "40x30x33cm", "rohmasse": 10.77},
+
+    {"bestellung": "ZP436476", "bestellung_datum": "2026-06-23", "lieferschein": "LS26-06778", "lieferschein_datum": "2026-11-23", "auftrag": "AG26-02196",
+     "artikel": "49221010-1", "bezeichnung": "Oberer Flansch Delta Kupplung Stangenseite", "zeichnung": "4922_1_010_1", "zg_index": "AA",
+     "warennummer": "90211090", "menge": 499, "einheit": "Stk", "e_preis": 12.00, "gewicht_stk": 0.152, "ursprung": "DE",
+     "packmittel": "DH", "anzahl_packstuecke": 1, "masse": "40x30x33cm", "rohmasse": 10.75},
+
+    {"bestellung": "ZP436474", "bestellung_datum": "2026-06-23", "lieferschein": "LS26-06777", "lieferschein_datum": "2026-11-23", "auftrag": "AG26-02195",
+     "artikel": "49221010-1", "bezeichnung": "Oberer Flansch Delta Kupplung Stangenseite", "zeichnung": "4922_1_010_1", "zg_index": "AA",
+     "warennummer": "90211090", "menge": 500, "einheit": "Stk", "e_preis": 12.00, "gewicht_stk": 0.152, "ursprung": "DE",
+     "packmittel": "DH", "anzahl_packstuecke": 1, "masse": "40x30x33cm", "rohmasse": 10.77},
+
+    {"bestellung": "ZP436473", "bestellung_datum": "2026-06-23", "lieferschein": "LS26-06776", "lieferschein_datum": "2026-11-23", "auftrag": "AG26-02191",
+     "artikel": "49221010-1", "bezeichnung": "Oberer Flansch Delta Kupplung Stangenseite", "zeichnung": "4922_1_010_1", "zg_index": "AA",
+     "warennummer": "90211090", "menge": 500, "einheit": "Stk", "e_preis": 12.00, "gewicht_stk": 0.152, "ursprung": "DE",
+     "packmittel": "DH", "anzahl_packstuecke": 1, "masse": "40x30x33cm", "rohmasse": 10.77},
+
+    {"bestellung": "ZP436471", "bestellung_datum": "2026-06-23", "lieferschein": "LS26-06775", "lieferschein_datum": "2026-11-23", "auftrag": "AG26-02190",
+     "artikel": "49221010-1", "bezeichnung": "Oberer Flansch Delta Kupplung Stangenseite", "zeichnung": "4922_1_010_1", "zg_index": "AA",
+     "warennummer": "90211090", "menge": 500, "einheit": "Stk", "e_preis": 12.00, "gewicht_stk": 0.152, "ursprung": "DE",
+     "packmittel": "DH", "anzahl_packstuecke": 1, "masse": "40x30x33cm", "rohmasse": 10.77}
+  ]
+}

@@ -1,0 +1,84 @@
+ESPRIT-KUNDENMAKROS FUER DEN PORTALBETRIEB - SOLL-AUSGABE IM NC-PROGRAMM
+Stand 27.11.2026, Vorschlag. Beispiel ZN102421_C_7193 (1_MAIN / 2_MAIN).
+Die genaue Makro-Definition in Esprit folgt, sobald die Vorlage da ist.
+Hier steht nur, was das Makro im ARC ausgeben soll.
+
+-------------------------------------------------------------------------------
+1) KANAL 1 - "CH1 PARKEN" (AG 129), VOR WAITM(10,1,2) ERGAENZEN
+-------------------------------------------------------------------------------
+Bisher fuhr ENTLADEN.SPF im Portalkanal Z3 auf R60. Das gehoert in den Kanal,
+dem Z3 gehoert (Kanal 1 faehrt Z3 auch bei der Uebergabe):
+
+G0 SUPA Z3=R60 ;GSP IN ENTLADEPOSITION (Z3 HOME)
+
+-------------------------------------------------------------------------------
+2) KANAL 2 - "FERTIGTEIL ENTNEHMEN" (AG 153) ERSETZEN
+-------------------------------------------------------------------------------
+Bisher:
+IF _GSP==1
+MSG(" FERTIGTEIL ENTNEHMEN ")
+G55
+G18
+SPOS[2]=0
+G0 C2=0
+...
+MSG(" BITTE TEIL AUS DER GEGENSPINDEL NEHMEN ")
+M0
+ENDIF
+WAITM(11,1,2)
+
+Neu (Makro PORTAL_ENTLADEN, Parameter: C-Winkel GSP, Ablage):
+IF _GSP==1
+MSG(" FERTIGTEIL ENTLADEN ")
+G55
+G18
+SPOS[2]=0 ;C2 FUER FERTIGTEILGREIFER (GSP_C_POSITION)
+D1
+DIAMOF
+R_GLOB[2]=0
+M1=72 M2=72 ;SPUELUNG AUS
+PORTAL_AUFTRAG(1,0) ;ABLAGE 0 = NACH PARAMETER_MAIN / 1 PALETTE / 2 STAUBAND / 3 PRUEFTEIL
+ENDIF
+WAITM(11,1,2)
+
+Bei RG[33]=0 (Portal aus) haelt PORTAL_AUFTRAG wie bisher mit M0 an.
+
+-------------------------------------------------------------------------------
+3) KANAL 1 - NACH "HSP LOESEN" (AG 131) ERGAENZEN
+-------------------------------------------------------------------------------
+Die Uebergabe (AG 130/131) bleibt in Esprit. Neu danach (Makro PORTAL_BELADEN,
+Parameter: C-Winkel HSP):
+
+SPOS[1]=0 ;C1 FUER ROHTEILGREIFER (HSP_C_POSITION)
+PORTAL_AUFTRAG(2)
+
+Hinweis: In AG 131 steht danach ein M1 (wahlweiser Halt). Im Portalbetrieb muss
+"Wahlweiser Halt" aus sein, oder der Post laesst M1 bei Portalbetrieb weg.
+
+-------------------------------------------------------------------------------
+4) KANAL 1 UND 2 - PROGRAMMENDE STATT M30
+-------------------------------------------------------------------------------
+Bisher hat das Portal 1_MAIN/2_MAIN per INIT/START neu gestartet. Neu laufen die
+Bearbeitungskanaele selbst weiter (Makro ZYKLUSENDE):
+
+STOPRE
+IF (RG[33]==1) AND (RG[34]==0) GOTOS ;PORTALBETRIEB UND LOS NICHT FERTIG -> NAECHSTER ZYKLUS
+M30
+
+-------------------------------------------------------------------------------
+5) OPTIONAL - ABLAGE / STAUBAND UEBER RG AUS ESPRIT
+-------------------------------------------------------------------------------
+RG[35]=n  ;wird von PORTAL_AUFTRAG(1,n) gesetzt, gilt fuer das gerade entladene Teil
+RG[5]=1   ;Fertigteile auf Stauband (bestehend)
+RG[6]=1   ;Stauband leeren (bestehend)
+RG[59]=1  ;Fertigteil auskippen (bestehend)
+
+-------------------------------------------------------------------------------
+6) UEBERGABE KUENFTIG PARAMETRISCH AUSGEBEN (EMPFEHLUNG FUER DEN POST)
+-------------------------------------------------------------------------------
+Esprit gibt heute feste Werte aus (Z3=384.16+55 / 384.16, COUPON(S2,S1,0), kein
+Andruecken). Die Portalvariante rechnet mit R30/R31/R32/R33 und kann bei R33=1
+mit FXS andruecken. 384,16 entspricht genau R31 = R70 - R61 + R65 + R66 + R67.
+Vorschlag: Der Post gibt R31/R30 aus PARAMETER aus und uebernimmt den FXS-Teil aus
+ENTLADEN_TAKEOVER_BELADE.SPF (N43-N55). Dann stimmen Simulation und Maschine
+auch bei geaenderter Ausspannlaenge.

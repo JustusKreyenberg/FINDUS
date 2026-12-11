@@ -1,0 +1,68 @@
+{
+  "_hinweis": "Layout der Unterlagen. Werte ändern und Pipeline neu laufen lassen. Farben als Hex, Größen in mm bzw. pt.",
+  "allgemein": {
+    "schrift": "Geist",
+    "farbe_papier": "#ffffff",
+    "farbe_tusche": "#15171a",
+    "farbe_grau": "#6c727b",
+    "farbe_linie": "#c9cdd2",
+    "farbe_alu": "#eceef0",
+    "farbe_soll": "#e8590c",
+    "farbe_unterlage_hell": "#cfd2d6",
+    "farbe_unterlage_dunkel": "#1d1f22",
+    "maschine": "7193 · EMCO Hyperturn 65 Powermill"
+  },
+  "ruestblatt": {
+    "seiten": [
+      "kopf_spannung",
+      "werkzeuge",
+      "arbeitsgaenge",
+      "ablauf_pruefpunkte"
+    ],
+    "werkzeugwechselzeit_s": 30,
+    "eilgang_mm_min": 30000,
+    "_wechselzeit_hinweis": "Kanal 1 (Magazin) ca. 30 s, Revolver ca. 10 s laut Anwender 04.12.2026; Revolverwechsel wird noch nicht eingerechnet."
+  },
+  "werkzeugraum": {
+    "karten_je_blatt": 2,
+    "zeichnung_max_hoehe_druck_mm": 54,
+    "station_max_hoehe_druck_mm": 30
+  },
+  "zeichnung": {
+    "palette": [
+      "#e6194b",
+      "#3cb44b",
+      "#4363d8",
+      "#f58231",
+      "#911eb4",
+      "#00a3b4",
+      "#d6249f",
+      "#7a9c00",
+      "#b5651d",
+      "#1f77b4",
+      "#9a6324",
+      "#800000",
+      "#2e8b57",
+      "#000075",
+      "#ff7f50",
+      "#6a5acd",
+      "#c71585",
+      "#004d4d",
+      "#bf9000",
+      "#556b2f",
+      "#5c3317",
+      "#ff1493"
+    ],
+    "farbe_allgemein": "#9aa0a6",
+    "farbe_offen": "#ff0000",
+    "ring_breite": 2.4,
+    "fuell_deckkraft": 0.28,
+    "etikett_schriftgroesse": 6.2,
+    "legende": true
+  },
+  "korrektur": {
+    "_hinweis": "Vorzeichen-Annahme: positiver Verschleiß = Schneide bleibt weiter vom Material weg. x_verschleiss_als_durchmesser: true, wenn X-Verschleiß an der Maschine als Durchmesser eingegeben wird.",
+    "x_verschleiss_als_durchmesser": true,
+    "zeilen_je_blatt": 34
+  }
+}

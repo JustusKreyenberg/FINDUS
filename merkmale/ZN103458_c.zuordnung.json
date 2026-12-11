@@ -1,0 +1,933 @@
+{
+ "1": {
+  "merkmal": "16,5° Lage Etikett",
+  "werkzeug": "11353",
+  "ag": "093",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "2": {
+  "merkmal": "Tasche 0,2 tief für Etikett 40×20 R2",
+  "werkzeug": "11353",
+  "ag": "015/093",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "3": {
+  "merkmal": "ca. 7,0 Kennzeichnung",
+  "werkzeug": "11744",
+  "ag": "094",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "4": {
+  "merkmal": "ca. 5 Kennzeichnung",
+  "werkzeug": "11744",
+  "ag": "094",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "5": {
+  "merkmal": "4,00 Etikett",
+  "werkzeug": "11353",
+  "ag": "093",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "6": {
+  "merkmal": "Rz 16 Etikettgrund",
+  "werkzeug": "11353",
+  "ag": "093",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "7": {
+  "merkmal": "R2,0 Ecke Etikett",
+  "werkzeug": "11353",
+  "ag": "093",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "8": {
+  "merkmal": "14,91 Lage Etikett",
+  "werkzeug": "11353",
+  "ag": "093",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "9": {
+  "merkmal": "22,38 Lage Etikett",
+  "werkzeug": "11353",
+  "ag": "093",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "10": {
+  "merkmal": "Ø114 −0,1 Flansch außen",
+  "werkzeug": "HSP_V",
+  "ag": "137/151 (Rest GSP_D 144)",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "11": {
+  "merkmal": "21,00 Etikett",
+  "werkzeug": "11353",
+  "ag": "093",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "12": {
+  "merkmal": "Kennzeichnung i20",
+  "werkzeug": "11744",
+  "ag": "094",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "13": {
+  "merkmal": "Ø90,005 ±0,011 Lagersitz",
+  "werkzeug": "HSP_V",
+  "ag": "137/151",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "14": {
+  "merkmal": "1,00 Freistich",
+  "werkzeug": "EINSTICH",
+  "ag": "138",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "15": {
+  "merkmal": "15° Freistich",
+  "werkzeug": "EINSTICH",
+  "ag": "138",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "16": {
+  "merkmal": "Rz 16 Lagersitz",
+  "werkzeug": "HSP_V",
+  "ag": "137/151",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "17": {
+  "merkmal": "Rundlauf 0,03 A-B",
+  "werkzeug": "HSP_V",
+  "ag": "137/151",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "18": {
+  "merkmal": "Ø89,90 −0,06",
+  "werkzeug": "HSP_V",
+  "ag": "137/151",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "19": {
+  "merkmal": "Ø90,005 ±0,011 Lagersitz",
+  "werkzeug": "HSP_V",
+  "ag": "137/151",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "20": {
+  "merkmal": "Ø87,80 +0,1",
+  "werkzeug": "HSP_V",
+  "ag": "137/151",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "21": {
+  "merkmal": "Ø96 ±0,1",
+  "werkzeug": "HSP_V",
+  "ag": "137/151",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "22": {
+  "merkmal": "(40,20) Gesamtlänge",
+  "werkzeug": "GSP_D",
+  "ag": "145",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "23": {
+  "merkmal": "Rzmax 63",
+  "werkzeug": "HSP_V",
+  "ag": "137",
+  "sicherheit": "u",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "24": {
+  "merkmal": "36,70 Stirnseite HSP",
+  "werkzeug": "HSP_W",
+  "ag": "134/135",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "25": {
+  "merkmal": "Gesamtrundlauf 0,05 A-B",
+  "werkzeug": "HSP_W",
+  "ag": "134/135",
+  "sicherheit": "u",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "26": {
+  "merkmal": "Planlauf 0,03 A-B Taschengrund",
+  "werkzeug": "HSK_INNEN",
+  "ag": "009",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "27": {
+  "merkmal": "Ø12,50",
+  "werkzeug": "ECO_D12",
+  "ag": "140",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "28": {
+  "merkmal": "Ø25,00",
+  "werkzeug": "10489",
+  "ag": "007",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "29": {
+  "merkmal": "Ø30 N7",
+  "werkzeug": "HSK_INNEN",
+  "ag": "008",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "30": {
+  "merkmal": "Ø33 f9",
+  "werkzeug": "HSK_INNEN",
+  "ag": "010",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "31": {
+  "merkmal": "Ø86 G7",
+  "werkzeug": "HSK_INNEN",
+  "ag": "009",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "32": {
+  "merkmal": "Planlauf 0,03 A-B",
+  "werkzeug": "HSK_INNEN",
+  "ag": "009",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "33": {
+  "merkmal": "Zylinderform 0,005",
+  "werkzeug": "HSK_INNEN",
+  "ag": "009",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "34": {
+  "merkmal": "8,00 +0,1 Tiefe",
+  "werkzeug": "HSK_INNEN",
+  "ag": "008",
+  "sicherheit": "u",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "35": {
+  "merkmal": "8,50 Tiefe",
+  "werkzeug": "10489",
+  "ag": "007",
+  "sicherheit": "u",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "36": {
+  "merkmal": "Rundlauf 0,04 A-B",
+  "werkzeug": "HSK_INNEN",
+  "ag": "010",
+  "sicherheit": "u",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "37": {
+  "merkmal": "Rundlauf 0,04 A-B",
+  "werkzeug": "HSK_INNEN",
+  "ag": "008",
+  "sicherheit": "u",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "38": {
+  "merkmal": "Ø8,00 Zentrum",
+  "werkzeug": "BO_D8",
+  "ag": "141",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "39": {
+  "merkmal": "28,70",
+  "werkzeug": "ECO_D12",
+  "ag": "139",
+  "sicherheit": "u",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "40": {
+  "merkmal": "3,50 Flanschdicke",
+  "werkzeug": "GSP_D",
+  "ag": "145",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "41": {
+  "merkmal": "0,35",
+  "werkzeug": "EINSTICH",
+  "ag": "138",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "42": {
+  "merkmal": "0,00 / 0,30 Bezug Flanschschulter",
+  "werkzeug": "EINSTICH",
+  "ag": "138",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "43": {
+  "merkmal": "2,30",
+  "werkzeug": "EINSTICH",
+  "ag": "138",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "44": {
+  "merkmal": "13,00 −0,1 Fenster",
+  "werkzeug": "13870",
+  "ag": "114–119",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "45": {
+  "merkmal": "24,00 +0,1 Fenster",
+  "werkzeug": "13870",
+  "ag": "114–119",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "46": {
+  "merkmal": "29,90 ±0,05 Taschengrund Ø86",
+  "werkzeug": "HSK_INNEN",
+  "ag": "009",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "47": {
+  "merkmal": "35,50 Absatz Ø33",
+  "werkzeug": "HSK_INNEN",
+  "ag": "010",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "48": {
+  "merkmal": "R0,20",
+  "werkzeug": "EINSTICH",
+  "ag": "138",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "49": {
+  "merkmal": "R0,20",
+  "werkzeug": "EINSTICH",
+  "ag": "138",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "50": {
+  "merkmal": "Rz 16 Flanschschulter",
+  "werkzeug": "EINSTICH",
+  "ag": "138",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "51": {
+  "merkmal": "Rechtwinkligkeit 0,03 A-B",
+  "werkzeug": "EINSTICH",
+  "ag": "138",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "52": {
+  "merkmal": "(2,30)",
+  "werkzeug": "EINSTICH",
+  "ag": "138",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "53": {
+  "merkmal": "(0,30)",
+  "werkzeug": "EINSTICH",
+  "ag": "138",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "54": {
+  "merkmal": "(0,35)",
+  "werkzeug": "EINSTICH",
+  "ag": "138",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "55": {
+  "merkmal": "(3,50) Flanschdicke",
+  "werkzeug": "GSP_D",
+  "ag": "145",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "56": {
+  "merkmal": "R0,20",
+  "werkzeug": "EINSTICH",
+  "ag": "138",
+  "sicherheit": "u",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "57": {
+  "merkmal": "R0,20",
+  "werkzeug": "EINSTICH",
+  "ag": "138",
+  "sicherheit": "u",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "58": {
+  "merkmal": "0,30 Zentrierung",
+  "werkzeug": "F_6_GSP",
+  "ag": "150",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "59": {
+  "merkmal": "Ø2,00 Zentrierung",
+  "werkzeug": "F_6_GSP",
+  "ag": "150",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "60": {
+  "merkmal": "90° Zentrierung",
+  "werkzeug": "F_6_GSP",
+  "ag": "150",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "61": {
+  "merkmal": "Sichtfläche GSP-Seite",
+  "werkzeug": "GSP_D",
+  "ag": "145",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "62": {
+  "merkmal": "Spiralriefen C",
+  "werkzeug": "GSP_D",
+  "ag": "145",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "63": {
+  "merkmal": "Werkstoff AlMg4,5Mn",
+  "werkzeug": "ALLG",
+  "ag": "",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "64": {
+  "merkmal": "Oberfläche/Eloxal",
+  "werkzeug": "ALLG",
+  "ag": "",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "65": {
+  "merkmal": "Allgemeintoleranz",
+  "werkzeug": "ALLG",
+  "ag": "",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "66": {
+  "merkmal": "Werkstückkanten",
+  "werkzeug": "ALLG",
+  "ag": "",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "67": {
+  "merkmal": "Rz 25 allgemein",
+  "werkzeug": "ALLG",
+  "ag": "",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "68": {
+  "merkmal": "Rz 6,3",
+  "werkzeug": "ALLG",
+  "ag": "",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "69": {
+  "merkmal": "Rz 16",
+  "werkzeug": "ALLG",
+  "ag": "",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "70": {
+  "merkmal": "Rzmax 63",
+  "werkzeug": "ALLG",
+  "ag": "",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "71": {
+  "merkmal": "Kantenangabe +0,3/+0,1",
+  "werkzeug": "ALLG",
+  "ag": "",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "72": {
+  "merkmal": "Kantenangabe −0,3/−0,1",
+  "werkzeug": "ALLG",
+  "ag": "",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "73": {
+  "merkmal": "17,03 Fenster",
+  "werkzeug": "13870",
+  "ag": "114–119",
+  "sicherheit": "u",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "74": {
+  "merkmal": "R6 ±0,4 Fensterende",
+  "werkzeug": "13870",
+  "ag": "114–119",
+  "sicherheit": "u",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "75": {
+  "merkmal": "25,50",
+  "werkzeug": "13211",
+  "ag": "039–086",
+  "sicherheit": "u",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "76": {
+  "merkmal": "24,00 +0,1 Fenster",
+  "werkzeug": "13870",
+  "ag": "114–119",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "77": {
+  "merkmal": "13,00 −0,1 Fenster",
+  "werkzeug": "13870",
+  "ag": "114–119",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "78": {
+  "merkmal": "11,50",
+  "werkzeug": "13211",
+  "ag": "039–086",
+  "sicherheit": "u",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "79": {
+  "merkmal": "R6 ±0,4 Fensterende",
+  "werkzeug": "13870",
+  "ag": "114–119",
+  "sicherheit": "u",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "80": {
+  "merkmal": "11,67",
+  "werkzeug": "13211",
+  "ag": "039–086",
+  "sicherheit": "u",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "81": {
+  "merkmal": "R6,00",
+  "werkzeug": "13211",
+  "ag": "039–086",
+  "sicherheit": "u",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "82": {
+  "merkmal": "R6,00",
+  "werkzeug": "13211",
+  "ag": "039–086",
+  "sicherheit": "u",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "83": {
+  "merkmal": "Rzmax 63",
+  "werkzeug": "12490",
+  "ag": "024–038",
+  "sicherheit": "u",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "84": {
+  "merkmal": "Rz 16 Fenstergrund",
+  "werkzeug": "13870",
+  "ag": "114–119",
+  "sicherheit": "u",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "85": {
+  "merkmal": "20,79 Fenster",
+  "werkzeug": "12490",
+  "ag": "024–038",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "86": {
+  "merkmal": "8,00 Fensterbreite",
+  "werkzeug": "13870",
+  "ag": "114–119",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "87": {
+  "merkmal": "5° Flanke",
+  "werkzeug": "13211",
+  "ag": "048/064/080",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "88": {
+  "merkmal": "15° Flanke",
+  "werkzeug": "13211",
+  "ag": "053/069/085",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "89": {
+  "merkmal": "8,00 Fensterbreite",
+  "werkzeug": "13870",
+  "ag": "114–119",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "90": {
+  "merkmal": "5° Flanke",
+  "werkzeug": "13211",
+  "ag": "041/057/073",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "91": {
+  "merkmal": "15° Flanke",
+  "werkzeug": "13211",
+  "ag": "046/062/078",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "92": {
+  "merkmal": "19,52",
+  "werkzeug": "13211",
+  "ag": "039–086",
+  "sicherheit": "u",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "93": {
+  "merkmal": "27,79 Fenster",
+  "werkzeug": "12490",
+  "ag": "024–038",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "94": {
+  "merkmal": "Rzmax 63 Fenster",
+  "werkzeug": "12490",
+  "ag": "024–038",
+  "sicherheit": "u",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "95": {
+  "merkmal": "Position Ø0,1 Freimachung Ø9,5",
+  "werkzeug": "10130",
+  "ag": "012–014",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "96": {
+  "merkmal": "120,789°",
+  "werkzeug": "10130",
+  "ag": "012–014",
+  "sicherheit": "u",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "97": {
+  "merkmal": "R36,467 Achsbohrung J",
+  "werkzeug": "13402",
+  "ag": "087–089",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "98": {
+  "merkmal": "Position Ø0,04 Achsbohrung H",
+  "werkzeug": "13237",
+  "ag": "090–092",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "99": {
+  "merkmal": "120,789°",
+  "werkzeug": "13402",
+  "ag": "087–089",
+  "sicherheit": "u",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "100": {
+  "merkmal": "Position Ø0,04 Achsbohrung J",
+  "werkzeug": "13402",
+  "ag": "087–089",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "101": {
+  "merkmal": "3×120°",
+  "werkzeug": "13237",
+  "ag": "090–092",
+  "sicherheit": "u",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "102": {
+  "merkmal": "R11,954 Achsbohrung H",
+  "werkzeug": "13237",
+  "ag": "090–092",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "103": {
+  "merkmal": "Position Ø0,1 Befestigungsbohrung",
+  "werkzeug": "10523",
+  "ag": "023",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "104": {
+  "merkmal": "R37,50 Befestigungsbohrung",
+  "werkzeug": "10523",
+  "ag": "023",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "105": {
+  "merkmal": "3×120°",
+  "werkzeug": "10523",
+  "ag": "023",
+  "sicherheit": "u",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "106": {
+  "merkmal": "R38 Freimachung",
+  "werkzeug": "10130",
+  "ag": "012–014",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "107": {
+  "merkmal": "Ø9,50 Freimachung",
+  "werkzeug": "10130",
+  "ag": "012–014",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "108": {
+  "merkmal": "3,50 Tiefe Freimachung",
+  "werkzeug": "10130",
+  "ag": "012–014",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "109": {
+  "merkmal": "Ø6,50 Befestigungsbohrung",
+  "werkzeug": "10523",
+  "ag": "023",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "110": {
+  "merkmal": "Ø10,50 Senkung",
+  "werkzeug": "S_5_GSP",
+  "ag": "146–148",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "111": {
+  "merkmal": "6,20 Tiefe Senkung",
+  "werkzeug": "S_5_GSP",
+  "ag": "146–148",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "112": {
+  "merkmal": "Koaxialität Ø0,01 C-D",
+  "werkzeug": "13924",
+  "ag": "111–113",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "113": {
+  "merkmal": "Parallelität Ø0,01 CZ A-B",
+  "werkzeug": "13924",
+  "ag": "111–113",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "114": {
+  "merkmal": "Rz 6,3",
+  "werkzeug": "13924",
+  "ag": "111–113",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "115": {
+  "merkmal": "Ø6,20 K7",
+  "werkzeug": "13924",
+  "ag": "111–113",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "116": {
+  "merkmal": "8,50 Länge Ø6,2",
+  "werkzeug": "13924",
+  "ag": "111–113",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "117": {
+  "merkmal": "(R3,125) Freistich",
+  "werkzeug": "10658",
+  "ag": "110",
+  "sicherheit": "u",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "118": {
+  "merkmal": "entgratet",
+  "werkzeug": "10658",
+  "ag": "110",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "119": {
+  "merkmal": ">2,00 mm Ø6 JS7",
+  "werkzeug": "13924",
+  "ag": "111–113",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "120": {
+  "merkmal": "1,20 Fase",
+  "werkzeug": "11213",
+  "ag": "098–109",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "121": {
+  "merkmal": "Ø6,00 JS7",
+  "werkzeug": "13924",
+  "ag": "111–113",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "122": {
+  "merkmal": "Rz 6,3",
+  "werkzeug": "13924",
+  "ag": "111–113",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "123": {
+  "merkmal": "Rz 6,3",
+  "werkzeug": "13924",
+  "ag": "111–113",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "124": {
+  "merkmal": "Ø6,20 K7",
+  "werkzeug": "13924",
+  "ag": "111–113",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "125": {
+  "merkmal": "entgratet",
+  "werkzeug": "10658",
+  "ag": "110",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "126": {
+  "merkmal": ">2,00 mm Ø6 JS7",
+  "werkzeug": "13924",
+  "ag": "111–113",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "127": {
+  "merkmal": "1,20 Fase",
+  "werkzeug": "11213",
+  "ag": "098–109",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "128": {
+  "merkmal": "Ø6,00 JS7",
+  "werkzeug": "13924",
+  "ag": "111–113",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "129": {
+  "merkmal": "Rz 6,3",
+  "werkzeug": "13924",
+  "ag": "111–113",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "130": {
+  "merkmal": "Parallelität Ø0,01 CZ A-B",
+  "werkzeug": "13924",
+  "ag": "111–113",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "131": {
+  "merkmal": "Koaxialität Ø0,01 E-F",
+  "werkzeug": "13924",
+  "ag": "111–113",
+  "sicherheit": "w",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "132": {
+  "merkmal": "R3,125 +0,05 (M 20:1)",
+  "werkzeug": "10658",
+  "ag": "110",
+  "sicherheit": "u",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ },
+ "133": {
+  "merkmal": "Lehrdorn-Prüfung",
+  "werkzeug": "13924",
+  "ag": "111–113",
+  "sicherheit": "s",
+  "quelle": "von Claude geprüft (Zeichnung + NC), 24.11.2026"
+ }
+}

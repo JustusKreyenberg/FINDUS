@@ -1,0 +1,174 @@
+# FINDUS-Server
+
+Eigenständiger Betrieb von FINDUS ohne Claude: ein Python-Programm (`server.py`) + PostgreSQL.
+Dieselbe Oberfläche wie der Prototyp (`static/index.html`) – sie erkennt selbst, dass sie auf dem eigenen Server läuft.
+
+## Was läuft wo
+
+| Teil | Aufgabe |
+|---|---|
+| `server.py` | Oberfläche ausliefern, Anmeldung, Daten lesen/schreiben (`/api/…`), Zoller-Messwerte annehmen |
+| PostgreSQL | Datenbank `findus`, Schema `findus` (Tabellen `dokument`, `benutzer`, `sitzung`, `zoller_roh`) |
+| Reverse-Proxy (Caddy, nginx oder IIS) | HTTPS mit Zertifikat, leitet an `127.0.0.1:8080` weiter |
+
+Abhängigkeiten: Python 3.10 oder neuer, Paket `psycopg` (`pip install -r requirements.txt`). Sonst nur Standardbibliothek.
+
+## Einrichten (Linux, z. B. Ubuntu 24.04)
+
+```bash
+# 1. PostgreSQL + Python
+sudo apt install postgresql python3 python3-pip
+sudo -u postgres psql -c "CREATE USER findus PASSWORD 'GEHEIM';"
+sudo -u postgres psql -c "CREATE DATABASE findus OWNER findus;"
+
+# 2. FINDUS
+sudo useradd -r -m -d /opt/findus findus
+sudo cp -r server.py wintool_import.py static requirements.txt /opt/findus/
+sudo pip3 install -r /opt/findus/requirements.txt --break-system-packages
+export FINDUS_DB="postgresql://findus:GEHEIM@localhost/findus"
+python3 /opt/findus/server.py --init
+python3 /opt/findus/server.py --benutzer-anlegen jukr "Vorname Name" admin     # fragt nach dem Passwort
+
+# 3. Daten übernehmen – Reihenfolge beachten (spätere Importe überschreiben gleiche Einträge)
+#    a) Testdaten aus dem Prototyp (optional): Prototyp → Reporting → „Daten kopieren“ → daten.json
+python3 /opt/findus/server.py --import daten.json
+#    b) WinTool: Export-Makro in Excel → Ordner WinTool mit CSV-Dateien, dann
+python3 /opt/findus/wintool_import.py /pfad/zu/WinTool wintool.json
+python3 /opt/findus/server.py --import wintool.json
+#       → 4.037 Komplettwerkzeuge, 5.916 Werkzeuglisten, 64 NC-Maschinen, 3.882 eigene Komponenten
+
+# 4. Als Dienst starten
+sudo cp findus.service /etc/systemd/system/   # Passwort darin eintragen
+sudo systemctl enable --now findus
+```
+
+Danach HTTPS über den Reverse-Proxy einrichten (Beispiel: `Caddyfile`).
+Windows Server geht genauso: Python + PostgreSQL für Windows installieren, `server.py` als Dienst (z. B. mit NSSM), HTTPS über IIS (URL Rewrite / ARR).
+
+## Aufträge aus Prodat
+
+1. `prodat_auftraege.sql` in Grafana, pgAdmin oder DBeaver gegen Prodat ausführen (nur lesend).
+   Liefert alle offenen AG der nächsten 6 Wochen auf Kostenstellen in Werk 2 (ohne Fremdvergabe, ohne gesperrte KS).
+2. Ergebnis als CSV speichern (Grafana: Tabelle → Inspect → Data → Download CSV).
+3. Auf dem FINDUS-Rechner die CSV auf `auftraege_laden.bat` ziehen.
+
+Ein Arbeitsgang = ein Auftrag in FINDUS (Kennung `ABK-AG`). Erneutes Einlesen aktualisiert Termine, Menge und
+NC-Status, lässt aber Phase, Werkzeugliste und Buchungen in FINDUS stehen (`--import … --ergaenzen`).
+Aufträge mit NC-Programmnummer holen sich die Werkzeugliste automatisch aus den WinTool-Daten.
+In FINDUS unter „Auf Auftrag buchen“ nach Bereich und Kostenstelle filtern (gemerkt je Gerät; später je Rolle).
+Übernommen werden nur ABK, AG, Artikelnummer, Menge, Kostenstelle mit Bezeichnung, Bereich, Plan-Start/-Ende, NC-Nummer, NC fertig, Priorität –
+keine Artikelbezeichnung, kein Kunde, keine Personen.
+
+## Verbrauchswerkzeuge (schneidende Komponenten)
+
+Bohrer, Fräser, Gewindewerkzeuge, Wende- und Stechplatten aus dem Hänel-Ausgabesystem in HU, mit Hänel-Platz,
+Bestand (Hänel; Prodat zum Vergleich), WinTool-Komponente und den Komplettwerkzeugen, in denen sie verbaut sind.
+
+- `verbrauch_import.py <Findus-Ordner> verbrauch.json` baut die Datei aus Inventur-Zählliste, Prodat-Bestand und WinTool-Export
+  (braucht `pip install openpyxl`). Schneidend = WinTool-Komponente mit Cutter-Kennzeichen; Artikel ohne WinTool-Satz
+  werden über die Bezeichnung erkannt (Feld `erkannt`). Halter, Backen, Spannmittel, Hilfsmittel bleiben draußen.
+- `verbrauch_laden.bat` liest `verbrauch.json` ein. Erneutes Einlesen setzt die Bestände auf den Stand der Datei.
+- In der App: „Werkzeuge nachbuchen“ – Suche (z. B. `bo 6,8 ik`, `dcgt`, Artikelnr.), Filter nach Art, Menge wählen, buchen.
+
+## Maschinenanbindung Heidenhain iTNC 530 (LSV2) – Lesetest
+
+`lsv2_test.bat` (bzw. `python lsv2_test.py <IP> <KST>`) verbindet sich per LSV2 (TCP-Port 19000, wie TNCremo)
+**nur lesend** mit der Steuerung und legt in `lsv2_<KST>/` ab: `info.txt` (Steuerung, Software, Status, ohne IP),
+`TOOL.T` + `werkzeuge.csv` (Werkzeugtabelle), `TOOL_P.TCH` + `plaetze.csv` (Magazin).
+Braucht `pip install pyLSV2` und Netzwerkzugang vom PC zur Maschine (Port 19000).
+Ohne Netzwerk: TOOL.T per TNCremo holen und `python lsv2_test.py --datei TOOL.T <KST>`.
+Keine Heidenhain-Option nötig (Option 18 „HEIDENHAIN DNC“ wäre nur für den offiziellen Windows-COM-Weg).
+
+## Testbetrieb auf einem Windows-Laptop im (Heim-)WLAN
+
+Ohne PostgreSQL und ohne Zertifikat – die Datenbank ist die Datei `findus.db` neben `server.py`.
+
+1. Python 3.10+ installieren (python.org, „Add python.exe to PATH“ anhaken; „für aktuellen Benutzer“ braucht kein Admin).
+2. Zip entpacken, z. B. nach `C:\FINDUS`.
+3. `einrichten.bat` doppelklicken: Benutzer anlegen, WinTool-Ordner hineinziehen, optional `daten.json` aus dem Prototyp.
+4. `starten.bat` doppelklicken. Das Fenster zeigt die Adresse, z. B. `http://192.168.178.23:8080`.
+   Windows-Firewall fragt beim ersten Start → **Private Netzwerke** zulassen. Das WLAN muss in Windows als „Privat“ eingestellt sein.
+5. Handy im selben WLAN: App → ⚙ → diese Adresse eintragen → anmelden.
+
+Die App erlaubt `http://` nur für private Adressen (192.168.…, 10.…, 172.16–31.…). Im Werk später immer `https://`.
+Der Laptop muss wach bleiben (Energieeinstellungen: im Netzbetrieb nie in den Energiesparmodus).
+Umzug auf den richtigen Server: `daten.json` wird nicht gebraucht – in FINDUS Reporting → „Daten kopieren“, auf dem Server `--import`.
+
+## Benutzer und Rollen
+
+`python3 server.py --benutzer-anlegen KUERZEL "Name" ROLLE`
+
+| Rolle | Darf |
+|---|---|
+| `admin` | alles |
+| `werkzeugraum` | alles buchen |
+| `maschine` | alles buchen |
+| `lesen` | nur ansehen |
+
+Gleiches Kürzel noch einmal anlegen = Passwort zurücksetzen. Später Anmeldung über Active Directory/Entra ID möglich.
+
+## Zoller
+
+**Format (geprüft an echten Dateien des Hyperion 500, KST 7229, 11.12.2026)** – die ValueFacturing-Schnittstelle des Zoller:
+- **Ist-Daten** `EinstellSystemIstDaten`:
+  - `Auftrag GUID` = Messauftrag
+  - je `KomplettWerkzeug Id` = KPW, `DuploNr`
+  - `EinstellSchneide`: `Laenge1` = Z, `Quer` = X **als Radius**, `Radius` = Schneidenradius, `Winkel1`/`Winkel2`
+  - `ValueFacturingTFK1–5` werden aus dem Auftrag zurückgespiegelt
+  - Eine Datei kann viele Werkzeuge enthalten.
+- **Soll-Daten** `Data/SettingSheet`: SettingSheetId, LongComment, ToolList → Tool (ToolId/TNo = KPW, Steps mit ZNominal/XNominal und Toleranzen, CES = WinTool-Fokus).
+- **X-Werte:** WinTool X1 ist der Durchmesser, der Zoller führt X als Radius. FINDUS rechnet um (Ist Ø = 2 × Quer, Soll XNominal = Ø / 2).
+
+**Rückweg (Ist-Daten → FINDUS):** Ordner `--zoller-ein` (alle 5 s, Ordner wird nicht verändert). Es werden nur Dateien ab heute eingelesen, sonst `--zoller-ab JJJJ-MM-TT`.
+Im Parallelbetrieb mit ValueFacturing den Ordner `IstDatenProduktiv\Archive` lesen: VF holt die Dateien ab und verschiebt sie dorthin.
+Die Zuordnung zum Werkzeug läuft in dieser Reihenfolge:
+1. über den FINDUS-Messauftrag (GUID)
+2. über die Chip-UID in TFK1
+3. wenn es genau ein offenes, nicht gemessenes Exemplar des KPW gibt, über dieses
+Werkzeuge ohne Exemplar in FINDUS werden übersprungen und gemeldet. Auch der REST-Pfad wie bei VF nimmt dieses Format an.
+
+**Hinweg (Messauftrag → Zoller):** `--zoller-aus ORDNER` schreibt `<SettingSheetId>_<KPW>.xml`.
+- SettingSheetId kommt aus einem eigenen Nummernkreis 9xxxxxxx und kollidiert nicht mit VF.
+- Chip-UID steht in LongComment und TFK1, Sollwerte aus der WinTool-Messvorgabe.
+- **Vor dem Produktivbetrieb im Test-Ordner (SollDatenTest/IstDatenTest) am Zoller prüfen:** Ob der Zoller TFK1 zurückspiegelt und ob er ohne AdapterId/Messprogramm aus seinem eigenen Werkzeugdatensatz misst, ist noch nicht bestätigt.
+
+**Messvorgabe aus WinTool:** Je Komplettwerkzeug bis zu 3 Messpunkte (Tools.Z1/X1/R1, Z2/X2 …) mit Toleranzen
+(Z1Min/Max, X1Min/Max), Messfokus (Focus1: 21 = Durchmesser + Länge, 05 = Länge an der Spitze) und Messprogramm (Prog1).
+Steht im KPW, geht im Messauftrag mit und wird im Werkzeugpass mit der Ist-Messung verglichen (Δ Z, Toleranz-Ampel).
+Nach Änderungen in WinTool: Export-Makro, dann `wintool_laden.bat` (ergänzt – in FINDUS gesetzte Kennzeichen wie „Standardwerkzeug“ bleiben erhalten).
+
+**Standardwerkzeug:** In der KPW-Ansicht „Als Standard kennzeichnen“. Exemplare dieses KPW sind im Werkzeugpass, beim Buchen und in der Maschinenansicht markiert; „Zerlegen“ ist nur noch als Ausnahme mit Warnhinweis möglich.
+
+**In der App:** Kachel „Zoller – einmessen“ zeigt gebaute, noch nicht gemessene Werkzeuge und die letzten Messungen.
+Werkzeugpass und Buchen markieren „nicht gemessen“. Messwerte von Hand sind beim Zusammenbauen weiter möglich (aufklappen).
+
+## Android-App und Chips
+
+- App: ⚙ → Adresse `https://findus.EURE-DOMAIN.de` eintragen.
+- NFC-Link auf den Chips (iPhone): `https://findus.EURE-DOMAIN.de/#chip-<UID ohne Doppelpunkte>`
+  – steht im Werkzeugpass jedes Werkzeugs zum Kopieren.
+- USB-Leser am PC (Tastatur-Modus) funktionieren ohne Einstellung.
+
+## Sicherung
+
+Täglich `pg_dump -Fc findus > findus_$(date +%F).dump`, 30 Tage aufbewahren.
+
+## Noch offen / Grenzen dieses Stands
+
+- Mit PostgreSQL ist der Server noch nicht getestet (hier nur mit SQLite) – beim ersten Start auf eurem Server bitte die Ausgabe ansehen.
+- Das genaue Zoller-XML kennen wir noch nicht; Feldnamen ggf. anpassen, sobald eine echte Lieferung in `zoller_roh` liegt.
+- Schrift Lato kommt von Google Fonts. Hat der Server/das WLAN kein Internet, fällt die Anzeige auf die Systemschrift zurück; dann die Lato-Dateien lokal in `static/` legen.
+- Aufträge aus Prodat kommen vorerst per CSV (siehe oben); später direkt per Abfrage im Server. OPC UA zur Maschine folgt.
+- Aufträge ohne Werkzeugliste holen sie sich beim ersten Anzeigen aus den WinTool-Werkzeuglisten (gleiche NC-Programmnummer).
+- Erstes Laden in der App ≈ 4 MB (alle Komplettwerkzeuge). Für den Pilot unkritisch, später nur bei Bedarf laden.
+
+
+## Lagerbelege (Hänel-Auftrag und Prodat-Lagerabgang)
+Jede Entnahme beim Nachbuchen erzeugt einen Lagerbeleg (Sammlung `lagerbelege`). Die Belegnummer vergibt der Server fortlaufend: `FINDUS-00001`, oder mit `--beleg-kennung benutzer` die Form `<KÜRZEL>-00001`. Der Beleg enthält:
+- `job`: den Hänel-Auftrag im Format der .job-Dateien. Erste Zeile ist die Kennung, danach je Position `"Hänel-Artikelnr";"-";Menge`, Zeichensatz cp1252, Zeilenende CRLF.
+- `prodat`: den vorbereiteten Prodat-Lagerabgang (Tabelle lifsch) mit l_aknr, l_lgort 'HU | WKZ', l_abgg, l_ks_abt = KST, ABK und l_azutx = Kennung.
+
+**Testphase (Standard):** Es wird nichts gesendet; der Status bleibt `vorbereitet`. Die Belege sind unter „Werkzeuge nachbuchen“ zu sehen.
+**Wichtig:** Ein Lagerabgang in Prodat (lifsch) schickt den Hänel-Auftrag selbst (Trigger lifsch__a_i). Solange Prodat führt, schreibt FINDUS daher keine eigene .job-Datei, sondern später nur den Lagerabgang in Prodat. Der Datenbankbenutzer braucht dafür die Gruppe SYS.Lager-Haenel.
+**Nach der Ablösung von Prodat:** `--haenel-aus <Ordner>` legt die .job-Datei in den Hänel-Ordner und setzt den Status auf `gesendet`. Die Datei wird erst als .tmp geschrieben und dann umbenannt. Den Prodat-Lagerabgang schreibt FINDUS noch nicht.
+Hänel-Artikelnummer: In Prodat gibt es dafür die harmonisierte Nummer `art.ak_nrhl`, damit der Hänel keine Leseprobleme hat. `prodat_haenel_nummern.sql` ausführen, das Ergebnis als `Haenel_Artikelnummern.xlsx` in den Findus-Ordner legen und `verbrauch_import.py` neu laufen lassen. Das Verbrauchswerkzeug bekommt dann `hl` (für die .job-Datei) und `prodat` (für den Lagerabgang). Ohne die Datei wird die Artikelnummer aus der Inventur verwendet.

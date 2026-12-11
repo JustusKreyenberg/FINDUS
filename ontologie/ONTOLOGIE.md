@@ -1,0 +1,850 @@
+# CNCnow-Ontologie v0.2 – Übersicht
+
+Stand: 27.11.2026. **Erzeugt aus `claude/ontologie/quelle.py` – Änderungen dort machen, dann `python3 build.py`.**
+
+## Wozu und wie benutzen
+
+Gemeinsames Vokabular für alle Projekte rund um Werk 2 (Henstedt-Ulzburg): Rüstblatt-Pipeline, Portal-Beladung, Plantafel, Prodat/Grafana-Auswertungen, FINDUS-Werkzeugverwaltung.
+- **Andere Projekte (Claude):** diese Datei zu Beginn lesen. Begriffe so verwenden wie hier definiert; bei neuen Begriffen hier ergänzen.
+- **Werkzeuge:** `cncnow.ttl` (OWL/SKOS, Turtle) lässt sich in Protégé, GraphDB oder Python/rdflib laden. `cncnow.json` für Skripte.
+- **PostgreSQL:** `ontologie_pg.sql` legt das Schema `ontologie` an – **nur in einer eigenen Datenbank** (z. B. der künftigen Plantafel-DB), **nicht in Prodat** (dort keine neuen Tabellen/Views).
+- **Status:** bestätigt · dokumentiert · Annahme · Vorschlag · offen. Nur „bestätigt“ ist an der Maschine/im Test verifiziert.
+- **Personen:** keine Namen und keine einzelnen MA-Nummern in der Ontologie, nur Rollen und Fähigkeiten (Betriebsrat).
+
+Umfang: 128 Begriffe (Klassen), 100 Beziehungen/Merkmale, 216 konkrete Einträge (Maschinen, Parameter, Regeln …).
+
+## Kernzusammenhang
+
+```mermaid
+flowchart LR
+  ABK[Fertigungsauftrag ABK] -->|fertigtArtikel| ART[Artikel]
+  ABK -->|hatArbeitsgang| PAG[Prodat-AG]
+  PAG -->|geplantAuf| KS[Kostenstelle = Maschine]
+  ZN[Zeichnung] -->|beschreibtArtikel| ART
+  ZN -->|hatMerkmal| MK[Prüfmerkmal]
+  NAG[NC-Arbeitsgang] -->|nutztWerkzeug| WZ[Werkzeug]
+  NAG -->|laeuftInKanal| KA[NC-Kanal]
+  MK -->|entstehtIn| NAG
+  MK -->|korrigierbarUeber| KR[Korrekturregister]
+  WZ -->|hatRegister| KR
+  BG[Werkzeugbaugruppe] -->|traegtWerkzeug| WZ
+  BG -->|bestehtAus| WK[Werkzeugkomponente]
+  WK -->|entsprichtInventar| INV[Inventarposition]
+  ST[Revolverstation / Magazin] -->|bestuecktMit| BG
+  KS -->|hatKanal| KA
+  ARC[ARC-Archiv] -->|enthaeltProgramm| NC[NC-Programm]
+  NC -->|schreibt/liest| RG[RG-Parameter]
+  RB[Rüstblatt] -->|erzeugtAus| ARC
+  EX[Werkzeugexemplar + Chip] -->|istExemplarVon| KW[Komplettwerkzeug KW]
+  KW -.->|ist eine| BG
+  EX -->|hatMesswert| MW[Messwert]
+  EX -->|hatEinsatz| EI[Einsatz]
+  EI -->|einsatzAn| KS
+  EI -->|einsatzFuer| ABK
+```
+
+## Begriffsfallen (häufige Verwechslungen)
+
+| Begriff | Unterscheidung |
+|---|---|
+| **Arbeitsgang** | Prodat-AG (ab2.a2_n, Kostenstelle, Soll-Zeit) ≠ NC-Arbeitsgang (GROUP_BEGIN „NNN: Name“ in Esprit/ARC). Eine Prodat-AG „Drehen 7193“ enthält viele NC-Arbeitsgänge. |
+| **Werkzeug** | Esprit/NC-Werkzeug (T="ID", Einstellmaß) ≠ Inventarposition (physisches Teil, Ident-Nr.) ≠ Prodat-Artikel der Klasse WKZ… |
+| **Kanal / Kostenstelle** | „Kanal 2“ ist ein NC-Kanal der Steuerung, keine Kostenstelle. Maschinen-Nr. = KS-Nr. |
+| **R-Parameter / RG** | R57 (kanallokal, Hochdruck) ≠ RG[57] (global, RT zentrieren). Gleiche Nummer, andere Bedeutung! |
+| **A / AL / L** | A = Auskraglänge des Futters (Name), AL = Ausladung im WinTool-Namen, L = Einstellmaß aus Esprit. Ausspannung = L − A ≈ AL. |
+| **Station > 12** | Esprit-Station 13–24 = zweiter Platz derselben BMT55-Station (Doppelhalter), keine eigene Station. |
+| **radial / axial** | Inventar führt WTO 420525027-55 als RADIAL, Esprit nutzt es auf der GSP-Stirn. Bedeutung an der HT65 offen. |
+| **Spindel 3** | Frässpindel heißt Spindel 3; SETMS(4) sind die angetriebenen Werkzeuge. |
+| **Komplettwerkzeug / Exemplar** | KPW 10423 ist ein TYP (Stückliste, Sollmaße). Das Exemplar mit Chip E0:04:… ist EIN gebautes Stück mit eigenen Messwerten. Zwei gleiche KPW in einer Maschine = zwei Exemplare. |
+| **Exemplar / Inventarposition** | Inventarposition = einzelne Komponente im Bestand (Halter, Futter). Exemplar = zusammengebautes Werkzeug aus mehreren Komponenten. |
+| **KPW / KW** | Komplettwerkzeug wird mit KPW abgekürzt, nie mit KW – KW bedeutet immer Kalenderwoche. |
+| **HU** | HU heißt Henstedt-Ulzburg (Werk 2), nicht Ungarn. |
+| **Chip / Exemplar** | Die Chip-UID identifiziert die AUFNAHME dauerhaft, nicht das Komplettwerkzeug. Das Exemplar ist die jeweils aktuelle Montage auf dieser Aufnahme; nach dem Zerlegen trägt derselbe Chip später ein anderes (passendes) KPW. |
+| **WinTool 'Machines'** | In WinTool heißen die Werkzeugträger/Schnittstellen 'Machines' (01 HSK-A-063: 3.661 Werkzeuge, 03 BBT30: 332, 14 BMT 55: 40, 02 HSK-T-063: 4). Die echten Maschinen stehen in NCMachines (Kürzel wie AJ, AB). |
+| **NC-Mappe: Kunde/Artikel** | WinTool.NCFolders.Descript2/Descript3 enthalten Artikelbezeichnung und Kundenname – werden nicht nach FINDUS übernommen. |
+| **Verbrauchswerkzeug / Komplettwerkzeug** | Verbrauchswerkzeug = Lagerartikel (Bohrer, Platte) mit Bestand im Hänel. Komplettwerkzeug = montierter Typ aus Aufnahme + Schneide. Eine Schneide ist Komponente vieler KPW. |
+
+## Modul `kern` – Produkt, Auftrag, Ressource, Person – die gemeinsamen Grundbegriffe
+
+| Begriff (ID) | Oberbegriff | Definition | Prodat | Status |
+|---|---|---|---|---|
+| **Ressource** (`Ressource`) | – | Alles, was zur Fertigung Kapazität bereitstellt (Maschine, Kostenstelle, Mitarbeiter, Werkzeug). |  | dokumentiert |
+| **Kostenstelle** (`Kostenstelle`) <br>*auch: KS* | Ressource | Organisations- und Kapazitätseinheit in Prodat. Bei den Maschinen ist die KS-Nummer gleich der Maschinennummer. | ksv (ks_abt) | dokumentiert |
+| **Kopfkostenstelle** (`Kopfkostenstelle`) | Kostenstelle | Übergeordnete Kostenstelle, die Maschinen zur Kapazitätsüberwachung bündelt (z. B. EMCO). | ksv.ks_top_ksabt / ks_allg1 = 'Kopfkostenstelle' | dokumentiert |
+| **Maschine** (`Maschine`) <br>*auch: Anlage* | Kostenstelle | Werkzeugmaschine; zugleich Prodat-Kostenstelle mit gleicher Nummer. |  | dokumentiert |
+| **Mitarbeiter** (`Mitarbeiter`) | Ressource | Person mit Personalnummer (MA-Nr.). In der Ontologie nur als Rolle/Fähigkeit, ohne Namen und ohne einzelne MA-Nummern (Datenschutz; Kreyenberg hat keinen Betriebsrat). | llv (ll_minr) | dokumentiert |
+| **Rolle** (`Rolle`) | – | Fachliche Rolle einer Person im Fertigungsablauf. |  | dokumentiert |
+| **Produkt** (`Produkt`) | – | Oberbegriff für Artikel und physische Teile. |  | dokumentiert |
+| **Artikel** (`Artikel`) <br>*auch: Artikelnummer, Teil* | Produkt | Stammdatensatz eines Teils/Materials in Prodat (Artikelnummer). | art (ak_nr) | dokumentiert |
+| **Werkstoff** (`Werkstoff`) | – | Material des Artikels. | art.ak_mat | dokumentiert |
+| **Zeichnung** (`Zeichnung`) | – | Technische Zeichnung mit Zeichnungsnummer und Index, ggf. mit Prüfblasen (Inventor-Stempel-PDF). | art.ak_znr / ak_idx | dokumentiert |
+| **Prüfmerkmal** (`Merkmal`) <br>*auch: Prüfblase, Blase, Maß* | – | Einzelnes Maß/Merkmal der Zeichnung, gekennzeichnet durch eine nummerierte Prüfblase. |  | dokumentiert |
+| **Werkstück** (`Werkstueck`) | Produkt | Physisches Teil in einem Bearbeitungszustand. |  | dokumentiert |
+| **Rohteil (RT)** (`Rohteil`) <br>*auch: RT* | Werkstück | Unbearbeitetes Werkstück (z. B. Abschnitt von der Palette, WORKPIECE im ARC). |  | dokumentiert |
+| **Fertigteil (FT)** (`Fertigteil`) <br>*auch: FT* | Werkstück | Fertig bearbeitetes Werkstück nach der GSP. |  | dokumentiert |
+| **Reststück** (`Reststueck`) | Werkstück | Rest in der HSP (Portalauftrag 3). |  | dokumentiert |
+| **Auftrag** (`Auftrag`) | – | Oberbegriff für Kunden-, interne und Fertigungsaufträge. |  | dokumentiert |
+| **Fertigungsauftrag (ABK)** (`Fertigungsauftrag`) <br>*auch: ABK, Arbeitsbegleitkarte* | Auftrag | Arbeitsbegleitkarte: Auftrag, einen Artikel in einer Menge zu fertigen. | abk (ab_ix) | dokumentiert |
+| **Arbeitsgang (Prodat)** (`PlanArbeitsgang`) <br>*auch: AG, Prodat-AG* | – | Arbeitsgang eines Fertigungsauftrags im ERP (AG-Nr. a2_n) mit Kostenstelle, Soll-Zeiten und Planterminen. NICHT der NC-Arbeitsgang. ⚠ nicht verwechseln mit NC-Arbeitsgang (Esprit-Operation). | ab2 (a2_id, a2_n) | dokumentiert |
+| **Arbeitsplan (ASK)** (`Arbeitsplan`) | – | Fertigungsvariante eines Artikels mit Soll-AGs. | opl / op2 | dokumentiert |
+| **Kundenauftragsposition** (`Kundenauftrag`) | Auftrag | Verkaufsauftragsposition (ag_lkn nicht '#'). | auftg | dokumentiert |
+| **Materialposition** (`Materialposition`) | Auftrag | Materialbedarf einer ABK (ag_astat = 'I', ag_parentabk = ABK). | auftg (ag_astat='I') | bestätigt |
+| **Bestellung** (`Bestellung`) | Auftrag | Einkaufsbestellung (ld_code E), interne Bestellung (I) oder Rahmen (R). | ldsdok | dokumentiert |
+| **Wareneingang** (`Wareneingang`) | – | Zugang zu einer Bestellung. | wendat | dokumentiert |
+| **Lagerbestand** (`Lagerbestand`) | – | Menge je Artikel und Lagerort, immer SUM(lg_anztot). | lag | dokumentiert |
+| **Qualitätsabweichung (QAB)** (`Qualitaetsabweichung`) | – | Prüfauftrag / Abweichung mit Kosten und Entscheid. | qab | dokumentiert |
+| **BDE-Rückmeldung** (`BDERueckmeldung`) <br>*auch: Stempelung* | – | Stempelung von Rüst- oder Fertigungszeit und Menge auf einen AG. | bdea | dokumentiert |
+| **Standort (Werk)** (`Standort`) | – | Werk bzw. Fertigungsstandort, dem Kostenstellen, Maschinen und Bestände zugeordnet sind. |  | dokumentiert |
+
+## Modul `maschine` – EMCO-Dreh-Fräszentren, Kanäle, Spindeln, Revolver, Portal, Steuerungsvariablen
+
+| Begriff (ID) | Oberbegriff | Definition | Prodat | Status |
+|---|---|---|---|---|
+| **Dreh-Fräszentrum EMCO** (`DrehFraeszentrum`) | Maschine | EMCO Hyperturn/Twin mit Haupt- und Gegenspindel, Revolver und ggf. Frässpindel. |  | dokumentiert |
+| **Maschinenkomponente** (`Maschinenkomponente`) | – | Baugruppe einer Maschine. |  | dokumentiert |
+| **NC-Kanal** (`Kanal`) | – | Sinumerik-Kanal mit eigenem Programm. HT65: K1 Frässpindel, K2 unterer Revolver, K4 Portal. ⚠ nicht verwechseln mit Kostenstelle. |  | dokumentiert |
+| **Spindel** (`Spindel`) | Maschinenkomponente | Rotierende Werkstück- oder Werkzeugspindel, gewählt mit SETMS(n). |  | dokumentiert |
+| **Werkstückspindel** (`Werkstueckspindel`) | Spindel | Spindel, die das Werkstück spannt (HSP, GSP). |  | dokumentiert |
+| **Werkzeugspindel** (`Werkzeugspindel`) | Spindel | Spindel, die ein Werkzeug antreibt (Frässpindel, angetriebene Werkzeuge). |  | dokumentiert |
+| **Revolver** (`Revolver`) | Maschinenkomponente | Werkzeugrevolver mit Stationen (HT65: BMT55, 12 Stationen). |  | dokumentiert |
+| **Revolverstation** (`RevolverStation`) | Maschinenkomponente | Platz im Revolver. Esprit-Station > 12 = zweiter Platz derselben Station (Doppelhalter). |  | dokumentiert |
+| **Werkzeugmagazin** (`Werkzeugmagazin`) | Maschinenkomponente | Magazin der Frässpindel (HSK-A63). |  | dokumentiert |
+| **Portallader** (`Portallader`) <br>*auch: Portal* | Maschinenkomponente | Beladeportal, gesteuert über Kanal 4 (PORTAL_DIENST). |  | dokumentiert |
+| **Greifer** (`Greifer`) | Maschinenkomponente | Portalgreifer: RTG (Rohteilgreifer) und FTG (Fertigteilgreifer). |  | dokumentiert |
+| **Ablageort** (`Ablageort`) | – | Ziel für entladene Teile: Palette, Stauband, Prüfteil. |  | dokumentiert |
+| **Betriebsart (Customer Mask)** (`Betriebsart`) | – | Zyklusvariante: erstes Teil, Produktion, letztes Teil – gesteuert über _HSP/_GSP. |  | dokumentiert |
+| **Steuerungsvariable** (`Steuerungsvariable`) | – | Variable der Sinumerik (R-Parameter, globale RG-Parameter, GUD). |  | dokumentiert |
+| **R-Parameter** (`RParameter`) | Steuerungsvariable | Kanallokaler R-Parameter, z. B. R57 Hochdruck, R60 Z-Übergabe. ⚠ nicht verwechseln mit Globaler R-Parameter RG[n]. |  | dokumentiert |
+| **Globaler R-Parameter RG[n]** (`RGParameter`) | Steuerungsvariable | Kanalübergreifender Parameter; Schnittstelle zwischen K1/K2 und Portal-Kanal K4. ⚠ nicht verwechseln mit R-Parameter. |  | dokumentiert |
+| **GUD-Variable** (`GUDVariable`) | Steuerungsvariable | Globale Anwenderdaten, z. B. _HSP/_GSP aus der Customer Mask. |  | dokumentiert |
+| **Nullpunktverschiebung** (`Nullpunkt`) | – | G54 (HSP) / G55 (GSP), berechnet in PARAMETER.SPF. |  | dokumentiert |
+| **Portalauftrag** (`PortalAuftrag`) | – | Code in RG[30], den K1/K2 an das Portal schicken. |  | Vorschlag |
+| **Handshake** (`Handshake`) | – | Vier-Phasen-Quittung RG[30]/RG[31] zwischen Maschine und Portal. |  | Vorschlag |
+
+## Modul `werkzeug` – Werkzeuge, Halterketten, Schnittstellen, Inventar, Einstellmaße, Korrektur
+
+| Begriff (ID) | Oberbegriff | Definition | Prodat | Status |
+|---|---|---|---|---|
+| **Werkzeug (CAM/NC)** (`Werkzeug`) <br>*auch: WZ, T-Nummer* | Ressource | Schneidwerkzeug mit Werkzeug-ID wie in Esprit und im NC (T="<ID>"), inkl. Einstellmaß. ⚠ nicht verwechseln mit Inventarposition, Werkzeug als Prodat-Artikel. |  | dokumentiert |
+| **Werkzeug als Prodat-Artikel** (`WerkzeugArtikel`) | Artikel | Werkzeug als Lager-/Einkaufsartikel (Artikelklasse WKZ1001 …). ⚠ nicht verwechseln mit Werkzeug (CAM/NC). | art (ak_ac LIKE 'WKZ%') | dokumentiert |
+| **Drehwerkzeug** (`Drehwerkzeug`) | Werkzeug (CAM/NC) | Werkzeug für Außen-/Innendrehen, Stechen, Gewinde. |  | dokumentiert |
+| **Fräser** (`Fraeser`) | Werkzeug (CAM/NC) | Rotierendes Fräswerkzeug (Frässpindel oder angetrieben). |  | dokumentiert |
+| **Bohrwerkzeug** (`Bohrwerkzeug`) | Werkzeug (CAM/NC) | Bohrer, Reibahle, Senker. Durchmesser nicht über Verschleiß korrigierbar. |  | dokumentiert |
+| **Werkzeugkomponente** (`Werkzeugkomponente`) <br>*auch: Halter, Bauteil* | – | Einzelteil einer Halterkette. |  | dokumentiert |
+| **Grundhalter BMT55 (starr)** (`Grundhalter`) | Werkzeugkomponente | Starrer Revolverhalter (WTO, Sauter, MT, EWS, Arno, Horn). |  | dokumentiert |
+| **Angetriebener Halter** (`AngetriebenerHalter`) <br>*auch: AWZ* | Werkzeugkomponente | Angetriebenes Werkzeug (AWZ) radial/axial, z. B. WTO 420525027-55. |  | dokumentiert |
+| **Klemmhalter** (`Klemmhalter`) | Werkzeugkomponente | Halter für Wendeschneidplatten; Name = WinTool-Syntax, z. B. A25-AL80-L-W08-IK. |  | dokumentiert |
+| **Bohrstange** (`Bohrstange`) | Werkzeugkomponente | Innendrehhalter (I…-AL…). |  | dokumentiert |
+| **Adapter/Reduzierbuchse** (`Adapter`) | Werkzeugkomponente | Zwischenstück, z. B. REDBU-D16, ER25-Vorbau. |  | dokumentiert |
+| **Werkzeugfutter** (`Werkzeugfutter`) | Werkzeugkomponente | Spannt das Werkzeug: Schrumpffutter, Spannzangenfutter, Weldon. |  | dokumentiert |
+| **Schrumpffutter** (`Schrumpffutter`) | Werkzeugfutter | HSK-A63-Schrumpffutter; Name trägt Ø und Auskraglänge A (SCHR-D16X75IK). |  | dokumentiert |
+| **Spannzangenfutter** (`Spannzangenfutter`) | Werkzeugfutter | ER-/PG-Spannzangenfutter (PG10X120 → A = 120). |  | dokumentiert |
+| **Wendeschneidplatte** (`Schneidplatte`) | Werkzeugkomponente | Wechselbare Schneide. |  | dokumentiert |
+| **Werkzeugbaugruppe (Halterkette)** (`Werkzeugbaugruppe`) <br>*auch: Zusammenbau, Halterkette* | – | Grundhalter → Zwischenstücke → Werkzeug, wie in der .esprit gespeichert. |  | dokumentiert |
+| **Werkzeugschnittstelle** (`Werkzeugschnittstelle`) | – | Mechanische Schnittstelle Maschine–Halter (BMT55, HSK-A63). |  | dokumentiert |
+| **Inventarliste** (`Inventarliste`) | – | Excel-Bestandsliste Werk 2 (Inventar_HU, Grundhalter, AWZ, Spannzangen). |  | dokumentiert |
+| **Inventarposition** (`Inventarposition`) | – | Physisch vorhandenes Bauteil mit Ident-Nr., Hersteller, Artikelnr., Zustand, Bestand. ⚠ nicht verwechseln mit Werkzeug (CAM/NC). |  | dokumentiert |
+| **Werkstückspannmittel** (`Werkstueckspannmittel`) | – | Spannt das Werkstück: Spannzange SK65BZI/SK45BZI/SKZ100BZ, Backen. |  | dokumentiert |
+| **Korrekturregister** (`Korrekturregister`) <br>*auch: D-Nummer, Schneide* | – | Werkzeug + D-Nummer; getrennte D = getrennt korrigierbar. |  | dokumentiert |
+| **Korrekturregel** (`Korrekturregel`) | – | Formel Merkmalsart → Verschleißkorrektur (ΔX, ΔZ, ΔR, ΔL), Ziel Toleranzmitte. |  | dokumentiert |
+| **Plausibilitätsprüfung** (`Plausibilitaetspruefung`) | – | Automatischer Prüfpunkt in gen.py (z. B. Einstellmaß = 0). |  | dokumentiert |
+
+## Modul `nc_cam` – Esprit, ARC-Archiv, NC-Programme, NC-Arbeitsgänge, Synchronisation
+
+| Begriff (ID) | Oberbegriff | Definition | Prodat | Status |
+|---|---|---|---|---|
+| **Datei** (`Datei`) | – | Datei als Informationsträger. |  | dokumentiert |
+| **Esprit-Dokument (.esprit)** (`EspritDokument`) | Datei | Binärer ESPRIT-EDGE-Container: Werkzeugtechnologie, Halterketten, Parasolid-Modell, Features. |  | dokumentiert |
+| **ARC-Archiv (.arc)** (`ARCArchiv`) | Datei | Sinumerik-Archiv aus dem EMCO-Postprozessor (latin-1, Abschnitte %_N_…). |  | dokumentiert |
+| **NC-Programm** (`NCProgramm`) | Datei | Sinumerik-Programm. |  | dokumentiert |
+| **Hauptprogramm (.MPF)** (`Hauptprogramm`) | NC-Programm | z. B. 1_MAIN_MPF (K1), 2_MAIN_MPF (K2), PORTAL_DIENST.MPF (K4). |  | dokumentiert |
+| **Unterprogramm (.SPF)** (`Unterprogramm`) | NC-Programm | z. B. PARAMETER_SPF, TOOLLIST_SPF, PORTAL_AUFTRAG.SPF. |  | dokumentiert |
+| **Werkzeugliste** (`Werkzeugliste`) | Datei | TOOLLIST_SPF im ARC bzw. .prnx-Report aus Esprit. |  | dokumentiert |
+| **Esprit-Werkzeugreport (.prnx)** (`PRNXReport`) | Werkzeugliste | DevExpress-Druckvorschau, gzip-XML. |  | dokumentiert |
+| **Halter-/Adaptermodul (.gdml)** (`GDMLModul`) | Datei | XML mit Montagepunkten HA_x/TA_x und Facettengeometrie. |  | dokumentiert |
+| **Parasolid-Modell (.x_b)** (`ParasolidModell`) | Datei | Aus der .esprit extrahiertes 3D-Modell. |  | dokumentiert |
+| **Postprozessor** (`Postprozessor`) | – | Erzeugt das ARC aus Esprit; Name steht im Programmkopf. |  | dokumentiert |
+| **Esprit-Kundenmakro** (`Kundenmakro`) | – | Makro, das Portalaufrufe und RG-Steuerung ins NC schreibt (PARKEN, ENTLADEN, BELADEN, ZYKLUSENDE). |  | Vorschlag |
+| **NC-Arbeitsgang (Esprit-Operation)** (`NCArbeitsgang`) <br>*auch: Operation, AG (im Rüstblatt)* | – | Block GROUP_BEGIN(0,"NNN: Name") … GROUP_END mit aktivem Werkzeug. NICHT der Prodat-AG. ⚠ nicht verwechseln mit Arbeitsgang (Prodat). |  | dokumentiert |
+| **Bearbeitungszyklus** (`Zyklus`) | – | Sinumerik-Zyklus, z. B. CYCLE81/82 (Bohren, MCALL), CYCLE800 (Schwenken). |  | dokumentiert |
+| **Synchronmarke WAITM** (`Synchronmarke`) | – | WAITM(n,1,2): Wartemarke zwischen K1 und K2; erzeugt Esprit. Nie mit K4. |  | bestätigt |
+| **Synchronabschnitt** (`Synchronabschnitt`) | – | Bereich zwischen zwei WAITM; Taktzeit = Summe des längeren Kanals je Abschnitt. |  | dokumentiert |
+| **Schnittdaten** (`Schnittdaten`) | – | vc/n, f, Vorschubart G94/G95/G96, LIMS. |  | dokumentiert |
+| **NC-Programmnummer** (`NCProgrammnummer`) | – | Wird im Prodat-Modul „NC-Programmnummer“ fortlaufend je VF-Kostenstellengruppe vergeben (z. B. AB0001, AB0002) und in ASK und ABK geschrieben; die WinTool-NC-Mappe heißt genauso. |  | dokumentiert |
+| **NC-Lebenslauf** (`NCLebenslauf`) | Dokument | Änderungsprotokoll eines NC-Programms; Änderungen an der Maschine werden mit Namenskürzel eingetragen. |  | dokumentiert |
+| **Spindelbelegung** (`Spindelbelegung`) | – | Welche Werkstückspindel (HSP/GSP) ein NC-Arbeitsgang nutzt und wie: drehend (G96/G95, SETMS) oder positioniert (SPOS/C-Achse, TRANSMIT). |  | dokumentiert |
+
+## Modul `dokumente` – Rüstblatt, Werkzeugraum, Korrekturliste, Merkmalszeichnung, Skripte
+
+| Begriff (ID) | Oberbegriff | Definition | Prodat | Status |
+|---|---|---|---|---|
+| **Dokument** (`Dokument`) | – | Erzeugte Unterlage (HTML/PDF/JSON). |  | dokumentiert |
+| **Rüstblatt (Einrichter)** (`Ruestblatt`) <br>*auch: Einrichterunterlage* | Dokument | 4 A4-Blätter: Spannung+Ablauf, Revolverplan+Magazin, Arbeitsgänge+Taktzeit, Synchronplan+Prüfpunkte+Freigabe. |  | dokumentiert |
+| **Werkzeugraum-Unterlage** (`Werkzeugraumunterlage`) | Dokument | Deckblatt + je Werkzeug (HSK-A63) bzw. Revolverstation (BMT55) eine Karte. |  | dokumentiert |
+| **Werkzeugkarte** (`Werkzeugkarte`) | Dokument | Zusammenbauzeichnung, Stückliste mit Inventar, Soll/Ist-Felder, Prüfpunkte. |  | dokumentiert |
+| **Korrekturliste** (`Korrekturliste`) | Dokument | Je Korrekturregister: Merkmale, Achse, Formel, mitbeeinflusste Merkmale. |  | dokumentiert |
+| **Zeichnung „Merkmale nach Werkzeug“** (`Merkmalszeichnung`) | Dokument | Zeichnung, jede Prüfblase in der Farbe des fertigenden Werkzeugs + Legende. |  | dokumentiert |
+| **Merkmal-Zuordnung (zuordnung.json)** (`MerkmalZuordnung`) | Dokument | Blase → Werkzeug, AG, Sicherheit; geprüft gespeichert unter claude/merkmale/. |  | dokumentiert |
+| **Zuordnungssicherheit** (`Zuordnungssicherheit`) | – | s = sicher, w = wahrscheinlich, u = unsicher, offen. |  | dokumentiert |
+| **Layoutkonfiguration (layout.json)** (`Layoutkonfiguration`) | Dokument | Gestaltung, vom Anwender änderbar. |  | dokumentiert |
+| **Skript** (`Skript`) | Datei | Python-Baustein der Rüstblatt-Pipeline. |  | dokumentiert |
+| **Parallellaufanalyse** (`Parallellaufanalyse`) | Dokument | Zeiten je Synchronabschnitt und Kanal, Wartezeiten, Umsortierungsvorschlag nach Spindelbelegung. |  | dokumentiert |
+
+## Modul `planung` – Prodat-ERP, Plantafel, Bedarf/Deckung, Schichten, Personal, Grafana-Alarme
+
+| Begriff (ID) | Oberbegriff | Definition | Prodat | Status |
+|---|---|---|---|---|
+| **Plantafel** (`Plantafel`) | – | Kapazitäts- und Reihenfolgeplanung je Maschine; eigene Version in Grafana ersetzt PRODAT-Plantafel. |  | dokumentiert |
+| **Bedarf** (`Bedarf`) | – | Kundenbedarf oder Materialbedarf anderer ABKs mit Termin und Menge. |  | dokumentiert |
+| **Deckung** (`Deckung`) | – | Lagerbestand bzw. offene ABK/Bestellung, die kumuliert einen Bedarf deckt. |  | dokumentiert |
+| **Ampelstatus** (`Ampelstatus`) | – | Terminstatus eines AG in der Plantafel. |  | dokumentiert |
+| **Materiallage** (`Materiallage`) | – | lagernd / bestellt / fehlt je ABK. |  | dokumentiert |
+| **Schicht** (`Schicht`) | – | Zeitfenster mit/ohne Personal. |  | dokumentiert |
+| **Fähigkeit** (`Faehigkeit`) | – | Rüsten oder Bedienen bestimmter Maschinen mit Faktor. |  | dokumentiert |
+| **Transportzeit** (`Transportzeit`) | – | Zuschlag zwischen AGs (intern/extern). |  | dokumentiert |
+| **Problemregel** (`Problemregel`) | – | Serverseitige Regel, die ein Problem als Alarm meldet (alarm_probleme.sql). |  | dokumentiert |
+| **Grafana-Dashboard** (`GrafanaDashboard`) | Dokument | Dashboard in Grafana 11.4. |  | dokumentiert |
+| **Grafana-Datenquelle** (`Datenquelle`) | – | Datasource, z. B. PostgreSQL Prodat lesend. |  | dokumentiert |
+| **Benachrichtigungskanal** (`Benachrichtigungskanal`) | – | Contact Point, z. B. Microsoft Teams Workflow-Webhook. |  | dokumentiert |
+| **VF-AG-Status** (`VFAGStatus`) | – | Status eines Arbeitsgangs zwischen Prodat und ValueFacturing (per SOAP), z. B. „Programm wird erstellt“, „Neu“. |  | dokumentiert |
+
+## Modul `findus` – FINDUS: Werkzeugpass, Exemplare mit Chip, Messwerte, Einsatz, Systemlandschaft und Schnittstellen
+
+| Begriff (ID) | Oberbegriff | Definition | Prodat | Status |
+|---|---|---|---|---|
+| **Komplettwerkzeug (KPW)** (`Komplettwerkzeug`) <br>*auch: KPW, KPW-Nummer, Komplettwerkzeugnummer* | Werkzeugbaugruppe (Halterkette) | Typ eines zusammengebauten Werkzeugs mit eindeutiger KPW-ID (laut Prozessdoku Fräserei 6-stellig; WinTool-Handout nannte 5-stellig – prüfen): Stückliste aus Komponenten plus Sollgeometrie. Beschreibt WAS gebaut wird, nicht das einzelne Stück. ⚠ nicht verwechseln mit Werkzeugexemplar (physische ID). |  | Vorschlag |
+| **Werkzeugexemplar (physische ID)** (`Werkzeugexemplar`) <br>*auch: Exemplar, phys. ID, physisches Werkzeug* | – | Ein real zusammengebautes Komplettwerkzeug, eindeutig über die Chip-UID. Trägt Messwerte und Einsatzhistorie vom Zusammenbau bis zum Zerlegen. ⚠ nicht verwechseln mit Komplettwerkzeug (KPW), Inventarposition. |  | Vorschlag |
+| **RFID-Chip (Neosid NeoTAG)** (`RFIDChip`) <br>*auch: Chip, Datenträger, Tag* | – | HF-Datenträger 13,56 MHz, ISO/IEC 15693, NFC Forum Type 5 am Halter. FINDUS nutzt nur die feste UID als Identität; Messdaten liegen führend in der Datenbank. |  | Vorschlag |
+| **Messwert** (`Messwert`) | – | Messung eines Exemplars (Länge Z/X, Radius, Verschleiß, Standzeit) mit Zeitpunkt und Quelle (Zoller, Steuerung, manuell). Wird nie überschrieben, nur ergänzt. |  | Vorschlag |
+| **Einsatz** (`Einsatz`) | – | Aufenthalt eines Exemplars an einem Ort (Maschine mit T-Nummer/Platz oder Lagerort) von–bis, optional für eine ABK. Ersetzt die WinTool-/VF-Sicht 'Werkzeug in Maschine'. |  | Vorschlag |
+| **Werkzeugpass** (`Werkzeugpass`) | Dokument | Sicht auf ein Exemplar: aktuelle Messwerte, aktueller Ort, Messhistorie. Ziel: jederzeit wissen, welche Messwerte ein zusammengebautes Werkzeug hat – auch außerhalb der Maschine. |  | Vorschlag |
+| **Lagerort (Werkzeugraum)** (`Lagerort`) | – | Ort außerhalb der Maschine: Werkzeugregal, Vorbereitungsregal, Rückgaberegal. |  | Vorschlag |
+| **Buchung (Journal)** (`Buchung`) | – | Protokollierter Vorgang: Zusammenbau, Messung, Auftrag, Rückgabe, Umlagerung, Zerlegen, Nachbuchen. Mit Zeitpunkt und Person (nur ID). |  | Vorschlag |
+| **IT-System** (`ITSystem`) | – | Software/Plattform in der Werkzeug- und Fertigungsdatenkette. |  | dokumentiert |
+| **Datenschnittstelle** (`Datenschnittstelle`) | – | Technischer Zugang zu einer Steuerung oder einem System (OPC UA, CMI, Netzlaufwerk, ODBC). |  | dokumentiert |
+| **Werkzeugbedarf (Brutto/Netto)** (`Werkzeugbedarf`) | – | Brutto = alle Werkzeug-IDs aus den TOOL CALL-Sätzen des NC-Programms; Netto = Brutto minus Inhalt des Werkzeugmagazins der Kostenstelle. Netto wird ausgelagert, montiert, vermessen, bereitgestellt. |  | dokumentiert |
+| **Fremd-ID eines Komplettwerkzeugs** (`FremdID`) | – | Kennung desselben Komplettwerkzeugs in einem anderen System (hyperMILL, Esprit, WinTool). Zuordnung KPW-ID ↔ Fremd-ID je System, eindeutig pro System. |  | Vorschlag |
+| **Verbrauchswerkzeug (schneidende Komponente)** (`Verbrauchswerkzeug`) | Werkzeug als Prodat-Artikel | Schneidende Komponente, die verbraucht und nachgebucht wird: Bohrer, Senker, Reibahle, Fräser, Gewindewerkzeug, Wende-, Stech- und Gewindeplatte. Lager-Artikel mit Bestand, ohne Chip. ⚠ nicht verwechseln mit Komplettwerkzeug (KPW), Werkzeugexemplar (physische ID). |  | dokumentiert |
+| **Werkzeugausgabesystem (Hänel)** (`AusgabeSystem`) | – | Lagerautomat mit Tableaus und Fächern; führt den physischen Bestand der Verbrauchswerkzeuge in HU. |  | dokumentiert |
+
+## Beziehungen
+
+| ID | Bedeutung | von | nach | Prodat |
+|---|---|---|---|---|
+| `fertigtArtikel` | fertigt Artikel – ABK → Fertigungsartikel. | Fertigungsauftrag (ABK) | Artikel | abk.ab_ap_nr |
+| `hatArbeitsgang` | hat Arbeitsgang – ABK → AG. | Fertigungsauftrag (ABK) | Arbeitsgang (Prodat) | ab2.a2_ab_ix |
+| `geplantAuf` | geplant auf – Plan-KS des AG: COALESCE(a2w_oks, a2_ks). | Arbeitsgang (Prodat) | Kostenstelle | ab2_wkstplan.a2w_oks / ab2.a2_ks |
+| `hatVorgaenger` | hat Vorgänger – Vorheriger AG derselben ABK. | Arbeitsgang (Prodat) | Arbeitsgang (Prodat) |  |
+| `deckt` | deckt – Zuordnung Deckung → frühester gedeckter Bedarf. | Deckung | Bedarf |  |
+| `bedarfFuer` | Bedarf für – Artikel des Bedarfs. | Bedarf | Artikel |  |
+| `rueckgemeldetAuf` | rückgemeldet auf – bdea.ba_ix = a2_ab_ix AND ba_op = a2_n. | BDE-Rückmeldung | Arbeitsgang (Prodat) | bdea.ba_ix, ba_op |
+| `gehoertZuKopfkostenstelle` | gehört zu Kopfkostenstelle – Bündelung zur Kapa-Überwachung. | Maschine | Kopfkostenstelle | ksv.ks_top_ksabt |
+| `beschreibtArtikel` | beschreibt Artikel – Zeichnung gehört zum Artikel. | Zeichnung | Artikel |  |
+| `ersetzt` | ersetzt – Neue Zeichnung ersetzt ältere (z. B. ZN103458_c ersetzt ZN102421). | Zeichnung | Zeichnung |  |
+| `hatMerkmal` | hat Merkmal – Prüfblase auf der Zeichnung. | Zeichnung | Prüfmerkmal |  |
+| `fertigbearbeitetVon` | fertig bearbeitet von – Werkzeug, das das Maß fertig erzeugt (Farbe in der Merkmalszeichnung). | Prüfmerkmal | Werkzeug (CAM/NC) |  |
+| `entstehtIn` | entsteht in – NC-Arbeitsgang, der das Merkmal fertigt. | Prüfmerkmal | NC-Arbeitsgang (Esprit-Operation) |  |
+| `korrigierbarUeber` | korrigierbar über – Register, über das das Maß korrigiert wird. | Prüfmerkmal | Korrekturregister |  |
+| `beeinflusst` | beeinflusst (mitverschoben) – Merkmale mit gleichem Register und gleicher Achse verschieben sich mit. | Prüfmerkmal | Prüfmerkmal |  |
+| `zuordnungSicherheit` | Zuordnungssicherheit – s/w/u/offen. | Prüfmerkmal | Zuordnungssicherheit |  |
+| `hatKanal` | hat Kanal – NC-Kanäle der Maschine. | Maschine | NC-Kanal |  |
+| `hatKomponente` | hat Komponente – Spindeln, Revolver, Magazin, Portal. | Maschine | Maschinenkomponente |  |
+| `steuert` | steuert – Kanal → gesteuerte Komponente. | NC-Kanal | Maschinenkomponente |  |
+| `hatStation` | hat Station – Stationen des Revolvers. | Revolver | Revolverstation |  |
+| `hatSchnittstelle` | hat Schnittstelle – Revolver/Magazin/Halter → BMT55 bzw. HSK-A63. | beliebig | Werkzeugschnittstelle |  |
+| `bestuecktMit` | bestückt mit – Station oder Magazinplatz → Baugruppe. | beliebig | Werkzeugbaugruppe (Halterkette) |  |
+| `bestehtAus` | besteht aus – Reihenfolge Grundhalter → Zwischenstücke. | Werkzeugbaugruppe (Halterkette) | Werkzeugkomponente |  |
+| `traegtWerkzeug` | trägt Werkzeug – Schneidwerkzeug am Ende der Kette. | Werkzeugbaugruppe (Halterkette) | Werkzeug (CAM/NC) |  |
+| `entsprichtInventar` | entspricht Inventarposition – Zuordnung Esprit-Halter → Bestand (komponenten.match). Mehrdeutig möglich. | Werkzeugkomponente | Inventarposition |  |
+| `stehtIn` | steht in – Quelle der Position. | Inventarposition | Inventarliste |  |
+| `zuletztAn` | zuletzt an – Spalte „Kostenstelle“ in Inventar_AWZ. | Inventarposition | Maschine |  |
+| `hatRegister` | hat Korrekturregister – D-Nummern des Werkzeugs. | Werkzeug (CAM/NC) | Korrekturregister |  |
+| `nutztWerkzeug` | nutzt Werkzeug – Aktives Werkzeug (erstes T im Block; Folge-AG erben). | NC-Arbeitsgang (Esprit-Operation) | Werkzeug (CAM/NC) |  |
+| `laeuftInKanal` | läuft in Kanal – K1 oder K2. | NC-Arbeitsgang (Esprit-Operation) | NC-Kanal |  |
+| `bearbeitetAn` | bearbeitet an – HSP oder GSP (G54/G55, CH1/CH2 im Namen). | NC-Arbeitsgang (Esprit-Operation) | Werkstückspindel |  |
+| `liegtInAbschnitt` | liegt in Abschnitt – max(aktueller Abschnitt, WAITM vor der MSG-Zeile). | NC-Arbeitsgang (Esprit-Operation) | Synchronabschnitt |  |
+| `nutztZyklus` | nutzt Zyklus – Verwendete Zyklen. | NC-Arbeitsgang (Esprit-Operation) | Bearbeitungszyklus |  |
+| `hatSchnittdaten` | hat Schnittdaten | NC-Arbeitsgang (Esprit-Operation) | Schnittdaten |  |
+| `enthaeltProgramm` | enthält Programm – Abschnitte %_N_…. | ARC-Archiv (.arc) | NC-Programm |  |
+| `erzeugtAus` | erzeugt aus – Herkunft eines Artefakts (ARC aus Esprit, Rüstblatt aus ARC …). | beliebig | beliebig |  |
+| `erzeugtVon` | erzeugt von – Skript, das das Dokument/die Datei erzeugt. | beliebig | Skript |  |
+| `ruftAuf` | ruft auf – Unterprogrammaufruf. | NC-Programm | NC-Programm |  |
+| `schreibt` | schreibt Variable – Programm/Kanal/Makro schreibt Variable. | beliebig | Steuerungsvariable |  |
+| `liest` | liest Variable – Programm/Kanal liest Variable. | beliebig | Steuerungsvariable |  |
+| `laeuftIn` | läuft in Kanal – Programm → Kanal. | NC-Programm | NC-Kanal |  |
+| `hatFaehigkeit` | hat Fähigkeit | Rolle | Fähigkeit |  |
+| `faehigkeitFuer` | Fähigkeit für | Fähigkeit | Maschine |  |
+| `liestAus` | liest aus | Grafana-Dashboard | Grafana-Datenquelle |  |
+| `meldetUeber` | meldet über | Problemregel | Benachrichtigungskanal |  |
+| `definiertIn` | definiert in – Projektdokument mit der ausführlichen Beschreibung. | beliebig | Dokument |  |
+| `istExemplarVon` | ist Exemplar von – Exemplar → KPW-Typ. | Werkzeugexemplar (physische ID) | Komplettwerkzeug (KPW) |  |
+| `hatChip` | hat Chip – Identität des Exemplars. | Werkzeugexemplar (physische ID) | RFID-Chip (Neosid NeoTAG) |  |
+| `hatMesswert` | hat Messwert – Alle Messungen, chronologisch. | Werkzeugexemplar (physische ID) | Messwert |  |
+| `hatEinsatz` | hat Einsatz – Aufenthalte; genau einer ohne Ende = aktueller Ort. | Werkzeugexemplar (physische ID) | Einsatz |  |
+| `einsatzAn` | Einsatz an – Maschine oder Lagerort. | Einsatz | beliebig |  |
+| `einsatzFuer` | Einsatz für – ABK, für die das Exemplar bereitgestellt/eingesetzt wurde. | Einsatz | Fertigungsauftrag (ABK) |  |
+| `gemessenMit` | gemessen mit – Quelle: Zoller, Steuerung (über OPC UA) oder manuell. | Messwert | IT-System |  |
+| `ersetztDurch` | wird ersetzt durch – Geplante Ablösung. | IT-System | IT-System |  |
+| `angebundenUeber` | angebunden über – System/Maschine → Schnittstelle. | beliebig | Datenschnittstelle |  |
+| `hatNCProgramm` | hat NC-Programm – Die NC-Programmnummer steht in Prodat am Arbeitsgang der ABK. | Arbeitsgang (Prodat) | NC-Programm | ab2.a2_ncnr |
+| `hatFremdID` | hat Fremd-ID – Abgleich der KPW-ID mit den IDs in hyperMILL und Esprit. | Komplettwerkzeug (KPW) | Fremd-ID eines Komplettwerkzeugs |  |
+| `amStandort` | am Standort – Zuordnung einer Kostenstelle/Maschine zu einem Werk. | Kostenstelle | Standort (Werk) |  |
+| `festVerbundenMit` | fest verbunden mit – Beim Initialisieren wird der Chip einmal fest mit einer physischen Aufnahme (Spindelseite, z. B. PG10X80, SCHR-D8X80-IK) verbunden. Die Verbindung bleibt über alle Aufbauten bestehen. | RFID-Chip (Neosid NeoTAG) | Inventarposition |  |
+| `aufgebautAuf` | aufgebaut auf – Das Exemplar ist die aktuelle Montage eines Komplettwerkzeugs auf einer Aufnahme mit Chip. Pro Aufnahme höchstens ein Exemplar gleichzeitig. | Werkzeugexemplar (physische ID) | Inventarposition |  |
+| `belegt` | belegt Spindel – Spindel und Art der Nutzung. | NC-Arbeitsgang (Esprit-Operation) | Spindelbelegung |  |
+| `liegtIn` | liegt in – Platz im Hänel: Tableau + Fach (z. B. T7 F7/7); ein Artikel kann mehrere Plätze haben. | Verbrauchswerkzeug (schneidende Komponente) | Werkzeugausgabesystem (Hänel) |  |
+| `verbautIn` | verbaut in – Komplettwerkzeuge, deren WinTool-Stückliste die Komponente enthält. | Verbrauchswerkzeug (schneidende Komponente) | Komplettwerkzeug (KPW) |  |
+
+## Merkmale (Datenfelder)
+
+| ID | Bedeutung | für | Typ |
+|---|---|---|---|
+| `nummer` | Nummer – Fachliche Nummer (Maschinen-, KS-, Artikel-, AG-, RG-Nummer …). | beliebig | xsd:string |
+| `maschinentyp` | Maschinentyp | Maschine | xsd:string |
+| `normkapazitaet_h` | Normkapazität [h/Woche] | Kostenstelle | xsd:decimal |
+| `leistungsgrad` | Leistungsgrad (soll/anwesend) – BDE 12 Monate, Stand 26.11.2026; > 1 in der Plantafel auf 1,0 begrenzt. | Maschine | xsd:decimal |
+| `bedienverhaeltnis` | Bedienverhältnis (Maschinen je Bediener) – Gemessen, Ø 2,3. | Maschine | xsd:decimal |
+| `portal` | Portal – links/rechts/keins. | Maschine | xsd:string |
+| `materialMaxDurchmesser_mm` | Material max. Ø [mm] | Maschine | xsd:decimal |
+| `werkzeugId` | Werkzeug-ID – ID in Esprit/NC, z. B. HSP_V, ECO_D12. | Werkzeug (CAM/NC) | xsd:string |
+| `einstellmass_mm` | Einstellmaß L [mm] – ToolOffsetX/Y/Z aus Esprit. 0 = nicht vermessen. | Werkzeug (CAM/NC) | xsd:decimal |
+| `auskraglaenge_A_mm` | Auskraglänge A des Futters [mm] – Aus dem Halternamen (SCHR-D16X75IK → 75). | Werkzeugfutter | xsd:decimal |
+| `ausspannlaenge_mm` | Ausspannlänge [mm] – = Einstellmaß L − A; soll AL im Namen entsprechen. | Werkzeug (CAM/NC) | xsd:decimal |
+| `ausladung_AL_mm` | Ausladung AL [mm] – „AL“ im WinTool-Namen = Ausladung (bestätigt durch Inventarliste). | Werkzeugkomponente | xsd:decimal |
+| `durchmesser_mm` | Durchmesser [mm] | beliebig | xsd:decimal |
+| `schneidenradius_mm` | Schneidenradius [mm] – ToolNoseRadius. | Werkzeug (CAM/NC) | xsd:decimal |
+| `dNummer` | D-Nummer | Korrekturregister | xsd:integer |
+| `achse` | Korrekturachse – X, Z, R oder L. | beliebig | xsd:string |
+| `formel` | Formel | beliebig | xsd:string |
+| `identNr` | Ident-Nr. | Inventarposition | xsd:string |
+| `wintoolSyntax` | WinTool-Syntax – Entspricht genau dem Halternamen in Esprit. | Werkzeugkomponente | xsd:string |
+| `sollmass` | Sollmaß | Prüfmerkmal | xsd:string |
+| `toleranz` | Toleranz – ISO-286-Kurzzeichen oder Abmaße. | Prüfmerkmal | xsd:string |
+| `blasenNr` | Blasen-Nr. | Prüfmerkmal | xsd:integer |
+| `bedeutung` | Bedeutung – Bedeutung eines Codes/Parameters. | beliebig | xsd:string |
+| `wert` | Wert/Code | beliebig | xsd:string |
+| `prioritaet` | Priorität – 1 = höchste. | Problemregel | xsd:integer |
+| `regel` | Regel – Fachliche Regel in Worten/SQL-Kurzform. | beliebig | xsd:string |
+| `zeitraum` | Zeitraum | Schicht | xsd:string |
+| `uid` | UID – Grafana-UID. | beliebig | xsd:string |
+| `dateiname` | Dateiname/Pfad | beliebig | xsd:string |
+| `fuehrendFuer` | führend für – Welche Daten das System führend hält. | IT-System | xsd:string |
+| `chipUid` | Chip-UID – ISO-15693-UID, 8 Byte hex, beginnt mit E0. | RFID-Chip (Neosid NeoTAG) | xsd:string |
+| `standzeit_prozent` | Reststandzeit [%] | Werkzeugexemplar (physische ID) | xsd:decimal |
+| `verschleiss_mm` | Verschleißkorrektur [mm] – Aus der Steuerung zurückgelesen. | Messwert | xsd:decimal |
+| `zeitpunkt` | Zeitpunkt – ISO-8601. | beliebig | xsd:string |
+| `zollerFeld` | Zoller-XML-Feld – Feld im Zoller-Werkzeugdatensatz. | beliebig | xsd:string |
+| `werkzeugwechselzeit_s` | Werkzeugwechselzeit [s] – Dauer eines Werkzeugwechsels; Grundlage der Taktzeitschätzung. | beliebig | xsd:decimal |
+| `standardwerkzeug` | ist Standardwerkzeug – Bleibt dauerhaft montiert: nach dem Einsatz komplett einlagern, nicht zerlegen. | Komplettwerkzeug (KPW) | xsd:boolean |
+
+## Konkrete Einträge
+
+### Kostenstelle
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `KS_60` | KS 60 Fremdvergabe | nummer: 60 | dokumentiert |
+| `KS_5001` | KS 5001 NC-Programmierung | nummer: 5001 | dokumentiert |
+
+### Kopfkostenstelle
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `KS_EMCO` | EMCO (Kapa-Überwachung HU Drehen) | normkapazitaet_h: 334.08; amStandort: Henstedt-Ulzburg (HU, Werk 2) | dokumentiert |
+
+### Maschine
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `M7044` | Maschine 7044 – DMU 50 eVolution mit Bestücker (Werk 2 Fräsen) | nummer: 7044; maschinentyp: DMU 50 eVolution, Fräsmaschine, Baujahr 2008, Steuerung Heidenhain iTNC 530; amStandort: Henstedt-Ulzburg (HU, Werk 2) — Einzelmaschine, Rüsten nur Frühschicht, Spät nur Mitbetreuung. | dokumentiert |
+
+### Rolle
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `Rolle_Einrichter` | Einrichter/Rüster | bedeutung: rüstet und bedient; Rüsten bindet voll (mit Faktor) | dokumentiert |
+| `Rolle_Bediener` | Bediener | bedeutung: bedient anteilig (Bedienverhältnis) | dokumentiert |
+| `Rolle_Programmierer` | NC-Programmierer (KS 5001) | bedeutung: erstellt Esprit/ARC | dokumentiert |
+| `Rolle_Werkzeugraum` | Werkzeugraum/Voreinstellung | bedeutung: baut Halterketten, misst Einstellmaße | dokumentiert |
+
+### Artikel
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `Art_ZN102421` | ZN102421 Planetenträger i20 | nummer: ZN102421 — Erstes Rüstblatt-Beispiel, Maschine 7193, Taktzeit ≈ 23:55 min (Schätzung). | dokumentiert |
+| `Art_49221010_1` | 49221010-1 | nummer: 49221010-1 — Dauerläufer auf 7232/7159/7158; Bedarf über Artikel zugeordnet. | dokumentiert |
+| `Art_105733` | 105733 Deckel EK43 Steigung 0,75 | nummer: 105733 — Maschine 7193, Kunde Hemro; Parallellauf-Analyse claude/analysen/105733_parallellauf.md: Taktzeit Schätzung 484 s → ≈ 400 s durch Umsortieren. | dokumentiert |
+
+### Zeichnung
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `Z_ZN102421_C` | ZN102421 Index C | beschreibtArtikel: ZN102421 Planetenträger i20 | dokumentiert |
+| `Z_ZN103458_c` | ZN103458_c | ersetzt: ZN102421 Index C; beschreibtArtikel: ZN102421 Planetenträger i20 — 133 Blasen, 24 automatisch sicher zugeordnet; geprüfte Zuordnung claude/merkmale/ZN103458_c.zuordnung.json | dokumentiert |
+
+### Dreh-Fräszentrum EMCO
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `M7193` | Maschine 7193 | nummer: 7193; maschinentyp: EMCO Hyperturn 65 Powermill; normkapazitaet_h: 91; leistungsgrad: 0.87; bedienverhaeltnis: 2.44; gehoertZuKopfkostenstelle: EMCO (Kapa-Überwachung HU Drehen); portal: links; hatKanal: Kanal 1 (Frässpindel, Magazin); hatKanal: Kanal 2 (unterer Revolver); hatKanal: Kanal 4 (Portal); hatKomponente: Hauptspindel (HSP); hatKomponente: Gegenspindel (GSP); hatKomponente: Frässpindel (Spindel 3); hatKomponente: Unterer Revolver BMT55, 12 Stationen; hatKomponente: Werkzeugmagazin Frässpindel; hatKomponente: Portallader; amStandort: Henstedt-Ulzburg (HU, Werk 2) — Leistungsgrad/Bedienverhältnis: BDE-Auswertung 12 Monate (Stückzeit-Buchung), Stand 26.11.2026. | dokumentiert |
+| `M7194` | Maschine 7194 | nummer: 7194; maschinentyp: EMCO Hyperturn 65 Powermill; normkapazitaet_h: 91; leistungsgrad: 0.91; bedienverhaeltnis: 2.39; gehoertZuKopfkostenstelle: EMCO (Kapa-Überwachung HU Drehen); portal: links; amStandort: Henstedt-Ulzburg (HU, Werk 2) — Leistungsgrad/Bedienverhältnis: BDE-Auswertung 12 Monate (Stückzeit-Buchung), Stand 26.11.2026. | dokumentiert |
+| `M7232` | Maschine 7232 | nummer: 7232; maschinentyp: EMCO Hyperturn 65 Powermill Big Bore; normkapazitaet_h: 91; leistungsgrad: 1.03; bedienverhaeltnis: 2.60; gehoertZuKopfkostenstelle: EMCO (Kapa-Überwachung HU Drehen); portal: rechts; amStandort: Henstedt-Ulzburg (HU, Werk 2) — Leistungsgrad/Bedienverhältnis: BDE-Auswertung 12 Monate (Stückzeit-Buchung), Stand 26.11.2026. | dokumentiert |
+| `M7158` | Maschine 7158 | nummer: 7158; maschinentyp: EMCO Hyperturn 65-1000 Duoturn; normkapazitaet_h: 91; leistungsgrad: 0.98; bedienverhaeltnis: 2.27; gehoertZuKopfkostenstelle: EMCO (Kapa-Überwachung HU Drehen); amStandort: Henstedt-Ulzburg (HU, Werk 2) — Leistungsgrad/Bedienverhältnis: BDE-Auswertung 12 Monate (Stückzeit-Buchung), Stand 26.11.2026. | dokumentiert |
+| `M7159` | Maschine 7159 | nummer: 7159; maschinentyp: EMCO Hyperturn 65-1000 Duoturn; normkapazitaet_h: 72; leistungsgrad: 1.13; bedienverhaeltnis: 2.56; gehoertZuKopfkostenstelle: EMCO (Kapa-Überwachung HU Drehen); amStandort: Henstedt-Ulzburg (HU, Werk 2) — Leistungsgrad/Bedienverhältnis: BDE-Auswertung 12 Monate (Stückzeit-Buchung), Stand 26.11.2026. | dokumentiert |
+| `M7072` | Maschine 7072 | nummer: 7072; maschinentyp: EMCO Twin 65 RG II; normkapazitaet_h: 40; leistungsgrad: 0.75; bedienverhaeltnis: 2.06; gehoertZuKopfkostenstelle: EMCO (Kapa-Überwachung HU Drehen); materialMaxDurchmesser_mm: 65; amStandort: Henstedt-Ulzburg (HU, Werk 2) — Leistungsgrad/Bedienverhältnis: BDE-Auswertung 12 Monate (Stückzeit-Buchung), Stand 26.11.2026. | dokumentiert |
+
+### NC-Kanal
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `HT65_K1` | Kanal 1 (Frässpindel, Magazin) | nummer: 1; steuert: Frässpindel (Spindel 3); steuert: Werkzeugmagazin Frässpindel — Referenz Maschine 7193. | dokumentiert |
+| `HT65_K2` | Kanal 2 (unterer Revolver) | nummer: 2; steuert: Unterer Revolver BMT55, 12 Stationen | dokumentiert |
+| `HT65_K4` | Kanal 4 (Portal) | nummer: 4; steuert: Portallader — Universell, keine WAITM mit K4, nur RG-Parameter. | Vorschlag |
+
+### Werkstückspindel
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `HSP` | Hauptspindel (HSP) | bedeutung: SETMS(1), Nullpunkt G54, CH1 im AG-Namen | dokumentiert |
+| `GSP` | Gegenspindel (GSP) | bedeutung: SETMS(2), Nullpunkt G55, CH2 im AG-Namen | dokumentiert |
+
+### Werkzeugspindel
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `AngetriebeneWZ` | Antrieb angetriebene Werkzeuge | bedeutung: SETMS(4) | dokumentiert |
+| `Fraesspindel` | Frässpindel (Spindel 3) | hatSchnittstelle: HSK-A63 | dokumentiert |
+
+### Revolver
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `HT65_Revolver` | Unterer Revolver BMT55, 12 Stationen | hatSchnittstelle: BMT55; werkzeugwechselzeit_s: 10 | dokumentiert |
+
+### Werkzeugmagazin
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `HT65_Magazin` | Werkzeugmagazin Frässpindel | hatSchnittstelle: HSK-A63; werkzeugwechselzeit_s: 30 — Wechsel Frässpindel ca. 30 s, Revolver ca. 10 s (Angabe Anwender 04.12.2026). Bei 105733 sind 510 s von 766 s in K1 Wechselzeit. | dokumentiert |
+
+### Portallader
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `HT65_Portal` | Portallader |  | dokumentiert |
+
+### Greifer
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `RTG` | Rohteilgreifer (RTG) |  | dokumentiert |
+| `FTG` | Fertigteilgreifer (FTG) |  | dokumentiert |
+
+### Ablageort
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `Ablage0` | Ablage 0: nach PARAMETER_MAIN | wert: 0 | dokumentiert |
+| `Ablage1` | Ablage 1: Palette | wert: 1 | dokumentiert |
+| `Ablage2` | Ablage 2: Stauband | wert: 2 | dokumentiert |
+| `Ablage3` | Ablage 3: Prüfteil | wert: 3 | dokumentiert |
+
+### Betriebsart (Customer Mask)
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `BA_ErstesTeil` | Erstes Teil (nur HSP) | bedeutung: _HSP=1, _GSP=2 (nur Übergabe) | Annahme |
+| `BA_Produktion` | Produktion (beide Seiten) | bedeutung: _HSP=1, _GSP=1 | Annahme |
+| `BA_LetztesTeil` | Letztes Teil (nur GSP) | bedeutung: _HSP=0, _GSP=1 | Annahme |
+
+### R-Parameter
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `R57` | R57 | nummer: 57; bedeutung: Hochdruck-Kühlung | dokumentiert |
+| `R58` | R58 | nummer: 58; bedeutung: Wasser | dokumentiert |
+| `R59` | R59 | nummer: 59; bedeutung: Spülung | dokumentiert |
+| `R60` | R60 | nummer: 60; bedeutung: Z-Lage GSP / Übergabe (Z3=R60 beim Parken) | dokumentiert |
+| `R74` | R74 | nummer: 74; bedeutung: Nullpunktanteil, in PARAMETER (Esprit) gesetzt (−0,35) | dokumentiert |
+
+### Globaler R-Parameter RG[n]
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `RG30` | RG[30] – schreibt K1/K2 | nummer: 30; bedeutung: Portalauftrag (1 FT aus GSP, 2 RT in HSP, 3 Reststück aus HSP, 9 Grundstellung) — Frei an allen Portalmaschinen? noch nicht verifiziert. | Vorschlag |
+| `RG31` | RG[31] – schreibt K4 | nummer: 31; bedeutung: Quittung = erledigter Auftrag — Frei an allen Portalmaschinen? noch nicht verifiziert. | Vorschlag |
+| `RG32` | RG[32] – schreibt K4 | nummer: 32; bedeutung: Portalstatus: 0 bereit, n = arbeitet an Auftrag n — Frei an allen Portalmaschinen? noch nicht verifiziert. | Vorschlag |
+| `RG33` | RG[33] – schreibt PARAMETER_MAIN | nummer: 33; bedeutung: Portalbetrieb: 1 Portal, 0 Hand (PORTAL_AUFTRAG macht M0) — Frei an allen Portalmaschinen? noch nicht verifiziert. | Vorschlag |
+| `RG34` | RG[34] – schreibt K4 | nummer: 34; bedeutung: Losende: kein Rohteil mehr → Zyklusende M30 — Frei an allen Portalmaschinen? noch nicht verifiziert. | Vorschlag |
+| `RG35` | RG[35] – schreibt Esprit-Makro | nummer: 35; bedeutung: Ablagewunsch FT: 0 nach PARAMETER_MAIN, 1 Palette, 2 Stauband, 3 Prüfteil — Frei an allen Portalmaschinen? noch nicht verifiziert. | Vorschlag |
+| `RG1` | RG[1] | nummer: 1; bedeutung: Teilezähler (ENTLADEN) | dokumentiert |
+| `RG2` | RG[2] | nummer: 2; bedeutung: Ablageplatz (+10 je Teil, offen) | dokumentiert |
+| `RG5` | RG[5] | nummer: 5; bedeutung: FT auf Stauband | dokumentiert |
+| `RG6` | RG[6] | nummer: 6; bedeutung: Stauband leeren | dokumentiert |
+| `RG7` | RG[7] | nummer: 7; bedeutung: Stangenende | dokumentiert |
+| `RG9` | RG[9] | nummer: 9; bedeutung: Greiferzustand: 0 leer, 1 RT, 2 FT, 3 beide, 4 Reststück | dokumentiert |
+| `RG40` | RG[40] | nummer: 40; bedeutung: Stapelhöhe | dokumentiert |
+| `RG57` | RG[57] | nummer: 57; bedeutung: RT zentrieren | dokumentiert |
+| `RG58` | RG[58] | nummer: 58; bedeutung: Maschinennummer | dokumentiert |
+| `RG59` | RG[59] | nummer: 59; bedeutung: FT auskippen | dokumentiert |
+| `RG60` | RG[60] | nummer: 60; bedeutung: Reihenfolge RTG auf / HSP zu beim Beladen | dokumentiert |
+| `RG80` | RG[80] | nummer: 80; bedeutung: Stückzahl-Stopp Standzeit (9999 = aus) | dokumentiert |
+| `RG42_50` | RG[42]–RG[50] | bedeutung: Palette Q1 Teil 1–9 | dokumentiert |
+| `RG21_25` | RG[21/22/24/25] | bedeutung: alter Handshake, entfällt | Vorschlag |
+
+### GUD-Variable
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `GUD_HSP` | _HSP | bedeutung: Customer Mask: HSP-Bearbeitung aktiv | bestätigt |
+| `GUD_GSP` | _GSP | bedeutung: Customer Mask: GSP-Bearbeitung aktiv | bestätigt |
+
+### Nullpunktverschiebung
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `G54` | G54 (HSP) | formel: R62+R63+R64+R74 | dokumentiert |
+| `G55` | G55 (GSP) | formel: R60−R65−R66−R67 | dokumentiert |
+
+### Portalauftrag
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `PA1` | Portalauftrag 1 | wert: 1; bedeutung: Fertigteil aus GSP entladen; schreibt: RG[30] – schreibt K1/K2 | Vorschlag |
+| `PA2` | Portalauftrag 2 | wert: 2; bedeutung: Rohteil in HSP beladen; schreibt: RG[30] – schreibt K1/K2 | Vorschlag |
+| `PA3` | Portalauftrag 3 | wert: 3; bedeutung: Reststück aus HSP; schreibt: RG[30] – schreibt K1/K2 | Vorschlag |
+| `PA9` | Portalauftrag 9 | wert: 9; bedeutung: Grundstellung; schreibt: RG[30] – schreibt K1/K2 | Vorschlag |
+
+### Handshake
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `HS_Portal` | Handshake Maschine–Portal | regel: 1) Maschine RG30=Auftrag 2) Portal RG31=Auftrag (draußen, Klappe zu) 3) Maschine RG30=0 4) Portal RG31=0; neuer Auftrag erst bei RG31=0; Timeout ~5 min → Meldung + M0 | Vorschlag |
+
+### Werkzeugschnittstelle
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `BMT55` | BMT55 | bedeutung: Revolverschnittstelle, Anlagefläche 64 × 64; Bezugspunkt Mitte Schnittstelle | dokumentiert |
+| `HSK_A63` | HSK-A63 | bedeutung: Bund Ø63, Kegel ca. 32 lang; Bezugsebene HSK-Planfläche | dokumentiert |
+| `BBT30` | BBT30 | bedeutung: Steilkegel-Schnittstelle (332 Komplettwerkzeuge in WinTool) | bestätigt |
+| `HSK_T63` | HSK-T-063 | bedeutung: HSK für Dreh-Fräsen (4 Komplettwerkzeuge in WinTool) | bestätigt |
+
+### Inventarliste
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `Inv_HU` | Inventar_HU.xlsx | dateiname: Inventar_HU.xlsx; bedeutung: Klemmhalter, Bohrstangen, Adapter | dokumentiert |
+| `Inv_Grundhalter` | Inventar_Grundhalter_Starr_HU.xlsx | dateiname: Inventar_Grundhalter_Starr_HU.xlsx; bedeutung: starre BMT55-Grundhalter | dokumentiert |
+| `Inv_AWZ` | Inventar_AWZ_HU.xlsx | dateiname: Inventar_AWZ_HU.xlsx; bedeutung: angetriebene Halter; Spalte Kostenstelle = Maschine zuletzt | dokumentiert |
+| `Inv_Spannzangen` | Spannzangenbestand_Werk_2_BZI65.xlsx | dateiname: Spannzangenbestand_Werk_2_BZI65.xlsx; bedeutung: Werkstück-Spannzangen; noch nicht im Rüstblatt | dokumentiert |
+| `Bestand_Drehen_HU` | Werkzeugbestand EMCO-Drehbereich HU (Findus.xlsm, Blatt „Werkzeuge“) | bedeutung: Artikelnummer, Bezeichnung, Gesamtbestand, Menge je Maschine 7158/7159/7232/7193/7194/7066/7072, im Werkzeugraum, Standardlagerplatz; Standort Henstedt-Ulzburg — Betrifft nur den EMCO-Drehbereich, nicht den DMG-Pilot (Fräserei). Relevant, wenn FINDUS auf die EMCOs ausgeweitet wird. | dokumentiert |
+| `Maschinenpark_W2` | Steuerungen Werk 2 (Prodat, 10.12.2026) | bedeutung: Heidenhain iTNC 530: 7035 DMC 635 V (2009), 7044 DMU 50 eVo (2008), 7137 DMU 60 eVo (iTNC 530 HSCI, 2014) → kein Heidenhain OPC UA, Weg LSV2/DNC. Siemens 840D(sl): 7033 DMC 60 H (840D, 2008), 7166/7167 MillTap 700 (2018), 7193/7194/7232 EMCO (840D sl), 7072 TWIN 65 (840D, seriell). Steuerung in Prodat leer: 7087 DMP 70 (2023), 7093 DMU 70 eVo (2007), 7173 DMU 60 eVo, 7207/7223 DMU 40 eVo, 7158/7159 EMCO, 7221 Chiron. Einstellgerät: 7229 Zoller Hyperion 500. — Tabelle 'Maschinen' in der FINDUS-Roadmap. | dokumentiert |
+
+### Korrekturregel
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `KR_DmGedreht` | Ø gedreht (außen/innen) | achse: X; formel: ΔX = Soll − Ist (Durchmesserwert) — Ziel Toleranzmitte; Vorzeichen je Revolverseite und Durchmesser/Radius an 7193 noch zu bestätigen. | dokumentiert |
+| `KR_FraesInnen` | Ø/Breite gefräst mit G41/G42, innen | achse: R; formel: ΔR = (Ist − Soll)/2 — Ziel Toleranzmitte; Vorzeichen je Revolverseite und Durchmesser/Radius an 7193 noch zu bestätigen. | dokumentiert |
+| `KR_FraesAussen` | Ø/Breite gefräst mit G41/G42, außen | achse: R; formel: ΔR = (Soll − Ist)/2 — Ziel Toleranzmitte; Vorzeichen je Revolverseite und Durchmesser/Radius an 7193 noch zu bestätigen. | dokumentiert |
+| `KR_FraesOhneG41` | Ø/Breite gefräst ohne G41/G42 | achse: -; formel: nicht korrigierbar — Ziel Toleranzmitte; Vorzeichen je Revolverseite und Durchmesser/Radius an 7193 noch zu bestätigen. | dokumentiert |
+| `KR_Bohrer` | Bohrer-/Reibahlen-Ø | achse: -; formel: nicht korrigierbar, Werkzeug prüfen — Ziel Toleranzmitte; Vorzeichen je Revolverseite und Durchmesser/Radius an 7193 noch zu bestätigen. | dokumentiert |
+| `KR_TiefeStirn` | Tiefe ab Stirn (Drehen) | achse: Z; formel: ΔZ = Ist − Soll — Ziel Toleranzmitte; Vorzeichen je Revolverseite und Durchmesser/Radius an 7193 noch zu bestätigen. | dokumentiert |
+| `KR_LaengeDreh` | Länge/Dicke bis gedrehte Fläche | achse: Z; formel: ΔZ = Soll − Ist — Ziel Toleranzmitte; Vorzeichen je Revolverseite und Durchmesser/Radius an 7193 noch zu bestätigen. | dokumentiert |
+| `KR_Fraestiefe` | Frästiefe | achse: L; formel: ΔL = Ist − Soll — Ziel Toleranzmitte; Vorzeichen je Revolverseite und Durchmesser/Radius an 7193 noch zu bestätigen. | dokumentiert |
+| `KR_Restdicke` | Restdicke | achse: L; formel: ΔL = Soll − Ist — Ziel Toleranzmitte; Vorzeichen je Revolverseite und Durchmesser/Radius an 7193 noch zu bestätigen. | dokumentiert |
+| `KR_Fase` | Fase mit Fasenfräser | achse: L; formel: ΔL = Ist − Soll — Ziel Toleranzmitte; Vorzeichen je Revolverseite und Durchmesser/Radius an 7193 noch zu bestätigen. | dokumentiert |
+| `KR_FormLage` | Form/Lage, Rauheit, Winkel, Radien | achse: -; formel: nicht über Verschleiß — Ziel Toleranzmitte; Vorzeichen je Revolverseite und Durchmesser/Radius an 7193 noch zu bestätigen. | dokumentiert |
+
+### Plausibilitätsprüfung
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `PP_Einstellmass0` | Einstellmaß = 0 → Werkzeug nicht vermessen | regel: Einstellmaß = 0 → Werkzeug nicht vermessen; erzeugtVon: gen.py | dokumentiert |
+| `PP_Ausspannung` | Ausspannung (L − A) ≠ AL im Namen | regel: Ausspannung (L − A) ≠ AL im Namen; erzeugtVon: gen.py | dokumentiert |
+| `PP_Schrumpf` | Schrumpffutter-Ø passt nicht zum Werkzeug-Ø | regel: Schrumpffutter-Ø passt nicht zum Werkzeug-Ø; erzeugtVon: gen.py | dokumentiert |
+| `PP_FutterNr` | Futter-Nummer (#…) ≠ Werkzeug-ID | regel: Futter-Nummer (#…) ≠ Werkzeug-ID; erzeugtVon: gen.py | dokumentiert |
+| `PP_Inventar` | Bauteil im Inventar mehrdeutig oder nicht vorhanden | regel: Bauteil im Inventar mehrdeutig oder nicht vorhanden; erzeugtVon: gen.py | dokumentiert |
+| `Regel_ToolCallName` | Heidenhain: Werkzeuge per Name aufrufen | regel: TOOL CALL mit KPW-ID (Name), nicht mit Platznummer | dokumentiert |
+| `Regel_KPWNummernkreis` | FINDUS vergibt die KPW-ID | regel: FINDUS ist führend für den Nummernkreis der Komplettwerkzeuge; hyperMILL und Esprit führen ihre Technologie- und Geometriedaten selbst und werden über Fremd-IDs abgeglichen. Beim Ablegen eines Programms werden unbekannte Werkzeug-IDs gemeldet. | Vorschlag |
+| `Regel_ChipAufnahme` | Chip ↔ Aufnahme fest, Aufbau nur passend | regel: 1) Initialisieren: Chip-UID einmal einer Aufnahme (Komponentennummer + optional Inventar-Nr.) zuordnen. 2) Aufbauen: nur Komplettwerkzeuge, deren Stückliste genau diese Aufnahme enthält; Aufnahme muss frei sein. 3) Zerlegen: Montage samt Messhistorie wird archiviert, Chip bleibt an der Aufnahme, Aufnahme ist wieder frei. — Umgesetzt im FINDUS-Prototyp (Sammlungen aufnahmen, exemplare, montagen). | Vorschlag |
+| `Regel_Spindelkonflikt` | K1 und K2 nur auf verschiedenen Werkstückspindeln gleichzeitig | regel: Zwei Kanäle dürfen parallel arbeiten, wenn sie verschiedene Werkstückspindeln belegen. Gleiche Spindel → nacheinander (drehend und C-Achse schließen sich aus). WAITM so setzen, dass jeder Abschnitt je Kanal eine andere Spindel nutzt. | dokumentiert |
+| `Regel_WAITMimIF` | WAITM innerhalb einer Operation bricht den _HSP/_GSP-Block | regel: Steht WAITM mitten in einer Operation, schließt der Post den IF _HSP/_GSP-Block davor; Bearbeitung danach läuft ungeschützt, bei _HSP=0 mit falschem Werkzeug. Prüfen: keine Bewegung außerhalb IF in MAIN-Programmen. — Gefunden in 105733 AG 025 und 027 (04.12.2026). | bestätigt |
+| `Regel_WechselEngpass` | Wechsel in Kanal 1 vermeiden | regel: Ein M06 in K1 kostet ca. 30 s, ein Revolverwechsel ca. 10 s. Werkzeuge nicht doppelt einwechseln, Operationen ohne B-Achse wenn möglich auf den Revolver legen. | dokumentiert |
+| `Regel_NCNummer` | NC-Programmnummer = NC-Maschinenkürzel + laufende Nummer | regel: Die ersten zwei Buchstaben der NC-Programmnummer sind das Kürzel der NC-Maschine bzw. VF-Kostenstellengruppe (z. B. AJ = DMF 220, AB = Hermle C250U, AU = EMCO PM), danach eine 5-stellige laufende Nummer (AJ00033). 64 Kürzel in WinTool.NCMachines. | bestätigt |
+| `Regel_Schneidend` | Verbrauchswerkzeug = schneidende Komponente | regel: Schneidend, wenn die WinTool-Komponente (Parts.UID = Prodat-Artikelnr., OwnerNr 0) Cutter=1 hat. Ohne WinTool-Satz über die Bezeichnung (Bohrer, Fräser, Gewinde, Wende-/Stechplatte, ISO-Plattenbezeichnung). Halter, Backen, Spannmittel und Hilfsmittel nie. Typ aus WinTool-Maske: Bohr-/Senk-/Reibwerkzeuge, Fräser mit Schaft/Bohrung, Gewinde, Schneidplatten, Stechen/Gewinden. — claude/findus/server/verbrauch_import.py; Stand 09.12.2026: 1.201 Verbrauchswerkzeuge (702 über WinTool, 499 über Text), 546 in Komplettwerkzeugen verbaut. | dokumentiert |
+| `Regel_AuftraegeWerk2` | FINDUS-Aufträge = offene AG in Werk 2 | regel: ab2 offen (a2_ende, ab_done nicht gesetzt), Plan-KS COALESCE(a2w_oks, a2_ks) mit ksv.ks_bz ILIKE 'Werk 2%', ohne KS 60, ohne 5xxx, ohne ks_ausw/ks_sperr, Planstart < heute + 42 Tage. Ein AG = ein FINDUS-Auftrag (ID ABK-AG). Ohne Artikelbezeichnung, Kunde, Personen. — claude/findus/server/prodat_auftraege.sql + auftraege_import.py; Neu-Import ergänzt nur Prodat-Felder (Phase, Werkzeugliste, Buchungen bleiben). | bestätigt |
+| `Regel_FilterRolle` | Sicht nach Bereich/Kostenstelle, später je Rolle | regel: Aufträge, Engpass und Werkzeugbau zeigen nur den gewählten Bereich (ksv.ks_bz) und die Kostenstelle; Auswahl je Gerät gespeichert. Ziel: Rolle/Benutzer bekommt Bereiche/KS zugeordnet und der Filter wird nach der Anmeldung gesetzt. | Vorschlag |
+| `Regel_ZollerEinmessen` | Einmessen am Zoller über Chip-UID | regel: Zusammenbauen ohne Handwerte → Exemplar 'messen = offen', FINDUS legt Messauftrag (KPW = ToolId, Chip-UID im LongComment, Sollwerte, Stückliste) im Zoller-Auftragsordner ab. Zoller misst und legt Ist-Daten als XML in einen Share-Ordner (oder REST toolMeasurementResult); FINDUS liest alle 5 s, ordnet über die UID zu, hängt Messwert an, setzt 'messen = ok'. Ungemessene Werkzeuge werden in Werkzeugpass und Buchen markiert. — Server: --zoller-ein / --zoller-aus (starten.bat ZOLLER_EIN/ZOLLER_AUS). Format des Messauftrags vorläufig, bis eine echte Zoller-Datei aus dem Share vorliegt. | Vorschlag |
+| `Regel_Benennung` | WinTool-Benennungsschema | regel: Kürzel-Durchmesser-Zusatz, Dezimal mit Komma: BO-D3,3(-HSS)(-IK), NCA-D8, ZBO-A-1,25, STBO-M6, WPBO-D40, REIBE-D8H7-VHM, M5-SL-ALU, GEWFR-M10x1-ALU, M6-FORMER, FR-D16-ALU-IK, SRFR, MK-D50, FASE, VRFASE, VIERTEL, TORUS, SAEGE, ALESA, TNUT, SCHWALBE, KUGEL; Aufnahmen WELDON-D6x60-IK, ER16x100, PG10x120, HYDRO, MK-AUF, SCHR-D8x80-IK, SPKAUF; Spannmittel SPZ-ER16-D4, EPZ-PG10-D6-IK; Drehen A25-AL80-L-D11, I-D32-AL160-R-W08-IK, DVK-HSP, BST-32, AGW-AX-ER25, REDBU-8, HSKT-D11. Herstellersuffix -HORN, -ISCAR, -FIRE, -TISI … | dokumentiert |
+| `Regel_Standardwerkzeug` | Standardwerkzeuge werden nicht zerlegt | regel: Ein als Standard gekennzeichnetes Komplettwerkzeug (FINDUS kpw.standard) bleibt nach dem Einsatz montiert und wird komplett eingelagert. Zerlegen nur als Ausnahme (Defekt, Schneidenwechsel, Ausmusterung) mit Warnhinweis. Das Kennzeichen wird in FINDUS gepflegt und bleibt beim WinTool-Neuimport erhalten. — Anforderung Anwender 10.12.2026; umgesetzt im FINDUS-Prototyp. | bestätigt |
+| `Regel_Ausbau` | Ausbau: andere Maschine, einlagern oder zerlegen | regel: Beim Ausbau (Scan an der Maschine) werden Verschleiß DL/DR, Reststandzeit und Zustand als Messwert 'Ausbau #Maschine' angehängt. Ziele: 1) direkt auf andere Maschine – Länge, Radius, Verschleiß gehen mit, kein neues Einmessen; Vorschlag, wenn ein anderer offener Auftrag dasselbe KPW braucht; 2) komplett einlagern – Vorschlag bei Standardwerkzeug; 3) zerlegen – Montage wird archiviert, Schneide: Lager / Nachschleifen / Verschrotten. Später liest FINDUS die Werte selbst aus der Werkzeugtabelle (LSV2/OPC UA). — Umgesetzt im FINDUS-Prototyp 10.12.2026 (Ansicht 'Ausbauen'). | Vorschlag |
+| `Entscheidung_Uebertragung` | Auslöser für das Schreiben in die Werkzeugtabelle (offen) | regel: Die Steuerung holt nichts selbst; FINDUS schreibt (LSV2/OPC UA). Variante A: FINDUS-gesteuert nach Einmessen/Buchung. Variante B (Empfehlung): Scan-gesteuert – an der Maschine Chip + QR-Code der Maschine/des Beladeplatzes scannen; FINDUS prüft Zielmaschine, Messwert/Toleranz, freien Platz und schreibt erst dann. Ausbau ebenso per Doppel-Scan: Werte lesen, Zeile freigeben. Umbuchen A→B ohne Regal: Ausbau-Scan an A, Einbau-Scan an B. Fehlerbild B = fehlende Daten (sicher) statt falsche Daten an falscher Maschine. — Stand 10.12.2026: QR-Code je Maschine (nicht je Beladeplatz – Platzinfo kommt über Werkzeugliste/Tabelle). Ausbau nur per Chip-Scan, die Maschine ist aus der Buchung bekannt. T-Nummer = KPW-Nummer (z. B. T10067): in den WinTool-Werkzeuglisten ist bei 44.414 von 53.675 Positionen T = KPW, bei den Fräs-NC-Kürzeln (AB, AL, AA, AI …) fast 100 %; Abweichungen fast nur in Listen ohne NC-Maschinenkürzel. Noch offen: Bestücker/Roboter und Schreiben während der Bearbeitung (LSV2-Test). | Vorschlag |
+| `Regel_TNummerKPW` | T-Nummer = KPW-Nummer (Fräserei) | regel: In den Fräsprogrammen ist die Werkzeugnummer gleich der KPW-Nummer (TOOL CALL 10067). FINDUS schreibt die Zeile T = KPW in die Werkzeugtabelle. — Belegt durch WinTool-Werkzeuglisten; am NC-Programm zu bestätigen. | Annahme |
+| `Regel_BestandMaster` | Bestand: Übergang Prodat → FINDUS, Hänel Slave | regel: Ziel: Prodat wird langfristig abgelöst, die FINDUS-Datenbank wird führend. Übergang: Prodat führt den Bestand (lag, Lagerort 'HU \| WKZ'); FINDUS liest Prodat-Änderungen zurück (lagerlog, SUM(lg_anztot)). Testphase: FINDUS schreibt NICHT in die Prodat-Datenbank, sondern erzeugt Buchungssätze im Prodat-Format nur in der eigenen DB (Status 'vorbereitet') und gleicht sie mit Prodat ab. Danach schreibt FINDUS die Buchungssätze direkt in die Prodat-Datenbank (wie schon früher praktiziert). Jeder Buchungssatz hat eine eindeutige ID (keine Doppelbuchung). Hänel bleibt vorerst Slave. — Entscheidung Anwender 11.12.2026 (korrigiert: keine offizielle Schnittstelle nötig, direkter DB-Weg später gewollt). | bestätigt |
+| `Regel_LagerVsInventar` | Lagerbuchung nur für schneidende Verbrauchswerkzeuge | regel: Nur schneidende Verbrauchswerkzeuge erhalten echte Lagerbuchungen (Bestand am Lagerort 'HU \| WKZ', Grundlage für die Beschaffung). Aufnahmen und andere nicht schneidende Komponenten ohne direkten Verschleiß werden als Inventar geführt (Einzelstück mit Standort, keine Bestandsbuchung), analog zu den Prüfmitteln in Prodat. Prodat-Entnahme an HU \| WKZ erfolgt heute als Lagerabgang (Tabelle lifsch: l_ks_abt = Kostenstelle, l_ab_ix = ABK, l_azutx = Text → lagerlog.lo_txt); lagerlog wird nur von Prodat-Triggern geschrieben. Prodat hat eine eingebaute Hänel-Anbindung: haenel_aktion ist eine kurzlebige Warteschlange, Prodat schreibt daraus .job-Dateien in den Ordner haenel.hl_outpath, die Hänel abholt und selbst bucht. Format Lagerbewegung: 1. Zeile Kennung als Freitext in Anführungszeichen (z. B. "FINDUS-00001"), danach je Position "Hänel-Artikelnr";"+" oder "-";Menge (Semikolon, cp1252). FINDUS erzeugt dieselben Dateien als Lagerbelege (Testphase nur vorbereitet, Schalter --haenel-aus). Rückweg vermutlich über haenel.hm_inpath. Hänel-Artikelnummer = art.ak_nrhl: in Prodat bereits harmonisierte Artikelnummer, damit der Hänel keine Leseprobleme hat (bestätigt 11.12.2026); Schlüssel für den Abgleich Hänel ↔ Prodat und für die .job-Aufträge. — Entscheidung Anwender 11.12.2026; Befund claude/findus/server/prodat_lager_befund.md | bestätigt |
+| `Regel_ProdatLagerabgangHaenel` | Prodat-Lagerabgang steuert den Hänel | regel: Ein INSERT in lifsch mindert lag, schreibt lagerlog '-' und erzeugt bei Hänel-Lagerort automatisch haenel_aktion (→ .job an den Lift). Solange Prodat führt, schreibt FINDUS nur den Lagerabgang in Prodat und KEINE eigene .job-Datei (sonst doppelte Hänel-Buchung). Schreibender DB-Benutzer braucht die Gruppe SYS.Lager-Haenel. Heutige Texte in l_azutx enthalten Personennamen – nicht nach FINDUS übernehmen. — Quelltext lifsch__a_i, haenel_aktion__b_iu (11.12.2026). | bestätigt |
+
+### Hauptprogramm (.MPF)
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `1_MAIN_MPF` | 1_MAIN.MPF | dateiname: 1_MAIN.MPF; bedeutung: Kanal 1, aus Esprit; laeuftIn: Kanal 1 (Frässpindel, Magazin) | dokumentiert |
+| `2_MAIN_MPF` | 2_MAIN.MPF | dateiname: 2_MAIN.MPF; bedeutung: Kanal 2, aus Esprit; laeuftIn: Kanal 2 (unterer Revolver) | dokumentiert |
+| `PORTAL_DIENST_MPF` | PORTAL_DIENST.MPF | dateiname: PORTAL_DIENST.MPF; bedeutung: Ersetzt PORTAL_MAIN; Auftragsschleife; laeuftIn: Kanal 4 (Portal); liest: RG[30] – schreibt K1/K2; schreibt: RG[31] – schreibt K4; schreibt: RG[32] – schreibt K4; schreibt: RG[34] – schreibt K4; liest: RG[35] – schreibt Esprit-Makro; ruftAuf: ENTLADEN_GSP.SPF; ruftAuf: BELADEN_HSP.SPF; ruftAuf: STAUBAND_TAKTEN.SPF | Vorschlag |
+
+### Unterprogramm (.SPF)
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `PORTAL_AUFTRAG_SPF` | PORTAL_AUFTRAG.SPF | dateiname: PORTAL_AUFTRAG.SPF; bedeutung: Aufruf aus Esprit-Makro in K1/K2; Handshake, Timeout; schreibt: RG[30] – schreibt K1/K2; liest: RG[31] – schreibt K4; liest: RG[33] – schreibt PARAMETER_MAIN | Vorschlag |
+| `ENTLADEN_GSP_SPF` | ENTLADEN_GSP.SPF | dateiname: ENTLADEN_GSP.SPF; bedeutung: FT aus GSP entnehmen; laeuftIn: Kanal 4 (Portal) | Vorschlag |
+| `BELADEN_HSP_SPF` | BELADEN_HSP.SPF | dateiname: BELADEN_HSP.SPF; bedeutung: RT in HSP laden; laeuftIn: Kanal 4 (Portal) | Vorschlag |
+| `STAUBAND_TAKTEN_SPF` | STAUBAND_TAKTEN.SPF | dateiname: STAUBAND_TAKTEN.SPF; bedeutung: Band takten mit G4 F=Zeit; laeuftIn: Kanal 4 (Portal) | Vorschlag |
+| `PARAMETER_SPF` | PARAMETER.SPF | dateiname: PARAMETER.SPF; bedeutung: Nullpunkte, Spanndruck H1/H2, Kühlung | dokumentiert |
+
+### Werkzeugliste
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `TOOLLIST_SPF` | TOOLLIST.SPF | dateiname: TOOLLIST.SPF; bedeutung: Werkzeugliste im ARC, getrennt WZG CH1/CH2 | dokumentiert |
+
+### Esprit-Kundenmakro
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `Makro_PARKEN` | Esprit-Makro PARKEN | bedeutung: K1 Z3=R60, WAITM(10); K2 parken | Vorschlag |
+| `Makro_ENTLADEN` | Esprit-Makro ENTLADEN | bedeutung: K2: SPOS, PORTAL_AUFTRAG(1,Ablage) – im Block IF _GSP==1 | Vorschlag |
+| `Makro_BELADEN` | Esprit-Makro BELADEN | bedeutung: K1: SPOS, PORTAL_AUFTRAG(2) – im Block IF _HSP==1 | Vorschlag |
+| `Makro_ZYKLUSENDE` | Esprit-Makro ZYKLUSENDE | bedeutung: GOTOS bzw. M30 bei Losende | Vorschlag |
+| `Makro_UEBERGABE` | Esprit-Makro UEBERGABE | bedeutung: Übergabe HSP→GSP parametrisch (R30–R33, FXS) | Vorschlag |
+
+### Bearbeitungszyklus
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `CYCLE81` | CYCLE81 | bedeutung: Bohren (MCALL) | dokumentiert |
+| `CYCLE82` | CYCLE82 | bedeutung: Bohren mit Verweilzeit (MCALL) | dokumentiert |
+| `CYCLE800` | CYCLE800 | bedeutung: Schwenken; B90 = radiale Werkzeugachse | dokumentiert |
+
+### Dokument
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `FINDUS_Ideen` | FINDUS – Ideenspeicher (Stand 11.12.2026) | bedeutung: Rüst-Oberfläche mit Fotos (ansehen und am Gerät hinterlegen), Fotos mit Tags/Textfeldern, 3D-Viewer, Zeichnungen anzeigen, Prüfplan und Prüfmittel inkl. Bereitschaft, Chat/Ticketsystem für Störungen, Bildschirm spiegeln (Link auf Hallenmonitor), Zielbild: jeder Mitarbeiter hat ein FINDUS-Gerät für Fertigungsbuchungen (BDE) und PZE, Mehrmaschinenbedienung mit Zeitanteilen je Maschine für die Deckungsbeitragsrechnung, morgendlicher Arbeitsvorrat personenbezogen; (11.12.) Standzeitwarnung an den Bediener; Zeiss-Messmaschinen: Verwaltung der NC-Messprogramme und Messtasterverwaltung (Tastersysteme mit vielen Tastkugeln, Aufbau analog KPW: Komponenten → Tastersystem → Tastkugel mit Kalibrierwerten). — In der Roadmap als Status 'Idee' (Bereich Vision). Personenbezogene Punkte (PZE, Zeitanteile je Person, persönlicher Arbeitsvorrat) sind Beschäftigtendaten (DSGVO/BDSG): vor Umsetzung Zweck, Umfang, Speicherdauer und Information der Mitarbeiter klären, ggf. Datenschutzbeauftragten einbinden. Es gibt keinen Betriebsrat. | Vorschlag |
+| `Zeiss_Tastersystem` | Zeiss-Tastersysteme (Idee) | bedeutung: Tastersystem QT42xxx aus Tasterelementen (Wechselteller, Verlängerung, Würfel, Taststifte mit Zeiss-Best.-Nr.); Antastelemente mit Nummer und Richtungsname (1_-Z, 2_+Y, 3_+X, 4_-Y, 5_-X, 6_-Z); Abbildung analog KPW (System = KPW, Antastelement = Messpunkt, Kalibrierhistorie je Element). Details claude/findus/zeiss-taster.md. | Vorschlag |
+
+### Zuordnungssicherheit
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `ZS_s` | s = sicher | wert: s | dokumentiert |
+| `ZS_w` | w = wahrscheinlich | wert: w | dokumentiert |
+| `ZS_u` | u = unsicher | wert: u | dokumentiert |
+| `ZS_offen` | offen = offen (rot) | wert: offen | dokumentiert |
+| `ZS_ALLG` | ALLG = allgemeine Angabe / Schriftfeld | wert: ALLG | dokumentiert |
+
+### Layoutkonfiguration (layout.json)
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `layout_json` | layout.json | dateiname: claude/werkzeuge/layout.json | dokumentiert |
+
+### Skript
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `pipeline_py` | pipeline.py | dateiname: claude/werkzeuge/pipeline.py; bedeutung: Gesamtablauf | dokumentiert |
+| `ruestblatt_extract_py` | ruestblatt_extract.py | dateiname: claude/werkzeuge/ruestblatt_extract.py; bedeutung: ARC, .esprit, .prnx lesen | dokumentiert |
+| `komponenten_py` | komponenten.py | dateiname: claude/werkzeuge/komponenten.py; bedeutung: Inventar laden, Halter zuordnen | dokumentiert |
+| `holders_py` | holders.py | dateiname: claude/werkzeuge/holders.py; bedeutung: Halterketten deuten | dokumentiert |
+| `draw_py` | draw.py | dateiname: claude/werkzeuge/draw.py; bedeutung: SVG-Zusammenbauzeichnungen | dokumentiert |
+| `nc_analyse_py` | nc_analyse.py | dateiname: claude/werkzeuge/nc_analyse.py; bedeutung: Schnittweg, Zeiten, X/Z-Bereiche je AG | dokumentiert |
+| `gen_py` | gen.py | dateiname: claude/werkzeuge/gen.py; bedeutung: HTML Werkzeugraum + Rüstblatt, Plausibilitätsprüfungen | dokumentiert |
+| `zuordnung_py` | zuordnung.py | dateiname: claude/werkzeuge/zuordnung.py; bedeutung: Prüfblasen → Werkzeug-Vorschlag | dokumentiert |
+| `korrektur_py` | korrektur.py | dateiname: claude/werkzeuge/korrektur.py; bedeutung: Korrekturliste | dokumentiert |
+| `markieren_py` | markieren.py | dateiname: claude/werkzeuge/markieren.py; bedeutung: Zeichnung einfärben | dokumentiert |
+
+### Ampelstatus
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `A_Rot` | rot | regel: Ende inkl. Nachfolge-AG + Transport nach Bedarfstermin | dokumentiert |
+| `A_Gelb` | gelb | regel: Puffer < 3 AT | dokumentiert |
+| `A_Grau` | grau | regel: kein offener Bedarf (Lagerfertigung, Lückenfüller) | dokumentiert |
+| `A_Fett` | fett = bereit | regel: Vorgänger erledigt bzw. Material abgebucht | dokumentiert |
+| `A_Unterstrichen` | unterstrichen | regel: Termin verschoben (ag_termv) | dokumentiert |
+
+### Materiallage
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `ML_lagernd` | lagernd | wert: lagernd | dokumentiert |
+| `ML_bestellt` | bestellt | wert: bestellt | dokumentiert |
+| `ML_fehlt` | fehlt | wert: fehlt | dokumentiert |
+
+### Schicht
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `S_Frueh` | Frühschicht | zeitraum: Mo–Fr 06:00–14:30 | dokumentiert |
+| `S_Spaet` | Spätschicht | zeitraum: Mo–Do 14:00–23:45 | dokumentiert |
+| `S_Mannlos` | Mannlos | zeitraum: Nächte Mo–Do, Fr 14:30 – Mo 06:00, Feiertage SH | dokumentiert |
+| `S_Sonder` | Sonderschicht | zeitraum: Samstag, nur zum Defizitabbau (mitpln oder Szenario) | dokumentiert |
+
+### Fähigkeit
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `F_RuestenEMCO` | Rüsten EMCO | faehigkeitFuer: Maschine 7193; faehigkeitFuer: Maschine 7194; faehigkeitFuer: Maschine 7232; faehigkeitFuer: Maschine 7158; faehigkeitFuer: Maschine 7159 | dokumentiert |
+| `F_Bedienen` | Bedienen EMCO + 7072 | faehigkeitFuer: Maschine 7072 | dokumentiert |
+
+### Transportzeit
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `T_intern` | intern | wert: 15 min / 4 h (Zuordnung offen) | dokumentiert |
+| `T_int_ext` | intern → extern | wert: 2 Tage | dokumentiert |
+| `T_ext_int` | extern → intern | wert: 1 Tag | dokumentiert |
+| `T_ext_ext` | extern → extern | wert: 3 Tage | dokumentiert |
+
+### Problemregel
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `PR_Termin` | Bedarfstermin überschritten | prioritaet: 1; regel: Kundenbezug und Bedarfstermin < heute; meldetUeber: Microsoft Teams (Workflow-Webhook) | dokumentiert |
+| `PR_MatFehlt` | Material fehlt | prioritaet: 1; regel: mat_lage = 'fehlt'; meldetUeber: Microsoft Teams (Workflow-Webhook) | dokumentiert |
+| `PR_MatSpaet` | Material kommt zu spät | prioritaet: 2; regel: bestellt und Materialtermin > Bedarfstermin − 3 Tage; meldetUeber: Microsoft Teams (Workflow-Webhook) | dokumentiert |
+| `PR_Planstart` | Planstart überschritten, nicht startbar | prioritaet: 2; regel: Planstart < jetzt, nicht begonnen, Vorgänger offen oder Material bestellt/fehlt; meldetUeber: Microsoft Teams (Workflow-Webhook) | dokumentiert |
+| `PR_NCfehlt` | NC-Programm fehlt, Start < 2 Tage | prioritaet: 3; regel: a2w_ncdone nicht gesetzt, Planstart < jetzt + 2 Tage; meldetUeber: Microsoft Teams (Workflow-Webhook) | dokumentiert |
+
+### Grafana-Dashboard
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `DB_Plantafel` | Plantafel (Entwurf v4) | dateiname: claude/plantafel/plantafel_dashboard.json; liestAus: Prodat PostgreSQL (lesend) | dokumentiert |
+| `DB_Test7044` | Plantafel Test 7044 | uid: plantafel-test-7044; liestAus: Prodat PostgreSQL (lesend) | dokumentiert |
+
+### Grafana-Datenquelle
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `DS_Prodat` | Prodat PostgreSQL (lesend) | uid: aea9klmchyl1cf | dokumentiert |
+
+### Benachrichtigungskanal
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `Teams` | Microsoft Teams (Workflow-Webhook) |  | dokumentiert |
+
+### Lagerort (Werkzeugraum)
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `LO_Rueckgabe` | Rückgaberegal |  | Vorschlag |
+| `LO_Vorbereitung` | Vorbereitungsregal |  | Vorschlag |
+| `LO_Werkzeugregal` | Werkzeugregal (WR-…) |  | Vorschlag |
+
+### IT-System
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `Sys_Prodat` | Prodat (ERP, PostgreSQL) | fuehrendFuer: Artikel inkl. Werkzeugkomponenten, Lagerbestand, ABK/AG, Termine, Kosten; angebundenUeber: Prodat PostgreSQL lesend — Testphase FINDUS: nur lesend auf Prodat. Später schreibt FINDUS direkt in die Prodat-Datenbank (Entscheidung Anwender 11.12.2026, wurde schon früher so gemacht). Langfristig wird Prodat abgelöst; FINDUS-Datenbank wird führend. | dokumentiert |
+| `Sys_FINDUS` | FINDUS (Fertigungsnahe Informationsplattform für Disposition und Übersicht von Schneidwerkzeugen) | fuehrendFuer: Komplettwerkzeug-Stamm, Exemplare (Chip-UID), Messwerte, Einsatz, Journal, NC-Freigabe-Metadaten — Eigenes Schema findus in eigener PostgreSQL-DB; UI als Web-App, Auswertung in Grafana. Prototyp mit Testdatenbank existiert (27.11.2026). | Vorschlag |
+| `Sys_WinTool` | WinTool (SQL Server, WTData.dbo) | ersetztDurch: FINDUS (Fertigungsnahe Informationsplattform für Disposition und Übersicht von Schneidwerkzeugen); fuehrendFuer: bisher: KPW-Stamm (tools/toolparts), Komponenten (parts), Werkzeuglisten (toollists/toollist), Zusammenbauzeichnungen aus DXF-Vorlagen; fuehrendFuer: Speicherort NC-Mappen (Programme, Quelle für VF), Komponenten, Komplettwerkzeuge; liefert Werkzeuge an SolidCAM — Entscheidung des Anwenders 27.11.2026: WinTool spielt künftig keine Rolle; Abbildung über Prodat + FINDUS. Daten einmalig per ODBC (DSN wintool) migrieren. | Vorschlag |
+| `Sys_ValueFacturing` | ValueFacturing (Reinhausen) | ersetztDurch: FINDUS (Fertigungsnahe Informationsplattform für Disposition und Übersicht von Schneidwerkzeugen); fuehrendFuer: bisher an DMG: Werkzeug-Management, Zoller-Voreinstellprogramm, Postprozessor, Datenübertragung, NC-Management; fuehrendFuer: parst NC-Programm (TOOL CALL), prüft Magazin der KS, Netto-Liste, Bereitstellung, Programmübertragung an die Maschine und zurück nach WinTool; speichert selbst keine NC-Daten — Ablösegrund: kein RFID, Messwerte gehen beim Ausbau aus der Maschine verloren. | Vorschlag |
+| `Sys_Zoller` | Zoller Einstell- und Messgerät | angebundenUeber: Zoller DB-Service (REST am Einstellgerät); angebundenUeber: Zoller Austauschverzeichnis (XML über UNC-Freigabe) — Offen: kann die Zoller-Software Chip-UID speichern/exportieren und ohne VF an Heidenhain/Siemens übertragen? | dokumentiert |
+| `Sys_Esprit` | Esprit (CAM) | fuehrendFuer: Halterketten je Programm, Einstellmaß L, Werkzeugliste je NC-Programm — CAM der Dreherei (EMCO). Die Fräserei (DMG) nutzt SolidCAM. | dokumentiert |
+| `Sys_Grafana` | Grafana |  | dokumentiert |
+| `Sys_SolidCAM` | SolidCAM (CAM Fräserei, läuft aus) | fuehrendFuer: CAM-Programme Fräserei, Postprozessor-Einstellungen; Komplettwerkzeuge werden aus WinTool importiert; ersetztDurch: hyperMILL (CAM Fräserei, neu) — NC-Programme gehen per IntegrationPackage (.xml) in die WinTool-NC-Mappe. Nach WinTool-Ablösung braucht der Werkzeugimport eine neue Quelle. | Vorschlag |
+| `Sys_hyperMILL` | hyperMILL (CAM Fräserei, neu) | fuehrendFuer: Fräsprogramme (DMG); Erstellung der Werkzeuglisten noch offen — Übergang: Werkzeuglisten zunächst von Hand in WinTool; später extrahiert FINDUS sie beim Ablegen des Programms selbst (TOOL CALL-Sätze, Werkzeugaufruf per KPW-ID). | dokumentiert |
+
+### Datenschnittstelle
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `SS_OPCUA_Heidenhain` | OPC UA (Heidenhain, DMG) | bedeutung: vorhanden; Werkzeugtabelle/Standzeit lesen, ggf. Programme übertragen; bedeutung: HEIDENHAIN OPC UA NC Server: Werkzeugdaten lesen/schreiben (Tool data management ab NC-Software 17 auf TNC 640/TNC7/TNC 620), NC-Programme importieren (Automation ab 11), gesperrte Werkzeuge erkennen; je verbundene Anwendung eine Software-Option (SIK 56–61); X.509-Zertifikate, SignAndEncrypt; Rechte über Benutzerverwaltung der Steuerung. — Laut Anwender (10.12.2026) ist die OPC-UA-Lizenz an fast allen Maschinen vorhanden. Je Maschine prüfen: NC-Software-Stand, ob die Option durch VF belegt ist. | dokumentiert |
+| `SS_OPCUA_Siemens` | OPC UA (Siemens Sinumerik, EMCO) | bedeutung: vorhanden; Werkzeugdaten lesen, ggf. Programme übertragen | dokumentiert |
+| `SS_CMI_Siemens` | CMI (Siemens) | bedeutung: im Einsatz laut Anwender; genaue Bedeutung/Umfang offen | offen |
+| `SS_ProdatLesend` | Prodat PostgreSQL lesend | bedeutung: Views/Abfragen, Grafana-Datenquelle aea9klmchyl1cf | dokumentiert |
+| `SS_ZollerDbService` | Zoller DB-Service (REST am Einstellgerät) | bedeutung: Zoller-Produkt auf dem Einstellgerät; HTTP/HTTPS, Benutzer/Passwort; legt Werkzeugdatensätze (TransferType Tool) oder Einrichteblätter (SettingSheet) an; Rückmeldung der Messergebnisse aktiv per REST-Aufruf vom Gerät — Gehört zu Zoller, nicht zu VF – FINDUS kann dieselbe Schnittstelle nutzen. | dokumentiert |
+| `SS_ZollerAustausch` | Zoller Austauschverzeichnis (XML über UNC-Freigabe) | bedeutung: Soll-Daten als XML in TargetData-Ordner, Montagegrafiken in ToolGraphics; Ist-Daten zurück über Pilot-Ausgabe 'Ausgabe der Daten zur Maschine' (PostProcessorId Zoller.Dnc.StandardFormatter.PilotXmlFormatter), zyklisch abgefragt — Einfachster Weg für FINDUS ohne VF. Anwender bekommt Zugriff auf den Share-Ordner, in dem der Zoller Dateien ablegt (10.12.2026); Beispieldatei steht noch aus. | dokumentiert |
+| `ZF_LongComment` | Zoller-Feld LongComment | zollerFeld: LongComment; bedeutung: Freitext, wird in der Standard-XML-Ausgabe zurückgegeben; VF legt dort eigene Felder als JSON ab → Träger für Chip-UID | Vorschlag |
+| `ZF_DuploNo` | Zoller-Feld DuploNo | zollerFeld: DuploNo; bedeutung: Schwesterwerkzeug-Nummer je ToolId; mögliche Exemplar-Kennung neben der UID | Annahme |
+| `SS_Prodat_VF_SOAP` | Prodat ↔ VF (SOAP, Modul VF-Synchronisation) | bedeutung: Prodat → VF: ABK-Index, AG-Nr., Kostenstelle, PT-AT, NC-Programmnummer, VF-AG-Status; VF → Prodat: VF-AG-Status — Kandidat: FINDUS übernimmt dieselbe Schnittstelle. | dokumentiert |
+| `SS_IntegrationPackage` | SolidCAM → WinTool (IntegrationPackage .xml) | bedeutung: NC-Programme zur Einlagerung in NC-Mappen | dokumentiert |
+| `Prodat_ncdone` | Prodat-Felder NC-Programm am AG | bedeutung: ab2.a2_ncnr = NC-Programmnummer; ab2_wkstplan.a2w_ncdone = Programm fertig; ab2.a2_vfjobid = VF-Auftrags-ID; a2w_ncby = wer programmiert hat (personenbezogen, nicht in Auswertungen) | bestätigt |
+| `WT_Tabellen` | WinTool-Tabellen (WTData.dbo) | bedeutung: ToolLists(Nr, Ident = NC-Programm, Descript, MachineNr, NCP, FileName) → ToolList(ToolListNr, ToolNr = KPW-ID, T = T-Nummer/Platz, D, H, S, Time) → Tools(Nr = KPW-ID, Descript, DMC, Length, CRadius, X1/Z1/R1 mit Min/Max, ToolLife, Locked, ReplacedBy, Drawing = Zeichnung als Binärdaten) → ToolParts(ToolNr, Pos, PartID, Nbr = Menge) → Parts(ID, UNr = Komponentennummer, Descript, Cutter, Adapter) — Kein Revolver/Station in ToolList (Handout-Annahme falsch). Personenfelder (Who, MSign, GSign, USign) nicht übernehmen. [Order] und [T-Number] in SQL klammern. | bestätigt |
+| `WT_Geometrie` | WinTool-Geometrie der Komponenten (Parts, PartPics, ToolParts) | bedeutung: Parts: DMC = Durchmesser, Length = Gesamtlänge, CLength = Schneidenlänge, UseLength = nutzbare Länge, NeckDia = Halsdurchmesser, DMNose/ZNose = Nase, ZMax = Einspanntiefe, Teeth = Zähnezahl, PartPicID → PartPics. PartPics: PartShape = Kontur im WinTool-eigenen Format (Kennung „WTC_1.8“, nicht offen), DXFFullFileName = Pfad der ursprünglich importierten DXF-Datei, Ref/Size = Bezugspunkte. ToolParts.AdjZVal = Ausspannlänge je Komplettwerkzeug. Tools.Drawing = aus der Kontur generierte 2D-Ansicht (ebenfalls proprietär). — Zusammenbauskizzen im FINDUS-Prototyp werden aus diesen Maßen schematisch gezeichnet. Echte Umrisse nur aus DXF: zentral liegen nur PG-Aufnahmen und PG-Zangen (\\fs1\Datenaustausch\…); übrige DXF-Pfade zeigen auf temporäre Ordner einzelner Rechner und enthalten Benutzerkürzel (nicht übernehmen). | bestätigt |
+| `WT_Bestand` | WinTool-Datenbestand (Export 04.12.2026) | bedeutung: 4.037 Komplettwerkzeuge (Tools.Nr 10000–14081, durchgehend 5-stellig) mit 10.853 Stücklistenzeilen; 57.065 Komponenten, davon nur 3.882 eigene (OwnerNr 0 'WinTool Anwender', 2.291 in Stücklisten benutzt), der Rest sind Herstellerkataloge (Hoffmann 43.417, CERATIZIT 8.133, D'Andrea 1.218, WinTool-Katalog 415); 5.916 Werkzeuglisten (ToolLists.Ident = NC-Programmnummer, meist 'VF-Werkzeugliste') mit 53.675 Positionen; 5.798 NC-Mappen auf 64 NC-Maschinen; SiteParts (Bestand) praktisch ungenutzt; Locked=1 bei 3.620 von 4.037 Werkzeugen. — Export per Excel-Makro als CSV (Personenfelder und Bilddaten entfernt). Import nach FINDUS: claude/findus/server/wintool_import.py. | bestätigt |
+| `WT_CAMtools` | WinTool CAMtools (Übertragung an CAM) | bedeutung: Matrix Werkzeug × CAM-System mit Flag Transferred. Übertragen: hyperMILL 3.439, SolidCAM 2.764, ESPRIT EDGE 116, Esprit 14. Das CAM führt das Werkzeug unter derselben Nummer (Tools.Nr = KPW-ID) – keine eigene Fremd-ID. | bestätigt |
+| `WT_Messvorgabe` | WinTool-Messvorgabe je Komplettwerkzeug (Tools) | bedeutung: Bis zu 3 Messpunkte: Z1/X1 (Soll-Länge / Soll-Durchmesser, X1 = 0 → nur Länge), Z2/X2 (11 Werkzeuge), Z3/X3 (ungenutzt); R1 = Schneidenradius (877); Toleranzen Z1Min/Max (4), X1Min/Max (12), R1Min/Max (0); Focus1 = Messfokus am Einstellgerät (21 bei 2.302 KPW: Fräser, Durchmesser + Länge; 05 bei 1.556: Bohrer/Fase, Länge an der Spitze; 04 bei 102); Prog1 = Messprogramm (fast immer 1); AWV1 (130, Bedeutung offen). Z1 = Gesamtlänge bei 3.893 von 4.035 KPW, X1 = DMC bei 2.290. — Import in FINDUS als kpw.mess; Messauftrag an den Zoller und Soll/Ist-Vergleich im Werkzeugpass. | bestätigt |
+| `WT_Komponentenpflege` | WinTool-Komponentenpflege laut Handbuch HA-002 | bedeutung: Bezeichnung nach Benennungsschema (Fräsen/Drehen), EDV-Nr. = Prodat-Artikelnr. (Parts.UID), Bestellnummer mit _XXX = Lieferantenkürzel (Parts.MID), Pflichtfelder je Geometrie, wirksame Länge = Gesamtlänge − Nullpunkt (Nullpunkt-Tabellen nach Schaft-Ø), Fügebedingungen (ZYL-A/B/E, FDL-xx, VKT), Kennzeichen ist Schneide / ist namensgebend / ist Messpunkt (Parts.Cutter, NameGiving, MeasurePoint – Messpunkt nur 1× gesetzt), einstellbare Länge/Ø mit Min/Max (Parts.AdjZ, ZMin/ZMax, DMChange, DMMin/DMMax). — Quelle: WinTool-Handbuch HA-002 Rev. 3.0 (Findus-Ordner). Benennungsschema = Grundlage für Texterkennung (verbrauch_import.py) und Skizzen. | dokumentiert |
+| `Steuerung_iTNC530_alt` | DMG mit iTNC 530, NC-Software 340490-04 SP6 | bedeutung: Ältere iTNC 530 (Einprozessor, Stand ca. 2008, PLC 4A0000_HEDR_01E). Der HEIDENHAIN OPC UA NC Server ist nur für TNC 640 (ab 34059x-10), TNC 620 und TNC7 erhältlich – nicht für die iTNC 530. Möglicher Weg: LSV2-Protokoll über Ethernet (wie TNCremo; Dateien wie TOOL.T und NC-Programme lesen/schreiben) bzw. Option HEIDENHAIN DNC. — Foto vom MOD-Menü einer DMG (Maschine ohne Nummer im Bild), 10.12.2026. Welche DMG welche Steuerung hat, ist offen. | dokumentiert |
+| `Prodat_KSParameter` | Prodat-Kostenstellenparameter (Maske Kostenstelle → Maschinendaten) | bedeutung: Views trecnoparam.pivot__by__ksv_spezifikationen__view (ks.steuerung, ks.baujahr, ks.seriennummer, ksv.maschinnentyp …), _maschineneigenschaften__view (ks.werkzeugaufnahme, ks.wzkapa, ks.achsen, Verfahrwege …), _maschinenkonfiguration__view (ks.best, ks.3dtaster, ks.werkzeugbruch, ks.gegenspindel …), _netzwerkeigenschaften__view (ks.ip, ks.mac, ks.schnittstelle LAN/Seriell); Join tbl_dbrid = ksv.dbrid. — IP/MAC nicht in Chats/Projektdokumente übernehmen – FINDUS liest sie auf dem eigenen Server direkt aus Prodat. | bestätigt |
+| `Zoller_VF_Format` | Zoller-Dateiformat (ValueFacturing-Schnittstelle) | bedeutung: Ist: EinstellSystemIstDaten/KopfDaten/Auftrag@GUID; WerkzeugDaten/KomplettWerkzeug@Id (= KPW) @DuploNr; EinstellSchneide: Laenge1 = Z, Quer = X als RADIUS, Radius = Schneidenradius, Winkel1/2; ValueFacturingTFK1–5 aus dem Auftrag zurückgespiegelt; mehrere Werkzeuge je Datei. Soll: Data/SettingSheet (SettingSheetId, LongComment, ToolList/ToolInList/Tool mit ToolId/TNo = KPW, Steps mit ZNominal/XNominal/Toleranzen, CES = WinTool-Fokus). WinTool X1 = Durchmesser, Zoller X = Radius (XNominal = X1/2). Ablage KST 7229: IstDatenProduktiv (VF verschiebt nach Archive/Error), IstDatenTest, SollDaten(Test), Etikettdateien (Crystal-Report-Etikett). — Geprüft an echten Dateien KST 7229 Zoller-Hyp-1 und KST 7202 Zoller-Vent-1 (Venturion 450), 11.12.2026. FINDUS: eigener Nummernkreis 9xxxxxxx für SettingSheetId, Chip-UID in LongComment/TFK1 (Rückspiegelung noch am Zoller testen). | bestätigt |
+| `Prodat_Inventar` | Prodat-Inventar (artinventar, artinventarausgabe) | bedeutung: artinventar: Einzelstück je Artikel (ainv_nr, Seriennummer, Ort, Kategorie/Typ, Prüfzyklus, letzte/nächste Prüfung, Freigabe, ABK, Werkzeug-Verweis). artinventarausgabe: Ausgabe an Ort/Person/Auftrag mit Datum, geplanter und tatsächlicher Rückgabe, ABK. Vorbild für Aufnahmen (Einbau = Ausgabe) und Messtaster (Prüfzyklus = Kalibrierung). | dokumentiert |
+
+### VF-AG-Status
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `VFS_Erstellung` | Programm wird erstellt | wert: Programm wird erstellt | dokumentiert |
+| `VFS_Neu` | Neu | wert: Neu | dokumentiert |
+
+### Standort (Werk)
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `Standort_HU` | Henstedt-Ulzburg (HU, Werk 2) | nummer: HU — Kürzel HU = Henstedt-Ulzburg (Werk 2). NICHT Ungarn. Kommt vor in Dateinamen (Inventar_HU, Inventar_AWZ_HU) und Bezeichnungen (EMCO-Kapa „HU Drehen“). | bestätigt |
+
+### Werkzeugausgabesystem (Hänel)
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `Haenel_HU` | Hänel-Werkzeugausgabe HU | bedeutung: 26 Tableaus, ca. 1.320 Plätze; Export .amd (Semikolon-CSV); Prodat-Lagerort 'HU \| WKZ' — Inventurabgleich 09.12.2026: claude/inventur/haenel-hu-inventur.md. | dokumentiert |
+
+## Offene Punkte (Ontologie-relevant)
+
+- RG[30]–RG[35] an allen Portalmaschinen frei?
+- _HSP/_GSP-Werte je Betriebsart bestätigen; sind sie aus dem NC beschreibbar (GUD)?
+- Korrektur-Vorzeichen je Revolverseite; X-Verschleiß an 7193 als Durchmesser oder Radius?
+- radial/axial bei angetriebenen Haltern an der HT65.
+- ag_astat-Codes (E, I, R …), ak_bes = Bestellt?, TRecnoParam param9/10/11.
+- Transportzeit intern: wann 15 min, wann 4 h?
+- Bedeutung M89/M90; RG[2] +10 je Teil.
+- Speist WinTool heute die Esprit-Werkzeugbibliothek? Wenn ja: Esprit oder FINDUS wird führend für Halterketten/Sollgeometrie.
+- KPW als Prodat-Stückliste abbilden oder nur in FINDUS?
+- Zoller: Chip-UID beim Messen speichern/exportieren; Übertragung an Heidenhain/Siemens ohne ValueFacturing?
+- Siemens 'CMI': Bedeutung und Umfang.
+- OPC UA: Dateizugriff für NC-Programme je Steuerungsversion verfügbar?
+- VF-Hilfe zum Rückweg (Adapter SettingDevice.Adapters.Receiver): Format der Ist-Daten, welche Felder kommen zurück?
+- Zoller-Werkzeugdatensätze (Messschritte, AdapterId) bleiben nach VF-Abschaltung in der Zoller-DB? Wer pflegt neue?
+- Kann FINDUS die Prodat-SOAP-Schnittstelle der VF-Synchronisation übernehmen (gleiche Nachrichten)?
+- Echte Konturen für Skizzen: DXF-Ordner PG-Aufnahmen/PG-Zangen von \\fs1 bereitstellen; für übrige Komponenten Herstellermodelle (STEP/DXF) nötig.
+- Wird ein Chip bei Verschleiß/Verlust der Aufnahme deaktiviert oder auf eine neue Aufnahme umgesetzt (dann neue Initialisierung)?
+- KPW-Nummernkreis: WinTool nutzt 10000–14081 (5-stellig) – FINDUS setzt fort ab 14082? (6-stellig laut Prozessdoku nicht bestätigt).
+- WinTool Locked=1 (3.620 von 4.037): Bedeutung 'freigegeben/schreibgeschützt' annehmen und bestätigen.
+- Zoller-Share: genaues XML-Format der Ist-Daten und der Soll-Daten (TargetData) anhand einer echten Datei festlegen; Pfad des Shares.
+- WinTool Focus1-Codes (21/05/04) und AWV1: Bedeutung am Zoller bestätigen (Messfokus/Bildfenster?).
+- OPC UA je DMG: Steuerungstyp, NC-Software (≥ 17 für Werkzeugdaten), freie Option neben VF, Weg den VF heute nutzt (OPC UA oder Heidenhain-DNC).
+- Liste aller DMG mit Steuerungstyp und NC-Software; welche haben TNC 640/TNC7 (OPC UA möglich), welche iTNC 530 (LSV2/DNC)?
+- Über welchen Weg spricht ValueFacturing heute mit den iTNC 530 (LSV2, DNC, Netzlaufwerk)?
+- Prodat: In welcher Tabelle/View liegen die Kostenstellenparameter (Steuerung, Baujahr, Netzwerkeigenschaften)?
+- Steuerung für 7087, 7093, 7173, 7207, 7223, 7158, 7159, 7221 in Prodat nachtragen; Baujahr 7173/7207/7223 prüfen.
+- Welche Maschinen haben tatsächlich eine OPC-UA-Lizenz (Siemens Access MyMachine/OPC UA?)
+- Auslöser der Datenübertragung an die Maschine festlegen (FINDUS-gesteuert oder Doppel-Scan an der Maschine).
+- Prodat lagerlog/lag: welche Felder muss ein Buchungssatz füllen (Vorlage aus früheren direkten Schreibzugriffen)?
+- Hänel: wie kommen Entnahmen heute nach Prodat, und bekommt Hänel den Bestand von Prodat?
+- Zoller: spiegelt der Zoller ValueFacturingTFK1 (Chip-UID) zurück, und misst er ohne AdapterId/Messprogramm im Soll? Test über SollDatenTest/IstDatenTest.
+- Zeiss: Software (Calypso?), Ablage der Messprogramme, Export der Kalibrierwerte; sind QT42xxx feste Stammnummern?
+
+## Pflege
+
+1. Neuen Begriff/Eintrag in `quelle.py` ergänzen (C, P oder I), Status setzen.
+2. `python3 build.py` – prüft, dass alle Verweise existieren, und schreibt alle vier Ausgaben neu.
+3. Geänderte Dateien wieder unter `claude/ontologie/` im Projekt speichern.
+4. Versionsnummer in `quelle.py` erhöhen, wenn sich Bedeutungen ändern (nicht nur Ergänzungen).
+
+Quellen: claude/ruestblatt-anleitung.md, claude/esprit-dateiformat-notizen.md, claude/portal-konzept.md, claude/plantafel/plantafel-konzept.md, claude/plantafel/alarmierung-und-material.md, Handout_Prodat_Grafana.md, FINDUS-Gespräch und -Prototyp (23.–27.11.2026).
