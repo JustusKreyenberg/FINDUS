@@ -17,14 +17,14 @@ Läuft die App nicht, startet Android sie beim Antippen eines ISO-15693-Chips au
 
 - **Eigener Server (Regelfall):** ⚙ → Adresse eintragen, z. B. `http://192.168.178.23:8080` (Testbetrieb auf dem Laptop, `starten.bat` zeigt die Adresse) oder später `https://findus.<domain>`. Anmeldung mit FINDUS-Kürzel und Passwort.
 - `http://` ist nur für private Adressen erlaubt (192.168.…, 10.…, 172.16–31.…, localhost; Emulator: `10.0.2.2`). Sonst nur `https://`.
-- **Standard-Adresse beim Bauen (ab Version 0.2):** Ist unter ⚙ nichts eingetragen, nimmt die App die Adresse aus der GitHub-Variable `FINDUS_URL` (Repo → Settings → Secrets and variables → Actions → Reiter „Variables“). Die Adresse steht damit nicht im Code. Nach dem Ändern der Variable einen neuen Build starten (Actions → letzter Lauf → „Re-run all jobs“). Lokal in Android Studio: `findusUrl=http://…` in `%USERPROFILE%\.gradle\gradle.properties`.
+- **Standard-Adresse beim Bauen (ab Version 0.2):** Ist unter ⚙ nichts eingetragen, nimmt die App die Adresse aus der GitHub-Variable `FINDUS_URL` (Repo → Settings → Secrets and variables → Actions → Reiter „Variables“). Die Adresse steht damit nicht im Code. Nach dem Ändern der Variable einen neuen Build starten: Actions → links „Prüfen“ → rechts **„Run workflow“** (Branch `main`) → grüner Knopf. Die neue APK liegt danach in diesem Lauf unter „Artifacts“. Lokal in Android Studio: `findusUrl=http://…` in `%USERPROFILE%\.gradle\gradle.properties`.
 - Ohne Eintrag und ohne Variable öffnet die App noch den Prototyp auf claude.ai (Anmeldung dort mit E-Mail-Adresse, nicht „Mit Google anmelden“).
 - **Kaltstart über den Chip:** Ist die App geschlossen, startet Android sie beim Scan. Der Chip wird gemerkt und angewendet, sobald die Seite geladen ist; dann öffnet sich direkt der Werkzeugpass.
 
 ## Fertige App herunterladen (ohne Android Studio)
 
 GitHub baut die App bei jeder Änderung im Repo selbst (Job „android“ in `.github/workflows/pruefen.yml`).
-1. github.com → Repo `FINDUS` → **Actions** → oberster grüner Lauf „Prüfen“ öffnen.
+1. github.com → Repo `FINDUS` → **Actions** → oberster grüner Lauf „Prüfen“ öffnen (oder selbst bauen lassen: links „Prüfen“ → „Run workflow“).
 2. Unten unter **Artifacts** auf `findus-app-debug` tippen (ZIP mit `app-debug.apk`, 30 Tage verfügbar).
 3. Auf dem Handy entpacken, APK öffnen, „Installation aus unbekannten Quellen“ erlauben.
 
