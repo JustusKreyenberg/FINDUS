@@ -848,8 +848,8 @@ I("FINDUS_Start", "Dokument", "FINDUS – Einstieg für neue Threads",
 
 # --- 12.12.2026: Repo als Quelle der Wahrheit, Schaubild
 I("Repo_FINDUS", "ITSystem", "GitHub-Repo JustusKreyenberg/FINDUS (privat)",
-  [("fuehrendFuer", "Code, Dokumente, Ontologie, Schaubild des ganzen Projekts CNCnow; Änderungen nur per Branch und Pull Request mit automatischer Prüfung")],
-  status="bestätigt", notiz="Entscheidung Anwender 12.12.2026. Projektdateien unter claude/… sind bis zur direkten Anbindung eine Kopie.")
+  [("fuehrendFuer", "Code, Dokumente, Ontologie, Schaubild des ganzen Projekts CNCnow; Änderungen nur per Branch; nach grüner automatischer Prüfung legt GitHub Actions den Pull Request an und übernimmt ihn nach main (Branches entwurf/… nur prüfen, nicht übernehmen)")],
+  status="bestätigt", notiz="Entscheidung Anwender 12.12.2026 (vollautomatisches Zusammenführen gewählt). Lokale Kopie beim Anwender: GitHub Desktop, C:\\dev\\FINDUS. Projektdateien unter claude/… sind bis zur direkten Anbindung eine Kopie.")
 I("FINDUS_Schaubild", "Dokument", "FINDUS Schaubild (Funktionen, Ablauf, Datenflüsse)",
   [("dateiname", "docs/SCHAUBILD.md → docs/schaubild/index.html"),
    ("bedeutung", "Mermaid-Diagramme: Lebenslauf eines Werkzeugs, Funktionen der App, Datenflüsse; Status fertig/Prototyp/wartet/geplant. Wird in jedem Thread mit Änderungen an Funktionen oder Abläufen nachgeführt und als Artifact „FINDUS Schaubild“ veröffentlicht.")],

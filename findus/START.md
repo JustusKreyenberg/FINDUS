@@ -6,13 +6,13 @@
 **Quelle der Wahrheit ist das GitHub-Repo `JustusKreyenberg/FINDUS`.** Die Ordner heißen dort wie hier, nur ohne `claude/` (z. B. `claude/findus/server/server.py` → `findus/server/server.py`). Die Projektdateien unter `claude/…` sind eine Kopie.
 
 Am Ende jedes Threads, in dieser Reihenfolge:
-1. **Repo:** Änderungen auf einem neuen Branch committen (Name z. B. `findus/zoller-test`) und einen Pull Request nach `main` öffnen. Nie direkt auf `main`. Die automatische Prüfung muss grün sein; zusammenführen macht der Anwender.
+1. **Repo:** Änderungen auf einem neuen Branch committen (Name z. B. `findus/zoller-test`) und pushen. Nie direkt auf `main`. Ist die automatische Prüfung grün, übernimmt GitHub den Branch selbst nach `main` und löscht ihn. Ist sie rot, Fehler beheben und erneut pushen. Soll der Anwender vorher draufschauen: Branch `entwurf/…` nennen, dann wird nur geprüft.
 2. **Ontologie:** nur in `ontologie/quelle.py` ändern, danach `python3 ontologie/build.py`.
 3. **Schaubild:** Hat sich eine Funktion der App, ein Ablauf oder ein Status (fertig / Prototyp / wartet / geplant) geändert, `docs/SCHAUBILD.md` anpassen (Stand-Datum und Zeile unter „Änderungen“). Danach `python3 docs/schaubild/build.py` ausführen und das Artifact **„FINDUS Schaubild“** (https://claude.ai/artifact/Nx6Qc5zVSxjyRxZF5hQBKa) mit `docs/schaubild/index.html` neu veröffentlichen, dieselbe Adresse.
 4. **Diese Datei** (Stand je Thema) und die Roadmap aktualisieren.
 5. **Projekt-Kopie:** Solange das Projekt nicht direkt aus GitHub liest, geänderte Dateien mit gleichem Inhalt auch ins Projekt unter `claude/…` schreiben.
 
-Hat ein Thread keinen Zugriff auf das Repo: geänderte Dateien vollständig ausgeben und im nächsten Thread mit Repo-Zugriff einchecken. Die Sperre von GitHub am Firmen-PC betrifft Claude nicht (Claude arbeitet in der Cloud); Pull Requests kann der Anwender auch am Handy zusammenführen.
+Hat ein Thread keinen Zugriff auf das Repo: geänderte Dateien vollständig ausgeben und im nächsten Thread mit Repo-Zugriff einchecken. Claude arbeitet in der Cloud und braucht keinen Zugriff vom Firmen-PC. Der Anwender hat das Repo lokal in GitHub Desktop (`C:\dev\FINDUS`) und holt den Stand mit „Fetch origin“ / „Pull origin“.
 
 ## Worum es geht
 FINDUS ist die Werkzeugverwaltung für Werk 2 Henstedt-Ulzburg (**HU = Henstedt-Ulzburg, nicht Ungarn**).

@@ -24,17 +24,20 @@ Der Name „FINDUS“ steht für das größte Teilprojekt, die Werkzeugverwaltun
 4. Änderungen laufen über **Branches und Pull Requests**. `main` bleibt lauffähig.
 5. Die Datenbank wird nur über **Migrationen** in `db/migrations/` geändert, nicht von Hand.
 
-## Arbeitsweise (Branch → Pull Request → Prüfung → main)
+## Arbeitsweise (Branch → Prüfung → automatisch nach main)
 
-1. Neuen Branch anlegen, z. B. `findus/zoller-format` oder `fix/plantafel-ampel`.
-2. Änderungen committen und den Branch pushen.
-3. Auf GitHub einen Pull Request nach `main` öffnen. Die Prüfung (`.github/workflows/pruefen.yml`) läuft automatisch:
+1. Jede Änderung kommt auf einen eigenen Branch, z. B. `findus/zoller-test` oder `fix/plantafel-ampel`. Nie direkt auf `main`.
+2. Branch pushen. Die Prüfung (`.github/workflows/pruefen.yml`) läuft automatisch:
    - Python-Dateien lassen sich übersetzen.
    - JSON-Dateien sind gültig.
    - Die Ontologie und das Schaubild sind neu gebaut.
    - Es stehen keine Passwörter in Verbindungszeichenfolgen.
    - Die Tests laufen durch.
-4. Erst wenn die Prüfung grün ist: Pull Request zusammenführen („Squash and merge“).
+3. **Ist die Prüfung grün, legt GitHub selbst einen Pull Request an, übernimmt ihn nach `main` (Squash) und löscht den Branch.** Ist sie rot, bleibt alles liegen, bis der Fehler behoben ist.
+4. Soll eine Änderung erst angesehen werden, heißt der Branch `entwurf/…`. Dann wird nur geprüft, nicht übernommen. Zusammenführen dann von Hand auf GitHub.
+
+Einmalige Einstellung im Repo (sonst darf die Prüfung keinen Pull Request anlegen):
+Settings → Actions → General → Workflow permissions → „Read and write permissions“ und „Allow GitHub Actions to create and approve pull requests“.
 
 Lokal dieselben Tests ausführen: `pip install -r requirements-dev.txt` und dann `python -m pytest tests/`.
 

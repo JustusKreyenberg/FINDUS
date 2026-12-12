@@ -1,10 +1,17 @@
-# Läuft bei jedem Pull Request und bei jedem Push auf main.
+# Läuft bei jedem Push auf jeden Branch.
+# Auf einem Arbeits-Branch wird nach grüner Prüfung automatisch ein Pull Request angelegt
+# und nach main übernommen (Squash) – außer der Branch beginnt mit "entwurf/".
 name: Prüfen
 
 on:
-  pull_request:
   push:
-    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruefen-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   pruefen:
@@ -49,3 +56,32 @@ jobs:
 
       - name: Tests
         run: python -m pytest -q tests/
+
+  zusammenfuehren:
+    needs: pruefen
+    if: github.ref != 'refs/heads/main' && !startsWith(github.ref_name, 'entwurf/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: zusammenfuehren-main
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BRANCH: ${{ github.ref_name }}
+      NACHRICHT: ${{ github.event.head_commit.message }}
+    steps:
+      - name: Pull Request anlegen (falls noch keiner offen ist)
+        run: |
+          if [ "$(gh pr view "$BRANCH" --json state -q .state 2>/dev/null)" != "OPEN" ]; then
+            gh pr create --base main --head "$BRANCH" \
+              --title "$(printf '%s\n' "$NACHRICHT" | head -n1)" \
+              --body "Automatisch angelegt, weil die Prüfung grün ist. Wird sofort nach main übernommen."
+          fi
+
+      - name: Nach main übernehmen und Branch löschen
+        run: |
+          gh pr merge "$BRANCH" --squash
+          gh api -X DELETE "repos/$GH_REPO/git/refs/heads/$BRANCH" || true

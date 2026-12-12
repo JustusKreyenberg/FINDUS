@@ -761,7 +761,7 @@ flowchart LR
 | `Sys_Grafana` | Grafana |  | dokumentiert |
 | `Sys_SolidCAM` | SolidCAM (CAM Fräserei, läuft aus) | fuehrendFuer: CAM-Programme Fräserei, Postprozessor-Einstellungen; Komplettwerkzeuge werden aus WinTool importiert; ersetztDurch: hyperMILL (CAM Fräserei, neu) — NC-Programme gehen per IntegrationPackage (.xml) in die WinTool-NC-Mappe. Nach WinTool-Ablösung braucht der Werkzeugimport eine neue Quelle. | Vorschlag |
 | `Sys_hyperMILL` | hyperMILL (CAM Fräserei, neu) | fuehrendFuer: Fräsprogramme (DMG); Erstellung der Werkzeuglisten noch offen — Übergang: Werkzeuglisten zunächst von Hand in WinTool; später extrahiert FINDUS sie beim Ablegen des Programms selbst (TOOL CALL-Sätze, Werkzeugaufruf per KPW-ID). | dokumentiert |
-| `Repo_FINDUS` | GitHub-Repo JustusKreyenberg/FINDUS (privat) | fuehrendFuer: Code, Dokumente, Ontologie, Schaubild des ganzen Projekts CNCnow; Änderungen nur per Branch und Pull Request mit automatischer Prüfung — Entscheidung Anwender 12.12.2026. Projektdateien unter claude/… sind bis zur direkten Anbindung eine Kopie. | bestätigt |
+| `Repo_FINDUS` | GitHub-Repo JustusKreyenberg/FINDUS (privat) | fuehrendFuer: Code, Dokumente, Ontologie, Schaubild des ganzen Projekts CNCnow; Änderungen nur per Branch; nach grüner automatischer Prüfung legt GitHub Actions den Pull Request an und übernimmt ihn nach main (Branches entwurf/… nur prüfen, nicht übernehmen) — Entscheidung Anwender 12.12.2026 (vollautomatisches Zusammenführen gewählt). Lokale Kopie beim Anwender: GitHub Desktop, C:\dev\FINDUS. Projektdateien unter claude/… sind bis zur direkten Anbindung eine Kopie. | bestätigt |
 
 ### Datenschnittstelle
 

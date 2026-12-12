@@ -2771,9 +2771,9 @@ cnc:FINDUS_Start a owl:NamedIndividual, cnc:Dokument ;
 
 cnc:Repo_FINDUS a owl:NamedIndividual, cnc:ITSystem ;
     rdfs:label "GitHub-Repo JustusKreyenberg/FINDUS (privat)"@de ;
-    cnc:fuehrendFuer "Code, Dokumente, Ontologie, Schaubild des ganzen Projekts CNCnow; Änderungen nur per Branch und Pull Request mit automatischer Prüfung" ;
+    cnc:fuehrendFuer "Code, Dokumente, Ontologie, Schaubild des ganzen Projekts CNCnow; Änderungen nur per Branch; nach grüner automatischer Prüfung legt GitHub Actions den Pull Request an und übernimmt ihn nach main (Branches entwurf/… nur prüfen, nicht übernehmen)" ;
     cnc:status "bestätigt"@de ;
-    rdfs:comment "Entscheidung Anwender 12.12.2026. Projektdateien unter claude/… sind bis zur direkten Anbindung eine Kopie."@de .
+    rdfs:comment "Entscheidung Anwender 12.12.2026 (vollautomatisches Zusammenführen gewählt). Lokale Kopie beim Anwender: GitHub Desktop, C:\\dev\\FINDUS. Projektdateien unter claude/… sind bis zur direkten Anbindung eine Kopie."@de .
 
 cnc:FINDUS_Schaubild a owl:NamedIndividual, cnc:Dokument ;
     rdfs:label "FINDUS Schaubild (Funktionen, Ablauf, Datenflüsse)"@de ;

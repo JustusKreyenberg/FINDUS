@@ -5741,12 +5741,12 @@
    "props": [
     [
      "fuehrendFuer",
-     "Code, Dokumente, Ontologie, Schaubild des ganzen Projekts CNCnow; Änderungen nur per Branch und Pull Request mit automatischer Prüfung",
+     "Code, Dokumente, Ontologie, Schaubild des ganzen Projekts CNCnow; Änderungen nur per Branch; nach grüner automatischer Prüfung legt GitHub Actions den Pull Request an und übernimmt ihn nach main (Branches entwurf/… nur prüfen, nicht übernehmen)",
      false
     ]
    ],
    "status": "bestätigt",
-   "notiz": "Entscheidung Anwender 12.12.2026. Projektdateien unter claude/… sind bis zur direkten Anbindung eine Kopie."
+   "notiz": "Entscheidung Anwender 12.12.2026 (vollautomatisches Zusammenführen gewählt). Lokale Kopie beim Anwender: GitHub Desktop, C:\\dev\\FINDUS. Projektdateien unter claude/… sind bis zur direkten Anbindung eine Kopie."
   },
   {
    "id": "FINDUS_Schaubild",
