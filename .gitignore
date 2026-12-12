@@ -48,3 +48,10 @@ findus/server/verbrauch.json
 .idea/
 .DS_Store
 Thumbs.db
+
+# Android (Build-Ausgaben)
+findus/android/**/build/
+findus/android/.gradle/
+findus/android/local.properties
+findus/android/.idea/
+*.apk
