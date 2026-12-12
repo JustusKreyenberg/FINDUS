@@ -39,7 +39,8 @@ class MainActivity : Activity(), NfcAdapter.ReaderCallback {
 
     private val NAVY = Color.parseColor("#000F30")
     private val ORANGE = Color.parseColor("#FF6000")
-    private val STANDARD_URL = "https://claude.ai/artifact/QFz1Ng3e8D8jchWt4YhKWe"
+    // Beim Bauen festgelegt (GitHub-Variable FINDUS_URL), siehe app/build.gradle.kts
+    private val STANDARD_URL = BuildConfig.STANDARD_URL
 
     private var nfc: NfcAdapter? = null
     private lateinit var web: WebView

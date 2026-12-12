@@ -17,7 +17,8 @@ Läuft die App nicht, startet Android sie beim Antippen eines ISO-15693-Chips au
 
 - **Eigener Server (Regelfall):** ⚙ → Adresse eintragen, z. B. `http://192.168.178.23:8080` (Testbetrieb auf dem Laptop, `starten.bat` zeigt die Adresse) oder später `https://findus.<domain>`. Anmeldung mit FINDUS-Kürzel und Passwort.
 - `http://` ist nur für private Adressen erlaubt (192.168.…, 10.…, 172.16–31.…, localhost; Emulator: `10.0.2.2`). Sonst nur `https://`.
-- Ohne Eintrag öffnet die App noch den Prototyp auf claude.ai (Anmeldung dort mit E-Mail-Adresse, nicht „Mit Google anmelden“).
+- **Standard-Adresse beim Bauen (ab Version 0.2):** Ist unter ⚙ nichts eingetragen, nimmt die App die Adresse aus der GitHub-Variable `FINDUS_URL` (Repo → Settings → Secrets and variables → Actions → Reiter „Variables“). Die Adresse steht damit nicht im Code. Nach dem Ändern der Variable einen neuen Build starten (Actions → letzter Lauf → „Re-run all jobs“). Lokal in Android Studio: `findusUrl=http://…` in `%USERPROFILE%\.gradle\gradle.properties`.
+- Ohne Eintrag und ohne Variable öffnet die App noch den Prototyp auf claude.ai (Anmeldung dort mit E-Mail-Adresse, nicht „Mit Google anmelden“).
 - **Kaltstart über den Chip:** Ist die App geschlossen, startet Android sie beim Scan. Der Chip wird gemerkt und angewendet, sobald die Seite geladen ist; dann öffnet sich direkt der Werkzeugpass.
 
 ## Fertige App herunterladen (ohne Android Studio)
@@ -58,7 +59,7 @@ Kein Google-Konto, keine Gebühr, kein Play Store nötig.
 
 ## Stand (12.12.2026)
 
-- Version 0.1, Paket `de.findus.scan`, minSdk 26 (Android 8), targetSdk 35, Gradle 8.14.3, AGP 8.7.3, Kotlin 2.0.21.
+- Version 0.2, Paket `de.findus.scan`, minSdk 26 (Android 8), targetSdk 35, Gradle 8.14.3, AGP 8.7.3, Kotlin 2.0.21.
 - Funktioniert: NFC-Scan (ISO 15693), Kaltstart über den Chip, eigene Server-Adresse (http nur privat), Scan in jeder FINDUS-Ansicht.
 - USB zum Handy ist im Werk gesperrt: APK bauen und per Download/Teams/Mail aufs Handy bringen.
 - Debug-APK baut GitHub automatisch (Artifact `findus-app-debug`).

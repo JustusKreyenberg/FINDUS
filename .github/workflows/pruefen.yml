@@ -97,6 +97,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: App bauen
+        env:
+          FINDUS_URL: ${{ vars.FINDUS_URL }}   # Standard-Adresse, leer = Prototyp auf claude.ai
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
