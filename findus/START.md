@@ -52,6 +52,7 @@ Kette: Chip (Neosid, ISO 15693, fest an der Aufnahme) → Komplettwerkzeug monti
 | Begriffe, Regeln, offene Punkte | `claude/ontologie/ONTOLOGIE.md` (Quelle `quelle.py`) |
 | Roadmap / Featureliste | Claude-Sheet „FINDUS Roadmap – Featureliste“ (Blätter Übersicht, Features, Maschinen) |
 | Prototyp-Oberfläche | Artifact „FINDUS Prototyp“ = `static/index.html` im Server-Paket |
+| **Android-App** (Quellcode, Bauen, Stand) | `findus/android/`, Anleitung `findus/android/README.md` |
 | **Schaubild** Funktionen, Ablauf, Datenflüsse | `docs/SCHAUBILD.md` → Artifact „FINDUS Schaubild“ |
 | Repo, Arbeitsweise, Prüfung | GitHub `JustusKreyenberg/FINDUS`, `README.md`, `.github/workflows/pruefen.yml` |
 
@@ -109,7 +110,7 @@ Kette: Chip (Neosid, ISO 15693, fest an der Aufnahme) → Komplettwerkzeug monti
   - Migrationen `db/migrations/` + `db/migrate.py`; die Prüfung auf GitHub spielt sie bei jedem Push in eine leere PostgreSQL ein
   - Anleitung: `docs/SERVER-AUFBAU.md`
   - Noch nicht im Repo: Lato-Schriften (optional), Logo für LUNA-Export (`export/assets/kreyenberg_logo.png`), `portal/PARAMETER_MAIN_V2.SPF`.
-- Android-App mit NFC-Scan, Kaltstart über den Chip-Link funktioniert.
+- Android-App mit NFC-Scan, Kaltstart über den Chip funktioniert. **Quellcode im Repo unter `findus/android/`** (12.12.2026); in Android Studio öffnen, APK bauen.
 - Testbetrieb auf dem Surface im Heim-WLAN/Hotspot (`starten.bat`).
 - Fertig bzw. Prototyp:
   - Aufträge aus Prodat (CSV, Werk 2, Filter Bereich/KST)

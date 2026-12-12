@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vertraut zusätzlich Zertifikaten, die auf dem Handy installiert sind (Firmen-CA für findus.<domain>).
+     http ist technisch erlaubt, die App selbst lässt http aber nur für private Netz-Adressen zu
+     (192.168.x.x, 10.x.x.x, 172.16–31.x.x, localhost) – Testbetrieb im Heim-WLAN / Emulator. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
