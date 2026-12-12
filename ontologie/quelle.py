@@ -841,3 +841,7 @@ I("Zeiss_Tastersystem", "Dokument", "Zeiss-Tastersysteme (Idee)",
   status="Vorschlag")
 OFFEN += ["Zoller: spiegelt der Zoller ValueFacturingTFK1 (Chip-UID) zurück, und misst er ohne AdapterId/Messprogramm im Soll? Test über SollDatenTest/IstDatenTest.",
           "Zeiss: Software (Calypso?), Ablage der Messprogramme, Export der Kalibrierwerte; sind QT42xxx feste Stammnummern?"]
+
+I("FINDUS_Start", "Dokument", "FINDUS – Einstieg für neue Threads",
+  [("bedeutung", "claude/findus/START.md: Stand, feste Regeln, Dateiübersicht und Startsätze je Thema (Zoller, Maschinenanbindung, Lager/Prodat/Hänel, App/Server, Ideen). Neue Threads lesen diese Datei zuerst.")],
+  status="bestätigt", notiz="Angelegt 12.12.2026 bei Aufteilung in Themen-Threads.")

@@ -5719,6 +5719,20 @@
    ],
    "status": "Vorschlag",
    "notiz": null
+  },
+  {
+   "id": "FINDUS_Start",
+   "klasse": "Dokument",
+   "label": "FINDUS – Einstieg für neue Threads",
+   "props": [
+    [
+     "bedeutung",
+     "claude/findus/START.md: Stand, feste Regeln, Dateiübersicht und Startsätze je Thema (Zoller, Maschinenanbindung, Lager/Prodat/Hänel, App/Server, Ideen). Neue Threads lesen diese Datei zuerst.",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "Angelegt 12.12.2026 bei Aufteilung in Themen-Threads."
   }
  ],
  "begriffsfallen": [
