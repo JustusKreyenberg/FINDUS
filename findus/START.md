@@ -110,7 +110,7 @@ Kette: Chip (Neosid, ISO 15693, fest an der Aufnahme) → Komplettwerkzeug monti
   - Migrationen `db/migrations/` + `db/migrate.py`; die Prüfung auf GitHub spielt sie bei jedem Push in eine leere PostgreSQL ein
   - Anleitung: `docs/SERVER-AUFBAU.md`
   - Noch nicht im Repo: Lato-Schriften (optional), Logo für LUNA-Export (`export/assets/kreyenberg_logo.png`), `portal/PARAMETER_MAIN_V2.SPF`.
-- Android-App mit NFC-Scan, Kaltstart über den Chip funktioniert. **Quellcode im Repo unter `findus/android/`** (12.12.2026); in Android Studio öffnen, APK bauen.
+- Android-App mit NFC-Scan, Kaltstart über den Chip funktioniert. **Quellcode im Repo unter `findus/android/`** (12.12.2026). GitHub baut bei jeder Änderung die Debug-APK (Actions → Artifacts → `findus-app-debug`); Android Studio nur noch zum Entwickeln nötig.
 - Testbetrieb auf dem Surface im Heim-WLAN/Hotspot (`starten.bat`).
 - Fertig bzw. Prototyp:
   - Aufträge aus Prodat (CSV, Werk 2, Filter Bereich/KST)

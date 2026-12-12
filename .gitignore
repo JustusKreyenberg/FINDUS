@@ -55,3 +55,8 @@ findus/android/.gradle/
 findus/android/local.properties
 findus/android/.idea/
 *.apk
+*.aab
+# Signaturschlüssel der App: nie ins Repo (Passwort-Manager + GitHub-Secret)
+*.jks
+*.keystore
+keystore.properties

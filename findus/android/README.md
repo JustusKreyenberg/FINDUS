@@ -20,6 +20,18 @@ Läuft die App nicht, startet Android sie beim Antippen eines ISO-15693-Chips au
 - Ohne Eintrag öffnet die App noch den Prototyp auf claude.ai (Anmeldung dort mit E-Mail-Adresse, nicht „Mit Google anmelden“).
 - **Kaltstart über den Chip:** Ist die App geschlossen, startet Android sie beim Scan. Der Chip wird gemerkt und angewendet, sobald die Seite geladen ist; dann öffnet sich direkt der Werkzeugpass.
 
+## Fertige App herunterladen (ohne Android Studio)
+
+GitHub baut die App bei jeder Änderung im Repo selbst (Job „android“ in `.github/workflows/pruefen.yml`).
+1. github.com → Repo `FINDUS` → **Actions** → oberster grüner Lauf „Prüfen“ öffnen.
+2. Unten unter **Artifacts** auf `findus-app-debug` tippen (ZIP mit `app-debug.apk`, 30 Tage verfügbar).
+3. Auf dem Handy entpacken, APK öffnen, „Installation aus unbekannten Quellen“ erlauben.
+
+Geht am besten direkt auf dem Handy im Browser (angemeldet bei GitHub) – USB ist nicht nötig.
+Schlägt der Build fehl, wird die Prüfung rot und die Änderung kommt nicht nach `main`.
+
+**Signaturschlüssel:** Die Debug-APK ist mit einem zufälligen Schlüssel des Build-Rechners signiert. Eine neue Debug-APK lässt sich deshalb nicht über eine von einem anderen Rechner installierte Version installieren (vorher deinstallieren). Für die Verteilung im Werk kommt eine Release-Signatur: Schlüssel (`.jks`) im Passwort-Manager und als GitHub-Secret, **nie im Repo** (`.gitignore` schließt `*.jks`, `*.keystore` aus).
+
 ## Bauen (einmalig, ca. 30 Minuten)
 
 1. **Android Studio** installieren (kostenlos): https://developer.android.com/studio
@@ -49,4 +61,5 @@ Kein Google-Konto, keine Gebühr, kein Play Store nötig.
 - Version 0.1, Paket `de.findus.scan`, minSdk 26 (Android 8), targetSdk 35, Gradle 8.14.3, AGP 8.7.3, Kotlin 2.0.21.
 - Funktioniert: NFC-Scan (ISO 15693), Kaltstart über den Chip, eigene Server-Adresse (http nur privat), Scan in jeder FINDUS-Ansicht.
 - USB zum Handy ist im Werk gesperrt: APK bauen und per Download/Teams/Mail aufs Handy bringen.
-- Offen: iPhone (dort NFC-Link auf dem Chip statt App), signierte Release-APK zur Verteilung ohne Android Studio.
+- Debug-APK baut GitHub automatisch (Artifact `findus-app-debug`).
+- Offen: iPhone (dort NFC-Link auf dem Chip statt App), signierte Release-APK mit festem Schlüssel.
