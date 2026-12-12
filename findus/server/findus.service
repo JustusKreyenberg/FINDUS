@@ -1,0 +1,39 @@
+# FINDUS als Dienst unter Linux (systemd)
+#
+#   sudo cp findus.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now findus
+#   journalctl -u findus -f            # Meldungen ansehen
+#
+# Zugangsdaten stehen NICHT in dieser Datei, sondern in /etc/findus/findus.env
+# (Vorlage: .env.example im Repo; Rechte 600, Eigentümer root):
+#   FINDUS_DB=postgresql://findus:PASSWORT@localhost/findus
+#
+# Zoller/Hänel erst aktivieren, wenn der Testbetrieb abgeschlossen ist:
+#   --zoller-ein /mnt/zoller/IstDatenProduktiv/Archive --zoller-aus /mnt/zoller/SollDatenTest
+#   --haenel-aus /mnt/haenel   (NICHT zusammen mit Lagerabgängen in Prodat verwenden)
+
+[Unit]
+Description=FINDUS Werkzeugverwaltung
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=findus
+Group=findus
+WorkingDirectory=/opt/findus
+EnvironmentFile=/etc/findus/findus.env
+ExecStart=/usr/bin/python3 /opt/findus/server.py --host 127.0.0.1 --port 8080
+Restart=on-failure
+RestartSec=5
+
+# Absicherung: der Dienst darf nur in /opt/findus schreiben
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/findus
+
+[Install]
+WantedBy=multi-user.target

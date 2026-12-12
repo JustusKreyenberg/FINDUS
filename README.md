@@ -12,8 +12,8 @@ Der Name „FINDUS“ steht für das größte Teilprojekt, die Werkzeugverwaltun
 | `plantafel/` | Plantafel in Grafana: SQL, Dashboards, Alarmierung |
 | `portal/` | Portallader-NC-Programme (Sinumerik, Kanal 4) und Esprit-Makros |
 | `ontologie/` | Begriffe und Beziehungen des ganzen Projekts. **Nur `quelle.py` bearbeiten**, dann `python3 build.py` |
-| `docs/` | Anleitungen, Dateiformate, Prodat-/Grafana-Handout, Analysen, Inventur. **`docs/SCHAUBILD.md`** = Schaubild der App-Funktionen und Abläufe (Seite: `docs/schaubild/`) |
-| `db/migrations/` | nummerierte SQL-Migrationen für die eigenen Datenbanken (FINDUS, LUNA) – siehe README dort |
+| `docs/` | **`docs/SERVER-AUFBAU.md`** = neuen Server aufbauen, Sicherung, Wiederherstellung. Anleitungen, Dateiformate, Prodat-/Grafana-Handout, Analysen, Inventur. **`docs/SCHAUBILD.md`** = Schaubild der App-Funktionen und Abläufe (Seite: `docs/schaubild/`) |
+| `db/` | Migrationen für die eigenen Datenbanken (FINDUS, LUNA) und `migrate.py` zum Einspielen – siehe `db/migrations/README.md` |
 | `tests/` | automatische Tests (pytest) |
 
 ## Grundregeln

@@ -2781,3 +2781,10 @@ cnc:FINDUS_Schaubild a owl:NamedIndividual, cnc:Dokument ;
     cnc:bedeutung "Mermaid-Diagramme: Lebenslauf eines Werkzeugs, Funktionen der App, Datenflüsse; Status fertig/Prototyp/wartet/geplant. Wird in jedem Thread mit Änderungen an Funktionen oder Abläufen nachgeführt und als Artifact „FINDUS Schaubild“ veröffentlicht." ;
     cnc:status "bestätigt"@de ;
     rdfs:comment "Angelegt 12.12.2026. Die Prüfung auf GitHub meldet, wenn index.html nicht neu gebaut wurde."@de .
+
+cnc:FINDUS_ServerAufbau a owl:NamedIndividual, cnc:Dokument ;
+    rdfs:label "FINDUS-Server aufbauen (Anleitung)"@de ;
+    cnc:dateiname "docs/SERVER-AUFBAU.md" ;
+    cnc:bedeutung "Schritt für Schritt einen neuen FINDUS-Server aufbauen: Pakete, Datenbank, Zugangsdaten in /etc/findus/findus.env, Migrationen (db/migrate.py), Datenübernahme aus Sicherung oder Quellen, Dienst (findus.service), HTTPS (Caddyfile), tägliche Sicherung (sicherung.sh). Programm und Schema liegen im Repo, Zugangsdaten im Passwort-Manager, Daten in PostgreSQL + Sicherung." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Angelegt 12.12.2026. Migrationen an PostgreSQL 16 geprüft: identisches Schema wie server.py --init."@de .

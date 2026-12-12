@@ -1,0 +1,28 @@
+# Caddy als Reverse-Proxy vor FINDUS: HTTPS nach außen, intern an 127.0.0.1:8080
+#
+#   sudo apt install caddy
+#   sudo cp Caddyfile /etc/caddy/Caddyfile      # Servernamen unten anpassen
+#   sudo systemctl reload caddy
+#
+# Im Firmennetz ohne öffentlichen DNS-Namen: "tls internal" nimmt ein von Caddy selbst
+# ausgestelltes Zertifikat. Dann das Caddy-Stammzertifikat einmal auf den Handys/Tablets
+# installieren (liegt unter /var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt).
+# Hat die IT ein eigenes Zertifikat:  tls /etc/caddy/findus.crt /etc/caddy/findus.key
+# NFC und Kamera funktionieren auf den Handys nur über https://.
+
+findus.firma.local {
+	tls internal
+
+	encode gzip
+	reverse_proxy 127.0.0.1:8080
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+	}
+
+	log {
+		output file /var/log/caddy/findus.log
+	}
+}

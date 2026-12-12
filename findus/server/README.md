@@ -13,6 +13,8 @@ Dieselbe Oberfläche wie der Prototyp (`static/index.html`) – sie erkennt selb
 
 Abhängigkeiten: Python 3.10 oder neuer, Paket `psycopg` (`pip install -r requirements.txt`). Sonst nur Standardbibliothek.
 
+**Kompletter Aufbau eines neuen Servers inklusive Sicherung und Wiederherstellung:** `docs/SERVER-AUFBAU.md`. Hier steht nur die Kurzfassung.
+
 ## Einrichten (Linux, z. B. Ubuntu 24.04)
 
 ```bash
@@ -23,10 +25,10 @@ sudo -u postgres psql -c "CREATE DATABASE findus OWNER findus;"
 
 # 2. FINDUS
 sudo useradd -r -m -d /opt/findus findus
-sudo cp -r server.py wintool_import.py static requirements.txt /opt/findus/
+sudo cp -r . /opt/findus/                     # ganzer Ordner findus/server
 sudo pip3 install -r /opt/findus/requirements.txt --break-system-packages
 export FINDUS_DB="postgresql://findus:GEHEIM@localhost/findus"
-python3 /opt/findus/server.py --init
+python3 db/migrate.py findus                  # aus dem Repo-Hauptordner; legt die Tabellen an (oder: server.py --init)
 python3 /opt/findus/server.py --benutzer-anlegen jukr "Vorname Name" admin     # fragt nach dem Passwort
 
 # 3. Daten übernehmen – Reihenfolge beachten (spätere Importe überschreiben gleiche Einträge)
@@ -38,11 +40,11 @@ python3 /opt/findus/server.py --import wintool.json
 #       → 4.037 Komplettwerkzeuge, 5.916 Werkzeuglisten, 64 NC-Maschinen, 3.882 eigene Komponenten
 
 # 4. Als Dienst starten
-sudo cp findus.service /etc/systemd/system/   # Passwort darin eintragen
+sudo cp findus.service /etc/systemd/system/   # Zugangsdaten in /etc/findus/findus.env, nicht in der Datei
 sudo systemctl enable --now findus
 ```
 
-Danach HTTPS über den Reverse-Proxy einrichten (Beispiel: `Caddyfile`).
+Danach HTTPS über den Reverse-Proxy einrichten (Beispiel: `Caddyfile`) und die tägliche Sicherung (`sicherung.sh`).
 Windows Server geht genauso: Python + PostgreSQL für Windows installieren, `server.py` als Dienst (z. B. mit NSSM), HTTPS über IIS (URL Rewrite / ARR).
 
 ## Aufträge aus Prodat
@@ -85,7 +87,7 @@ Ohne PostgreSQL und ohne Zertifikat – die Datenbank ist die Datei `findus.db` 
 
 1. Python 3.10+ installieren (python.org, „Add python.exe to PATH“ anhaken; „für aktuellen Benutzer“ braucht kein Admin).
 2. Zip entpacken, z. B. nach `C:\FINDUS`.
-3. `einrichten.bat` doppelklicken: Benutzer anlegen, WinTool-Ordner hineinziehen, optional `daten.json` aus dem Prototyp.
+3. `einrichten.bat` doppelklicken (liest eine `.env` neben `server.py` ein, falls vorhanden): Benutzer anlegen, WinTool-Ordner hineinziehen, optional `daten.json` aus dem Prototyp.
 4. `starten.bat` doppelklicken. Das Fenster zeigt die Adresse, z. B. `http://192.168.178.23:8080`.
    Windows-Firewall fragt beim ersten Start → **Private Netzwerke** zulassen. Das WLAN muss in Windows als „Privat“ eingestellt sein.
 5. Handy im selben WLAN: App → ⚙ → diese Adresse eintragen → anmelden.
