@@ -2762,3 +2762,9 @@ cnc:Zeiss_Tastersystem a owl:NamedIndividual, cnc:Dokument ;
     rdfs:label "Zeiss-Tastersysteme (Idee)"@de ;
     cnc:bedeutung "Tastersystem QT42xxx aus Tasterelementen (Wechselteller, Verlängerung, Würfel, Taststifte mit Zeiss-Best.-Nr.); Antastelemente mit Nummer und Richtungsname (1_-Z, 2_+Y, 3_+X, 4_-Y, 5_-X, 6_-Z); Abbildung analog KPW (System = KPW, Antastelement = Messpunkt, Kalibrierhistorie je Element). Details claude/findus/zeiss-taster.md." ;
     cnc:status "Vorschlag"@de .
+
+cnc:FINDUS_Start a owl:NamedIndividual, cnc:Dokument ;
+    rdfs:label "FINDUS – Einstieg für neue Threads"@de ;
+    cnc:bedeutung "claude/findus/START.md: Stand, feste Regeln, Dateiübersicht und Startsätze je Thema (Zoller, Maschinenanbindung, Lager/Prodat/Hänel, App/Server, Ideen). Neue Threads lesen diese Datei zuerst." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Angelegt 12.12.2026 bei Aufteilung in Themen-Threads."@de .

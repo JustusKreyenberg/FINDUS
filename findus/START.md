@@ -1,0 +1,122 @@
+# FINDUS – Einstieg für neue Threads (Stand 12.12.2026)
+
+**Erst lesen, dann arbeiten.** Diese Datei fasst den Stand zusammen; Details stehen in den verlinkten Projektdateien.
+Am Ende jedes Threads: Erkenntnisse in die passende Projektdatei und in die Ontologie (`claude/ontologie/quelle.py` → `build.py`) schreiben und die Roadmap aktualisieren.
+
+## Worum es geht
+FINDUS ist die Werkzeugverwaltung für Werk 2 Henstedt-Ulzburg (**HU = Henstedt-Ulzburg, nicht Ungarn**).
+- FINDUS **ersetzt ValueFacturing (VF) und WinTool**.
+- **Ziel:** Ende Januar 2027 läuft der Weg Zoller → FINDUS → Maschine im Pilot auf den DMG-Fräsmaschinen.
+- **Langfristig** wird Prodat abgelöst; die FINDUS-Datenbank wird führend.
+
+Kette: Chip (Neosid, ISO 15693, fest an der Aufnahme) → Komplettwerkzeug montieren → am Zoller einmessen → auf die Maschine buchen → Ausbau (andere Maschine / einlagern / zerlegen).
+
+## Feste Regeln (immer einhalten)
+- **Benennung:** Komplettwerkzeug = **KPW**, nie „KW“.
+- **Datenschutz:**
+  - keine Personennamen und keine MA-Nummern in Ontologie und Testdaten
+  - Personenfelder nicht übernehmen: Who, MSign, GSign, USign, a2w_ncby, WindowsUser, WinToolUser, Signed, UserIDInserted/Modified, Personennamen in lifsch.l_azutx
+  - Es gibt keinen Betriebsrat; die Begründung ist DSGVO/BDSG.
+- **Keine IP- oder MAC-Adressen** von Maschinen in Chats oder Projektdateien. FINDUS liest sie selbst auf dem eigenen Server aus Prodat.
+- **Keine Artikelbezeichnung und kein Kundenname** in der Test-DB der Aufträge.
+- **Prodat:**
+  - **Testphase:** nur lesend.
+  - **Später** schreibt FINDUS direkt in die Prodat-DB (Entscheidung 11.12.2026).
+  - Keine neuen Tabellen in Prodat.
+- **Ordner auf dem Rechner** (`claude/ordner-zuordnung.md`):
+  - Zugriff je Unterhaltung nur auf den passenden Unterordner, für FINDUS `…\Desktop\Claude\Findus`
+  - Standard ist nur Lesen; Schreiben nur auf ausdrücklichen Wunsch und nur in einen Unterordner `Ausgabe`
+  - nie löschen
+- **IT-Rahmen:** PowerShell-Skripte und USB zum Handy sind gesperrt.
+
+## Wo liegt was (Projekt CNCnow)
+| Thema | Datei |
+|---|---|
+| Server, Start, Importe, Zoller, LSV2, Lagerbelege | `claude/findus/server/README.md`, `server.py` |
+| Prodat-Lager, Hänel, Inventar (Befund) | `claude/findus/server/prodat_lager_befund.md` |
+| Inventur Hänel | `claude/inventur/haenel-hu-inventur.md` |
+| Zeiss-Taster (Idee) | `claude/findus/zeiss-taster.md` |
+| Begriffe, Regeln, offene Punkte | `claude/ontologie/ONTOLOGIE.md` (Quelle `quelle.py`) |
+| Roadmap / Featureliste | Claude-Sheet „FINDUS Roadmap – Featureliste“ (Blätter Übersicht, Features, Maschinen) |
+| Prototyp-Oberfläche | Artifact „FINDUS Prototyp“ = `static/index.html` im Server-Paket |
+
+## Stand je Thema
+
+### 1. Zoller
+- **Echtes Format eingebaut** (VF-Schnittstelle, geprüft an Dateien des Hyperion 500, KST 7229).
+  - Ist-Daten `EinstellSystemIstDaten`: Laenge1 = Z, **Quer = X als Radius**, Radius, Winkel1/2; mehrere KPW je Datei.
+  - Soll-Daten `Data/SettingSheet`.
+  - WinTool X1 ist der Ø, FINDUS rechnet um. CES = WinTool-Fokus.
+- FINDUS-Messauftrag:
+  - eigener Nummernkreis 9xxxxxxx
+  - Chip-UID in LongComment/TFK1
+- **Offen:**
+  - Test am Zoller über `SollDatenTest`/`IstDatenTest`: Spiegelt der Zoller TFK1 zurück? Misst er ohne AdapterId?
+  - Parallelbetrieb: `IstDatenProduktiv\Archive` lesend mit `--zoller-ab`
+  - Etiketten (VF-Crystal-Report)
+  - Zoller Venturion 450 = KST 7202
+
+### 2. Maschinenanbindung
+- **iTNC 530 (7035, 7044, 7137): kein OPC UA → LSV2** (Port 19000, ohne Lizenz).
+  - `lsv2_test.py` liest TOOL.T und TOOL_P.TCH, nur lesend.
+  - **Wartet** auf einen IT-PC mit Netzzugang zur Maschine.
+- OPC UA nur für TNC 640/620/TNC7; Siemens 840D sl (7193, 7194, 7232 …) später.
+- **T-Nummer = KPW-Nummer** (WinTool-Daten: nahezu 100 % bei Fräsprogrammen). Bestätigung mit einem Heidenhain-.H-Programm steht aus.
+- **Übertragung:** FINDUS schreibt, die Maschine holt nicht.
+  - Einbau = Chip scannen + QR-Code der Maschine (einer je Maschine)
+  - Ausbau = nur Chip
+  - Verhalten des Bestückers/Roboters ergibt sich aus dem LSV2-Test.
+- Steuerung fehlt in Prodat für 7087, 7093, 7173, 7207, 7223, 7158, 7159, 7221.
+
+### 3. Lager / Prodat / Hänel
+- **Grundsatz:**
+  - Nur **schneidende Verbrauchswerkzeuge** bekommen Lagerbuchungen; der Bestand ist die Grundlage für die Beschaffung.
+  - **Aufnahmen und andere nicht schneidende Teile = Inventar** (Vorbild Prodat `artinventar` / `artinventarausgabe`).
+- **Prodat ist heute Master, Hänel Slave.** Ein Lagerabgang in `lifsch` mindert `lag`, schreibt `lagerlog` und schickt selbst `haenel_aktion` → .job an den Lift.
+  - **Daher schreibt FINDUS solange keine eigene .job-Datei**, sondern später nur den Lagerabgang in Prodat.
+  - Der DB-Benutzer braucht dafür die Gruppe SYS.Lager-Haenel.
+- Hänel-Artikelnummer = **`art.ak_nrhl`** (harmonisiert).
+- .job-Format:
+  - 1. Zeile Kennung in Anführungszeichen
+  - je Position `"Nr";"+/-";Menge`
+- FINDUS-Lagerbelege (`FINDUS-00001`):
+  - bisher nur **vorbereitet**: Hänel-Auftrag und Prodat-Lagerabgang mit KST/ABK/Belegnr.
+- **Offen:**
+  - `prodat_haenel_nummern.sql` ausführen → `Haenel_Artikelnummern.xlsx` → Inventur über ak_nrhl neu abgleichen
+  - Inventar für Aufnahmen bauen
+  - lesender Abgleich Prodat → FINDUS
+
+### 4. App / Server
+- Python-Server (`server.py`, nur Standardbibliothek + psycopg); SQLite zum Testen, PostgreSQL produktiv (noch ungetestet).
+- Android-App mit NFC-Scan, Kaltstart über den Chip-Link funktioniert.
+- Testbetrieb auf dem Surface im Heim-WLAN/Hotspot (`starten.bat`).
+- Fertig bzw. Prototyp:
+  - Aufträge aus Prodat (CSV, Werk 2, Filter Bereich/KST)
+  - WinTool-Import inkl. Messvorgabe
+  - Verbrauchswerkzeuge (1.201) mit Nachbuchen
+  - Kennzeichen Standardwerkzeug
+  - Ausbau-Ablauf
+- **Wartet:** Server-VM im Werk, HTTPS, Anmeldung über AD.
+- **Entscheidungen offen:**
+  - KPW-Nummernkreis (ab 14082?)
+  - Bedeutung WinTool Locked
+  - Liste der Standardwerkzeuge
+
+### 5. Ideen (nur festhalten, nicht ungefragt bauen)
+- Rüst-UI mit Fotos und Tags
+- 3D-Viewer
+- Zeichnungen
+- Prüfplan/Prüfmittel
+- Ticketsystem
+- Bildschirm spiegeln
+- BDE/PZE-Gerät je Mitarbeiter
+- Mehrmaschinenbedienung (DB-Rechnung)
+- Arbeitsvorrat je Person
+- Standzeitwarnung an den Bediener
+- Zeiss-Messprogramme und Messtasterverwaltung
+
+## Startsätze für neue Threads
+- „Lies `claude/findus/START.md`, Abschnitt 1. Wir machen mit dem **Zoller** weiter.“
+- „Lies `claude/findus/START.md`, Abschnitt 2. **LSV2-Test**: Ich habe die Ergebnisse im Findus-Ordner.“
+- „Lies `claude/findus/START.md`, Abschnitt 3. **Lager/Hänel**: Die Hänel-Nummern liegen im Findus-Ordner.“
+- „Lies `claude/findus/START.md`, Abschnitt 4. **App/Server**: …“
