@@ -5,6 +5,7 @@ name: Prüfen
 
 on:
   push:
+  workflow_dispatch:   # Knopf „Run workflow“ unter Actions: z. B. App mit geänderter FINDUS_URL neu bauen
 
 permissions:
   contents: read
@@ -126,7 +127,18 @@ jobs:
       BRANCH: ${{ github.ref_name }}
       NACHRICHT: ${{ github.event.head_commit.message }}
     steps:
+      - name: Ist der Branch noch da? (bei „Re-run“ eines schon übernommenen Laufs nichts tun)
+        id: da
+        run: |
+          if gh api "repos/$GH_REPO/git/refs/heads/$BRANCH" >/dev/null 2>&1; then
+            echo "weiter=ja" >> "$GITHUB_OUTPUT"
+          else
+            echo "Branch $BRANCH ist schon übernommen und gelöscht – nichts zu tun."
+            echo "weiter=nein" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Pull Request anlegen (falls noch keiner offen ist)
+        if: steps.da.outputs.weiter == 'ja'
         run: |
           if [ "$(gh pr view "$BRANCH" --json state -q .state 2>/dev/null)" != "OPEN" ]; then
             gh pr create --base main --head "$BRANCH" \
@@ -135,6 +147,7 @@ jobs:
           fi
 
       - name: Nach main übernehmen und Branch löschen
+        if: steps.da.outputs.weiter == 'ja'
         run: |
           gh pr merge "$BRANCH" --squash
           gh api -X DELETE "repos/$GH_REPO/git/refs/heads/$BRANCH" || true
