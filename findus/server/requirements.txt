@@ -1,0 +1,12 @@
+# FINDUS-Server – Python-Pakete
+# Installieren:  pip install -r requirements.txt
+# server.py braucht sonst nur die Standardbibliothek. Ohne psycopg läuft der Testbetrieb mit SQLite (findus.db).
+
+# PostgreSQL-Anbindung (Produktion)
+psycopg[binary]>=3.1
+
+# verbrauch_import.py: liest die Inventur- und Prodat-Excel-Dateien
+openpyxl>=3.1
+
+# lsv2_test.py: Lesetest Heidenhain iTNC 530 über LSV2 (nur für den Netzwerk-Modus)
+pyLSV2>=1.0

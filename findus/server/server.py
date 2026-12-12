@@ -546,7 +546,8 @@ class H(BaseHTTPRequestHandler):
         if u.path.startswith("/static/"):
             n = os.path.basename(u.path)
             typ = {"svg": "image/svg+xml", "png": "image/png", "js": "text/javascript; charset=utf-8",
-                   "css": "text/css; charset=utf-8"}.get(n.rsplit(".", 1)[-1], "application/octet-stream")
+                   "css": "text/css; charset=utf-8",
+                   "ttf": "font/ttf", "woff2": "font/woff2"}.get(n.rsplit(".", 1)[-1], "application/octet-stream")
             return self.datei(n, typ)
         me = self.db.sitzung(self.token())
         if u.path == "/api/me":

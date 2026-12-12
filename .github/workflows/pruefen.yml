@@ -16,6 +16,16 @@ concurrency:
 jobs:
   pruefen:
     runs-on: ubuntu-latest
+    services:
+      postgres:            # Wegwerf-Datenbank nur für diese Prüfung
+        image: postgres:16
+        env:
+          POSTGRES_USER: findus
+          POSTGRES_PASSWORD: PASSWORT
+          POSTGRES_DB: findus
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
 
@@ -27,7 +37,7 @@ jobs:
         run: pip install -r requirements-dev.txt
 
       - name: Alle Python-Dateien lassen sich übersetzen
-        run: python -m compileall -q findus werkzeuge export ontologie tests
+        run: python -m compileall -q findus werkzeuge export ontologie tests db
 
       - name: JSON-Dateien sind gültig
         run: |
@@ -56,6 +66,16 @@ jobs:
 
       - name: Tests
         run: python -m pytest -q tests/
+
+      - name: Migrationen laufen auf einer leeren PostgreSQL (zweimal, der zweite Lauf ändert nichts)
+        env:
+          FINDUS_DB: postgresql://findus:PASSWORT@localhost:5432/findus
+          LUNA_DSN: postgresql://findus:PASSWORT@localhost:5432/findus
+        run: |
+          python db/migrate.py findus
+          python db/migrate.py findus | grep -q "neuesten Stand"
+          python db/migrate.py luna
+          python db/migrate.py findus --status
 
   zusammenfuehren:
     needs: pruefen

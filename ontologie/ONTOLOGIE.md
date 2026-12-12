@@ -11,7 +11,7 @@ Gemeinsames Vokabular für alle Projekte rund um Werk 2 (Henstedt-Ulzburg): Rüs
 - **Status:** bestätigt · dokumentiert · Annahme · Vorschlag · offen. Nur „bestätigt“ ist an der Maschine/im Test verifiziert.
 - **Personen:** keine Namen und keine einzelnen MA-Nummern in der Ontologie, nur Rollen und Fähigkeiten (Betriebsrat).
 
-Umfang: 128 Begriffe (Klassen), 100 Beziehungen/Merkmale, 219 konkrete Einträge (Maschinen, Parameter, Regeln …).
+Umfang: 128 Begriffe (Klassen), 100 Beziehungen/Merkmale, 220 konkrete Einträge (Maschinen, Parameter, Regeln …).
 
 ## Kernzusammenhang
 
@@ -636,6 +636,7 @@ flowchart LR
 | `Zeiss_Tastersystem` | Zeiss-Tastersysteme (Idee) | bedeutung: Tastersystem QT42xxx aus Tasterelementen (Wechselteller, Verlängerung, Würfel, Taststifte mit Zeiss-Best.-Nr.); Antastelemente mit Nummer und Richtungsname (1_-Z, 2_+Y, 3_+X, 4_-Y, 5_-X, 6_-Z); Abbildung analog KPW (System = KPW, Antastelement = Messpunkt, Kalibrierhistorie je Element). Details claude/findus/zeiss-taster.md. | Vorschlag |
 | `FINDUS_Start` | FINDUS – Einstieg für neue Threads | bedeutung: claude/findus/START.md: Stand, feste Regeln, Dateiübersicht und Startsätze je Thema (Zoller, Maschinenanbindung, Lager/Prodat/Hänel, App/Server, Ideen). Neue Threads lesen diese Datei zuerst. — Angelegt 12.12.2026 bei Aufteilung in Themen-Threads. | bestätigt |
 | `FINDUS_Schaubild` | FINDUS Schaubild (Funktionen, Ablauf, Datenflüsse) | dateiname: docs/SCHAUBILD.md → docs/schaubild/index.html; bedeutung: Mermaid-Diagramme: Lebenslauf eines Werkzeugs, Funktionen der App, Datenflüsse; Status fertig/Prototyp/wartet/geplant. Wird in jedem Thread mit Änderungen an Funktionen oder Abläufen nachgeführt und als Artifact „FINDUS Schaubild“ veröffentlicht. — Angelegt 12.12.2026. Die Prüfung auf GitHub meldet, wenn index.html nicht neu gebaut wurde. | bestätigt |
+| `FINDUS_ServerAufbau` | FINDUS-Server aufbauen (Anleitung) | dateiname: docs/SERVER-AUFBAU.md; bedeutung: Schritt für Schritt einen neuen FINDUS-Server aufbauen: Pakete, Datenbank, Zugangsdaten in /etc/findus/findus.env, Migrationen (db/migrate.py), Datenübernahme aus Sicherung oder Quellen, Dienst (findus.service), HTTPS (Caddyfile), tägliche Sicherung (sicherung.sh). Programm und Schema liegen im Repo, Zugangsdaten im Passwort-Manager, Daten in PostgreSQL + Sicherung. — Angelegt 12.12.2026. Migrationen an PostgreSQL 16 geprüft: identisches Schema wie server.py --init. | bestätigt |
 
 ### Zuordnungssicherheit
 

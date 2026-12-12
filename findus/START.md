@@ -8,6 +8,7 @@
 Am Ende jedes Threads, in dieser Reihenfolge:
 1. **Repo:** Änderungen auf einem neuen Branch committen (Name z. B. `findus/zoller-test`) und pushen. Nie direkt auf `main`. Ist die automatische Prüfung grün, übernimmt GitHub den Branch selbst nach `main` und löscht ihn. Ist sie rot, Fehler beheben und erneut pushen. Soll der Anwender vorher draufschauen: Branch `entwurf/…` nennen, dann wird nur geprüft.
 2. **Ontologie:** nur in `ontologie/quelle.py` ändern, danach `python3 ontologie/build.py`.
+   **Oberfläche:** Wurde das Artifact „FINDUS Prototyp“ geändert, dieselbe Datei als `findus/server/static/index.html` einchecken. **Datenbank:** neue Tabellen nur als Migration in `db/migrations/` (siehe README dort).
 3. **Schaubild:** Hat sich eine Funktion der App, ein Ablauf oder ein Status (fertig / Prototyp / wartet / geplant) geändert, `docs/SCHAUBILD.md` anpassen (Stand-Datum und Zeile unter „Änderungen“). Danach `python3 docs/schaubild/build.py` ausführen und das Artifact **„FINDUS Schaubild“** (https://claude.ai/artifact/Nx6Qc5zVSxjyRxZF5hQBKa) mit `docs/schaubild/index.html` neu veröffentlichen, dieselbe Adresse.
 4. **Diese Datei** (Stand je Thema) und die Roadmap aktualisieren.
 5. **Projekt-Kopie:** Solange das Projekt nicht direkt aus GitHub liest, geänderte Dateien mit gleichem Inhalt auch ins Projekt unter `claude/…` schreiben.
@@ -44,6 +45,7 @@ Kette: Chip (Neosid, ISO 15693, fest an der Aufnahme) → Komplettwerkzeug monti
 | Thema | Datei |
 |---|---|
 | Server, Start, Importe, Zoller, LSV2, Lagerbelege | `claude/findus/server/README.md`, `server.py` |
+| **Neuen Server aufbauen**, Sicherung, Wiederherstellung | `docs/SERVER-AUFBAU.md`, Migrationen `db/migrations/` + `db/migrate.py` |
 | Prodat-Lager, Hänel, Inventar (Befund) | `claude/findus/server/prodat_lager_befund.md` |
 | Inventur Hänel | `claude/inventur/haenel-hu-inventur.md` |
 | Zeiss-Taster (Idee) | `claude/findus/zeiss-taster.md` |
@@ -100,7 +102,13 @@ Kette: Chip (Neosid, ISO 15693, fest an der Aufnahme) → Komplettwerkzeug monti
   - lesender Abgleich Prodat → FINDUS
 
 ### 4. App / Server
-- Python-Server (`server.py`, nur Standardbibliothek + psycopg); SQLite zum Testen, PostgreSQL produktiv (noch ungetestet).
+- Python-Server (`server.py`, nur Standardbibliothek + psycopg); SQLite zum Testen, PostgreSQL produktiv. Das PostgreSQL-Schema ist über die Migrationen geprüft; der laufende Server gegen PostgreSQL ist noch ungetestet.
+- **Server-Paket komplett im Repo (12.12.2026):**
+  - Oberfläche `static/index.html`, `requirements.txt`, `.bat`-Dateien (lesen `.env`)
+  - `findus.service` (Zugangsdaten in `/etc/findus/findus.env`), `Caddyfile`, `sicherung.sh`
+  - Migrationen `db/migrations/` + `db/migrate.py`; die Prüfung auf GitHub spielt sie bei jedem Push in eine leere PostgreSQL ein
+  - Anleitung: `docs/SERVER-AUFBAU.md`
+  - Noch nicht im Repo: Lato-Schriften (optional), Logo für LUNA-Export (`export/assets/kreyenberg_logo.png`), `portal/PARAMETER_MAIN_V2.SPF`.
 - Android-App mit NFC-Scan, Kaltstart über den Chip-Link funktioniert.
 - Testbetrieb auf dem Surface im Heim-WLAN/Hotspot (`starten.bat`).
 - Fertig bzw. Prototyp:

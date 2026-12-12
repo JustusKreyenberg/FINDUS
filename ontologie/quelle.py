@@ -854,3 +854,7 @@ I("FINDUS_Schaubild", "Dokument", "FINDUS Schaubild (Funktionen, Ablauf, Datenfl
   [("dateiname", "docs/SCHAUBILD.md → docs/schaubild/index.html"),
    ("bedeutung", "Mermaid-Diagramme: Lebenslauf eines Werkzeugs, Funktionen der App, Datenflüsse; Status fertig/Prototyp/wartet/geplant. Wird in jedem Thread mit Änderungen an Funktionen oder Abläufen nachgeführt und als Artifact „FINDUS Schaubild“ veröffentlicht.")],
   status="bestätigt", notiz="Angelegt 12.12.2026. Die Prüfung auf GitHub meldet, wenn index.html nicht neu gebaut wurde.")
+I("FINDUS_ServerAufbau", "Dokument", "FINDUS-Server aufbauen (Anleitung)",
+  [("dateiname", "docs/SERVER-AUFBAU.md"),
+   ("bedeutung", "Schritt für Schritt einen neuen FINDUS-Server aufbauen: Pakete, Datenbank, Zugangsdaten in /etc/findus/findus.env, Migrationen (db/migrate.py), Datenübernahme aus Sicherung oder Quellen, Dienst (findus.service), HTTPS (Caddyfile), tägliche Sicherung (sicherung.sh). Programm und Schema liegen im Repo, Zugangsdaten im Passwort-Manager, Daten in PostgreSQL + Sicherung.")],
+  status="bestätigt", notiz="Angelegt 12.12.2026. Migrationen an PostgreSQL 16 geprüft: identisches Schema wie server.py --init.")

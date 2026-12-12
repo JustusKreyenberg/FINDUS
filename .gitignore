@@ -30,6 +30,11 @@ ausgabe/
 *.csv
 wintool_export/
 import_*.json
+# von den .bat-Dateien erzeugt (Echtdaten)
+findus/server/daten.json
+findus/server/wintool.json
+findus/server/auftraege.json
+findus/server/verbrauch.json
 
 # Kundendaten / CAM-Dateien
 *.arc

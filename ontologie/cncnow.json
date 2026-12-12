@@ -5766,6 +5766,25 @@
    ],
    "status": "bestätigt",
    "notiz": "Angelegt 12.12.2026. Die Prüfung auf GitHub meldet, wenn index.html nicht neu gebaut wurde."
+  },
+  {
+   "id": "FINDUS_ServerAufbau",
+   "klasse": "Dokument",
+   "label": "FINDUS-Server aufbauen (Anleitung)",
+   "props": [
+    [
+     "dateiname",
+     "docs/SERVER-AUFBAU.md",
+     false
+    ],
+    [
+     "bedeutung",
+     "Schritt für Schritt einen neuen FINDUS-Server aufbauen: Pakete, Datenbank, Zugangsdaten in /etc/findus/findus.env, Migrationen (db/migrate.py), Datenübernahme aus Sicherung oder Quellen, Dienst (findus.service), HTTPS (Caddyfile), tägliche Sicherung (sicherung.sh). Programm und Schema liegen im Repo, Zugangsdaten im Passwort-Manager, Daten in PostgreSQL + Sicherung.",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "Angelegt 12.12.2026. Migrationen an PostgreSQL 16 geprüft: identisches Schema wie server.py --init."
   }
  ],
  "begriffsfallen": [

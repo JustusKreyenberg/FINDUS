@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>FINDUS Prototyp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: nüchternes Werkstatt-Werkzeug, schnell, klar, große Ziele für Handschuhfinger
+   IDEA: der Werkzeugpass – jedes Komplettwerkzeug hat ein Datenblatt, das mit ihm reist
+   PICTURE: die App selbst; der Werkzeugpass als Datenblatt mit großen Messwerten
+   COLOUR and TYPE: CI Kreyenberg – Blau #000f30, Orange #ff6000 als Akzent, Weiß; Ampel grün/gelb/rot; Lato
+   LAYOUT: Telefonbreite, Kopfzeile mit Zurück, Listen und Kacheln, Aktionen unten */
+:root{color-scheme:light dark;
+--navy:#000f30;--org:#ff6000;
+--bg:light-dark(#f3f4f7,#050a1a);--card:light-dark(#fff,#0c1530);--ink:light-dark(#000f30,#e9edf7);
+--mut:light-dark(#55607a,#9aa6c4);--line:light-dark(#dde1ea,#1e2a4c);--pri:light-dark(#000f30,#ff8a3d);
+--pale:light-dark(#e9ecf3,#14204a);--ok:#1f9d55;--warn:#c99600;--bad:#d93636;
+--okb:light-dark(#e3f6ea,#123322);--warnb:light-dark(#fff5d6,#3a2f0c);--badb:light-dark(#fde6e6,#3d1616)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lato,system-ui,sans-serif;overflow-x:clip}
+.app{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--navy);border-bottom:3px solid var(--org);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;align-items:center;gap:8px;min-height:56px}
+header h1{font:900 20px/1.1 Lato,system-ui,sans-serif;margin:0;flex:1}
+header .sub{font-size:13px;opacity:.8}
+.back{background:none;border:0;color:#fff;font:inherit;font-size:28px;width:44px;height:44px;cursor:pointer;border-radius:10px}
+.back:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+main{padding:14px}
+h2{font:700 15px/1.2 Lato,sans-serif;color:var(--mut);margin:20px 4px 8px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;min-height:96px;text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.tile b{font-weight:700;line-height:1.25}.tile .ico{width:48px;height:48px;border-radius:12px;background:var(--pale);display:grid;place-items:center}.tile .ico svg{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tile .ico .a{stroke:var(--org)}.tile .ico circle.a{fill:var(--card)}.tile .dot{width:28px;height:28px;border-radius:8px}
+.scan{width:100%;border:0;border-radius:18px;background:var(--org);color:#fff;padding:22px 18px;font:inherit;text-align:left;cursor:pointer;display:flex;gap:16px;align-items:center}
+.scan svg{flex:none}.scan b{font:900 20px/1.2 Lato,system-ui,sans-serif;display:block}.scan span{font-size:14px;opacity:.85}
+.list:empty{display:none}.list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line);min-height:56px;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit;color:inherit;text-align:left}
+.row:first-child{border-top:0}button.row{cursor:pointer}
+.row .main{flex:1}.row .t{font-weight:600}.row .s{font-size:13px;color:var(--mut)}
+.chev{color:var(--mut);font-size:20px}
+.pill{font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.ok{background:var(--okb);color:var(--ok)}.warn{background:var(--warnb);color:var(--warn)}.bad{background:var(--badb);color:var(--bad)}.neu{background:var(--pale);color:var(--pri)}
+.bar{width:6px;align-self:stretch;border-radius:3px}
+.btns{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn{flex:1 1 140px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px Lato,sans-serif;cursor:pointer;padding:0 14px}
+.btn.p{background:light-dark(var(--navy),var(--org));border-color:light-dark(var(--navy),var(--org));color:#fff}.btn.d{color:var(--bad)}
+input,select{font:16px Lato,sans-serif;width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:var(--ink)}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 4px 4px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pass{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.pass .head{background:var(--pale);padding:16px}
+.pass .kw{font:600 30px/1.05 Lato,system-ui,sans-serif}
+.uid{font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.vals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.vals>div{padding:12px;border-left:1px solid var(--line)}.vals>div:nth-child(3n+1){border-left:0}
+.vals>div:nth-child(n+4){border-top:1px solid var(--line)}
+.vals small{display:block;font-size:13px;color:var(--mut)}.vals b{font:600 22px/1.2 Lato,system-ui,sans-serif;white-space:nowrap}
+.meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}.meter i{display:block;height:100%}
+.step{display:flex;align-items:center;gap:6px}.step button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.step span{width:28px;text-align:center;font-weight:600}
+.chk{width:26px;height:26px;accent-color:var(--pri);flex:none}
+.note{font-size:13px;color:var(--mut);margin:18px 4px 0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;max-width:90vw;z-index:9;font-weight:500;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.pulse{animation:p 1.2s ease-in-out infinite}@keyframes p{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}.toast{transition:none}}
+.hbar{display:flex;align-items:center;gap:8px;margin:8px 0}.hbar span{width:92px;font-size:13px}.hbar div{flex:1;height:22px;background:var(--pale);border-radius:6px;overflow:hidden}.hbar i{display:block;height:100%;background:var(--pri)}.hbar b{width:44px;text-align:right;font-size:13px}
+.sk{margin:14px 0 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 10px 6px}
+.sk svg{width:100%;height:auto;display:block;max-height:260px}
+.sk path,.sk circle{stroke:var(--ink);stroke-width:.45;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.sk .h{fill:light-dark(#e9ecf3,#1d2540)}.sk .t{fill:light-dark(#d7dbe6,#2a3352)}.sk .c{fill:light-dark(#ffb27a,#c24a00)}
+.sk .hid{fill:none;stroke-dasharray:3 2;stroke:var(--mut)}.sk .ax{stroke:var(--mut);stroke-dasharray:6 2 1 2;vector-effect:non-scaling-stroke;stroke-width:.6}
+.sk .dm path{fill:none;stroke:var(--pri);stroke-width:.8}.sk text{fill:var(--pri);font-family:Lato,sans-serif;font-weight:600}
+.sk figcaption{font-size:12px;color:var(--mut);padding:4px 2px 0}
+</style>
+</head>
+<body>
+<div class="app">
+<header><button class="back" id="back" aria-label="Zurück" hidden>‹</button><svg id="logo" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true" style="flex:none;margin:0 4px"><rect width="64" height="64" rx="14" fill="#000f30" stroke="#fff" stroke-opacity=".25"/><path d="M9 27 L17 28.5 V35.5 L9 37 Z" fill="#fff"/><rect x="18" y="22" width="7" height="20" rx="1.5" fill="#fff"/><path d="M26 26.5 L41 29 V35 L26 37.5 Z" fill="#fff"/><rect x="41" y="30" width="14" height="4" rx="1" fill="#ff6000"/><circle cx="21.5" cy="32" r="2.2" fill="#ff6000"/><path d="M27 17.5 a8 8 0 0 0 -11 0" fill="none" stroke="#ff6000" stroke-width="2.4" stroke-linecap="round"/><path d="M30.5 13.5 a13 13 0 0 0 -18 0" fill="none" stroke="#ff6000" stroke-width="2.4" stroke-linecap="round"/></svg><div style="flex:1"><h1 id="ttl">FINDUS</h1><div class="sub" id="sub"></div></div></header>
+<main id="view"></main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+/* FINDUS eigenständig: Läuft die Seite NICHT in Claude, ersetzt dieser Block claude.use('db'/'user')
+   durch den eigenen FINDUS-Server (/api/…). In Claude bleibt alles wie bisher. */
+if(typeof window.claude==='undefined'){(()=>{
+window.__FINDUS_STANDALONE=true;
+{const st=document.createElement('style');st.textContent=[400,700,900].map(w=>`@font-face{font-family:Lato;font-weight:${w};font-display:swap;src:url(/static/fonts/Lato-${{400:'Regular',700:'Bold',900:'Black'}[w]}.ttf) format('truetype')}`).join('');document.head.appendChild(st)}
+const C={},L=[];let nr=0,me=null,erst=true,laeuft=false;
+const j=async(p,o)=>{const r=await fetch(p,{credentials:'same-origin',headers:{'Content-Type':'application/json'},...o});const t=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(t.fehler||('HTTP '+r.status));e.status=r.status;throw e}return t};
+const snap=(c,l)=>{let a=[...(C[c]||new Map()).entries()].map(([id,x])=>({id,v:x.v,d:x.d}));
+ if(l.o){const[f,dir]=l.o;a.sort((x,y)=>String(x.d[f]??'').localeCompare(String(y.d[f]??''))*(dir==='desc'?-1:1))}if(l.n)a=a.slice(0,l.n);
+ return {metadata:{fromCache:false},docs:a.map(x=>({id:x.id,exists:true,data:()=>JSON.parse(JSON.stringify(x.d))}))}};
+const melde=cs=>L.forEach(l=>{if(cs.has(l.c))try{l.cb(snap(l.c,l))}catch(e){console.error(e)}});
+const sync=async()=>{if(laeuft)return;laeuft=true;try{const r=await j('/api/sync?since='+nr+'&c='+[...new Set(L.map(l=>l.c))].join(','));const cs=new Set(erst?L.map(l=>l.c):[]);
+ for(const x of r.docs){(C[x.c]=C[x.c]||new Map());if(x.d===null)C[x.c].delete(x.id);else C[x.c].set(x.id,{d:x.d,v:x.v});cs.add(x.c)}nr=r.nr;erst=false;melde(cs)}
+ catch(e){if(e.status===401)return login()}finally{laeuft=false}};
+const schreib=async ops=>{const r=await j('/api/write',{method:'POST',body:JSON.stringify({ops})});await sync();return r};
+const col=c=>{const q={c,o:null,n:0};const api={
+ doc:id=>({id,set:d=>schreib([{op:'set',c,id,d}]),update:d=>schreib([{op:'update',c,id,d}]),delete:()=>schreib([{op:'delete',c,id}])}),
+ add:async d=>{const r=await schreib([{op:'add',c,d}]);return {id:r.res[0].id}},
+ orderBy:(f,dir)=>{q.o=[f,dir||'asc'];return api},limit:n=>{q.n=n;return api},
+ onSnapshot:(cb,err)=>{const l={...q,cb,err};L.push(l);if(!erst)cb(snap(c,l));return()=>{const i=L.indexOf(l);if(i>=0)L.splice(i,1)}}};return api};
+const DB={collection:col},USER={id:async()=>me&&me.id,profiles:async ids=>j('/api/profiles?ids='+encodeURIComponent(ids.join(',')))};
+function login(msg){if(document.getElementById('anm'))return;const d=document.createElement('div');d.id='anm';
+ d.innerHTML=`<style>#anm{position:fixed;inset:0;z-index:50;background:#000f30;display:grid;place-items:center;padding:20px;font-family:Lato,system-ui,sans-serif}
+ #anm form{background:#fff;color:#000f30;border-radius:16px;padding:24px;width:min(360px,100%);border-top:4px solid #ff6000}#anm h1{margin:0 0 4px;font:900 26px Lato,sans-serif}
+ #anm p{margin:0 0 16px;color:#55607a;font-size:14px}#anm label{display:block;font-size:13px;margin:12px 0 4px;color:#55607a}#anm input{width:100%;font:16px Lato,sans-serif;padding:12px;border:1px solid #dde1ea;border-radius:10px}
+ #anm button{margin-top:18px;width:100%;min-height:48px;border:0;border-radius:12px;background:#ff6000;color:#fff;font:700 17px Lato,sans-serif}#anm .f{color:#d93636;font-size:14px;min-height:20px;margin-top:10px}</style>
+ <form><h1>FINDUS</h1><p>Bitte anmelden</p><label for="ak">Kürzel</label><input id="ak" autocomplete="username" autocapitalize="none" required>
+ <label for="ap">Passwort</label><input id="ap" type="password" autocomplete="current-password" required><button>Anmelden</button><div class="f">${msg||''}</div></form>`;
+ document.body.appendChild(d);d.querySelector('form').addEventListener('submit',async ev=>{ev.preventDefault();
+  try{me=await j('/api/login',{method:'POST',body:JSON.stringify({kuerzel:d.querySelector('#ak').value,passwort:d.querySelector('#ap').value})});location.reload()}
+  catch(e){d.querySelector('.f').textContent=e.message}});setTimeout(()=>d.querySelector('#ak').focus(),50)}
+window.findusAbmelden=async()=>{try{await j('/api/logout',{method:'POST'})}catch(e){}location.reload()};
+window.claude={use:async n=>{if(!me){try{me=await j('/api/me')}catch(e){login();throw e}}
+ if(n==='db'){if(!window.__fs){window.__fs=1;setTimeout(sync,0);setInterval(sync,2000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})}return DB}
+ if(n==='user')return USER;throw new Error('nicht verfügbar: '+n)}};
+})()}
+</script>
+<script>
+{
+const M=['7044','7158','7159','7232','7193','7194','7066','7072'];
+const LAGER=['WR-A-03','WR-A-07','WR-B-12','Vorbereitungsregal 1','Vorbereitungsregal 2','Rückgaberegal'];
+const SLBL={ok:'verfügbar',warn:'Umbau / vorbereitet',bad:'nicht lagernd'};
+const GOT={};let AUF={},KP={},EX=[],ORD=[],VERB=[],BEL=[],LOG=[],QTY={},db=null,user=null,me=null,names={},state='laden';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=Number(v);return isFinite(n)?n:0};
+const ex=u=>EX.find(e=>e.uid===u);
+const gem=e=>(e.mw||[]).length>0;
+const istStd=kw=>!!(KP[String(kw)]||{}).standard;
+const STDPILL='<span class="pill neu">Standardwerkzeug</span>';
+const FOKUS={'21':'Durchmesser + Länge','05':'Länge an der Spitze','04':'Sonderfokus 04'};
+const dz=v=>v==null?'':String(+(+v).toFixed(3)).replace('.',',');
+const tol=(a,b)=>a!=null||b!=null?` (${dz(a)}…${dz(b)})`:'';
+const messBlock=K=>(K&&(K.mess||[]).length)?`<h2>Messvorgabe Zoller</h2><div class="list">${K.mess.map(m=>`<div class="row"><div class="main"><div class="t">Messpunkt ${m.nr}: Z ${dz(m.z)}${m.x?' · Ø '+dz(m.x):''}${m.r?' · R '+dz(m.r):''}</div><div class="s">${[m.fokus&&('Fokus '+esc(m.fokus)+(FOKUS[m.fokus]?' – '+FOKUS[m.fokus]:'')),m.prog&&('Programm '+esc(m.prog)),(m.zmin!=null||m.zmax!=null)&&('Tol. Z'+tol(m.zmin,m.zmax)),(m.xmin!=null||m.xmax!=null)&&('Tol. Ø'+tol(m.xmin,m.xmax))].filter(Boolean).join(' · ')}</div></div></div>`).join('')}</div>`:'';
+const vergleich=e=>{const K=KP[String(e.kw)],m=K&&(K.mess||[])[0];if(!m||!gem(e))return '';const w=last(e),d=num(w.z)-num(m.z),zok=m.zmin==null&&m.zmax==null?null:(num(w.z)>=(m.zmin??-1e9)&&num(w.z)<=(m.zmax??1e9));
+return `<div class="list" style="padding:10px 14px;font-size:14px"><div><b>Soll/Ist (Messpunkt 1)</b></div><div>Länge Z: Soll ${dz(m.z)} · Ist ${dz(w.z)} · Δ ${d>=0?'+':''}${dz(d)}${zok===null?'':zok?' <span class="pill ok">in Toleranz</span>':' <span class="pill bad">außer Toleranz</span>'}</div>${m.x?`<div>Ø Soll ${dz(m.x)}${tol(m.xmin,m.xmax)} · Ist X ${dz(w.x)}${m.xmin==null&&m.xmax==null?'':(num(w.x)>=(m.xmin??-1e9)&&num(w.x)<=(m.xmax??1e9))?' <span class="pill ok">in Toleranz</span>':' <span class="pill bad">außer Toleranz</span>'}</div>`:''}</div>`};
+const last=e=>(e.mw&&e.mw.length?e.mw[e.mw.length-1]:{ts:'',q:'–',z:0,x:0,r:0,vz:0,vx:0});
+const fmt=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})};
+const stc=p=>p>50?'var(--ok)':p>25?'var(--warn)':'var(--bad)';
+const stk=p=>p>50?'ok':p>25?'warn':'bad';
+const isM=o=>M.includes(String(o))||ORD.some(x=>String(x.m)===String(o));
+const MASCH=()=>{const r={};M.forEach(m=>r[m]='');ORD.forEach(o=>{if(o.m)r[String(o.m)]=o.mname||r[String(o.m)]||''});return Object.entries(r).sort((a,b)=>a[0].localeCompare(b[0]))};
+const naechsterBedarf=(e,ohne)=>AKT().filter(o=>String(o.m)!==String(ohne)&&(o.wkz||[]).some(w=>String(w.kw)===String(e.kw))).sort((a,b)=>String(a.start||'').localeCompare(String(b.start||'')))[0];
+const f2=(v,n)=>v==null||v===''?'–':num(v).toFixed(n);
+let stack=[];
+const $=id=>document.getElementById(id);
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)};
+const go=(v,p)=>{stack.push([v,p]);draw()};
+const back=()=>{if(stack.length>1)stack.pop();draw()};
+const icon='<svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M14 30a12 12 0 0 1 0-16"/><path d="M20 26a5 5 0 0 1 0-8"/><path d="M30 14a12 12 0 0 1 0 16" opacity=".5"/><circle cx="24" cy="22" r="2" fill="#fff"/></svg>';
+const head=(t,s)=>{$('ttl').textContent=t;$('sub').textContent=s||'';$('back').hidden=stack.length<2;$('logo').style.display=stack.length<2?'':'none'};
+const status=()=>state==='ok'?'':state==='laden'?'<p class="note">Lade Daten aus der Datenbank …</p>':'<p class="note" style="color:var(--bad)">Datenbank nicht erreichbar. Bitte in der Claude-App angemeldet öffnen.</p>';
+const err=e=>toast('Speichern fehlgeschlagen ('+(e&&e.code||'Fehler')+')');
+const log=async(typ,text)=>{try{await db.collection('buchungen').add({ts:new Date().toISOString(),wer:me||'',typ,text})}catch(e){}};
+const zut=o=>{const u=new Set();return (o.wkz||[]).map(w=>{let e=w.uid&&ex(w.uid);if(!e){const c=EX.filter(x=>String(x.kw)===String(w.kw)&&!u.has(x.uid));e=c.find(x=>x.ort===o.m)||c.find(x=>!isM(x.ort))||null}if(e)u.add(e.uid);return {w,e}})};
+const OFFEN=['offen','vorbereitet','teil'],isOff=o=>OFFEN.includes(ph(o)),komplett=o=>{const Z=zut(o);return Z.length>0&&Z.every(z=>z.e&&z.e.ort===o.m)};
+const missing=o=>zut(o).filter(z=>!z.e).map(z=>z.w);
+const nD=s=>{const m=/-D(\d+(?:[,.]\d+)?)/.exec(s||'');return m?parseFloat(m[1].replace(',','.')):0};
+const nX=s=>{const m=/X(\d+)(?:IK)?$/i.exec((s||'').replace(/-IK$/,''));return m?+m[1]:0};
+function skizze(K){const C=(K.komp||[]).slice().sort((a,b)=>a.pos-b.pos);if(!C.length||!C.some(c=>c.g))return '';
+const A=C.find(c=>c.adapter)||C[0],ga=A.g||{},S=C.filter(c=>c.schneide),mid=C.filter(c=>c!==A&&!c.schneide);
+const body=mid.find(c=>c.g&&!/^(EPZ|SPZ)/.test(c.bez)&&c.g.dmc>=20),coll=mid.find(c=>c!==body);
+const tip0=+K.laenge||0,P=(K.al&&tip0>K.al)?tip0-K.al:(nX(A.bez)||Math.max(40,(ga.len||100)-32));const tip=tip0||P+(K.al||40);
+const out=[],dim=[],R=(x1,x2,d1,d2,cls)=>out.push(`<path class="${cls}" d="M${x1} ${-d1/2}L${x2} ${-d2/2}L${x2} ${d2/2}L${x1} ${d1/2}Z"/>`);
+// HSK63
+out.push(`<path class="h" d="M-32 -19L0 -24L0 -31.5L22 -31.5L22 -27L19 -24L19 -24L26 -24L26 24L19 24L22 27L22 31.5L0 31.5L0 24L-32 19Z"/>`);
+out.push(`<line class="ax" x1="0" y1="-38" x2="0" y2="38"/>`);
+// Aufnahme
+const dn=ga.dmc||20,db=Math.min(56,Math.max(ga.neck||0,dn));
+if(/^SCHR|^PG|^ER/.test(A.bez)){R(26,36,Math.min(60,db+14),Math.min(60,db+14),'h');R(36,P,db,dn,'h')}else R(26,P,dn,dn,'h');
+let mx=P;
+if(body){const g=body.g,L=g.len||40;R(P,P+L,g.dmc,g.dmc,'h');mx=P+L;
+ const ws=S[0];if(ws){const n=Math.max(1,Math.min(6,+ws.menge||g.z||3));R(P+L-3,P+L,g.dmc+1,g.dmc+1,'c')}
+}
+let cutTxt='';
+S.forEach(c=>{if(body)return;const g=c.g||{};const d=g.dmc||nD(c.bez)||nD(K.bez)||4,sh=nD(coll&&coll.bez)||nD(A.bez)||d;
+ const cl=Math.min(g.cl||d,tip-P),ul=Math.max(cl,Math.min(g.ul||cl,tip-P)),nk=g.neck&&g.neck<d?g.neck:d;
+ const back=Math.max(P-12,tip-(g.len||(tip-P+20)));
+ out.push(`<path class="hid" d="M${back} ${-sh/2}H${P}M${back} ${sh/2}H${P}M${back} ${-sh/2}V${sh/2}"/>`);
+ if(ul>cl){R(P,tip-ul,sh,sh,'t');R(tip-ul,tip-cl,nk,nk,'t')}else R(P,tip-cl,sh,sh,'t');
+ const b=c.bez||'';if(/FASE/.test(b)){const dd=sh;out.push(`<path class="c" d="M${tip-cl} ${-dd/2}L${tip} 0L${tip-cl} ${dd/2}Z"/>`)}
+ else if(/^BO/.test(b)){const p=d/2*0.6;R(tip-cl,tip-p,d,d,'c');out.push(`<path class="c" d="M${tip-p} ${-d/2}L${tip} 0L${tip-p} ${d/2}Z"/>`)}
+ else if(/TASTER/.test(b)){R(tip-cl,tip-d/2,nk||2,nk||2,'c');out.push(`<circle class="c" cx="${tip-d/2}" cy="0" r="${d/2}"/>`)}
+ else R(tip-cl,tip,d,d,'c');
+ mx=tip;cutTxt=`Ø${f2(d,d<10?1:0)}`;
+ if(cl>0&&cl<tip-P)dim.push([tip-cl,tip,'cl',f2(cl,cl%1?1:0),d]);
+});
+let bd=body?body.g.dmc:0;if(body){mx=Math.max(mx,tip);const sc=S.find(c=>c.g&&c.g.dmc>bd);if(sc){const w=Math.max(sc.g.cl||2,2);R(tip-w,tip,sc.g.dmc,sc.g.dmc,'c');bd=sc.g.dmc}cutTxt=`Ø${f2(bd,0)}`}
+const al=tip-P,H=Math.max(31.5,...C.map(c=>(c.g&&c.g.dmc||0)/2))+2;
+const ed=body?bd:(S[0]?((S[0].g&&S[0].g.dmc)||nD(S[0].bez)||4):4);const cd=dim.filter(x=>x[2]=='cl');dim.length=0;dim.push([0,tip,'L','L '+f2(tip,tip%1?1:0),ed],[P,tip,'al',(body?'':'AL ')+f2(al,al%1?1:0),ed],...cd);
+const fs=Math.max(4.2,(tip+40)/34,H/6),gap=fs*1.7;let y=-H-4;const dl=[];
+dim.forEach(([a,b,k,t,dd],i)=>{const yy=-H-gap*(dim.length-i);dl.push(`<g class="dm"><path d="M${a} ${yy}H${b}M${a} ${yy-2}V${yy+gap*0.6}M${b} ${yy-2}V${-(dd||4)/2-1.5}"/><text x="${(a+b)/2}" y="${yy-1.2}" text-anchor="middle" font-size="${fs}">${t}</text></g>`)});
+const top=-H-gap*(dim.length+0.6),right=Math.max(mx,tip)+fs*5,h=H*2-top;
+return `<figure class="sk"><svg viewBox="-40 ${top} ${right+40} ${h}" role="img" aria-label="Zusammenbauskizze KPW ${esc(K.id)}">${out.join('')}${dl.join('')}<text class="dt" x="${tip+fs*0.8}" y="${fs*0.35}" font-size="${fs}">${cutTxt}</text></svg><figcaption>Schematische Skizze aus WinTool-Maßen · Plananlage Spindel → Spitze</figcaption></figure>`}
+
+const adp=k=>{const K=KP[String(k)],c=K&&(K.komp||[]).find(c=>c.adapter);return c?{nr:String(c.nr),bez:c.bez}:null};
+const TYPEN=()=>{const m={};Object.values(KP).forEach(K=>(K.komp||[]).filter(c=>c.adapter).forEach(c=>m[String(c.nr)]=c.bez));return Object.entries(m).sort((a,b)=>a[1].localeCompare(b[1]))};
+const freiAuf=nr=>Object.values(AUF).filter(a=>a.aktiv!==false&&!ex(a.uid)&&(!nr||String(a.typ)===String(nr)));
+const NFCURL=window.__FINDUS_STANDALONE?location.origin+'/#chip-':'https://claude.ai/artifact/QFz1Ng3e8D8jchWt4YhKWe#chip-';
+const normUid=r=>{const x=String(r||'').replace(/[^0-9a-fA-F]/g,'').toUpperCase();return x.length===16?x.match(/../g).join(':'):null};
+let SCAN=null; // Scan-Auswahl in der Buchung: {p, set}
+const onScan=r=>{const u=normUid(r);if(!u)return toast('UID nicht erkannt');const top=stack[stack.length-1]||['home'],[v,p]=top;
+if(v==='buchen'){const[i,z]=String(p).split('|'),o=ORD[i];if(!o)return chipGo(u);const ziel=z==='m'?o.m:'Vorbereitungsregal 1',Z=zut(o),hit=Z.find(x=>x.e&&x.e.uid===u);
+ if(!hit){const e=ex(u);return toast(e?'KPW '+e.kw+' gehört nicht zu diesem Auftrag':(AUF[u]?'Aufnahme '+AUF[u].bez+' ist leer':'Chip unbekannt'))}
+ if(hit.e.ort===ziel)return toast('KPW '+hit.w.kw+' ist schon dort');
+ if(!SCAN||SCAN.p!==p)SCAN={p,set:new Set()};SCAN.set.add(u);draw();const n=Z.filter(x=>x.e&&x.e.ort!==ziel).length;return toast('✓ KPW '+hit.w.kw+' – '+SCAN.set.size+' von '+n+' gescannt')}
+if(v==='init'&&$('iu')){if(AUF[u]||ex(u))return toast('Chip ist schon initialisiert');$('iu').value=u;return toast('UID übernommen')}
+if(v==='neu'&&$('na')){const o=[...$('na').options].find(x=>x.value===u);if(o){$('na').value=u;return toast('Aufnahme gewählt')}}
+chipGo(u)};
+const chipGo=r=>{const u=normUid(r);if(!u)return toast('UID nicht erkannt – 16 Hex-Zeichen, z. B. E0:04:01:…');stack=[['home']];if(ex(u))return go('pass',u);if(AUF[u])return go('neu','u:'+u);go('init','||'+u)};
+const kb=k=>(KP[String(k)]||{}).bez||'';
+const lage=(z,o)=>!z.e?['bad','zu bauen']:z.e.ort===o.m?['ok','im Magazin #'+o.m]:isM(z.e.ort)?['warn','an #'+z.e.ort]:['ok','im Regal: '+z.e.ort];
+const zuBauen=()=>{const m={};AKT().filter(o=>isOff(o)).forEach(o=>missing(o).forEach(w=>{const k=String(w.kw),r=m[k]||(m[k]={kw:k,ab:[],erst:o.start||''});r.ab.push(o.abk+'/'+o.ag);if(o.start&&o.start<r.erst)r.erst=o.start}));return Object.values(m).sort((a,b)=>String(a.erst).localeCompare(String(b.erst)))};
+const ph=o=>o.phase||'offen';
+const WT=['So','Mo','Di','Mi','Do','Fr','Sa'];
+const tfmt=iso=>{const d=new Date(iso);return isNaN(d)?'':WT[d.getDay()]+' '+String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'. '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const termin=o=>o.start?tfmt(o.start):(o.termin||'');
+const hatWkz=o=>(o.wkz||[]).length>0;
+const ncText=o=>o.nc?('NC '+o.nc+(o.ncdone?' fertig':' in Arbeit')):'noch kein NC-Programm';
+const pillOf=o=>{if(ph(o)==='teil')return ['warn',PHL.teil+' ('+zut(o).filter(z=>z.e&&z.e.ort===o.m).length+'/'+zut(o).length+')'];if(ph(o)!=='offen')return [ph(o)==='maschine'?'neu':'ok',PHL[ph(o)]];if(!hatWkz(o))return o.nc?(o.ncdone?['warn','Werkzeuge offen']:['neu','NC in Arbeit']):['bad','NC fehlt'];if(!o.stat){const f=missing(o).length;return f?['bad',f+' zu bauen']:['ok','alle gebaut']}return [o.stat,SLBL[o.stat]||''];};
+const PHL={offen:'zu rüsten',vorbereitet:'vorbereitet',teil:'teilweise auf Maschine',maschine:'auf Maschine',fertig:'abgeschlossen'};
+let FLT=(()=>{try{return JSON.parse(localStorage.getItem('findus.filter'))||{}}catch(e){return {}}})();
+const imFilter=o=>(!FLT.b||o.bereich===FLT.b)&&(!FLT.k||String(o.m)===FLT.k);
+const filterLeiste=()=>{const B=[...new Set(ORD.map(o=>o.bereich).filter(Boolean))].sort();const K={};ORD.filter(o=>!FLT.b||o.bereich===FLT.b).forEach(o=>{K[o.m]=o.mname||''});const ks=Object.keys(K).sort();if(B.length<2&&ks.length<2)return '';
+return `<div class="list" style="padding:4px 14px 12px"><div class="grid2">${B.length>1?`<div><label for="fb">Bereich</label><select id="fb"><option value="">alle</option>${B.map(b=>`<option${b===FLT.b?' selected':''}>${esc(b)}</option>`).join('')}</select></div>`:''}<div><label for="fk">Kostenstelle</label><select id="fk"><option value="">alle</option>${ks.map(k=>`<option value="${esc(k)}"${k===FLT.k?' selected':''}>${esc(k)}${K[k]?' '+esc(K[k]):''}</option>`).join('')}</select></div></div></div>`};
+const AKT=()=>ORD.filter(o=>ph(o)!=='fertig'&&imFilter(o));
+const engp=()=>{const r=[];ORD.filter(o=>isOff(o)&&imFilter(o)).forEach(o=>{missing(o).forEach(w=>r.push([o.abk+' AG '+o.ag,'KPW '+w.kw+(w.menge>1?' ('+w.menge+'×)':''),'fehlt']));(o.wkz||[]).forEach(w=>{const e=w.uid&&ex(w.uid);if(e&&num(e.st)<=25)r.push([o.abk,'KPW '+w.kw+' Standzeit '+num(e.st)+' %','knapp'])})});return r};
+const V={
+home(){head('FINDUS','Schneidwerkzeuge · Disposition · Übersicht');
+const ICO={"zoller": "<circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M12 2v5M12 17v5M2 12h5M17 12h5\"/><circle class=\"a\" cx=\"12\" cy=\"12\" r=\"2\"/>", "auftraege": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 3h6v3H9z\"/><path class=\"a\" d=\"M8.5 13.5h7m-2.5-2.5 2.5 2.5-2.5 2.5\"/>", "ruest": "<path d=\"M6 3h9l4 4v14H6z\"/><path d=\"M15 3v4h4\"/><path class=\"a\" d=\"M9 12h7M9 16h5\"/>", "stand": "<path d=\"M4 17a8 8 0 1 1 16 0\"/><path d=\"M6.5 11.5l1.2.9M12 7v1.5M17.5 11.5l-1.2.9\"/><path class=\"a\" d=\"M12 17l4-5\"/><circle cx=\"12\" cy=\"17\" r=\"1.3\"/>", "report": "<path d=\"M4 20h16\"/><path d=\"M7 16v-5M12 16V6\"/><path class=\"a\" d=\"M17 16V9\"/>", "lager": "<path d=\"M3 20h18M4 14h16M5 14v6M19 14v6\"/><path class=\"a\" d=\"M12 3v8m-3.5-3.5L12 11l3.5-3.5\"/>", "suche": "<circle cx=\"10.5\" cy=\"10.5\" r=\"6\"/><path class=\"a\" d=\"m15 15 5.5 5.5\"/>", "engpass": "<path d=\"M12 4 21.5 20h-19z\"/><path class=\"a\" d=\"M12 10v4.5M12 17.3v.2\"/>", "nach": "<rect x=\"4\" y=\"8\" width=\"16\" height=\"12\" rx=\"2\"/><path d=\"M8 8V5.5h8V8\"/><path class=\"a\" d=\"M12 11v6M9 14h6\"/>", "bau": "<path d=\"M14.7 3.6a4.8 4.8 0 0 0-4.1 6.7L3.8 17.1a1.9 1.9 0 0 0 2.7 2.7l6.8-6.8a4.8 4.8 0 0 0 6.7-4.1l-2.9 1.1-2.4-2.4z\"/><circle class=\"a\" cx=\"5.2\" cy=\"18.5\" r=\".6\"/>", "stamm": "<path d=\"M2.5 9.8l3.5.6v3.2l-3.5.6z\"/><rect x=\"7\" y=\"7.5\" width=\"3\" height=\"9\" rx=\".8\"/><path d=\"M11 9.3l6 1.1v3.2l-6 1.1z\"/><path class=\"a\" d=\"M17.5 12h4\"/>", "journal": "<path d=\"M5 3.5h11v17H5z\"/><path d=\"M8 8h5M8 11.5h3\"/><circle class=\"a\" cx=\"16.5\" cy=\"16.5\" r=\"4\"/><path class=\"a\" d=\"M16.5 14.8v1.9l1.2 1\"/>"};
+const T=[['auftraege','Werkzeuge auf Auftrag buchen','#7cc0ff'],['ruest','Rüstblatt erzeugen','#ffd84d'],['stand','Standzeiten anpassen','#6fd48f'],['report','Reporting','#ffb35c'],['lager','Werkzeuge ins Lager buchen','#ff8f8f'],['suche','Abrüsten / Werkzeugsuche','#cdb9a8'],['engpass','Engpass','#d69cf0'],['nach','Werkzeuge nachbuchen','#1aa7b8'],['bau','Werkzeugbau (zu bauen)','#e3a857'],['zoller','Zoller – einmessen','#5fb0c8'],['stamm','Komplettwerkzeuge','#8fb3a0'],['journal','Buchungsjournal','#9aa4c2']];
+return `${status()}<button class="scan" data-go="scan">${icon}<div><b>Chip scannen</b><span>Werkzeugpass öffnen oder neues Werkzeug anlegen</span></div></button>
+<h2>Funktionen</h2><div class="tiles">${T.map(t=>`<button class="tile" data-go="${t[0]}"><span class="ico"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">${ICO[t[0]]||''}</svg></span><b>${t[1]}</b></button>`).join('')}</div>
+${window.__FINDUS_STANDALONE?`<p class="note">Angemeldet${me?' als '+esc(me):''} · <button class="btn" style="display:inline;min-height:36px;padding:4px 12px" data-act="abmelden">Abmelden</button></p>`:'<p class="note">Testdatenbank: Buchungen werden gespeichert und sind für alle sichtbar, mit denen die App geteilt ist.</p>'}`},
+scan(){head('Chip scannen');const L=Object.values(AUF).filter(a=>a.aktiv!==false).sort((a,b)=>String(a.bez).localeCompare(String(b.bez))),alt=EX.filter(e=>!AUF[e.uid]);
+return `<div class="list" style="padding:28px 16px;text-align:center"><div class="pulse" style="display:inline-block;background:var(--pri);border-radius:50%;padding:18px">${icon}</div>
+<p style="margin:16px 0 4px;font-weight:600">iPhone an den Neosid-Chip halten</p><p style="color:var(--mut);margin:0;font-size:14px">Im Prototyp: Chip aus der Liste wählen</p></div>
+<div class="list" style="padding:4px 14px 14px"><label for="su">Echten Chip öffnen: UID einfügen (z. B. aus NFC Tools)</label><input id="su" placeholder="E0:04:01:…" autocapitalize="characters"></div>
+<div class="btns"><button class="btn" data-act="chipoeffnen">Chip öffnen</button><button class="btn p" data-go="init">Neuen Chip initialisieren</button></div>
+<p class="note">Ein Chip wird einmal fest mit einer Aufnahme verheiratet. Danach wird auf dieser Aufnahme immer wieder ein Komplettwerkzeug aufgebaut und zerlegt.</p>
+<h2>Aufnahmen mit Chip (${L.length})</h2><div class="list">${L.map(a=>{const e=ex(a.uid);return e?`<button class="row" data-pass="${esc(a.uid)}"><span class="bar" style="background:var(--pri)"></span><div class="main"><div class="t">${esc(a.bez)} · KPW ${esc(e.kw)}</div><div class="s">bestückt · ${esc(e.ort)}${a.inv?' · Inv. '+esc(a.inv):''}</div><div class="s">${esc(a.uid)}</div></div><span class="chev">›</span></button>`:`<button class="row" data-go="neu" data-p="u:${esc(a.uid)}"><span class="bar" style="background:var(--line)"></span><div class="main"><div class="t">${esc(a.bez)}</div><div class="s">frei – Komplettwerkzeug aufbauen${a.inv?' · Inv. '+esc(a.inv):''}</div><div class="s">${esc(a.uid)}</div></div><span class="chev">›</span></button>`}).join('')||'<div class="row s">Noch kein Chip initialisiert</div>'}</div>
+${alt.length?`<h2>Ältere Testwerkzeuge ohne Aufnahme (${alt.length})</h2><div class="list">${alt.map(e=>`<button class="row" data-pass="${esc(e.uid)}"><div class="main"><div class="t">KPW ${esc(e.kw)} · ${esc(e.bez)}</div><div class="s">${esc(e.uid)}</div></div><span class="chev">›</span></button>`).join('')}</div>`:''}`},
+init(p){const[nr,kk,pu]=String(p||'').split('|');head('Chip initialisieren','Chip fest mit einer Aufnahme verbinden');
+const h=()=>Math.floor(Math.random()*256).toString(16).toUpperCase().padStart(2,'0'),uid=pu||'E0:04:01:'+[h(),h(),h(),h(),h()].join(':');
+return `<div class="list" style="padding:4px 14px 14px"><label for="iu">Chip-UID ${pu?'(gescannt)':'(im Prototyp zufällig – echte UID aus NFC Tools einfügen)'}</label><input id="iu" value="${esc(uid)}">
+<label for="it">Aufnahme</label><select id="it">${TYPEN().map(([n,b])=>`<option value="${esc(n)}"${String(n)===String(nr)?' selected':''}>${esc(b)} (Komp. ${esc(n)})</option>`).join('')}</select>
+<label for="ii">Inventar-/Ident-Nr. der Aufnahme (optional)</label><input id="ii" placeholder="z. B. Gravur auf dem Halter"></div>
+<p class="note">Die Verbindung Chip ↔ Aufnahme bleibt bestehen. Auf dieser Aufnahme lassen sich danach nur Komplettwerkzeuge aufbauen, die genau diese Aufnahme in der Stückliste haben.</p>
+<div class="btns"><button class="btn" data-back>Abbrechen</button><button class="btn p" data-act="initchip">Initialisieren</button></div>`},
+neu(p){head('Werkzeug zusammenbauen','Komplettwerkzeug auf Aufnahme aufbauen');p=String(p||'');const md=p.startsWith('u:')?'u':p.startsWith('k:')?'k':'',[v,k2]=p.slice(md?2:0).split('|'),k=md==='k'?v:md==='u'?(k2||''):p,K=k?KP[String(k)]:null,A=md==='u'?AUF[v]:null,ad=k?adp(k):null;
+const F=A?[A]:freiAuf(ad&&ad.nr),kl=Object.values(KP).filter(x=>!A||(adp(x.id)||{}).nr===String(A.typ));
+if(!F.length)return `<p class="note">Keine freie Aufnahme ${esc(ad?ad.bez:'')} mit Chip vorhanden. Erst einen Chip mit dieser Aufnahme initialisieren oder ein Werkzeug auf so einer Aufnahme zerlegen.</p><div class="btns"><button class="btn" data-back>Zurück</button><button class="btn p" data-go="init" data-p="${esc((ad?ad.nr:'')+'|'+k)}">Chip initialisieren</button></div>`;
+return `<div class="list" style="padding:4px 14px 14px"><label for="na">Aufnahme (Chip)</label><select id="na">${F.map(a=>`<option value="${esc(a.uid)}">${esc(a.bez)} · Chip …${esc(a.uid.slice(-5))}${a.inv?' · Inv. '+esc(a.inv):''}</option>`).join('')}</select>
+<div class="grid2"><div><label for="nkw">KPW-Nummer</label><input id="nkw" inputmode="numeric" list="kpwl" placeholder="z. B. 10079" value="${K?esc(K.id):''}"><datalist id="kpwl">${kl.map(x=>`<option value="${esc(x.id)}">${esc(x.bez)}</option>`).join('')}</datalist></div><div><label for="nl">Lagerort</label><select id="nl">${LAGER.map(l=>`<option>${l}</option>`).join('')}</select></div></div>
+<label for="nb">Bezeichnung</label><input id="nb" placeholder="wird aus dem Stamm übernommen" value="${K?esc(K.bez):''}">
+<p class="note" style="margin:10px 0 4px">Messwerte kommen automatisch vom Zoller, sobald das Werkzeug dort gemessen ist.</p><details id="nh"><summary style="cursor:pointer;color:var(--mut);font-size:14px;padding:6px 0">Messwerte von Hand eingeben (ohne Zoller)</summary><div class="grid2"><div><label for="nz">Länge Z</label><input id="nz" inputmode="decimal" value="${K&&K.laenge?esc(K.laenge):''}"></div><div><label for="nx">Länge X</label><input id="nx" inputmode="decimal" value="0"></div></div>
+<label for="nr">Radius</label><input id="nr" inputmode="decimal" value="${K&&K.d?esc(+(K.d/2).toFixed(3)):''}"></details></div>
+${A?`<p class="note">Passend zu ${esc(A.bez)}: ${kl.length} Komplettwerkzeuge im Stamm.</p>`:''}
+<div class="btns"><button class="btn" data-back>Abbrechen</button><button class="btn p" data-act="anlegen">Aufbauen</button></div>`},
+pass(u){const e=ex(u);if(!e){head('Werkzeugpass');return '<p class="note">Werkzeug nicht mehr vorhanden (zerlegt).</p>'}const m=gem(e)?last(e):{};head('Werkzeugpass','KPW '+e.kw);
+return `<div class="pass"><div class="head"><div class="kw">KPW ${esc(e.kw)}</div><div>${esc(e.bez)}</div><div class="uid">Chip ${esc(e.uid)}${AUF[u]?' · Aufnahme '+esc(AUF[u].bez)+(AUF[u].inv?' (Inv. '+esc(AUF[u].inv)+')':''):''}</div>
+<div style="margin-top:10px"><span class="pill ${isM(e.ort)?'neu':'ok'}">${isM(e.ort)?'Maschine #'+esc(e.ort)+' · T'+esc(e.t):esc(e.ort)}</span>${gem(e)?'':' <span class="pill warn">nicht gemessen</span>'}${istStd(e.kw)?' '+STDPILL:''}</div></div>
+${istStd(e.kw)?'<p class="note" style="border-left:3px solid var(--pri);padding-left:10px">Standardwerkzeug: nach dem Einsatz nicht zerlegen, komplett wieder einlagern.</p>':''}
+${gem(e)?'':'<p class="note" style="border-left:3px solid var(--org);padding-left:10px">Noch keine Messwerte. Werkzeug am Zoller messen – die Werte erscheinen hier automatisch.</p>'}${vergleich(e)}
+<div class="vals"><div><small>Länge Z</small><b>${f2(m.z,2)}</b></div><div><small>Länge X</small><b>${f2(m.x,2)}</b></div><div><small>Radius</small><b>${f2(m.r,2)}</b></div>
+<div><small>Verschl. Z</small><b>${f2(m.vz,3)}</b></div><div><small>Verschl. X</small><b>${f2(m.vx,3)}</b></div><div><small>Standzeit</small><b>${num(e.st)} %</b><div class="meter"><i style="width:${num(e.st)}%;background:${stc(num(e.st))}"></i></div></div></div></div>
+${AUF[u]?`<div class="list" style="padding:10px 14px"><div class="s" style="font-size:13px;color:var(--mut)">NFC-Link für diesen Chip (mit NFC Tools als URL-Eintrag schreiben)</div><div style="font-family:monospace;font-size:12px;overflow-wrap:anywhere;margin:4px 0 8px">${esc(NFCURL+u.replace(/:/g,''))}</div><button class="btn" style="width:100%" data-act="kopie" data-p="${esc(NFCURL+u.replace(/:/g,''))}">Link kopieren</button></div>`:''}
+<h2>Messhistorie</h2><div class="list">${(e.mw||[]).slice().reverse().map(w=>`<div class="row"><div class="main"><div class="t">${esc(w.q)}</div><div class="s">Z ${f2(w.z,2)} · X ${f2(w.x,2)} · R ${f2(w.r,2)} · VZ ${f2(w.vz,3)}</div></div><span class="s">${fmt(w.ts)}</span></div>`).join('')||'<div class="row s">Noch keine Messung</div>'}</div>
+<div class="btns"><button class="btn" data-go="messen" data-p="${esc(u)}">Messwert erfassen</button>${isM(e.ort)?`<button class="btn p" data-go="ausbau" data-p="${esc(u)}">Ausbauen</button>`:''}<button class="btn${istStd(e.kw)?'':' d'}" data-go="zerlegen" data-p="${esc(u)}">${istStd(e.kw)?'Zerlegen (Ausnahme)':'Zerlegen'}</button></div>`},
+ausbau(u){const e=ex(u);if(!e)return '';head('Ausbauen','KPW '+e.kw+' von #'+e.ort);const l=last(e),std=istStd(e.kw),nb=naechsterBedarf(e,e.ort);
+const ziel=nb?'masch':std?'lager':'zerlegen',opt=(v,t,sub)=>`<label class="row" style="gap:10px;cursor:pointer"><input type="radio" name="az" value="${v}"${ziel===v?' checked':''} style="width:20px;min-height:20px;flex:none"><div class="main"><div class="t">${t}</div><div class="s">${sub}</div></div></label>`;
+return `<div class="list" style="padding:10px 14px;font-size:14px"><div><b>Chip …${esc(u.slice(-5))}</b> · T${esc(e.t||'–')} an Maschine #${esc(e.ort)}${std?' '+STDPILL:''}</div><div class="s" style="color:var(--mut)">Länge ${f2(l.z,3)} · Radius ${f2(l.r,3)} (zuletzt ${esc(l.q||'')})</div></div>
+<h2>Werte aus der Maschine</h2><div class="list" style="padding:4px 14px 12px"><div class="grid2"><div><label for="avz">Verschleiß Länge (DL)</label><input id="avz" inputmode="decimal" value="${esc(dz(l.vz||0))}"></div><div><label for="avx">Verschleiß Radius (DR)</label><input id="avx" inputmode="decimal" value="${esc(dz(l.vx||0))}"></div></div>
+<div class="grid2"><div><label for="ast">Reststandzeit %</label><input id="ast" inputmode="numeric" value="${num(e.st)}"></div><div><label for="azu">Zustand</label><select id="azu"><option value="ok">in Ordnung</option><option value="verschlissen">verschlissen</option><option value="beschaedigt">beschädigt</option></select></div></div>
+<p class="note" style="margin:6px 0 0">Sobald die Maschine angebunden ist, liest FINDUS diese Werte selbst aus der Werkzeugtabelle.</p></div>
+<h2>Wohin?</h2><div class="list">
+${opt('masch','Direkt auf andere Maschine',nb?'Bedarf an #'+esc(nb.m)+' (ABK '+esc(nb.abk)+' AG '+esc(nb.ag)+') – Messwerte gehen mit':'Messwerte und Verschleiß gehen mit, kein neues Einmessen')}
+<div style="padding:0 14px 10px 44px" class="grid2"><div><label for="am">Maschine</label><select id="am">${MASCH().filter(([m])=>m!==String(e.ort)).map(([m,n])=>`<option value="${esc(m)}"${nb&&String(nb.m)===m?' selected':''}>#${esc(m)}${n?' '+esc(n):''}</option>`).join('')}</select></div><div><label for="at">T-Nummer / Platz</label><input id="at" inputmode="numeric" placeholder="optional"></div></div>
+${opt('lager','Komplett einlagern',std?'Standardwerkzeug – bleibt montiert':'Bleibt montiert, Messwerte bleiben am Chip')}
+<div style="padding:0 14px 10px 44px"><label for="al">Lagerort</label><select id="al">${LAGER.map(x=>`<option>${x}</option>`).join('')}</select></div>
+${opt('zerlegen',std?'Zerlegen (Ausnahme bei Standardwerkzeug)':'Zerlegen','Montage wird archiviert, Aufnahme wird frei')}
+<div style="padding:0 14px 10px 44px"><label for="as">Schneide</label><select id="as"><option value="lager">zurück ins Lager</option><option value="nachschleifen">zum Nachschleifen</option><option value="verschrotten">verschrotten</option></select></div>
+</div>${std?'<p class="note" style="border-left:3px solid var(--pri);padding-left:10px">Standardwerkzeug: normalerweise einlagern oder direkt weiterverwenden.</p>':''}
+<div class="btns"><button class="btn" data-back>Abbrechen</button><button class="btn p" data-act="ausbauen" data-p="${esc(u)}">Ausbau buchen</button></div>`},
+zerlegen(u){const e=ex(u);head('Zerlegen','KPW '+(e?e.kw:''));
+return `${e&&istStd(e.kw)?'<p class="note" style="border-left:3px solid var(--bad);padding-left:10px"><b>Standardwerkzeug</b> – wird normalerweise nicht zerlegt. Nur bei Defekt, Schneidenwechsel oder Ausmusterung zerlegen.</p>':''}<div class="list" style="padding:16px">Das Komplettwerkzeug wird aufgelöst. Die Messhistorie wird archiviert, Schneide und Zwischenteile gehen zurück ins Lager. ${e&&AUF[u]?'Der Chip bleibt fest an der Aufnahme '+esc(AUF[u].bez)+', sie ist danach frei für den nächsten Aufbau.':''}</div>
+<div class="btns"><button class="btn" data-back>Abbrechen</button><button class="btn p" style="background:var(--bad);border-color:var(--bad)" data-act="zerleg" data-p="${esc(u)}">Zerlegen bestätigen</button></div>`},
+messen(u){const e=ex(u);if(!e)return '';const m=last(e);head('Messwert erfassen','KPW '+e.kw);
+return `<div class="list" style="padding:4px 14px 14px"><div class="grid2"><div><label for="mz">Länge Z</label><input id="mz" inputmode="decimal" value="${f2(m.z,3)}"></div><div><label for="mx">Länge X</label><input id="mx" inputmode="decimal" value="${f2(m.x,3)}"></div>
+<div><label for="mr">Radius</label><input id="mr" inputmode="decimal" value="${f2(m.r,3)}"></div><div><label for="mq">Quelle</label><select id="mq"><option>Zoller</option><option>Manuell</option></select></div></div>
+<p class="note" style="margin-top:12px">Sollwert-Prüfung: Abweichung Länge Z größer 0,5 mm zur Erstmessung wird gesperrt.</p></div>
+<div class="btns"><button class="btn" data-back>Abbrechen</button><button class="btn p" data-act="savemw" data-p="${esc(u)}">Speichern</button></div>`},
+auftraege(){head('Auf Auftrag buchen','Aufträge nach Termin');
+const row=([o,i])=>{const [pc,pt]=pillOf(o);return `<button class="row" data-go="auftrag" data-p="${i}"><span class="bar" style="background:var(--${ph(o)==='maschine'?'pri':pc==='neu'?'line':esc(pc)})"></span><div class="main"><div class="t">ABK ${esc(o.abk)} · AG ${esc(o.ag)}</div><div class="s">${esc(o.art)}${o.menge?' · '+esc(o.menge)+' Stk':''} · #${esc(o.m)}${o.mname?' '+esc(o.mname):''} · ${esc(termin(o))}</div><div class="s">${esc(ncText(o))}${o.score?' · Nettoscore '+esc(o.score):''}${o.alt?' · Alternativ #'+esc(o.alt):''}</div></div><span class="pill ${esc(pc)}">${esc(pt)}</span></button>`};
+const A=ORD.map((o,i)=>[o,i]).filter(([o])=>imFilter(o)),zu=A.filter(([o])=>isOff(o)),lauf=A.filter(([o])=>ph(o)==='maschine'),fe=A.filter(([o])=>ph(o)==='fertig');
+return `${status()}${filterLeiste()}<h2>Zu rüsten (${zu.length})</h2><div class="list">${zu.map(row).join('')||'<div class="row s">Nichts zu rüsten</div>'}</div>
+<h2>Auf Maschine (${lauf.length})</h2><div class="list">${lauf.map(row).join('')||'<div class="row s">Kein Auftrag gerüstet</div>'}</div>
+${fe.length?`<h2>Abgeschlossen (${fe.length})</h2><div class="list">${fe.map(row).join('')}</div>`:''}
+<p class="note">Grün: alles lagernd. Gelb: mit Umbau rüstbar oder Alternative vorbereitet. Rot: nicht lagernd. Ein Auftrag wandert erst nach „Auf Maschine“, wenn alle Werkzeuge im Magazin sind; vorher steht er als „teilweise“ und nach dem Abschließen nach „Abgeschlossen“.</p>`},
+auftrag(i){const o=ORD[i];if(!o)return '';head('ABK '+o.abk,o.art+' · #'+o.m);
+return `<div class="list" style="padding:12px 14px"><div class="t">${esc(ncText(o))}</div><div class="s" style="color:var(--mut);font-size:13px">${esc(termin(o))}${o.ende?' bis '+esc(tfmt(o.ende)):''}${o.menge?' · '+esc(o.menge)+' Stk':''}</div></div><h2>Komplettwerkzeuge</h2>${hatWkz(o)?'':`<p class="note">${o.nc?'Die Werkzeugliste wird beim Ablegen des Programms aus den TOOL CALL-Sätzen gelesen. Im Prototyp noch nicht angebunden.':'Ohne NC-Programm gibt es noch keinen Werkzeugbedarf.'}</p>`}${hatWkz(o)?`<p class="note">${zut(o).filter(z=>z.e&&z.e.ort===o.m).length} im Magazin · ${zut(o).filter(z=>z.e&&z.e.ort!==o.m).length} im Regal oder anderswo · ${missing(o).length} zu bauen (Netto)</p>`:''}<div class="list">${zut(o).map(z=>{const [c,t]=lage(z,o);return `<button class="row" data-go="kpw" data-p="${esc(z.w.kw)}"><span class="bar" style="background:var(--${c})"></span><div class="main"><div class="t">${z.w.t&&String(z.w.t)!==String(z.w.kw)?'T '+esc(z.w.t)+' · ':''}KPW ${esc(z.w.kw)}</div><div class="s">${esc(z.w.bez||kb(z.w.kw))}</div><div class="s">${esc(t)}${z.e?' · Chip …'+esc(z.e.uid.slice(-5)):''}</div></div><span class="chev">›</span></button>`}).join('')}</div>
+<div class="btns">${ph(o)==='offen'?`<button class="btn" data-go="buchen" data-p="${i}|vor">Auf Vorbereitungslager</button>`:''}${isOff(o)?`<button class="btn p" data-go="buchen" data-p="${i}|m">${ph(o)==='teil'?'Weitere auf Maschine':'Auf Maschine'}</button>`:''}${ph(o)==='maschine'?`<button class="btn p" data-act="fertig" data-p="${i}">Auftrag abschließen</button>`:''}${ph(o)==='fertig'?`<button class="btn" data-act="reopen" data-p="${i}">Wieder öffnen</button>`:''}</div>
+<p class="note">Status: ${PHL[ph(o)]}</p>`},
+buchen(p){const[i,z]=p.split('|'),o=ORD[i];if(!o)return '';const ziel=z==='m'?o.m:'Vorbereitungsregal 1',Z=zut(o),da=Z.filter(x=>x.e&&x.e.ort===ziel),ok=Z.filter(x=>x.e&&x.e.ort!==ziel),fe=Z.filter(x=>!x.e);head('Lagerbuchung',z==='m'?'auf Maschine #'+o.m:'auf Vorbereitungslager');
+return `<p class="note">${SCAN&&SCAN.p===p?`Scan-Modus: ${SCAN.set.size} gescannt – gebucht werden nur die gescannten Werkzeuge.`:'Werkzeuge scannen, um nur diese zu buchen – oder Haken von Hand setzen.'}</p>
+<h2>Buchbar (${ok.length})</h2><div class="list">${ok.map(({w,e})=>`<label class="row"><input type="checkbox" class="bsel" value="${esc(e.uid)}"${SCAN&&SCAN.p===p&&!SCAN.set.has(e.uid)?'':' checked'} style="width:22px;min-height:22px;flex:none"><div class="main"><div class="t">KPW ${esc(w.kw)} · Chip …${esc(e.uid.slice(-5))}${gem(e)?'':' <span class="pill warn">nicht gemessen</span>'}${istStd(w.kw)?' '+STDPILL:''}</div><div class="s">${esc(w.bez||kb(w.kw))}</div><div class="s">von ${esc(e.ort)} → ${z==='m'?'#'+esc(o.m):'Vorbereitungsregal 1'}</div></div></label>`).join('')||'<div class="row s">Kein zusammengebautes Werkzeug verfügbar</div>'}</div>
+${da.length?`<h2>Schon dort (${da.length})</h2><div class="list">${da.map(({w,e})=>`<div class="row"><div class="main"><div class="t">KPW ${esc(w.kw)}</div><div class="s">${z==='m'?'im Magazin #'+esc(o.m):esc(e.ort)} · Chip …${esc(e.uid.slice(-5))}</div></div><span class="pill ok">da</span></div>`).join('')}</div>`:''}
+${fe.length?`<h2>Nicht buchbar – noch nicht gebaut (${fe.length})</h2><div class="list">${fe.map(({w})=>`<button class="row" data-go="kpw" data-p="${esc(w.kw)}"><span class="bar" style="background:var(--bad)"></span><div class="main"><div class="t">KPW ${esc(w.kw)}</div><div class="s">${esc(w.bez||kb(w.kw))}</div></div><span class="chev">›</span></button>`).join('')}</div><p class="note">Der Auftrag bleibt unter „Zu rüsten“, bis alle Werkzeuge an der Maschine sind.</p>`:''}
+<div class="btns"><button class="btn" data-back>Abbrechen</button><button class="btn p" data-act="book" data-p="${esc(p)}"${ok.length?'':' disabled'}>Auswahl buchen</button></div>`},
+ruest(){head('Rüstblatt erzeugen');
+return `<div class="list" style="padding:4px 14px 14px"><label for="ra">ABK-Nummer</label><input id="ra" value="${esc(ORD[0]?.abk||'')}"><label for="rg">Arbeitsgang</label><input id="rg" value="${esc(ORD[0]?.ag||'')}" inputmode="numeric"></div>
+<div class="btns"><button class="btn p" data-act="ruest">Rüstblatt erzeugen</button></div><div id="rout"></div>`},
+stand(){const o=ORD[0];head('Standzeiten anpassen',o?'ABK '+o.abk+' · AG '+o.ag:'');if(!o)return status();
+return `<div class="list">${(o.wkz||[]).map((w,j)=>`<div class="row"><div class="main"><div class="t">KPW ${esc(w.kw)}</div><div class="s">Rüstplan: ${num(w.standzeit||45)} min</div></div><input id="sz${j}" style="width:96px" inputmode="numeric" value="${num(w.standzeit||45)}" aria-label="Standzeit KPW ${esc(w.kw)}"></div>`).join('')}</div>
+<div class="btns"><button class="btn p" data-act="standsave">Übernehmen</button></div>`},
+lager(){head('Ins Lager buchen','Maschine wählen');
+return `<div class="list">${M.map(m=>{const n=EX.filter(e=>e.ort===m).length;return `<button class="row" data-go="masch" data-p="${m}"><div class="main"><div class="t">Maschine #${m}</div><div class="s">${n} Werkzeug(e) geladen</div></div><span class="chev">›</span></button>`}).join('')}</div>`},
+masch(m){head('Maschine #'+m,'geladene Werkzeuge');const L=EX.filter(e=>e.ort===m).sort((a,b)=>num(a.t)-num(b.t));
+const bed=e=>{const o=AKT().find(o=>(o.wkz||[]).some(w=>w.uid===e.uid||String(w.kw)===String(e.kw)));return o?(o.m===m?'nächster Bedarf hier: ABK '+esc(o.abk):'Bedarf an #'+esc(o.m)+': ABK '+esc(o.abk)):'kein Bedarf geplant'};
+return L.length?`<div class="list">${L.map(e=>`<button class="row" data-pass="${esc(e.uid)}"><div class="main"><div class="t">T${esc(e.t)} · KPW ${esc(e.kw)}${istStd(e.kw)?' '+STDPILL:''}</div><div class="s">${bed(e)}</div></div><span class="pill ${stk(num(e.st))}">${num(e.st)} %</span></button>`).join('')}</div><p class="note">Werkzeug antippen, dann „Ausbauen“: auf andere Maschine, einlagern oder zerlegen.</p>`:'<p class="note">Keine Werkzeuge geladen.</p>'},
+suche(){head('Abrüsten / Suche');
+return `<input id="sq" placeholder="KPW, Bezeichnung, Ort oder Chip" aria-label="Suche"><div style="height:10px"></div><div class="list" id="sl"></div>
+<label for="slo">Lagerort</label><select id="slo">${LAGER.map(l=>`<option>${l}</option>`).join('')}</select>
+<div class="btns"><button class="btn p" data-act="suchbuch">Markierte buchen</button></div><p class="note">Ampel: grün keine Nutzung geplant, gelb Nutzung an anderer Maschine, rot Nutzung an derselben Maschine.</p>`},
+engpass(){head('Engpass','aus offenen Aufträgen berechnet');const E=engp();
+return `${status()}<div class="list">${E.map(e=>`<div class="row"><div class="main"><div class="t">${esc(e[1])}</div><div class="s">ABK ${esc(e[0])}</div></div><span class="pill ${e[2]==='fehlt'?'bad':'warn'}">${e[2]}</span></div>`).join('')||'<div class="row s">Kein Engpass</div>'}</div>`},
+zoller(){head('Zoller','Werkzeuge einmessen');const W=EX.filter(e=>!gem(e)).sort((a,b)=>String(a.zusammengebaut||'').localeCompare(String(b.zusammengebaut||''))),G=LOG.filter(l=>l.typ==='Messung').slice(0,10);
+return `<p class="note">Werkzeug am Zoller messen. Die Chip-Kennung geht mit dem Messauftrag an den Zoller, die Ist-Werte kommen automatisch zurück in den Werkzeugpass. Chip scannen öffnet den Werkzeugpass.</p><h2>Warten auf Messung (${W.length})</h2><div class="list">${W.map(e=>`<button class="row" data-pass="${esc(e.uid)}"><div class="main"><div class="t">KPW ${esc(e.kw)} · Chip …${esc(e.uid.slice(-5))}</div><div class="s">${esc(e.bez||'')} · ${esc(e.ort)} · gebaut ${fmt(e.zusammengebaut)}</div></div><span class="chev">›</span></button>`).join('')||'<div class="row s">Alles gemessen</div>'}</div>
+<h2>Zuletzt gemessen</h2><div class="list">${G.map(l=>`<div class="row"><div class="main"><div class="t">${esc(l.text)}</div></div><span class="s">${fmt(l.ts)}</span></div>`).join('')||'<div class="row s">Noch keine Messung empfangen</div>'}</div>`},
+nach(){head('Nachbuchen','Verbrauchswerkzeuge');const TY=[...new Set(VERB.map(v=>v.typ).filter(Boolean))].sort();
+return `<div class="grid2"><div><label for="na">ABK</label><input id="na" value=""></div><div><label for="nk">KST</label><input id="nk" value="${esc(FLT.k||'')}"></div></div>
+<div class="list" style="padding:4px 14px 12px"><label for="vq">Suchen</label><input id="vq" placeholder="z. B. bo 6,8 ik · DCGT · Artikelnr." autocapitalize="none">${TY.length?`<label for="vt">Art</label><select id="vt"><option value="">alle</option>${TY.map(t=>`<option>${esc(t)}</option>`).join('')}</select>`:''}</div>
+<div id="vl"></div>
+<div class="btns"><button class="btn p" data-act="nachbuch">Buchen</button></div>
+<div id="bl"></div>`},
+kpw(k){const K=KP[String(k)];head('KPW '+k,K?K.bez:'nicht im Stamm');const X=EX.filter(e=>String(e.kw)===String(k)),B=AKT().filter(o=>(o.wkz||[]).some(w=>String(w.kw)===String(k)));
+return `${K?`<div class="pass"><div class="head"><div class="kw">KPW ${esc(K.id)}</div><div>${esc(K.bez)}</div></div><div class="vals"><div><small>Durchmesser</small><b>${f2(K.d,2)}</b></div><div><small>Länge (Soll)</small><b>${f2(K.laenge,1)}</b></div><div><small>${K.al?'Ausspannlänge':'Komponenten'}</small><b>${K.al?f2(K.al,1):(K.komp||[]).length}</b></div></div></div>${skizze(K)}
+${K.traeger||K.klasse||(K.cam||[]).length?`<div class="list" style="padding:10px 14px;font-size:14px"><div>${[K.traeger&&('Träger: '+esc(K.traeger)),K.klasse&&('Klasse: '+esc(K.klasse.replace(/^\d+\s+/,''))),K.sorte&&esc(K.sorte)].filter(Boolean).join(' · ')}</div>${(K.cam||[]).length?`<div class="s" style="color:var(--mut);margin-top:4px">In CAM übertragen: ${K.cam.map(esc).join(', ')}</div>`:''}</div>`:''}${K?`<div class="list" style="padding:10px 14px;display:flex;align-items:center;gap:12px"><div style="flex:1"><div class="t">${K.standard?STDPILL+' bleibt montiert':'Kein Standardwerkzeug'}</div><div class="s" style="color:var(--mut);font-size:13px">${K.standard?'Wird nach dem Einsatz nicht zerlegt, sondern komplett wieder eingelagert.':'Wird nach dem Einsatz normal zerlegt.'}</div></div><button class="btn" data-act="stdflag" data-p="${esc(K.id)}">${K.standard?'Kennzeichen entfernen':'Als Standard kennzeichnen'}</button></div>`:''}${messBlock(K)}
+<h2>Stückliste (Spindel → Schneide)</h2><div class="list">${(K.komp||[]).slice().sort((a,b)=>a.pos-b.pos).map(c=>`<div class="row"><div class="main"><div class="t">${esc(c.bez)}</div><div class="s">Komponente ${esc(c.nr)} · Pos ${esc(c.pos)}${c.schneide?' · Schneide':''}${c.adapter?' · Aufnahme':''}</div></div><span class="pill neu">${num(c.menge)}×</span></div>`).join('')}</div>`:'<p class="note">Dieses Komplettwerkzeug steht noch nicht im Stamm.</p>'}
+<h2>Exemplare (${X.length})</h2><div class="list">${X.map(e=>`<button class="row" data-pass="${esc(e.uid)}"><div class="main"><div class="t">Chip …${esc(e.uid.slice(-5))}</div><div class="s">${esc(e.ort)} · Standzeit ${num(e.st)} %</div></div><span class="chev">›</span></button>`).join('')}</div>${X.length?'':'<p class="note">Noch kein Exemplar gebaut.</p>'}
+<h2>Bedarf in Aufträgen (${B.length})</h2><div class="list">${B.map(o=>`<div class="row"><div class="main"><div class="t">ABK ${esc(o.abk)} · AG ${esc(o.ag)}</div><div class="s">#${esc(o.m)} · ${esc(termin(o))} · ${esc(o.nc||'')}</div></div></div>`).join('')}</div>
+<div class="btns"><button class="btn p" data-go="neu" data-p="k:${esc(k)}">Exemplar zusammenbauen</button></div>${adp(k)?`<p class="note">Freie Aufnahmen ${esc(adp(k).bez)} mit Chip: ${freiAuf(adp(k).nr).length}</p>`:''}`},
+bau(){head('Werkzeugbau','zu bauen, nach Bedarfstermin');const L=zuBauen();
+return `${status()}<div class="list">${L.map(r=>`<button class="row" data-go="kpw" data-p="${esc(r.kw)}"><span class="bar" style="background:var(--bad)"></span><div class="main"><div class="t">KPW ${esc(r.kw)}</div><div class="s">${esc(kb(r.kw))}</div><div class="s">ab ${esc(r.erst?tfmt(r.erst):'?')} · für ${esc(r.ab.join(', '))}</div></div><span class="pill bad">${r.ab.length}×</span></button>`).join('')||'<div class="row s">Nichts zu bauen</div>'}</div>
+<p class="note">Netto-Bedarf aller offenen Aufträge: Werkzeuge, für die kein Exemplar im Magazin der Maschine oder im Regal existiert. Gleiche Werkzeuge in mehreren Arbeitsgängen erscheinen einmal.</p>`},
+stamm(){head('Komplettwerkzeuge',Object.keys(KP).length+' im Stamm');
+return `<input id="kq" placeholder="KPW, Bezeichnung oder Träger (z. B. FR-D8, 10079, BBT30)" aria-label="Suche"><div style="height:10px"></div><div class="list" id="kl"></div><p class="note" id="kn"></p>`},
+journal(){head('Buchungsjournal','neueste zuerst');
+return `${status()}<div class="list">${LOG.map(l=>`<div class="row"><div class="main"><div class="t">${esc(l.text)}</div><div class="s">${esc(l.typ)} · ${esc(names[l.wer]||'jemand')}</div></div><span class="s">${fmt(l.ts)}</span></div>`).join('')||'<div class="row s">Noch keine Buchungen</div>'}</div>`},
+report(){head('Reporting','live aus der Testdatenbank');
+const geladen=EX.filter(e=>isM(e.ort)).length,avg=EX.length?Math.round(EX.reduce((a,e)=>a+num(e.st),0)/EX.length):0;
+const mx=Math.max(1,...M.map(m=>EX.filter(e=>e.ort===m).length));
+return `<div class="grid2"><div class="list" style="padding:14px"><div style="color:var(--mut);font-size:13px">Werkzeuge in Maschinen</div><b style="font:600 28px Lato,system-ui,sans-serif">${geladen} / ${EX.length}</b></div><div class="list" style="padding:14px"><div style="color:var(--mut);font-size:13px">Ø Reststandzeit</div><b style="font:600 28px Lato,system-ui,sans-serif">${avg} %</b></div>
+<div class="list" style="padding:14px"><div style="color:var(--mut);font-size:13px">Buchungen gesamt</div><b style="font:600 28px Lato,system-ui,sans-serif">${LOG.length}</b></div><div class="list" style="padding:14px"><div style="color:var(--mut);font-size:13px">Engpässe</div><b style="font:600 28px Lato,system-ui,sans-serif">${engp().length}</b></div></div>
+<h2>Geladene Werkzeuge je Maschine</h2><div class="list" style="padding:8px 14px">${M.map(m=>{const n=EX.filter(e=>e.ort===m).length;return `<div class="hbar"><span>#${m}</span><div><i style="width:${n/mx*100}%"></i></div><b>${n}</b></div>`}).join('')}</div>
+<p class="note">Kosten und Soll-Ist-Verbrauch folgen, sobald Prodat angebunden ist.</p><h2>Umzug auf den eigenen Server</h2><div class="list" style="padding:12px 14px"><div class="s" style="font-size:14px">Kopiert alle Testdaten (Komplettwerkzeuge, Aufträge, Aufnahmen, Exemplare, Verbrauch, letzte Buchungen) als JSON in die Zwischenablage. Auf dem Server als <code>daten.json</code> speichern und mit <code>python server.py --import daten.json</code> laden.</div><button class="btn p" style="width:100%;margin-top:10px" data-act="export">Daten kopieren</button></div>`}};
+const LIVE=new Set(['zoller','kpw','bau','home','scan','pass','auftraege','auftrag','buchen','lager','masch','engpass','journal','report']);
+const drawSuche=()=>{const sl=$('sl');if(!sl)return;const sel=new Set([...sl.querySelectorAll('input:checked')].map(x=>x.value));const q=($('sq')?.value||'').toLowerCase(),L=EX.filter(e=>(e.kw+' '+e.bez+' '+e.uid+' '+e.ort).toLowerCase().includes(q));
+const nu=e=>{const o=AKT().find(o=>(o.wkz||[]).some(w=>w.uid===e.uid||String(w.kw)===String(e.kw)));return !o?'ok':o.m===e.ort?'bad':'warn'};
+sl.innerHTML=L.length?L.map(e=>{const n=nu(e);return `<label class="row" style="margin:0;color:inherit;font-size:16px"><input type="checkbox" class="chk" value="${esc(e.uid)}"${sel.has(e.uid)?' checked':''}><div class="main"><div class="t">KPW ${esc(e.kw)}</div><div class="s">${esc(e.ort)}${isM(e.ort)?' · T'+esc(e.t):''}</div></div><span class="pill ${n}">${{ok:'keine Nutzung',warn:'andere Maschine',bad:'diese Maschine'}[n]}</span></label>`}).join(''):'<div class="row s">Kein Treffer</div>'};
+const vzeile=v=>`<div class="row"><div class="main"><div class="t">${esc(v.bez||v.art)}</div><div class="s">Art. ${esc(v.art)}${v.typ?' · '+esc(v.typ):''}${v.dmc?' · Ø'+esc(String(v.dmc).replace('.',',')):''}${v.nachschliff?' · Nachschliff':''}</div><div class="s">${esc(v.lagerort||'')} · Bestand ${num(v.bestand)}${v.bestand_prodat!=null&&num(v.bestand_prodat)!==num(v.bestand)?' (Prodat '+num(v.bestand_prodat)+')':''}${(v.kpw||[]).length?' · in '+v.kpw.length+' KPW':''}</div></div><div class="step"><button data-st="${esc(v.art)}|-1" aria-label="weniger">−</button><span>${QTY[v.art]||0}</span><button data-st="${esc(v.art)}|1" aria-label="mehr">+</button></div></div>`;
+const drawBel=()=>{const bl=$('bl');if(bl)bl.innerHTML=`<h2>Lagerbelege (${BEL.length})</h2><p class="note">Jede Entnahme erzeugt einen Hänel-Auftrag und einen Prodat-Lagerabgang. In der Testphase werden sie nur vorbereitet und nicht gesendet.</p><div class="list">${BEL.slice(0,15).map(b=>`<details class="row" style="display:block"><summary><b>${esc(b.kennung||'…')}</b> · ${(b.pos||[]).length} Pos. · KST ${esc(b.kst||'–')}${b.abk?' / ABK '+esc(b.abk):''} <span class="pill ${b.status==='gesendet'?'ok':'warn'}">${esc(b.status||'neu')}</span> <span class="s">${fmt(b.ts)}</span></summary><pre style="white-space:pre-wrap;font-size:12px;margin:8px 0">${esc(b.job||'')}</pre></details>`).join('')||'<div class="row s">Noch keine Belege</div>'}</div>`};
+const drawVerb=()=>{drawBel();const vl=$('vl');if(!vl)return;const q=($('vq')?.value||'').toLowerCase().replace(/ø/g,'').trim().split(/\s+/).filter(Boolean),t=$('vt')?.value||'';
+const gew=VERB.filter(v=>QTY[v.art]>0),L=VERB.filter(v=>!(QTY[v.art]>0)&&(!t||v.typ===t)&&q.every(w=>(v.art+' '+v.bez+' '+(v.kurz||'')+' '+(v.typ||'')+' '+(v.lagerort||'')+' '+(v.hersteller_nr||'')+' '+(v.dmc!=null?'d'+v.dmc+' '+String(v.dmc).replace('.',','):'')).toLowerCase().includes(w)));
+vl.innerHTML=`${gew.length?`<h2>Ausgewählt (${gew.length})</h2><div class="list">${gew.map(vzeile).join('')}</div>`:''}<h2>Verbrauchswerkzeuge (${L.length})</h2><div class="list">${L.slice(0,80).map(vzeile).join('')||'<div class="row s">Keine Treffer</div>'}</div>${L.length>80?'<p class="note">Erste 80 Treffer – Suche verfeinern.</p>':''}`};
+const drawStamm=()=>{const q=($('kq').value||'').toLowerCase().trim().split(/\s+/).filter(Boolean);
+ const A=Object.values(KP).filter(K=>{const f=(K.id+' '+K.bez+' '+(K.traeger||'')+' '+(K.stichwort||'')).toLowerCase();return q.every(w=>f.includes(w))}).sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+ const n=new Map();EX.forEach(e=>n.set(String(e.kw),(n.get(String(e.kw))||0)+1));
+ $('kl').innerHTML=A.slice(0,100).map(K=>`<button class="row kr" data-go="kpw" data-p="${esc(K.id)}"><div class="main"><div class="t">KPW ${esc(K.id)}</div><div class="s">${esc(K.bez)}${K.traeger?' · '+esc(K.traeger):''}</div></div><span class="s">${n.get(String(K.id))||0} Ex.</span></button>`).join('')||'<div class="row s">Nichts gefunden</div>';
+ $('kn').textContent=A.length>100?`${A.length} Treffer – die ersten 100 werden gezeigt. Suche verfeinern.`:''};
+const draw=(soft)=>{const[v,p]=stack[stack.length-1];if(soft){if(v==='suche')return drawSuche();if(v==='nach')return drawVerb();if(!LIVE.has(v))return}const y=window.scrollY;$('view').innerHTML=V[v](p);if(v==='suche'){drawSuche();$('sq').addEventListener('input',drawSuche)}if(v==='stamm'){drawStamm();$('kq').addEventListener('input',drawStamm)}if(v==='nach'){drawVerb();$('vq').addEventListener('input',drawVerb);$('vt')?.addEventListener('change',drawVerb)}window.scrollTo(0,soft?y:0)};
+const exRef=u=>db.collection('exemplare').doc(u);
+const clone=o=>JSON.parse(JSON.stringify(o));
+let busy=false;
+const run=async f=>{if(busy)return;if(!db)return toast('Keine Datenbank');busy=true;try{await f()}catch(e){err(e)}finally{busy=false}};
+const ACT={
+chipoeffnen:()=>onScan($('su').value),
+export:()=>{const m=(a,k)=>Object.fromEntries(a.map(x=>[String(x[k]),x]));const d={kpw:m(Object.values(KP),'id'),auftraege:Object.fromEntries(ORD.map(o=>[String(o.doc||o.abk),o])),exemplare:m(EX,'uid'),aufnahmen:m(Object.values(AUF),'uid'),verbrauch:m(VERB,'art'),buchungen:Object.fromEntries(LOG.map((l,i)=>['b'+String(l.ts).replace(/\D/g,'')+i,{ts:l.ts,typ:l.typ,text:l.text,wer:''}]))};
+const t=JSON.stringify(d);try{navigator.clipboard.writeText(t).then(()=>toast('Kopiert: '+(t.length/1024).toFixed(0)+' KB'),()=>toast('Kopieren nicht erlaubt'))}catch(e){toast('Kopieren nicht erlaubt')}},
+abmelden:()=>window.findusAbmelden&&window.findusAbmelden(),
+kopie:p=>{try{navigator.clipboard.writeText(p).then(()=>toast('Link kopiert'),()=>toast('Kopieren nicht erlaubt – Link markieren'))}catch(e){toast('Kopieren nicht erlaubt')}},
+initchip:()=>run(async()=>{const uid=$('iu').value.trim().toUpperCase(),nr=$('it').value,inv=$('ii').value.trim(),bez=(TYPEN().find(t=>t[0]===nr)||[])[1]||'';
+if(!/^[0-9A-F:]{8,40}$/.test(uid))return toast('UID ungültig');if(AUF[uid]||ex(uid))return toast('Chip ist schon initialisiert');
+const d={uid,typ:nr,bez,inv,aktiv:true,initialisiert:new Date().toISOString()};await db.collection('aufnahmen').doc(uid).set(d);AUF[uid]=d;await log('Initialisierung','Chip …'+uid.slice(-5)+' fest mit '+bez+(inv?' (Inv. '+inv+')':''));const kk=String((stack[stack.length-1]||[])[1]||'').split('|')[1]||'';toast('Chip mit '+bez+' verbunden');stack.pop();go('neu','u:'+uid+'|'+kk)}),
+anlegen:()=>run(async()=>{const uid=$('na').value,kw=$('nkw').value.trim(),bez=$('nb').value.trim()||kb($('nkw').value.trim()),z=parseFloat($('nz').value.replace(',','.')),x=parseFloat($('nx').value.replace(',','.'))||0,r=parseFloat($('nr').value.replace(',','.'));
+const A=AUF[uid];if(!A)return toast('Aufnahme wählen');if(ex(uid))return toast('Auf dieser Aufnahme ist schon ein Werkzeug aufgebaut');const ad=adp(kw);if(ad&&A.typ&&ad.nr!==String(A.typ))return toast('KPW '+kw+' braucht '+ad.bez+', Chip sitzt auf '+A.bez);if(!kw||!bez)return toast('KPW und Bezeichnung angeben');const hand=$('nh')&&$('nh').open;if(hand&&(isNaN(z)||isNaN(r)))return toast('Länge Z und Radius angeben');const jetzt=new Date().toISOString();
+await exRef(uid).set({uid,kw,bez,ort:$('nl').value,t:null,st:100,aktiv:true,zusammengebaut:jetzt,messen:hand?'hand':'offen',mw:hand?[{ts:jetzt,q:'Hand',z,x,r,vz:0,vx:0}]:[]});
+await log('Zusammenbau','KPW '+kw+' angelegt, Chip …'+uid.slice(-5)+(hand?' (Werte von Hand)':' – wartet auf Zoller'));toast(hand?'Werkzeug angelegt':'Werkzeug angelegt – jetzt zum Zoller');stack.pop();go('pass',uid)}),
+rueck:u=>run(async()=>{const e=ex(u),m=e.ort,l=last(e),mw=clone(e.mw||[]);mw.push({...clone(l),ts:new Date().toISOString(),q:'Steuerung #'+m,vz:+(num(l.vz)-0.003).toFixed(3)});
+await exRef(u).update({ort:'Rückgaberegal',t:null,mw,st:Math.max(0,num(e.st)-8)});await log('Rückgabe','KPW '+e.kw+' von #'+m+' ins Rückgaberegal, Werte gelesen');toast('Werte aus #'+m+' gelesen, Werkzeug im Rückgaberegal')}),
+stdflag:k=>run(async()=>{const K=KP[String(k)];if(!K)return;const neu=!K.standard;await db.collection('kpw').doc(String(k)).update({standard:neu});K.standard=neu;await log('Stammdaten','KPW '+k+(neu?' als Standardwerkzeug gekennzeichnet':': Standard-Kennzeichen entfernt'));toast(neu?'Als Standardwerkzeug gekennzeichnet':'Kennzeichen entfernt');draw()}),
+ausbauen:u=>run(async()=>{const e=ex(u);if(!e)return;const von=e.ort,ts=new Date().toISOString(),z=(document.querySelector('input[name=az]:checked')||{}).value;if(!z)return toast('Ziel wählen');
+const zahl=id=>{const v=parseFloat(String($(id).value).replace(',','.'));return isNaN(v)?0:v};const l=last(e),zu=$('azu').value,st=Math.max(0,Math.min(100,Math.round(zahl('ast'))));
+const mw=clone(e.mw||[]);mw.push({...clone(l),ts,q:'Ausbau #'+von,vz:zahl('avz'),vx:zahl('avx'),zustand:zu});
+const basis={mw,st,zustand:zu,ausgebaut:ts};
+if(z==='masch'){const m=$('am').value,t=$('at').value.trim()||null;if(!m)return toast('Maschine wählen');await exRef(u).update({...basis,ort:m,t});await log('Umbuchung','KPW '+e.kw+' (Chip …'+u.slice(-5)+') von #'+von+' direkt auf #'+m+(t?' T'+t:'')+' – Länge, Radius und Verschleiß übernommen');toast('Auf #'+m+' gebucht – Messwerte gehen mit');stack.pop();go('pass',u);return}
+if(z==='lager'){const lo=$('al').value;await exRef(u).update({...basis,ort:lo,t:null});await log('Einlagern','KPW '+e.kw+' (Chip …'+u.slice(-5)+') von #'+von+' komplett nach '+lo+(zu!=='ok'?' – Zustand: '+zu:''));toast('Eingelagert: '+lo);stack.pop();go('pass',u);return}
+const sch=$('as').value;await exRef(u).update(basis);await db.collection('montagen').doc(u.replace(/:/g,'')+'_'+Date.now()).set({...clone(e),...basis,zerlegt:ts,schneide:sch});await exRef(u).update({aktiv:false,zerlegt:ts,ort:'zerlegt',t:null});
+await log('Zerlegen','KPW '+e.kw+' nach Ausbau von #'+von+' zerlegt, Schneide: '+({lager:'zurück ins Lager',nachschleifen:'zum Nachschleifen',verschrotten:'verschrottet'}[sch]||sch));toast('Zerlegt'+(AUF[u]?' – Aufnahme '+AUF[u].bez+' ist frei':''));stack=[['home']];draw()}),
+zerleg:u=>run(async()=>{const e=ex(u),ts=new Date().toISOString();await db.collection('montagen').doc(u.replace(/:/g,'')+'_'+Date.now()).set({...clone(e),zerlegt:ts});await exRef(u).update({aktiv:false,zerlegt:new Date().toISOString(),ort:'zerlegt',t:null});await log('Zerlegen','KPW '+e.kw+' zerlegt, Komponenten zurück ins Lager');toast(AUF[u]?'Zerlegt – Chip bleibt an '+AUF[u].bez+', Aufnahme ist frei':'Zerlegt, Historie bleibt erhalten');stack=[['home']];draw()}),
+savemw:u=>run(async()=>{const e=ex(u),g=id=>parseFloat($(id).value.replace(',','.')),z=g('mz'),x=g('mx'),r=g('mr');
+if([z,x,r].some(isNaN))return toast('Bitte Zahlen eingeben');if(e.mw&&e.mw[0]&&Math.abs(z-num(e.mw[0].z))>0.5)return toast('Abweichung zu groß, bitte prüfen');
+const mw=clone(e.mw||[]);mw.push({ts:new Date().toISOString(),q:$('mq').value,z,x,r,vz:0,vx:0});await exRef(u).update({mw,st:100});await log('Messung','KPW '+e.kw+': Z '+z.toFixed(3)+' R '+r.toFixed(3));toast('Messwert gespeichert');back()}),
+book:p=>run(async()=>{const[i,z]=p.split('|'),o=ORD[i],ziel=z==='m'?o.m:'Vorbereitungsregal 1',sel=new Set([...document.querySelectorAll('.bsel:checked')].map(c=>c.value));if(!sel.size)return toast('Nichts ausgewählt');let n=0;const used=new Set(EX.filter(e=>e.ort===o.m).map(e=>String(e.t)));
+for(const {w,e} of zut(o)){if(!e||!sel.has(e.uid))continue;let t=null;if(z==='m'){t=w.t||(e.ort===o.m&&e.t)||null;if(!t){t=1;while(used.has(String(t)))t++}used.add(String(t))}e.ort=ziel;e.t=t;await exRef(e.uid).update({ort:ziel,t});n++}
+const alle=zut(o).every(x=>x.e&&x.e.ort===o.m),neu=z==='m'?(alle?'maschine':'teil'):(ph(o)==='teil'?'teil':'vorbereitet');
+await db.collection('auftraege').doc(o.doc||o.abk).update({phase:neu});await log('Auftrag','ABK '+o.abk+' AG '+o.ag+': '+n+' Werkzeug(e) → '+(z==='m'?'#':'')+ziel+(neu==='teil'?' (teilweise)':''));SCAN=null;toast(n+' Werkzeug(e) gebucht'+(neu==='teil'?' – Auftrag noch nicht vollständig':''));stack=[['home']];go('auftraege')}),
+fertig:i=>run(async()=>{const o=ORD[i];await db.collection('auftraege').doc(o.doc||o.abk).update({phase:'fertig'});await log('Auftrag','ABK '+o.abk+' abgeschlossen');toast('Abgeschlossen. Jetzt Werkzeuge an #'+o.m+' zurückbuchen');stack=[['home'],['lager']];go('masch',o.m)}),
+reopen:i=>run(async()=>{const o=ORD[i];await db.collection('auftraege').doc(o.doc||o.abk).update({phase:'offen'});await log('Auftrag','ABK '+o.abk+' wieder geöffnet');toast('Wieder geöffnet');back()}),
+ruest(){const v=$('ra').value.trim(),o=ORD.find(x=>x.abk===v);
+$('rout').innerHTML=o?`<h2>Rüstblatt ABK ${esc(o.abk)} · AG ${esc($('rg').value)} · #${esc(o.m)}</h2><div class="list">${zut(o).map(({w,e},j)=>{return `<div class="row"><div class="main"><div class="t">${w.t?'T '+esc(w.t):'R'+(j%2+1)+' · Station '+(j*2+1)}</div><div class="s">KPW ${esc(w.kw)}${e?' · Z '+f2(last(e).z,2)+' · '+esc(e.ort):''}</div></div><span class="pill ${e?'ok':'bad'}">${e?'vorhanden':'fehlt'}</span></div>`}).join('')}</div><p class="note">Hier würde die Rüstblatt-Pipeline das PDF erzeugen.</p>`:'<p class="note">ABK nicht gefunden.</p>'},
+standsave:()=>run(async()=>{const o=ORD[0],wkz=clone(o.wkz||[]);wkz.forEach((w,j)=>{w.standzeit=num($('sz'+j).value)});await db.collection('auftraege').doc(o.doc||o.abk).update({wkz});await log('Standzeit','ABK '+o.abk+': Standzeiten angepasst');toast('Standzeiten gespeichert')}),
+suchbuch:()=>run(async()=>{const c=[...document.querySelectorAll('#sl input:checked')].map(x=>x.value);if(!c.length)return toast('Nichts markiert');const l=$('slo').value;
+for(const u of c)await exRef(u).update({ort:l,t:null});await log('Umlagerung',c.length+' Werkzeug(e) nach '+l);toast(c.length+' Werkzeug(e) nach '+l);drawSuche()}),
+nachbuch:()=>run(async()=>{const sel=VERB.filter(v=>QTY[v.art]>0);if(!sel.length)return toast('Menge wählen');const kst=$('nk').value,abk=$('na').value;
+for(const v of sel)await db.collection('verbrauch').doc(v.art).update({bestand:Math.max(0,num(v.bestand)-QTY[v.art])});
+await db.collection('lagerbelege').add({typ:'Entnahme',richtung:'-',kst,abk,ts:new Date().toISOString(),pos:sel.map(v=>({art:v.art,hl:v.hl||v.art,prodat:v.prodat||v.art,bez:v.bez||'',menge:QTY[v.art]}))});
+const n=sel.reduce((a,v)=>a+QTY[v.art],0);await log('Nachbuchen',n+' Teile ('+sel.map(v=>QTY[v.art]+'× '+v.art).join(', ')+') auf KST '+kst+(abk?' / ABK '+abk:''));QTY={};toast(n+' Teile gebucht');draw()})};
+document.addEventListener('change',ev=>{const c=ev.target;if(c.id==='fb'||c.id==='fk'){if(c.id==='fb'){FLT.b=c.value;FLT.k=''}else FLT.k=c.value;try{localStorage.setItem('findus.filter',JSON.stringify(FLT))}catch(e){}draw(true);wlNachladen();return}if(c.classList&&c.classList.contains('bsel')){const p=(stack[stack.length-1]||[])[1];if(!SCAN||SCAN.p!==p)SCAN={p,set:new Set([...document.querySelectorAll('.bsel:checked')].map(x=>x.value))};else c.checked?SCAN.set.add(c.value):SCAN.set.delete(c.value)}});
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+if(b.id==='back'||'back' in d)return back();
+if(d.go)return go(d.go,d.p);if(d.pass)return go('pass',d.pass);
+if(d.act)return ACT[d.act](d.p);
+if(d.st){const[a,s]=d.st.split('|');QTY[a]=Math.max(0,(QTY[a]||0)+ +s);stack[stack.length-1][0]==='nach'?drawVerb():draw()}});
+go('home');
+(async()=>{
+const tm=setTimeout(()=>{if(state==='laden'){state='fehler';draw(true)}},30000);
+try{db=await claude.use('db');user=await claude.use('user')}catch(e){}
+if(!db){clearTimeout(tm);state='fehler';return draw(true)}
+try{me=user?await user.id():null}catch(e){}
+const sub=(c,f)=>db.collection(c).onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(tm);state='ok';GOT[c]=1}f(s.docs.filter(x=>x.exists).map(x=>x.data()));draw(true)},()=>{clearTimeout(tm);state='fehler';draw(true)});
+sub('exemplare',a=>{EX=a.filter(e=>e.aktiv!==false)});
+sub('auftraege',a=>{ORD=a.slice().sort((x,y)=>String(x.start||x.sort||x.abk).localeCompare(String(y.start||y.sort||y.abk)));wlNachladen()});
+// Eigener Server: Aufträge ohne Werkzeugliste holen sie einmalig aus den WinTool-Werkzeuglisten (gleiche NC-Programmnummer)
+const WLV=new Set();function wlNachladen(){if(!window.__FINDUS_STANDALONE)return;ORD.filter(o=>imFilter(o)&&o.nc&&!(o.wkz||[]).length&&!WLV.has(o.nc)).forEach(async o=>{WLV.add(o.nc);
+ try{const r=await fetch('/api/werkzeugliste?ident='+encodeURIComponent(o.nc),{credentials:'same-origin'});const w=await r.json();
+ if(w&&(w.pos||[]).length)await db.collection('auftraege').doc(o.doc||o.abk).update({wkz:w.pos.map(p=>({kw:String(p.kw),t:p.t,bez:kb(p.kw),menge:1,uid:null})),wl:w.id})}catch(e){console.warn(e)}})}
+sub('verbrauch',a=>{VERB=a});sub('lagerbelege',a=>{BEL=a.sort((x,y)=>String(y.ts||'').localeCompare(String(x.ts||'')))});
+sub('aufnahmen',a=>{AUF={};a.forEach(x=>AUF[x.uid]=x)});
+sub('kpw',a=>{KP={};a.forEach(k=>KP[String(k.id)]=k)});
+const viaHash=()=>{const m=/^chip-([0-9A-Fa-f]{16})(-\d+)?$/.exec(location.hash.slice(1));if(m)onScan(m[1])};
+const bereit=()=>GOT.aufnahmen&&GOT.kpw&&GOT.exemplare;
+{const w=setInterval(()=>{if(bereit()){clearInterval(w);viaHash()}},150)}
+addEventListener('hashchange',()=>{if(bereit())viaHash()});
+// USB-Leser als Tastatur: 16 Hex-Zeichen in schneller Folge + Enter = Scan
+{let buf='',t0=0,tl=0;addEventListener('keydown',ev=>{const n=performance.now();if(n-tl>80){buf='';t0=n}tl=n;
+ if(ev.key==='Enter'){const u=normUid(buf);if(u&&buf.replace(/[^0-9a-f]/gi,'').length===16&&n-t0<1500){ev.preventDefault();const a=document.activeElement;if(a&&a.id!=='iu'&&'value' in a&&a.value.endsWith(buf))a.value=a.value.slice(0,-buf.length);onScan(u)}buf='';return}
+ if(ev.key.length===1)buf+=ev.key},true)}
+db.collection('buchungen').orderBy('ts','desc').limit(100).onSnapshot(async s=>{LOG=s.docs.map(x=>x.data());const ids=[...new Set(LOG.map(l=>l.wer).filter(Boolean))];
+if(user&&ids.length){try{const ps=await user.profiles(ids);ids.forEach(i=>names[i]=(ps[i]&&ps[i].name)||'jemand')}catch(e){}}draw(true)},()=>{});
+})();
+}
+</script>
+</body>
+</html>
