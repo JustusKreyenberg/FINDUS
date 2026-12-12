@@ -12,7 +12,7 @@ Der Name „FINDUS“ steht für das größte Teilprojekt, die Werkzeugverwaltun
 | `plantafel/` | Plantafel in Grafana: SQL, Dashboards, Alarmierung |
 | `portal/` | Portallader-NC-Programme (Sinumerik, Kanal 4) und Esprit-Makros |
 | `ontologie/` | Begriffe und Beziehungen des ganzen Projekts. **Nur `quelle.py` bearbeiten**, dann `python3 build.py` |
-| `docs/` | Anleitungen, Dateiformate, Prodat-/Grafana-Handout, Analysen, Inventur |
+| `docs/` | Anleitungen, Dateiformate, Prodat-/Grafana-Handout, Analysen, Inventur. **`docs/SCHAUBILD.md`** = Schaubild der App-Funktionen und Abläufe (Seite: `docs/schaubild/`) |
 | `db/migrations/` | nummerierte SQL-Migrationen für die eigenen Datenbanken (FINDUS, LUNA) – siehe README dort |
 | `tests/` | automatische Tests (pytest) |
 
@@ -31,7 +31,7 @@ Der Name „FINDUS“ steht für das größte Teilprojekt, die Werkzeugverwaltun
 3. Auf GitHub einen Pull Request nach `main` öffnen. Die Prüfung (`.github/workflows/pruefen.yml`) läuft automatisch:
    - Python-Dateien lassen sich übersetzen.
    - JSON-Dateien sind gültig.
-   - Die Ontologie ist neu gebaut.
+   - Die Ontologie und das Schaubild sind neu gebaut.
    - Es stehen keine Passwörter in Verbindungszeichenfolgen.
    - Die Tests laufen durch.
 4. Erst wenn die Prüfung grün ist: Pull Request zusammenführen („Squash and merge“).

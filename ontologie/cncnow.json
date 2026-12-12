@@ -5733,6 +5733,39 @@
    ],
    "status": "bestätigt",
    "notiz": "Angelegt 12.12.2026 bei Aufteilung in Themen-Threads."
+  },
+  {
+   "id": "Repo_FINDUS",
+   "klasse": "ITSystem",
+   "label": "GitHub-Repo JustusKreyenberg/FINDUS (privat)",
+   "props": [
+    [
+     "fuehrendFuer",
+     "Code, Dokumente, Ontologie, Schaubild des ganzen Projekts CNCnow; Änderungen nur per Branch und Pull Request mit automatischer Prüfung",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "Entscheidung Anwender 12.12.2026. Projektdateien unter claude/… sind bis zur direkten Anbindung eine Kopie."
+  },
+  {
+   "id": "FINDUS_Schaubild",
+   "klasse": "Dokument",
+   "label": "FINDUS Schaubild (Funktionen, Ablauf, Datenflüsse)",
+   "props": [
+    [
+     "dateiname",
+     "docs/SCHAUBILD.md → docs/schaubild/index.html",
+     false
+    ],
+    [
+     "bedeutung",
+     "Mermaid-Diagramme: Lebenslauf eines Werkzeugs, Funktionen der App, Datenflüsse; Status fertig/Prototyp/wartet/geplant. Wird in jedem Thread mit Änderungen an Funktionen oder Abläufen nachgeführt und als Artifact „FINDUS Schaubild“ veröffentlicht.",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "Angelegt 12.12.2026. Die Prüfung auf GitHub meldet, wenn index.html nicht neu gebaut wurde."
   }
  ],
  "begriffsfallen": [

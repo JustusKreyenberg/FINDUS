@@ -34,6 +34,12 @@ jobs:
           cd .. && git diff --exit-code -- ontologie \
             || { echo "quelle.py geändert, aber build.py nicht ausgeführt"; exit 1; }
 
+      - name: Schaubild ist aktuell (build.py erzeugt keine Änderung)
+        run: |
+          python docs/schaubild/build.py
+          git diff --exit-code -- docs/schaubild \
+            || { echo "SCHAUBILD.md geändert, aber docs/schaubild/build.py nicht ausgeführt"; exit 1; }
+
       - name: Keine Zugangsdaten im Code
         run: |
           if git grep -nE "postgres(ql)?://[^ :'\"]+:[^@ '\"*]+@" -- ':!*.md' ':!.env.example' \

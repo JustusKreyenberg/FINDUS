@@ -2768,3 +2768,16 @@ cnc:FINDUS_Start a owl:NamedIndividual, cnc:Dokument ;
     cnc:bedeutung "claude/findus/START.md: Stand, feste Regeln, Dateiübersicht und Startsätze je Thema (Zoller, Maschinenanbindung, Lager/Prodat/Hänel, App/Server, Ideen). Neue Threads lesen diese Datei zuerst." ;
     cnc:status "bestätigt"@de ;
     rdfs:comment "Angelegt 12.12.2026 bei Aufteilung in Themen-Threads."@de .
+
+cnc:Repo_FINDUS a owl:NamedIndividual, cnc:ITSystem ;
+    rdfs:label "GitHub-Repo JustusKreyenberg/FINDUS (privat)"@de ;
+    cnc:fuehrendFuer "Code, Dokumente, Ontologie, Schaubild des ganzen Projekts CNCnow; Änderungen nur per Branch und Pull Request mit automatischer Prüfung" ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Entscheidung Anwender 12.12.2026. Projektdateien unter claude/… sind bis zur direkten Anbindung eine Kopie."@de .
+
+cnc:FINDUS_Schaubild a owl:NamedIndividual, cnc:Dokument ;
+    rdfs:label "FINDUS Schaubild (Funktionen, Ablauf, Datenflüsse)"@de ;
+    cnc:dateiname "docs/SCHAUBILD.md → docs/schaubild/index.html" ;
+    cnc:bedeutung "Mermaid-Diagramme: Lebenslauf eines Werkzeugs, Funktionen der App, Datenflüsse; Status fertig/Prototyp/wartet/geplant. Wird in jedem Thread mit Änderungen an Funktionen oder Abläufen nachgeführt und als Artifact „FINDUS Schaubild“ veröffentlicht." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Angelegt 12.12.2026. Die Prüfung auf GitHub meldet, wenn index.html nicht neu gebaut wurde."@de .

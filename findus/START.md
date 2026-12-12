@@ -1,7 +1,18 @@
 # FINDUS – Einstieg für neue Threads (Stand 12.12.2026)
 
-**Erst lesen, dann arbeiten.** Diese Datei fasst den Stand zusammen; Details stehen in den verlinkten Projektdateien.
-Am Ende jedes Threads: Erkenntnisse in die passende Projektdatei und in die Ontologie (`claude/ontologie/quelle.py` → `build.py`) schreiben und die Roadmap aktualisieren.
+**Erst diese ganze Datei lesen, dann arbeiten.** Sie fasst den Stand zusammen; Details stehen in den verlinkten Dateien.
+
+## Arbeitsweise (gilt für jeden Thread)
+**Quelle der Wahrheit ist das GitHub-Repo `JustusKreyenberg/FINDUS`.** Die Ordner heißen dort wie hier, nur ohne `claude/` (z. B. `claude/findus/server/server.py` → `findus/server/server.py`). Die Projektdateien unter `claude/…` sind eine Kopie.
+
+Am Ende jedes Threads, in dieser Reihenfolge:
+1. **Repo:** Änderungen auf einem neuen Branch committen (Name z. B. `findus/zoller-test`) und einen Pull Request nach `main` öffnen. Nie direkt auf `main`. Die automatische Prüfung muss grün sein; zusammenführen macht der Anwender.
+2. **Ontologie:** nur in `ontologie/quelle.py` ändern, danach `python3 ontologie/build.py`.
+3. **Schaubild:** Hat sich eine Funktion der App, ein Ablauf oder ein Status (fertig / Prototyp / wartet / geplant) geändert, `docs/SCHAUBILD.md` anpassen (Stand-Datum und Zeile unter „Änderungen“). Danach `python3 docs/schaubild/build.py` ausführen und das Artifact **„FINDUS Schaubild“** (https://claude.ai/artifact/Nx6Qc5zVSxjyRxZF5hQBKa) mit `docs/schaubild/index.html` neu veröffentlichen, dieselbe Adresse.
+4. **Diese Datei** (Stand je Thema) und die Roadmap aktualisieren.
+5. **Projekt-Kopie:** Solange das Projekt nicht direkt aus GitHub liest, geänderte Dateien mit gleichem Inhalt auch ins Projekt unter `claude/…` schreiben.
+
+Hat ein Thread keinen Zugriff auf das Repo: geänderte Dateien vollständig ausgeben und im nächsten Thread mit Repo-Zugriff einchecken. Die Sperre von GitHub am Firmen-PC betrifft Claude nicht (Claude arbeitet in der Cloud); Pull Requests kann der Anwender auch am Handy zusammenführen.
 
 ## Worum es geht
 FINDUS ist die Werkzeugverwaltung für Werk 2 Henstedt-Ulzburg (**HU = Henstedt-Ulzburg, nicht Ungarn**).
@@ -39,6 +50,8 @@ Kette: Chip (Neosid, ISO 15693, fest an der Aufnahme) → Komplettwerkzeug monti
 | Begriffe, Regeln, offene Punkte | `claude/ontologie/ONTOLOGIE.md` (Quelle `quelle.py`) |
 | Roadmap / Featureliste | Claude-Sheet „FINDUS Roadmap – Featureliste“ (Blätter Übersicht, Features, Maschinen) |
 | Prototyp-Oberfläche | Artifact „FINDUS Prototyp“ = `static/index.html` im Server-Paket |
+| **Schaubild** Funktionen, Ablauf, Datenflüsse | `docs/SCHAUBILD.md` → Artifact „FINDUS Schaubild“ |
+| Repo, Arbeitsweise, Prüfung | GitHub `JustusKreyenberg/FINDUS`, `README.md`, `.github/workflows/pruefen.yml` |
 
 ## Stand je Thema
 
