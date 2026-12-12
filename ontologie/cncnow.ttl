@@ -2762,3 +2762,22 @@ cnc:Zeiss_Tastersystem a owl:NamedIndividual, cnc:Dokument ;
     rdfs:label "Zeiss-Tastersysteme (Idee)"@de ;
     cnc:bedeutung "Tastersystem QT42xxx aus Tasterelementen (Wechselteller, Verlängerung, Würfel, Taststifte mit Zeiss-Best.-Nr.); Antastelemente mit Nummer und Richtungsname (1_-Z, 2_+Y, 3_+X, 4_-Y, 5_-X, 6_-Z); Abbildung analog KPW (System = KPW, Antastelement = Messpunkt, Kalibrierhistorie je Element). Details claude/findus/zeiss-taster.md." ;
     cnc:status "Vorschlag"@de .
+
+cnc:FINDUS_Start a owl:NamedIndividual, cnc:Dokument ;
+    rdfs:label "FINDUS – Einstieg für neue Threads"@de ;
+    cnc:bedeutung "claude/findus/START.md: Stand, feste Regeln, Dateiübersicht und Startsätze je Thema (Zoller, Maschinenanbindung, Lager/Prodat/Hänel, App/Server, Ideen). Neue Threads lesen diese Datei zuerst." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Angelegt 12.12.2026 bei Aufteilung in Themen-Threads."@de .
+
+cnc:Repo_FINDUS a owl:NamedIndividual, cnc:ITSystem ;
+    rdfs:label "GitHub-Repo JustusKreyenberg/FINDUS (privat)"@de ;
+    cnc:fuehrendFuer "Code, Dokumente, Ontologie, Schaubild des ganzen Projekts CNCnow; Änderungen nur per Branch; nach grüner automatischer Prüfung legt GitHub Actions den Pull Request an und übernimmt ihn nach main (Branches entwurf/… nur prüfen, nicht übernehmen)" ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Entscheidung Anwender 12.12.2026 (vollautomatisches Zusammenführen gewählt). Lokale Kopie beim Anwender: GitHub Desktop, C:\\dev\\FINDUS. Projektdateien unter claude/… sind bis zur direkten Anbindung eine Kopie."@de .
+
+cnc:FINDUS_Schaubild a owl:NamedIndividual, cnc:Dokument ;
+    rdfs:label "FINDUS Schaubild (Funktionen, Ablauf, Datenflüsse)"@de ;
+    cnc:dateiname "docs/SCHAUBILD.md → docs/schaubild/index.html" ;
+    cnc:bedeutung "Mermaid-Diagramme: Lebenslauf eines Werkzeugs, Funktionen der App, Datenflüsse; Status fertig/Prototyp/wartet/geplant. Wird in jedem Thread mit Änderungen an Funktionen oder Abläufen nachgeführt und als Artifact „FINDUS Schaubild“ veröffentlicht." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Angelegt 12.12.2026. Die Prüfung auf GitHub meldet, wenn index.html nicht neu gebaut wurde."@de .

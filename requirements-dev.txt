@@ -1,0 +1,2 @@
+# Werkzeuge für Entwicklung und automatische Prüfung
+pytest>=8

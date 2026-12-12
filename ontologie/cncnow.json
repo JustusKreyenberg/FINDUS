@@ -5719,6 +5719,53 @@
    ],
    "status": "Vorschlag",
    "notiz": null
+  },
+  {
+   "id": "FINDUS_Start",
+   "klasse": "Dokument",
+   "label": "FINDUS – Einstieg für neue Threads",
+   "props": [
+    [
+     "bedeutung",
+     "claude/findus/START.md: Stand, feste Regeln, Dateiübersicht und Startsätze je Thema (Zoller, Maschinenanbindung, Lager/Prodat/Hänel, App/Server, Ideen). Neue Threads lesen diese Datei zuerst.",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "Angelegt 12.12.2026 bei Aufteilung in Themen-Threads."
+  },
+  {
+   "id": "Repo_FINDUS",
+   "klasse": "ITSystem",
+   "label": "GitHub-Repo JustusKreyenberg/FINDUS (privat)",
+   "props": [
+    [
+     "fuehrendFuer",
+     "Code, Dokumente, Ontologie, Schaubild des ganzen Projekts CNCnow; Änderungen nur per Branch; nach grüner automatischer Prüfung legt GitHub Actions den Pull Request an und übernimmt ihn nach main (Branches entwurf/… nur prüfen, nicht übernehmen)",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "Entscheidung Anwender 12.12.2026 (vollautomatisches Zusammenführen gewählt). Lokale Kopie beim Anwender: GitHub Desktop, C:\\dev\\FINDUS. Projektdateien unter claude/… sind bis zur direkten Anbindung eine Kopie."
+  },
+  {
+   "id": "FINDUS_Schaubild",
+   "klasse": "Dokument",
+   "label": "FINDUS Schaubild (Funktionen, Ablauf, Datenflüsse)",
+   "props": [
+    [
+     "dateiname",
+     "docs/SCHAUBILD.md → docs/schaubild/index.html",
+     false
+    ],
+    [
+     "bedeutung",
+     "Mermaid-Diagramme: Lebenslauf eines Werkzeugs, Funktionen der App, Datenflüsse; Status fertig/Prototyp/wartet/geplant. Wird in jedem Thread mit Änderungen an Funktionen oder Abläufen nachgeführt und als Artifact „FINDUS Schaubild“ veröffentlicht.",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "Angelegt 12.12.2026. Die Prüfung auf GitHub meldet, wenn index.html nicht neu gebaut wurde."
   }
  ],
  "begriffsfallen": [

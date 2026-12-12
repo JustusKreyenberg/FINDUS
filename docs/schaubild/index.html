@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FINDUS Schaubild</title>
+<meta name="claude:search" content="Schaubild der Werkzeugverwaltung FINDUS: Lebenslauf eines Werkzeugs vom Chip bis zum Zerlegen, die Funktionen der App und die Datenflüsse zu ERP, Einstellgerät, Ausgabesystem und Maschinen. Farbige Kästen zeigen, was fertig, im Prototyp, wartend oder geplant ist. Flussdiagramm, Systemübersicht.">
+<!-- erzeugt von docs/schaubild/build.py aus docs/SCHAUBILD.md – nicht von Hand ändern -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#141414,#ecece8);--mute:light-dark(#5b5b57,#a9a9a3);--plane:light-dark(#d8d8d4,#2b2b29);--hi:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.92em}html{scroll-padding-top:72px}
+main{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,48px) 64px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--plane);padding:28px clamp(16px,4vw,48px) 22px}
+header div{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+h1{font-weight:500;font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0}
+.stand{color:var(--mute)} .stand b{background:var(--hi);color:#141414;padding:1px 6px;font-weight:600}
+nav{display:flex;flex-wrap:wrap;gap:6px 20px;max-width:1240px;margin:14px auto 0}
+nav a{color:var(--ink);font-weight:500}
+.leg{display:flex;flex-wrap:wrap;gap:8px 18px;margin:22px 0 0;font-size:14px}
+.leg span{display:inline-flex;align-items:center;gap:8px}
+.leg i{width:22px;height:14px;border:1.5px solid;display:inline-block}
+</style>
+<header><div><h1>FINDUS – Schaubild: Funktionen und Ablauf</h1><span class="stand">Stand <b>12.12.2026</b></span></div>
+<nav><a href="#teil-1">1. Lebenslauf eines Werkzeugs</a><a href="#teil-2">2. Funktionen der App</a><a href="#teil-3">3. Datenflüsse zu anderen Systemen</a><a href="#teil-4">Änderungen</a></nav></header>
+<main>
+<div class="leg"><span><i style="background:#d3f0dc;border-color:#2f8a4c"></i>fertig im Prototyp</span><span><i style="background:#dbe8fb;border-color:#3567b5"></i>Prototyp, noch nicht erprobt</span><span><i style="background:#fde5cc;border-color:#c56a12"></i>wartet auf IT oder Test</span><span><i style="background:#f1f2f4;border-color:#8a9099;border-style:dashed"></i>geplant</span></div>
+<style>
+section{margin-top:40px}
+h2{font-weight:500;font-size:26px;line-height:1.15;margin:0 0 10px;padding-top:14px;border-top:2px solid var(--ink)}
+p,ul{max-width:70ch}
+figure{margin:16px 0 0;background:#fff;color:#141414;padding:16px;border:1px solid var(--plane);overflow-x:auto}
+figure svg{max-width:100%;height:auto}
+p.hinweis{margin:0 0 10px;color:#7a3c00}
+pre.mermaid{margin:0;font:13px/1.4 ui-monospace,monospace;white-space:pre}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--plane)}
+</style>
+<section id="teil-1"><h2>1. Lebenslauf eines Werkzeugs</h2><figure><pre class="mermaid">flowchart TD
+    A[&quot;Chip an Aufnahme initialisieren&lt;br/&gt;(Chip-UID fest an der Aufnahme)&quot;]:::fertig
+    B[&quot;Komplettwerkzeug (KPW) aufbauen&lt;br/&gt;nur passende Aufnahme, Aufnahme frei&quot;]:::fertig
+    C[&quot;Messauftrag an Zoller&lt;br/&gt;SettingSheet 9xxxxxxx, UID in LongComment/TFK1&quot;]:::prototyp
+    D[&quot;Zoller misst&quot;]:::wartet
+    E[&quot;Ist-Daten einlesen (alle 5 s)&lt;br/&gt;Messwert anhängen, messen = ok&quot;]:::prototyp
+    F[&quot;Auf Auftrag buchen / bereitstellen&lt;br/&gt;Aufträge aus Prodat, Filter Bereich/KST&quot;]:::fertig
+    G[&quot;Einbau an der Maschine&lt;br/&gt;Chip + QR-Code der Maschine scannen&quot;]:::prototyp
+    H[&quot;FINDUS schreibt Werkzeugtabelle&lt;br/&gt;LSV2 (iTNC 530) / OPC UA&quot;]:::wartet
+    I[&quot;Ausbau: nur Chip scannen&lt;br/&gt;Verschleiß, Reststandzeit, Zustand&quot;]:::prototyp
+    J{&quot;Wohin?&quot;}
+    K[&quot;Andere Maschine&lt;br/&gt;Messwerte gehen mit&quot;]:::prototyp
+    L[&quot;Komplett einlagern&lt;br/&gt;(Standardwerkzeug)&quot;]:::fertig
+    M[&quot;Zerlegen&lt;br/&gt;Montage archiviert, Aufnahme frei&quot;]:::fertig
+    N[&quot;Schneide: Lager / Nachschleifen / Verschrotten&quot;]:::fertig
+
+    A --&gt; B --&gt; C --&gt; D --&gt; E --&gt; F --&gt; G --&gt; H
+    G --&gt; I --&gt; J
+    J --&gt; K --&gt; G
+    J --&gt; L --&gt; F
+    J --&gt; M --&gt; N
+    M --&gt; B
+    B -. &quot;Messwerte von Hand (aufklappen)&quot; .-&gt; F
+
+    classDef fertig fill:#d3f0dc,stroke:#2f8a4c,color:#10331c
+    classDef prototyp fill:#dbe8fb,stroke:#3567b5,color:#0f2747
+    classDef wartet fill:#fde5cc,stroke:#c56a12,color:#4a2600
+    classDef geplant fill:#f1f2f4,stroke:#8a9099,color:#3a3f45,stroke-dasharray:5 4
+</pre></figure></section><section id="teil-2"><h2>2. Funktionen der App</h2><figure><pre class="mermaid">flowchart LR
+    APP([&quot;FINDUS-App&lt;br/&gt;Android mit NFC, Browser, USB-Leser&quot;])
+
+    subgraph Werkzeug[&quot;Werkzeuge&quot;]
+        W1[&quot;Zusammenbauen&quot;]:::fertig
+        W2[&quot;Werkzeugpass&lt;br/&gt;Messwerte, Ort, Historie, Soll/Ist&quot;]:::fertig
+        W3[&quot;Zoller – einmessen&lt;br/&gt;offene Messungen, letzte Messungen&quot;]:::prototyp
+        W4[&quot;KPW-Ansicht&lt;br/&gt;Stückliste, Messvorgabe, Standardwerkzeug&quot;]:::fertig
+        W5[&quot;Ausbauen&quot;]:::prototyp
+    end
+
+    subgraph Fertigung[&quot;Fertigung&quot;]
+        F1[&quot;Auf Auftrag buchen&lt;br/&gt;offene AG Werk 2, 6 Wochen&quot;]:::fertig
+        F2[&quot;Engpass&quot;]:::prototyp
+        F3[&quot;Werkzeugbau&lt;br/&gt;was ist zu bauen&quot;]:::prototyp
+        F4[&quot;Maschinenansicht&lt;br/&gt;was steckt wo&quot;]:::prototyp
+    end
+
+    subgraph Lager[&quot;Lager&quot;]
+        L1[&quot;Werkzeuge nachbuchen&lt;br/&gt;1.201 Verbrauchswerkzeuge, Suche, Filter&quot;]:::fertig
+        L2[&quot;Lagerbelege FINDUS-00001&lt;br/&gt;Hänel-Auftrag + Prodat-Abgang, vorbereitet&quot;]:::prototyp
+        L3[&quot;Inventar für Aufnahmen&quot;]:::geplant
+    end
+
+    subgraph Verwaltung[&quot;Verwaltung&quot;]
+        V1[&quot;Anmeldung und Rollen&lt;br/&gt;admin, werkzeugraum, maschine, lesen&quot;]:::fertig
+        V2[&quot;Reporting&lt;br/&gt;Daten kopieren&quot;]:::fertig
+        V3[&quot;Einstellungen ⚙&lt;br/&gt;Serveradresse&quot;]:::fertig
+        V4[&quot;Anmeldung über AD&quot;]:::wartet
+    end
+
+    APP --&gt; Werkzeug
+    APP --&gt; Fertigung
+    APP --&gt; Lager
+    APP --&gt; Verwaltung
+
+    classDef fertig fill:#d3f0dc,stroke:#2f8a4c,color:#10331c
+    classDef prototyp fill:#dbe8fb,stroke:#3567b5,color:#0f2747
+    classDef wartet fill:#fde5cc,stroke:#c56a12,color:#4a2600
+    classDef geplant fill:#f1f2f4,stroke:#8a9099,color:#3a3f45,stroke-dasharray:5 4
+</pre></figure></section><section id="teil-3"><h2>3. Datenflüsse zu anderen Systemen</h2><figure><pre class="mermaid">flowchart LR
+    PR[(&quot;Prodat&lt;br/&gt;PostgreSQL&quot;)]
+    WT[(&quot;WinTool&lt;br/&gt;wird abgelöst&quot;)]
+    Z[&quot;Zoller&lt;br/&gt;Hyperion 500 (7229)&lt;br/&gt;Venturion 450 (7202)&quot;]
+    HA[&quot;Hänel&lt;br/&gt;Ausgabesystem HU&quot;]
+    MA[&quot;Maschinen&lt;br/&gt;DMG iTNC 530: 7035, 7044, 7137&quot;]
+    FI[[&quot;FINDUS-Server&lt;br/&gt;Python + SQLite / PostgreSQL&quot;]]
+    GR[&quot;Grafana&quot;]
+
+    PR -- &quot;Aufträge (CSV, lesend)&quot; --&gt; FI
+    PR -- &quot;Bestand, Hänel-Nr. ak_nrhl (lesend)&quot; --&gt; FI
+    WT -- &quot;Export: KPW, Werkzeuglisten, Messvorgabe&quot; --&gt; FI
+    FI -- &quot;Messauftrag SettingSheet&quot; --&gt; Z
+    Z -- &quot;Ist-Daten EinstellSystemIstDaten&quot; --&gt; FI
+    FI -. &quot;Lagerabgang lifsch (später)&quot; .-&gt; PR
+    PR -- &quot;haenel_aktion → .job&quot; --&gt; HA
+    FI -. &quot;Werkzeugtabelle LSV2 (wartet auf IT-PC)&quot; .-&gt; MA
+    MA -. &quot;Verschleiß, Standzeit (später)&quot; .-&gt; FI
+    FI -. &quot;Auswertungen (später)&quot; .-&gt; GR
+
+    class FI fertig
+    class Z,PR prototyp
+    class MA wartet
+    class GR,WT geplant
+    classDef fertig fill:#d3f0dc,stroke:#2f8a4c,color:#10331c
+    classDef prototyp fill:#dbe8fb,stroke:#3567b5,color:#0f2747
+    classDef wartet fill:#fde5cc,stroke:#c56a12,color:#4a2600
+    classDef geplant fill:#f1f2f4,stroke:#8a9099,color:#3a3f45,stroke-dasharray:5 4
+</pre></figure></section><section id="teil-4"><h2>Änderungen</h2><div class="scroll"><table><thead><tr><th>Datum</th><th>Was</th></tr></thead><tbody><tr><td>12.12.2026</td><td>Erste Fassung aus START.md, Server-README und Ontologie</td></tr></tbody></table></div></section>
+</main>
+<script>{
+  const quellen = ["https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.4.1/mermaid.min.js", "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"];
+  const hinweis = () => document.querySelectorAll('figure').forEach(f => f.insertAdjacentHTML('afterbegin',
+    '<p class="hinweis">Die Zeichnung konnte nicht geladen werden (Diagramm-Bibliothek nicht erreichbar). Unten steht der Text des Diagramms.</p>'));
+  const start = () => {
+    try {
+      mermaid.initialize({startOnLoad:false, theme:'neutral', securityLevel:'strict',
+        flowchart:{htmlLabels:true, curve:'basis'}, fontFamily:'Hanken Grotesk, system-ui, sans-serif'});
+      mermaid.run({querySelector:'pre.mermaid'}).catch(hinweis);
+    } catch (e) { hinweis(); }
+  };
+  const lade = i => {
+    if (i >= quellen.length) return hinweis();
+    const s = document.createElement('script');
+    s.src = quellen[i]; s.onload = start; s.onerror = () => lade(i + 1);
+    document.body.appendChild(s);
+  };
+  lade(0);
+}</script>
+</body></html>

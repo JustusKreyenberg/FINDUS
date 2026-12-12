@@ -12,7 +12,7 @@ Der Name „FINDUS“ steht für das größte Teilprojekt, die Werkzeugverwaltun
 | `plantafel/` | Plantafel in Grafana: SQL, Dashboards, Alarmierung |
 | `portal/` | Portallader-NC-Programme (Sinumerik, Kanal 4) und Esprit-Makros |
 | `ontologie/` | Begriffe und Beziehungen des ganzen Projekts. **Nur `quelle.py` bearbeiten**, dann `python3 build.py` |
-| `docs/` | Anleitungen, Dateiformate, Prodat-/Grafana-Handout, Analysen, Inventur |
+| `docs/` | Anleitungen, Dateiformate, Prodat-/Grafana-Handout, Analysen, Inventur. **`docs/SCHAUBILD.md`** = Schaubild der App-Funktionen und Abläufe (Seite: `docs/schaubild/`) |
 | `db/migrations/` | nummerierte SQL-Migrationen für die eigenen Datenbanken (FINDUS, LUNA) – siehe README dort |
 | `tests/` | automatische Tests (pytest) |
 
@@ -23,6 +23,23 @@ Der Name „FINDUS“ steht für das größte Teilprojekt, die Werkzeugverwaltun
 3. **Keine personenbezogenen Daten** in Code, Beispielen oder Auswertungen (Namen, MA-Nummern, Kürzel). Es gibt keinen Betriebsrat. Bei Beschäftigtendaten gilt trotzdem die DSGVO bzw. das BDSG.
 4. Änderungen laufen über **Branches und Pull Requests**. `main` bleibt lauffähig.
 5. Die Datenbank wird nur über **Migrationen** in `db/migrations/` geändert, nicht von Hand.
+
+## Arbeitsweise (Branch → Prüfung → automatisch nach main)
+
+1. Jede Änderung kommt auf einen eigenen Branch, z. B. `findus/zoller-test` oder `fix/plantafel-ampel`. Nie direkt auf `main`.
+2. Branch pushen. Die Prüfung (`.github/workflows/pruefen.yml`) läuft automatisch:
+   - Python-Dateien lassen sich übersetzen.
+   - JSON-Dateien sind gültig.
+   - Die Ontologie und das Schaubild sind neu gebaut.
+   - Es stehen keine Passwörter in Verbindungszeichenfolgen.
+   - Die Tests laufen durch.
+3. **Ist die Prüfung grün, legt GitHub selbst einen Pull Request an, übernimmt ihn nach `main` (Squash) und löscht den Branch.** Ist sie rot, bleibt alles liegen, bis der Fehler behoben ist.
+4. Soll eine Änderung erst angesehen werden, heißt der Branch `entwurf/…`. Dann wird nur geprüft, nicht übernommen. Zusammenführen dann von Hand auf GitHub.
+
+Einmalige Einstellung im Repo (sonst darf die Prüfung keinen Pull Request anlegen):
+Settings → Actions → General → Workflow permissions → „Read and write permissions“ und „Allow GitHub Actions to create and approve pull requests“.
+
+Lokal dieselben Tests ausführen: `pip install -r requirements-dev.txt` und dann `python -m pytest tests/`.
 
 ## Schnellstart FINDUS-Server (Test mit SQLite)
 
