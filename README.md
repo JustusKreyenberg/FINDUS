@@ -5,7 +5,7 @@ Der Name „FINDUS“ steht für das größte Teilprojekt, die Werkzeugverwaltun
 
 | Ordner | Inhalt |
 |---|---|
-| `findus/` | FINDUS – Werkzeugpass, Exemplare mit RFID-Chip, Zoller-Anbindung, Hänel, Prodat-Importe. Server unter `findus/server/` (siehe dortige README) |
+| `findus/` | FINDUS – Werkzeugpass, Exemplare mit RFID-Chip, Zoller-Anbindung, Hänel, Prodat-Importe. Server unter `findus/server/` (siehe dortige README), Android-App unter `findus/android/` |
 | `werkzeuge/` | Rüstblatt-Pipeline für die EMCO-Dreh-Fräszentren: ARC + .esprit → Werkzeugraum, Rüstblatt, Korrekturliste, markierte Zeichnung |
 | `merkmale/` | geprüfte Zuordnungen Prüfblase → Werkzeug je Zeichnung (`<Zeichnung>.zuordnung.json`) |
 | `export/` | LUNA – Ursprung, Nachweise, Ausfuhr (Proforma-XML/PDF, DEXPDF-Import, Schema) |
@@ -33,6 +33,8 @@ Der Name „FINDUS“ steht für das größte Teilprojekt, die Werkzeugverwaltun
    - Die Ontologie und das Schaubild sind neu gebaut.
    - Es stehen keine Passwörter in Verbindungszeichenfolgen.
    - Die Tests laufen durch.
+   - Die Datenbank-Migrationen laufen auf einer leeren PostgreSQL.
+   - Die Android-App lässt sich bauen; die APK liegt danach unter „Artifacts“ zum Herunterladen.
 3. **Ist die Prüfung grün, legt GitHub selbst einen Pull Request an, übernimmt ihn nach `main` (Squash) und löscht den Branch.** Ist sie rot, bleibt alles liegen, bis der Fehler behoben ist.
 4. Soll eine Änderung erst angesehen werden, heißt der Branch `entwurf/…`. Dann wird nur geprüft, nicht übernommen. Zusammenführen dann von Hand auf GitHub.
 
