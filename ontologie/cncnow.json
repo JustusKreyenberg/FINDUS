@@ -5045,7 +5045,7 @@
     ]
    ],
    "status": "dokumentiert",
-   "notiz": "Gehört zu Zoller, nicht zu VF – FINDUS kann dieselbe Schnittstelle nutzen."
+   "notiz": "Gehört zu Zoller, nicht zu VF – FINDUS nimmt die Rückmeldung unter demselben Pfad an (server.py, …/toolMeasurementResult). Einsatz erst nach VF-Abschaltung; im Pilot Ordnerweg."
   },
   {
    "id": "SS_ZollerAustausch",
@@ -5494,7 +5494,7 @@
     ]
    ],
    "status": "Vorschlag",
-   "notiz": "Server: --zoller-ein / --zoller-aus (starten.bat ZOLLER_EIN/ZOLLER_AUS). Format seit 11.12.2026 nach echten Dateien (siehe Zoller_VF_Format)."
+   "notiz": "Server: --zoller-ein / --zoller-aus [KST=]Ordner je Zoller (oder FINDUS_ZOLLER_EIN / FINDUS_ZOLLER_AUS). Format seit 11.12.2026 nach echten Dateien (siehe Zoller_VF_Format). Einziger Empfänger ist server.py (13.12.2026)."
   },
   {
    "id": "WT_Messvorgabe",
@@ -5799,6 +5799,48 @@
    ],
    "status": "bestätigt",
    "notiz": "Angelegt 12.12.2026. Migrationen an PostgreSQL 16 geprüft: identisches Schema wie server.py --init."
+  },
+  {
+   "id": "Zoller_Hyperion_7229",
+   "klasse": "ITSystem",
+   "label": "Zoller Hyperion 500 (KST 7229, Zoller-Hyp-1)",
+   "props": [
+    [
+     "angebundenUeber",
+     "SS_ZollerAustausch",
+     true
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": null
+  },
+  {
+   "id": "Zoller_Venturion_7202",
+   "klasse": "ITSystem",
+   "label": "Zoller Venturion 450 (KST 7202, Zoller-Vent-1)",
+   "props": [
+    [
+     "angebundenUeber",
+     "SS_ZollerAustausch",
+     true
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "Gleiches Dateiformat wie der Hyperion (geprüft 11.12.2026)."
+  },
+  {
+   "id": "Regel_ZollerScan",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Einmessen per Chip-Scan, Status bestimmt den nächsten Schritt",
+   "props": [
+    [
+     "regel",
+     "Der Messauftrag entsteht nicht beim Zusammenbau, sondern wenn der Chip zum Einmessen gescannt wird. Steht das Exemplar auf 'messen = offen', schlägt FINDUS beim Scan 'Am Zoller einmessen' als ersten Schritt vor; ein Tipp legt das Einrichteblatt in den Ordner des Zollers. Der Zoller ist am Gerät fest eingestellt (Station) oder wird gewählt; ein QR-Code am Zoller ist nicht nötig. Je Exemplar höchstens ein offener Messauftrag. Andere Schritte (Werkzeugpass, zerlegen) bleiben wählbar. Liste je ABK nur als Übersicht in FINDUS, nicht als Sammel-Einrichteblatt (Verwechslungsgefahr bei mehreren Exemplaren desselben KPW).",
+     false
+    ]
+   ],
+   "status": "Vorschlag",
+   "notiz": "Vorschlag 13.12.2026, wartet auf Bestätigung und Test am Zoller (öffnet Pilot neue Einrichteblätter selbst?)."
   }
  ],
  "begriffsfallen": [
@@ -5956,7 +5998,7 @@
   "Prodat lagerlog/lag: welche Felder muss ein Buchungssatz füllen (Vorlage aus früheren direkten Schreibzugriffen)?",
   "Hänel: wie kommen Entnahmen heute nach Prodat, und bekommt Hänel den Bestand von Prodat?",
   "Zoller: spiegelt der Zoller ValueFacturingTFK1 (Chip-UID) zurück, und misst er ohne AdapterId/Messprogramm im Soll? Test über SollDatenTest/IstDatenTest.",
-  "Zoller Venturion 450 (KST 7202) anbinden: gleiches Format wie der Hyperion 500, aber server.py beobachtet bisher nur einen Ist-Daten-Ordner und schreibt in einen Soll-Ordner.",
-  "Zeiss: Software (Calypso?), Ablage der Messprogramme, Export der Kalibrierwerte; sind QT42xxx feste Stammnummern?"
+  "Zeiss: Software (Calypso?), Ablage der Messprogramme, Export der Kalibrierwerte; sind QT42xxx feste Stammnummern?",
+  "Zoller-Pilot: öffnet ein neu eingetroffenes Einrichteblatt selbst, bzw. lässt es sich per Scanner-Eingabe suchen?"
  ]
 }

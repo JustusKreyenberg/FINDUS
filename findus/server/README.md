@@ -128,8 +128,18 @@ Die Zuordnung zum Werkzeug läuft in dieser Reihenfolge:
 2. über die Chip-UID in TFK1
 3. wenn es genau ein offenes, nicht gemessenes Exemplar des KPW gibt, über dieses
 Werkzeuge ohne Exemplar in FINDUS werden übersprungen und gemeldet. Auch der REST-Pfad wie bei VF nimmt dieses Format an.
+Andere Formate werden nicht verarbeitet (Rohdaten bleiben in `zoller_roh`). Es gibt nur diesen einen Empfänger; der frühere eigenständige `findus_zoller_empfaenger.py` ist entfernt (13.12.2026).
 
-**Hinweg (Messauftrag → Zoller):** `--zoller-aus ORDNER` schreibt `<SettingSheetId>_<KPW>.xml`.
+**Pilot:** Ordnerweg, weil er parallel zu VF läuft, ohne am Zoller etwas umzustellen. Nach der VF-Abschaltung in Pilot nur Hostname/Port des Ein-/Ausgabegeräts auf FINDUS ändern (REST).
+
+**Mehrere Zoller:** `--zoller-ein` und `--zoller-aus` je Zoller einmal angeben, Messauftragsordner als `KST=Ordner`; der erste ist der Standard.
+```
+python server.py --zoller-ein \\server\zoller7229\IstDatenProduktiv\Archive --zoller-aus 7229=\\server\zoller7229\SollDatenTest ^
+                 --zoller-ein \\server\zoller7202\IstDatenProduktiv\Archive --zoller-aus 7202=\\server\zoller7202\SollDatenTest
+```
+Ohne Angabe gelten `FINDUS_ZOLLER_EIN` / `FINDUS_ZOLLER_AUS` aus der `.env` (mehrere mit `;` getrennt). `starten.bat` übernimmt sie so automatisch.
+
+**Hinweg (Messauftrag → Zoller):** `--zoller-aus [KST=]ORDNER` schreibt `<SettingSheetId>_<KPW>.xml`.
 - SettingSheetId kommt aus einem eigenen Nummernkreis 9xxxxxxx und kollidiert nicht mit VF.
 - Chip-UID steht in LongComment und TFK1, Sollwerte aus der WinTool-Messvorgabe.
 - **Vor dem Produktivbetrieb im Test-Ordner (SollDatenTest/IstDatenTest) am Zoller prüfen:** Ob der Zoller TFK1 zurückspiegelt und ob er ohne AdapterId/Messprogramm aus seinem eigenen Werkzeugdatensatz misst, ist noch nicht bestätigt.
@@ -158,7 +168,7 @@ Täglich `pg_dump -Fc findus > findus_$(date +%F).dump`, 30 Tage aufbewahren.
 ## Noch offen / Grenzen dieses Stands
 
 - Mit PostgreSQL ist der Server noch nicht getestet (hier nur mit SQLite) – beim ersten Start auf eurem Server bitte die Ausgabe ansehen.
-- Zoller: Der Server liest Ist-Daten aus einem Ordner und schreibt Messaufträge in einen Ordner. Für den zweiten Zoller (Venturion 450, KST 7202) fehlt noch ein zweites Ordnerpaar.
+- Zoller: Messaufträge gehen bisher beim Zusammenbau an den ersten (Standard-)Zoller. Auslösen per Scan am Zoller ist geplant (START.md, Abschnitt 6).
 - Schrift Lato kommt von Google Fonts. Hat der Server/das WLAN kein Internet, fällt die Anzeige auf die Systemschrift zurück; dann die Lato-Dateien lokal in `static/` legen.
 - Aufträge aus Prodat kommen vorerst per CSV (siehe oben); später direkt per Abfrage im Server. OPC UA zur Maschine folgt.
 - Aufträge ohne Werkzeugliste holen sie sich beim ersten Anzeigen aus den WinTool-Werkzeuglisten (gleiche NC-Programmnummer).

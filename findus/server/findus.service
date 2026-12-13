@@ -10,7 +10,9 @@
 #   FINDUS_DB=postgresql://findus:PASSWORT@localhost/findus
 #
 # Zoller/Hänel erst aktivieren, wenn der Testbetrieb abgeschlossen ist:
-#   --zoller-ein /mnt/zoller/IstDatenProduktiv/Archive --zoller-aus /mnt/zoller/SollDatenTest
+#   --zoller-ein /mnt/zoller7229/IstDatenProduktiv/Archive --zoller-aus 7229=/mnt/zoller7229/SollDatenTest
+#   --zoller-ein /mnt/zoller7202/IstDatenProduktiv/Archive --zoller-aus 7202=/mnt/zoller7202/SollDatenTest
+#   (oder FINDUS_ZOLLER_EIN / FINDUS_ZOLLER_AUS in /etc/findus/findus.env, mehrere mit ; getrennt)
 #   --haenel-aus /mnt/haenel   (NICHT zusammen mit Lagerabgängen in Prodat verwenden)
 
 [Unit]
