@@ -906,3 +906,56 @@ I("Regel_KundendatenClaude", "Plausibilitaetspruefung", "Kundendaten nicht an Cl
   status="dokumentiert", notiz="Klarstellung Anwender 13.12.2026.")
 OFFEN[:] = [o for o in OFFEN if not o.startswith("Initialdaten Drehen:")]
 OFFEN.append("Initialdaten Drehen: Excel-Rüstblätter mit werkzeuge/excel_sammeln.py anonymisiert herausziehen, Claude wertet den Zielordner aus und schlägt das Import-Schema vor.")
+
+# --- 13.12.2026: Importabgleich und Datenqualität (findus/server/datenqualitaet.py, Migration 0004)
+C("Importlauf", "Importlauf", None, "findus", "Ein Lauf eines Imports aus einer Quelle (WinTool, Prodat-Aufträge, Verbrauchswerkzeuge) mit Zählern neu / geändert / unverändert / entfallen / wieder da / abgelehnt und Änderungsprotokoll je Datensatz. Tabelle findus.importlauf, Änderungen in findus.importaenderung.", status="dokumentiert")
+C("Importquelle", "Importquelle", None, "findus", "System, aus dem FINDUS Stammdaten übernimmt. Jede Quelle führt eine feste Menge von Sammlungen; ein Datensatz gehört genau einer Quelle.", status="dokumentiert")
+C("Datenqualitaetsregel", "Datenqualitätsregel", "Plausibilitaetspruefung", "findus", "Regel des Regelkatalogs (DQ01 …) mit Schwere (Fehler, Warnung, Hinweis) und zuständiger Rolle. Läuft über die ganze FINDUS-Datenbank nach jedem Import, stündlich im Server und auf Abruf.", status="dokumentiert")
+C("Befund", "Befund (Datenqualität)", None, "findus", "Ergebnis einer Datenqualitätsregel für einen Datensatz, mit erstmals / zuletzt / erledigt. Tabelle findus.befund; Grafana-Sichten v_befund_offen, v_befund_je_regel.", status="dokumentiert")
+P("liefertSammlung", "liefert Sammlung", "Importquelle", None, "dat", "FINDUS-Sammlung, die eine Quelle führt.")
+P("zustaendig", "zuständig", "Datenqualitaetsregel", "Rolle", "obj", "Rolle, die einen Befund dieser Regel behebt.")
+P("schwere", "Schwere", "Datenqualitaetsregel", "xsd:string", "dat", "fehler | warnung | hinweis")
+
+for qid, label, samml, alter in [
+    ("Quelle_WinTool", "WinTool-Export (wintool_import.py)", "kpw, werkzeuglisten, ncmaschinen, komponenten", "7 Tage"),
+    ("Quelle_ProdatAuftraege", "Prodat-Aufträge (prodat_auftraege.sql → auftraege_import.py)", "auftraege", "1 Tag"),
+    ("Quelle_Verbrauch", "Verbrauchswerkzeuge (Hänel-Zählliste, Prodat-Bestand, WinTool)", "verbrauch", "30 Tage"),
+]:
+    I(qid, "Importquelle", label, [("liefertSammlung", samml), ("bedeutung", f"vollständige Quelle; gilt nach {alter} ohne Lauf als veraltet (DQ18)")], status="dokumentiert")
+
+I("Regel_Herkunft", "Plausibilitaetspruefung", "Jeder importierte Datensatz trägt seine Herkunft",
+  [("regel", "Feld _herkunft = {quelle, lauf, am, hash[, entfallen]}. Gleiche Prüfsumme → nicht schreiben (Geräte laden nichts neu). Ein Datensatz, der einer anderen Quelle gehört, wird nicht überschrieben (abgelehnt).")],
+  status="dokumentiert", notiz="Umgesetzt 13.12.2026 in datenqualitaet.py; Import mit server.py --import … --quelle Q.")
+I("Regel_Feldhoheit", "Plausibilitaetspruefung", "Feldhoheit Quelle / FINDUS",
+  [("regel", "Die Quelle führt alle Felder, die sie liefert; liefert sie ein Feld nicht mehr, verschwindet es. FINDUS führt: KPW.standard, Auftrag.phase / wkz / wl. Den Bestand der Verbrauchswerkzeuge führt vorerst die Quelle (Hänel/Prodat).")],
+  status="Vorschlag", notiz="Umgesetzt 13.12.2026. Zu bestätigen: Bestand der Verbrauchswerkzeuge (Quelle oder FINDUS-Nachbuchen?).")
+I("Regel_ImportEntfallen", "Plausibilitaetspruefung", "Entfallen markieren statt löschen, Schutz vor Massen-Entfallen",
+  [("regel", "Fehlt ein Datensatz im neuen Export einer vollständigen Quelle, wird er mit _herkunft.entfallen markiert, nicht gelöscht; taucht er wieder auf, gilt er als wieder da. Würden mehr als 20 % (mind. 20) einer Sammlung entfallen, bricht der Lauf ab und schreibt nichts (--entfallen-ok für Absicht). --probe zeigt die Änderungen ohne zu schreiben.")],
+  status="dokumentiert", notiz="Umgesetzt 13.12.2026.")
+
+for rid, titel, schwere, rolle in [
+    ("DQ01", "Werkzeugliste verweist auf unbekanntes KPW", "fehler", "Rolle_Programmierer"),
+    ("DQ02", "Auftrag mit NC-Nummer ohne Werkzeugliste", "warnung", "Rolle_Programmierer"),
+    ("DQ03", "Auftrag in Prodat nicht mehr offen, in FINDUS noch offen", "warnung", "Rolle_Werkzeugraum"),
+    ("DQ04", "Exemplar zu unbekanntem KPW", "fehler", "Rolle_Werkzeugraum"),
+    ("DQ05", "KPW in WinTool entfallen, Exemplar noch aufgebaut", "fehler", "Rolle_Werkzeugraum"),
+    ("DQ06", "KPW ohne Stückliste", "warnung", "Rolle_Programmierer"),
+    ("DQ07", "Benutztes KPW ohne Messvorgabe", "hinweis", "Rolle_Programmierer"),
+    ("DQ08", "Messvorgabe unplausibel", "warnung", "Rolle_Programmierer"),
+    ("DQ09", "T-Nummer ≠ KPW-Nummer", "hinweis", "Rolle_Programmierer"),
+    ("DQ10", "Mehrere Werkzeuglisten zu einer NC-Nummer", "hinweis", "Rolle_Programmierer"),
+    ("DQ11", "Verbrauchswerkzeug ohne Hänel-Nummer", "warnung", "Rolle_LagerEinkauf"),
+    ("DQ12", "Bestand Hänel ≠ Prodat", "hinweis", "Rolle_LagerEinkauf"),
+    ("DQ13", "Verbrauchswerkzeug nur über die Bezeichnung erkannt", "hinweis", "Rolle_Werkzeugraum"),
+    ("DQ14", "Stücklistenposition ohne Komponentendaten", "hinweis", "Rolle_Programmierer"),
+    ("DQ15", "Auftrag mit unplausiblen Plandaten", "warnung", "Rolle_Meister"),
+    ("DQ16", "Exemplar gemessen ohne Messwert", "warnung", "Rolle_Werkzeugraum"),
+    ("DQ17", "Stammdatensatz ohne Herkunft", "hinweis", "Rolle_Admin"),
+    ("DQ18", "Import veraltet", "warnung", "Rolle_Admin"),
+    ("DQ19", "Import abgebrochen", "fehler", "Rolle_Admin"),
+]:
+    I("DQ_" + rid, "Datenqualitaetsregel", f"{rid} {titel}", [("schwere", schwere), ("zustaendig", R(rolle))], status="dokumentiert")
+
+OFFEN += ["Datenqualität: Bestand der Verbrauchswerkzeuge – führt ihn die Quelle (Neuimport setzt ihn zurück) oder FINDUS (Nachbuchen)?",
+          "Datenqualität: Befunde in der App (Kachel je Rolle) und Grafana-Dashboard „Datenqualität“ auf den Sichten v_befund_offen / v_import_stand.",
+          "Prodat-Aufträge direkt per SQL aus dem Server lesen (statt CSV), dann stündlich als Importlauf prodat_auftraege."]

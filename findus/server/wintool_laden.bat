@@ -6,7 +6,7 @@ set "WINTOOL=%~1"
 if "%WINTOOL%"=="" set /p WINTOOL=WinTool-Ordner hier hineinziehen und Enter druecken: 
 if "%WINTOOL%"=="" exit /b 1
 python wintool_import.py %WINTOOL% wintool.json || goto fehler
-python server.py --import wintool.json --ergaenzen || goto fehler
+python server.py --import wintool.json --quelle wintool || goto fehler
 echo Fertig.
 pause
 exit /b 0

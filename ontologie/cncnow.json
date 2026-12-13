@@ -1067,6 +1067,38 @@
    "modul": "findus",
    "definition": "Lagerautomat mit Tableaus und Fächern; führt den physischen Bestand der Verbrauchswerkzeuge in HU.",
    "status": "dokumentiert"
+  },
+  {
+   "id": "Importlauf",
+   "label": "Importlauf",
+   "ober": null,
+   "modul": "findus",
+   "definition": "Ein Lauf eines Imports aus einer Quelle (WinTool, Prodat-Aufträge, Verbrauchswerkzeuge) mit Zählern neu / geändert / unverändert / entfallen / wieder da / abgelehnt und Änderungsprotokoll je Datensatz. Tabelle findus.importlauf, Änderungen in findus.importaenderung.",
+   "status": "dokumentiert"
+  },
+  {
+   "id": "Importquelle",
+   "label": "Importquelle",
+   "ober": null,
+   "modul": "findus",
+   "definition": "System, aus dem FINDUS Stammdaten übernimmt. Jede Quelle führt eine feste Menge von Sammlungen; ein Datensatz gehört genau einer Quelle.",
+   "status": "dokumentiert"
+  },
+  {
+   "id": "Datenqualitaetsregel",
+   "label": "Datenqualitätsregel",
+   "ober": "Plausibilitaetspruefung",
+   "modul": "findus",
+   "definition": "Regel des Regelkatalogs (DQ01 …) mit Schwere (Fehler, Warnung, Hinweis) und zuständiger Rolle. Läuft über die ganze FINDUS-Datenbank nach jedem Import, stündlich im Server und auf Abruf.",
+   "status": "dokumentiert"
+  },
+  {
+   "id": "Befund",
+   "label": "Befund (Datenqualität)",
+   "ober": null,
+   "modul": "findus",
+   "definition": "Ergebnis einer Datenqualitätsregel für einen Datensatz, mit erstmals / zuletzt / erledigt. Tabelle findus.befund; Grafana-Sichten v_befund_offen, v_befund_je_regel.",
+   "status": "dokumentiert"
   }
  ],
  "eigenschaften": [
@@ -1881,6 +1913,30 @@
    "range": "xsd:boolean",
    "art": "dat",
    "definition": "Bleibt dauerhaft montiert: nach dem Einsatz komplett einlagern, nicht zerlegen."
+  },
+  {
+   "id": "liefertSammlung",
+   "label": "liefert Sammlung",
+   "domain": "Importquelle",
+   "range": null,
+   "art": "dat",
+   "definition": "FINDUS-Sammlung, die eine Quelle führt."
+  },
+  {
+   "id": "zustaendig",
+   "label": "zuständig",
+   "domain": "Datenqualitaetsregel",
+   "range": "Rolle",
+   "art": "obj",
+   "definition": "Rolle, die einen Befund dieser Regel behebt."
+  },
+  {
+   "id": "schwere",
+   "label": "Schwere",
+   "domain": "Datenqualitaetsregel",
+   "range": "xsd:string",
+   "art": "dat",
+   "definition": "fehler | warnung | hinweis"
   }
  ],
  "instanzen": [
@@ -5967,6 +6023,466 @@
    ],
    "status": "dokumentiert",
    "notiz": "Klarstellung Anwender 13.12.2026."
+  },
+  {
+   "id": "Quelle_WinTool",
+   "klasse": "Importquelle",
+   "label": "WinTool-Export (wintool_import.py)",
+   "props": [
+    [
+     "liefertSammlung",
+     "kpw, werkzeuglisten, ncmaschinen, komponenten",
+     false
+    ],
+    [
+     "bedeutung",
+     "vollständige Quelle; gilt nach 7 Tage ohne Lauf als veraltet (DQ18)",
+     false
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": null
+  },
+  {
+   "id": "Quelle_ProdatAuftraege",
+   "klasse": "Importquelle",
+   "label": "Prodat-Aufträge (prodat_auftraege.sql → auftraege_import.py)",
+   "props": [
+    [
+     "liefertSammlung",
+     "auftraege",
+     false
+    ],
+    [
+     "bedeutung",
+     "vollständige Quelle; gilt nach 1 Tag ohne Lauf als veraltet (DQ18)",
+     false
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": null
+  },
+  {
+   "id": "Quelle_Verbrauch",
+   "klasse": "Importquelle",
+   "label": "Verbrauchswerkzeuge (Hänel-Zählliste, Prodat-Bestand, WinTool)",
+   "props": [
+    [
+     "liefertSammlung",
+     "verbrauch",
+     false
+    ],
+    [
+     "bedeutung",
+     "vollständige Quelle; gilt nach 30 Tage ohne Lauf als veraltet (DQ18)",
+     false
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": null
+  },
+  {
+   "id": "Regel_Herkunft",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Jeder importierte Datensatz trägt seine Herkunft",
+   "props": [
+    [
+     "regel",
+     "Feld _herkunft = {quelle, lauf, am, hash[, entfallen]}. Gleiche Prüfsumme → nicht schreiben (Geräte laden nichts neu). Ein Datensatz, der einer anderen Quelle gehört, wird nicht überschrieben (abgelehnt).",
+     false
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": "Umgesetzt 13.12.2026 in datenqualitaet.py; Import mit server.py --import … --quelle Q."
+  },
+  {
+   "id": "Regel_Feldhoheit",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Feldhoheit Quelle / FINDUS",
+   "props": [
+    [
+     "regel",
+     "Die Quelle führt alle Felder, die sie liefert; liefert sie ein Feld nicht mehr, verschwindet es. FINDUS führt: KPW.standard, Auftrag.phase / wkz / wl. Den Bestand der Verbrauchswerkzeuge führt vorerst die Quelle (Hänel/Prodat).",
+     false
+    ]
+   ],
+   "status": "Vorschlag",
+   "notiz": "Umgesetzt 13.12.2026. Zu bestätigen: Bestand der Verbrauchswerkzeuge (Quelle oder FINDUS-Nachbuchen?)."
+  },
+  {
+   "id": "Regel_ImportEntfallen",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Entfallen markieren statt löschen, Schutz vor Massen-Entfallen",
+   "props": [
+    [
+     "regel",
+     "Fehlt ein Datensatz im neuen Export einer vollständigen Quelle, wird er mit _herkunft.entfallen markiert, nicht gelöscht; taucht er wieder auf, gilt er als wieder da. Würden mehr als 20 % (mind. 20) einer Sammlung entfallen, bricht der Lauf ab und schreibt nichts (--entfallen-ok für Absicht). --probe zeigt die Änderungen ohne zu schreiben.",
+     false
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": "Umgesetzt 13.12.2026."
+  },
+  {
+   "id": "DQ_DQ01",
+   "klasse": "Datenqualitaetsregel",
+   "label": "DQ01 Werkzeugliste verweist auf unbekanntes KPW",
+   "props": [
+    [
+     "schwere",
+     "fehler",
+     false
+    ],
+    [
+     "zustaendig",
+     "Rolle_Programmierer",
+     true
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": null
+  },
+  {
+   "id": "DQ_DQ02",
+   "klasse": "Datenqualitaetsregel",
+   "label": "DQ02 Auftrag mit NC-Nummer ohne Werkzeugliste",
+   "props": [
+    [
+     "schwere",
+     "warnung",
+     false
+    ],
+    [
+     "zustaendig",
+     "Rolle_Programmierer",
+     true
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": null
+  },
+  {
+   "id": "DQ_DQ03",
+   "klasse": "Datenqualitaetsregel",
+   "label": "DQ03 Auftrag in Prodat nicht mehr offen, in FINDUS noch offen",
+   "props": [
+    [
+     "schwere",
+     "warnung",
+     false
+    ],
+    [
+     "zustaendig",
+     "Rolle_Werkzeugraum",
+     true
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": null
+  },
+  {
+   "id": "DQ_DQ04",
+   "klasse": "Datenqualitaetsregel",
+   "label": "DQ04 Exemplar zu unbekanntem KPW",
+   "props": [
+    [
+     "schwere",
+     "fehler",
+     false
+    ],
+    [
+     "zustaendig",
+     "Rolle_Werkzeugraum",
+     true
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": null
+  },
+  {
+   "id": "DQ_DQ05",
+   "klasse": "Datenqualitaetsregel",
+   "label": "DQ05 KPW in WinTool entfallen, Exemplar noch aufgebaut",
+   "props": [
+    [
+     "schwere",
+     "fehler",
+     false
+    ],
+    [
+     "zustaendig",
+     "Rolle_Werkzeugraum",
+     true
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": null
+  },
+  {
+   "id": "DQ_DQ06",
+   "klasse": "Datenqualitaetsregel",
+   "label": "DQ06 KPW ohne Stückliste",
+   "props": [
+    [
+     "schwere",
+     "warnung",
+     false
+    ],
+    [
+     "zustaendig",
+     "Rolle_Programmierer",
+     true
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": null
+  },
+  {
+   "id": "DQ_DQ07",
+   "klasse": "Datenqualitaetsregel",
+   "label": "DQ07 Benutztes KPW ohne Messvorgabe",
+   "props": [
+    [
+     "schwere",
+     "hinweis",
+     false
+    ],
+    [
+     "zustaendig",
+     "Rolle_Programmierer",
+     true
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": null
+  },
+  {
+   "id": "DQ_DQ08",
+   "klasse": "Datenqualitaetsregel",
+   "label": "DQ08 Messvorgabe unplausibel",
+   "props": [
+    [
+     "schwere",
+     "warnung",
+     false
+    ],
+    [
+     "zustaendig",
+     "Rolle_Programmierer",
+     true
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": null
+  },
+  {
+   "id": "DQ_DQ09",
+   "klasse": "Datenqualitaetsregel",
+   "label": "DQ09 T-Nummer ≠ KPW-Nummer",
+   "props": [
+    [
+     "schwere",
+     "hinweis",
+     false
+    ],
+    [
+     "zustaendig",
+     "Rolle_Programmierer",
+     true
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": null
+  },
+  {
+   "id": "DQ_DQ10",
+   "klasse": "Datenqualitaetsregel",
+   "label": "DQ10 Mehrere Werkzeuglisten zu einer NC-Nummer",
+   "props": [
+    [
+     "schwere",
+     "hinweis",
+     false
+    ],
+    [
+     "zustaendig",
+     "Rolle_Programmierer",
+     true
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": null
+  },
+  {
+   "id": "DQ_DQ11",
+   "klasse": "Datenqualitaetsregel",
+   "label": "DQ11 Verbrauchswerkzeug ohne Hänel-Nummer",
+   "props": [
+    [
+     "schwere",
+     "warnung",
+     false
+    ],
+    [
+     "zustaendig",
+     "Rolle_LagerEinkauf",
+     true
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": null
+  },
+  {
+   "id": "DQ_DQ12",
+   "klasse": "Datenqualitaetsregel",
+   "label": "DQ12 Bestand Hänel ≠ Prodat",
+   "props": [
+    [
+     "schwere",
+     "hinweis",
+     false
+    ],
+    [
+     "zustaendig",
+     "Rolle_LagerEinkauf",
+     true
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": null
+  },
+  {
+   "id": "DQ_DQ13",
+   "klasse": "Datenqualitaetsregel",
+   "label": "DQ13 Verbrauchswerkzeug nur über die Bezeichnung erkannt",
+   "props": [
+    [
+     "schwere",
+     "hinweis",
+     false
+    ],
+    [
+     "zustaendig",
+     "Rolle_Werkzeugraum",
+     true
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": null
+  },
+  {
+   "id": "DQ_DQ14",
+   "klasse": "Datenqualitaetsregel",
+   "label": "DQ14 Stücklistenposition ohne Komponentendaten",
+   "props": [
+    [
+     "schwere",
+     "hinweis",
+     false
+    ],
+    [
+     "zustaendig",
+     "Rolle_Programmierer",
+     true
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": null
+  },
+  {
+   "id": "DQ_DQ15",
+   "klasse": "Datenqualitaetsregel",
+   "label": "DQ15 Auftrag mit unplausiblen Plandaten",
+   "props": [
+    [
+     "schwere",
+     "warnung",
+     false
+    ],
+    [
+     "zustaendig",
+     "Rolle_Meister",
+     true
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": null
+  },
+  {
+   "id": "DQ_DQ16",
+   "klasse": "Datenqualitaetsregel",
+   "label": "DQ16 Exemplar gemessen ohne Messwert",
+   "props": [
+    [
+     "schwere",
+     "warnung",
+     false
+    ],
+    [
+     "zustaendig",
+     "Rolle_Werkzeugraum",
+     true
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": null
+  },
+  {
+   "id": "DQ_DQ17",
+   "klasse": "Datenqualitaetsregel",
+   "label": "DQ17 Stammdatensatz ohne Herkunft",
+   "props": [
+    [
+     "schwere",
+     "hinweis",
+     false
+    ],
+    [
+     "zustaendig",
+     "Rolle_Admin",
+     true
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": null
+  },
+  {
+   "id": "DQ_DQ18",
+   "klasse": "Datenqualitaetsregel",
+   "label": "DQ18 Import veraltet",
+   "props": [
+    [
+     "schwere",
+     "warnung",
+     false
+    ],
+    [
+     "zustaendig",
+     "Rolle_Admin",
+     true
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": null
+  },
+  {
+   "id": "DQ_DQ19",
+   "klasse": "Datenqualitaetsregel",
+   "label": "DQ19 Import abgebrochen",
+   "props": [
+    [
+     "schwere",
+     "fehler",
+     false
+    ],
+    [
+     "zustaendig",
+     "Rolle_Admin",
+     true
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": null
   }
  ],
  "begriffsfallen": [
@@ -6126,6 +6642,9 @@
   "Zoller: spiegelt der Zoller ValueFacturingTFK1 (Chip-UID) zurück, und misst er ohne AdapterId/Messprogramm im Soll? Test über SollDatenTest/IstDatenTest.",
   "Zeiss: Software (Calypso?), Ablage der Messprogramme, Export der Kalibrierwerte; sind QT42xxx feste Stammnummern?",
   "Zoller-Pilot: öffnet ein neu eingetroffenes Einrichteblatt selbst, bzw. lässt es sich per Scanner-Eingabe suchen?",
-  "Initialdaten Drehen: Excel-Rüstblätter mit werkzeuge/excel_sammeln.py anonymisiert herausziehen, Claude wertet den Zielordner aus und schlägt das Import-Schema vor."
+  "Initialdaten Drehen: Excel-Rüstblätter mit werkzeuge/excel_sammeln.py anonymisiert herausziehen, Claude wertet den Zielordner aus und schlägt das Import-Schema vor.",
+  "Datenqualität: Bestand der Verbrauchswerkzeuge – führt ihn die Quelle (Neuimport setzt ihn zurück) oder FINDUS (Nachbuchen)?",
+  "Datenqualität: Befunde in der App (Kachel je Rolle) und Grafana-Dashboard „Datenqualität“ auf den Sichten v_befund_offen / v_import_stand.",
+  "Prodat-Aufträge direkt per SQL aus dem Server lesen (statt CSV), dann stündlich als Importlauf prodat_auftraege."
  ]
 }

@@ -26,7 +26,7 @@ echo Ordner mit den CSV-Dateien aus dem WinTool-Export-Makro in dieses Fenster z
 set /p WINTOOL=und Enter druecken (leer = ueberspringen): 
 if not "%WINTOOL%"=="" (
   python wintool_import.py %WINTOOL% wintool.json || goto fehler
-  python server.py --import wintool.json || goto fehler
+  python server.py --import wintool.json --quelle wintool || goto fehler
 )
 
 echo.

@@ -8,7 +8,8 @@ Dieselbe Oberfläche wie der Prototyp (`static/index.html`) – sie erkennt selb
 | Teil | Aufgabe |
 |---|---|
 | `server.py` | Oberfläche ausliefern, Anmeldung, Daten lesen/schreiben (`/api/…`), Zoller-Messwerte annehmen |
-| PostgreSQL | Datenbank `findus`, Schema `findus` (Tabellen `dokument`, `benutzer`, `sitzung`, `zoller_roh`) |
+| PostgreSQL | Datenbank `findus`, Schema `findus` (Tabellen `dokument`, `benutzer`, `sitzung`, `zoller_roh`, `importlauf`, `importaenderung`, `befund`) |
+| `datenqualitaet.py` | Importabgleich mit Herkunft und Feldhoheit, Regelkatalog der Datenqualität |
 | Reverse-Proxy (Caddy, nginx oder IIS) | HTTPS mit Zertifikat, leitet an `127.0.0.1:8080` weiter |
 
 Abhängigkeiten: Python 3.10 oder neuer, Paket `psycopg` (`pip install -r requirements.txt`). Sonst nur Standardbibliothek.
@@ -31,12 +32,12 @@ export FINDUS_DB="postgresql://findus:GEHEIM@localhost/findus"
 python3 db/migrate.py findus                  # aus dem Repo-Hauptordner; legt die Tabellen an (oder: server.py --init)
 python3 /opt/findus/server.py --benutzer-anlegen jukr "Vorname Name" admin     # fragt nach dem Passwort
 
-# 3. Daten übernehmen – Reihenfolge beachten (spätere Importe überschreiben gleiche Einträge)
+# 3. Daten übernehmen (Testdaten zuerst; die Quellen danach in beliebiger Reihenfolge)
 #    a) Testdaten aus dem Prototyp (optional): Prototyp → Reporting → „Daten kopieren“ → daten.json
 python3 /opt/findus/server.py --import daten.json
 #    b) WinTool: Export-Makro in Excel → Ordner WinTool mit CSV-Dateien, dann
 python3 /opt/findus/wintool_import.py /pfad/zu/WinTool wintool.json
-python3 /opt/findus/server.py --import wintool.json
+python3 /opt/findus/server.py --import wintool.json --quelle wintool
 #       → 4.037 Komplettwerkzeuge, 5.916 Werkzeuglisten, 64 NC-Maschinen, 3.882 eigene Komponenten
 
 # 4. Als Dienst starten
@@ -47,6 +48,71 @@ sudo systemctl enable --now findus
 Danach HTTPS über den Reverse-Proxy einrichten (Beispiel: `Caddyfile`) und die tägliche Sicherung (`sicherung.sh`).
 Windows Server geht genauso: Python + PostgreSQL für Windows installieren, `server.py` als Dienst (z. B. mit NSSM), HTTPS über IIS (URL Rewrite / ARR).
 
+## Importe und Datenqualität
+
+Stammdaten kommen aus Quellen. Jeder Import läuft mit `--quelle` als **Abgleich**:
+Quelle → Eingangsprüfung → Unterschiede → Übernahme → Regelprüfung.
+
+```
+python server.py --import wintool.json   --quelle wintool            [--probe] [--entfallen-ok]
+python server.py --import auftraege.json --quelle prodat_auftraege
+python server.py --import verbrauch.json --quelle verbrauch
+python server.py --pruefen                                           # Regelkatalog sofort, Befunde je Regel
+```
+
+| Quelle | Sammlungen | gilt als veraltet nach |
+|---|---|---|
+| `wintool` | kpw, werkzeuglisten, ncmaschinen, komponenten | 7 Tagen |
+| `prodat_auftraege` | auftraege | 1 Tag |
+| `verbrauch` | verbrauch | 30 Tagen |
+
+**Regeln des Abgleichs** (`datenqualitaet.py`):
+- **Herkunft:** Jeder Datensatz trägt `_herkunft` mit Quelle, Lauf-Nr., Zeit und Prüfsumme.
+- **Feldhoheit:** Die Quelle führt alle Felder, die sie liefert. Liefert sie ein Feld nicht mehr, verschwindet es auch in FINDUS. Ausnahme sind die Felder, die FINDUS führt; kein Import überschreibt sie:
+  - KPW: `standard`
+  - Auftrag: `phase`, `wkz`, `wl`
+  
+  Den Bestand der Verbrauchswerkzeuge führt vorerst die Quelle (Hänel/Prodat). Ein Neuimport setzt ihn also auf den Stand der Datei.
+- **Unverändert** (gleiche Prüfsumme): Der Datensatz wird nicht geschrieben, die Geräte laden ihn nicht neu. Früher wurden bei jedem WinTool-Import alle 4.000 KPW neu verteilt.
+- **Entfallen:** Fehlt ein Datensatz im neuen Export, wird er nicht gelöscht. Er bekommt `_herkunft.entfallen` mit Datum. Taucht er wieder auf, gilt er als „wieder da“.
+- **Schutz:** Würden mehr als 20 % (mindestens 20) Datensätze einer Sammlung entfallen, bricht der Lauf ab und schreibt nichts (Exit-Code 2). Ursache ist meist ein abgeschnittener Export oder ein falscher Ordner. Ist es Absicht, mit `--entfallen-ok` wiederholen.
+- **Abgelehnt:** Ein Datensatz wird nicht übernommen, wenn ein Pflichtfeld fehlt, die ID nicht zum Schlüsselfeld passt oder er schon einer anderen Quelle gehört.
+- **Probelauf** `--probe`: Zeigt und protokolliert, was sich ändern würde, schreibt aber nichts.
+- **Alte Bestände:** Datensätze von vor der Umstellung (ohne `_herkunft`) übernimmt der erste Lauf stillschweigend. Prodat-Aufträge erkennt er an `quelle = prodat`.
+
+Jeder Lauf steht in `importlauf`. Was er geändert hat (Feld, alt, neu), steht in `importaenderung`.
+Ohne `--quelle` funktioniert `--import` wie bisher (`set` bzw. `--ergaenzen`), aber ohne Abgleich. Das ist nur für Testdaten aus dem Prototyp gedacht.
+
+**Regelkatalog:** Läuft nach jedem Import, im Server stündlich (`--pruefen-takt MIN`, 0 = aus) und mit `--pruefen`. Ergebnis ist die Tabelle `befund`, ein Eintrag je Regel und Datensatz mit `erstmals`, `zuletzt` und `erledigt`. Behobene Befunde bleiben als erledigt stehen.
+
+| Regel | Schwere | Prüft | zuständig |
+|---|---|---|---|
+| DQ01 | Fehler | Werkzeugliste verweist auf unbekanntes/entfallenes KPW | Programmierer |
+| DQ02 | Warnung | offener AG mit NC-Nummer ohne Werkzeugliste | Programmierer |
+| DQ03 | Warnung | AG nicht mehr in Prodat, in FINDUS nicht fertig | Werkzeugraum |
+| DQ04 | Fehler | Exemplar zu unbekanntem KPW | Werkzeugraum |
+| DQ05 | Fehler | KPW in WinTool entfallen, Exemplar noch aufgebaut | Werkzeugraum |
+| DQ06 | Warnung | KPW ohne Stückliste | Programmierer |
+| DQ07 | Hinweis | benutztes KPW ohne Messvorgabe | Programmierer |
+| DQ08 | Warnung | Messvorgabe unplausibel (Min > Soll, Max < Soll, negativ) | Programmierer |
+| DQ09 | Hinweis | T-Nummer ≠ KPW-Nummer in einer Liste, die sonst T = KPW folgt | Programmierer |
+| DQ10 | Hinweis | mehrere Werkzeuglisten zu einer NC-Nummer | Programmierer |
+| DQ11 | Warnung | Verbrauchswerkzeug ohne Hänel-Nummer (`ak_nrhl`) | Lager/Einkauf |
+| DQ12 | Hinweis | Bestand Hänel ≠ Prodat | Lager/Einkauf |
+| DQ13 | Hinweis | Verbrauchswerkzeug nur über die Bezeichnung erkannt | Werkzeugraum |
+| DQ14 | Hinweis | Stücklistenposition ohne Komponentendaten (Katalogteil) | Programmierer |
+| DQ15 | Warnung | AG mit Ende vor Start oder Menge ≤ 0 | Meister/Fertigungsleitung |
+| DQ16 | Warnung | Exemplar „gemessen“ ohne Messwert | Werkzeugraum |
+| DQ17 | Hinweis | Stammdatensätze ohne Herkunft (Testdaten, Altbestand) | Admin/IT |
+| DQ18 | Warnung | Import veraltet oder nie gelaufen | Admin/IT |
+| DQ19 | Fehler | letzter Importlauf abgebrochen oder hängt | Admin/IT |
+
+Eine neue Regel ist eine Funktion mit `@regel(...)` in `datenqualitaet.py` und ein Test in `tests/test_datenqualitaet.py`. Die Nummern werden nicht wiederverwendet.
+
+**Abfragen:**
+- API: `GET /api/datenqualitaet` (Regeln mit Anzahl, offene Befunde, letzte 20 Läufe), `GET /api/importlauf?nr=N`, `POST /api/datenqualitaet/pruefen` (Admin, Werkzeugraum)
+- Grafana (PostgreSQL, nur lesend): `findus.v_befund_offen`, `findus.v_befund_je_regel`, `findus.v_importlauf`, `findus.v_import_stand`
+
 ## Aufträge aus Prodat
 
 1. `prodat_auftraege.sql` in Grafana, pgAdmin oder DBeaver gegen Prodat ausführen (nur lesend).
@@ -55,7 +121,7 @@ Windows Server geht genauso: Python + PostgreSQL für Windows installieren, `ser
 3. Auf dem FINDUS-Rechner die CSV auf `auftraege_laden.bat` ziehen.
 
 Ein Arbeitsgang = ein Auftrag in FINDUS (Kennung `ABK-AG`). Erneutes Einlesen aktualisiert Termine, Menge und
-NC-Status, lässt aber Phase, Werkzeugliste und Buchungen in FINDUS stehen (`--import … --ergaenzen`).
+NC-Status, lässt aber Phase, Werkzeugliste und Buchungen in FINDUS stehen (Feldhoheit, siehe oben). AG, die im neuen Export fehlen, werden als entfallen markiert (Regel DQ03).
 Aufträge mit NC-Programmnummer holen sich die Werkzeugliste automatisch aus den WinTool-Daten.
 In FINDUS unter „Auf Auftrag buchen“ nach Bereich und Kostenstelle filtern (gemerkt je Gerät; später je Rolle).
 Übernommen werden nur ABK, AG, Artikelnummer, Menge, Kostenstelle mit Bezeichnung, Bereich, Plan-Start/-Ende, NC-Nummer, NC fertig, Priorität –

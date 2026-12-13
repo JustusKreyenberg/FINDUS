@@ -35,4 +35,5 @@ Die Dateien sind wiederholbar geschrieben (`IF NOT EXISTS`). Sie passen deshalb 
 | `findus/0001_grundschema.sql` | Dokumente, Zähler, Benutzer, Sitzungen, Zoller-Rohdaten (wie `server.py --init`) |
 | `findus/0002_zoller_empfaenger.sql` | Tabellen des eigenständigen Zoller-Empfängers (aus `findus/findus_zoller.sql`) |
 | `findus/0003_zoller_empfaenger_entfernen.sql` | löscht die Tabellen aus 0002 wieder, nur wenn sie leer sind (Empfang nur noch über `server.py`, 13.12.2026) |
+| `findus/0004_importlauf_datenqualitaet.sql` | Importläufe, Änderungsprotokoll, Befunde der Datenqualität; Sichten für Grafana (13.12.2026) |
 | `luna/0001_grundschema.sql` | LUNA-Grundschema (aus `export/luna_schema.sql`) |
