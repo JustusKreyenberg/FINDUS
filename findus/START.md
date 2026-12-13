@@ -154,6 +154,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - KPW-Ansicht mit Stückliste, Messvorgabe, Kennzeichen Standardwerkzeug
   - Verbrauchswerkzeuge mit Nachbuchen
   - Ausbau-Ablauf (andere Maschine / einlagern / zerlegen)
+  - **Kopfleiste schmaler + Home-Knopf (13.12.2026):** Seitenkopf ~44 px statt ~80 px (Titel 17 px, Untertitel einzeilig), Haus-Symbol neben „?“ springt zur Startseite (ab der zweiten Ansicht). Native Leiste der Android-App ebenfalls flacher (Knöpfe 28 dp).
   - **Werkzeugraum-Bereitstellung (13.12.2026):** Konzept `docs/WERKZEUGRAUM-BEREITSTELLUNG.md`. Als Prototyp umgesetzt: Lagerorte als Baum (Bereich → Regal → Fach), Rüstkisten mit Nummerngenerator (`RK-00001`), Umlagern per Scan (Chip → Kiste/Ort, Kiste → Ort/Maschine, Inhalt wandert mit), Kiste an Auftrag/AG binden/freigeben, Kennungen (QR, später RFID), Etiketten-PDF mit QR (`etiketten.py`, Avery L4776 Kisten / L4773 Fächer). Ansicht „Rüstkisten und Lagerorte“, nur mit dem eigenen Server.
 - **Regeln:** Einbau = Chip scannen + QR-Code der Maschine; Ausbau = nur Chip. Chip ↔ Aufnahme fest (`Regel_ChipAufnahme`). QR-Codes tragen den Typ: `FINDUS:RK:…`, `FINDUS:ORT:…`, `FINDUS:MA:…`. Neu einmessen nur nach Bruch/Schneidenwechsel (`Regel_NeuEinmessen`).
 - **Offen:**
@@ -282,6 +283,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 13.12.2026: Kopfleiste schmaler, Home-Knopf in der Oberfläche, native App-Leiste flacher (Bereiche 4 und 5).
 - 13.12.2026: Datenqualität Teil 1 – Importabgleich mit Herkunft/Feldhoheit/entfallen, Regelkatalog DQ01–DQ19, Migration 0004, Grafana-Sichten (Bereiche 3 und 10).
 - 13.12.2026: Werkzeugraum-Bereitstellung – Konzept, Lagerorte, Rüstkisten, Nummerngenerator, Umlagern per Scan, Etiketten-PDF (Bereich 4).
 - 13.12.2026: `werkzeuge/excel_sammeln.py` (Excel-Rüstblätter anonymisiert herausziehen); Regel Kundenname klargestellt (gilt für Claude, nicht für die FINDUS-DB).

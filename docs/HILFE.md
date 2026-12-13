@@ -7,7 +7,7 @@ Erzeugt aus `docs/hilfe/texte.json` – Änderungen dort machen, dann `python3 d
 
 ### Startseite
 
-Von hier aus erreichst du alle Funktionen von FINDUS. Oben links führt ‹ immer eine Ansicht zurück, das ? oben rechts erklärt die Ansicht, in der du gerade bist.
+Von hier aus erreichst du alle Funktionen von FINDUS. Oben links führt ‹ immer eine Ansicht zurück, das Haus oben rechts direkt zur Startseite, das ? daneben erklärt die Ansicht, in der du gerade bist.
 
 1. Werkzeug in der Hand? Chip ans Handy halten – FINDUS öffnet den passenden Werkzeugpass.
 2. Kein Chip zur Hand? „Chip scannen“ antippen und die UID eingeben.
