@@ -5953,6 +5953,20 @@
    ],
    "status": "dokumentiert",
    "notiz": "Entscheidung Anwender 13.12.2026."
+  },
+  {
+   "id": "Regel_KundendatenClaude",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Kundendaten nicht an Claude",
+   "props": [
+    [
+     "regel",
+     "Kundennamen und Artikelbezeichnungen gehen nicht an Claude (Chats, Projektdateien, Repo, freigegebene Ordner). In der FINDUS-Datenbank im Haus sind sie erlaubt. Excel-Rüstblätter werden vorher mit werkzeuge/excel_sammeln.py anonymisiert.",
+     false
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": "Klarstellung Anwender 13.12.2026."
   }
  ],
  "begriffsfallen": [
@@ -6112,6 +6126,6 @@
   "Zoller: spiegelt der Zoller ValueFacturingTFK1 (Chip-UID) zurück, und misst er ohne AdapterId/Messprogramm im Soll? Test über SollDatenTest/IstDatenTest.",
   "Zeiss: Software (Calypso?), Ablage der Messprogramme, Export der Kalibrierwerte; sind QT42xxx feste Stammnummern?",
   "Zoller-Pilot: öffnet ein neu eingetroffenes Einrichteblatt selbst, bzw. lässt es sich per Scanner-Eingabe suchen?",
-  "Initialdaten Drehen: keine WinTool-Basis, nur Excel-Rüstblätter in verschachtelten Ordnern (teils mit Kundendaten). Format an Mustern klären, Import im Haus nur über Werkzeugzellen."
+  "Initialdaten Drehen: Excel-Rüstblätter mit werkzeuge/excel_sammeln.py anonymisiert herausziehen, Claude wertet den Zielordner aus und schlägt das Import-Schema vor."
  ]
 }

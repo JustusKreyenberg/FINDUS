@@ -2859,3 +2859,9 @@ cnc:Regel_EineApp a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     cnc:regel "Es gibt keine getrennten Apps je Rolle. Eine App zeigt nach der Anmeldung die Bereiche der eigenen Rollen; eine Person kann mehrere Rollen haben (z. B. Einrichter und Bediener)." ;
     cnc:status "dokumentiert"@de ;
     rdfs:comment "Entscheidung Anwender 13.12.2026."@de .
+
+cnc:Regel_KundendatenClaude a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Kundendaten nicht an Claude"@de ;
+    cnc:regel "Kundennamen und Artikelbezeichnungen gehen nicht an Claude (Chats, Projektdateien, Repo, freigegebene Ordner). In der FINDUS-Datenbank im Haus sind sie erlaubt. Excel-Rüstblätter werden vorher mit werkzeuge/excel_sammeln.py anonymisiert." ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Klarstellung Anwender 13.12.2026."@de .

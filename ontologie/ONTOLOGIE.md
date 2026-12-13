@@ -11,7 +11,7 @@ Gemeinsames Vokabular für alle Projekte rund um Werk 2 (Henstedt-Ulzburg): Rüs
 - **Status:** bestätigt · dokumentiert · Annahme · Vorschlag · offen. Nur „bestätigt“ ist an der Maschine/im Test verifiziert.
 - **Personen:** keine Namen und keine einzelnen MA-Nummern in der Ontologie, nur Rollen und Fähigkeiten (Betriebsrat).
 
-Umfang: 128 Begriffe (Klassen), 100 Beziehungen/Merkmale, 232 konkrete Einträge (Maschinen, Parameter, Regeln …).
+Umfang: 128 Begriffe (Klassen), 100 Beziehungen/Merkmale, 233 konkrete Einträge (Maschinen, Parameter, Regeln …).
 
 ## Kernzusammenhang
 
@@ -595,6 +595,7 @@ flowchart LR
 | `Regel_KPWAnlegen` | KPW legt nur der Programmierer an | regel: Ein neues Komplettwerkzeug (KPW) wird nur vom Programmierer angelegt, weil die Kollisionskontrolle nur im CAM stattfindet. Der Werkzeugraum baut, misst und gibt aus, legt aber keine KPW an. — Entscheidung Anwender 13.12.2026. | dokumentiert |
 | `Regel_AusnahmeEskalation` | Werkzeug-Ausnahmen in zwei Stufen | regel: Ausnahmen wie Messwert außerhalb Toleranz, Zerlegen eines Standardwerkzeugs oder Einbau ohne Messung: Stufe 1 Werkzeugraum, Stufe 2 Programmierer (wenn das Programm berührt ist). Jede Freigabe mit Begründung protokolliert. — Entscheidung Anwender 13.12.2026. Offen: welche Ausnahme Stufe 2 braucht, Vertretung in der Schicht. | dokumentiert |
 | `Regel_EineApp` | Eine App für alle Rollen | regel: Es gibt keine getrennten Apps je Rolle. Eine App zeigt nach der Anmeldung die Bereiche der eigenen Rollen; eine Person kann mehrere Rollen haben (z. B. Einrichter und Bediener). — Entscheidung Anwender 13.12.2026. | dokumentiert |
+| `Regel_KundendatenClaude` | Kundendaten nicht an Claude | regel: Kundennamen und Artikelbezeichnungen gehen nicht an Claude (Chats, Projektdateien, Repo, freigegebene Ordner). In der FINDUS-Datenbank im Haus sind sie erlaubt. Excel-Rüstblätter werden vorher mit werkzeuge/excel_sammeln.py anonymisiert. — Klarstellung Anwender 13.12.2026. | dokumentiert |
 
 ### Hauptprogramm (.MPF)
 
@@ -853,7 +854,7 @@ flowchart LR
 - Zoller: spiegelt der Zoller ValueFacturingTFK1 (Chip-UID) zurück, und misst er ohne AdapterId/Messprogramm im Soll? Test über SollDatenTest/IstDatenTest.
 - Zeiss: Software (Calypso?), Ablage der Messprogramme, Export der Kalibrierwerte; sind QT42xxx feste Stammnummern?
 - Zoller-Pilot: öffnet ein neu eingetroffenes Einrichteblatt selbst, bzw. lässt es sich per Scanner-Eingabe suchen?
-- Initialdaten Drehen: keine WinTool-Basis, nur Excel-Rüstblätter in verschachtelten Ordnern (teils mit Kundendaten). Format an Mustern klären, Import im Haus nur über Werkzeugzellen.
+- Initialdaten Drehen: Excel-Rüstblätter mit werkzeuge/excel_sammeln.py anonymisiert herausziehen, Claude wertet den Zielordner aus und schlägt das Import-Schema vor.
 
 ## Pflege
 
