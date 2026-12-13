@@ -1,4 +1,4 @@
-# CNCnow / FINDUS – Einstieg für neue Threads (Stand 13.12.2026, 2)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 13.12.2026, 3)
 
 **Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
@@ -248,20 +248,21 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 - **Offen:** Ontologie-Begriffe für alle Bereiche 11–14 vervollständigen; Vorschläge (Status „Vorschlag“) mit dem Anwender bestätigen.
 
 ## 16. Rollen und Rechte
-- **Umfang:** Was jede Rolle im Ablauf leistet, welche Sicht und welches Gerät sie bekommt, wer was darf. Rollen: **Werkzeugraum, Programmierer, Einrichter, Bediener, Controller**; vorgeschlagen außerdem Lager/Einkauf, QS/Messraum, Meister, Instandhaltung, Admin.
-- **Stand (13.12.2026):** Brainstorming in `docs/ROLLEN.md` mit Aufgaben, Anforderungen an FINDUS, erstem Rechte-Entwurf. Ontologie: `Rolle_Werkzeugraum`, `Rolle_Programmierer`, `Rolle_Einrichter`, `Rolle_Bediener`, neu `Rolle_Controller` (Vorschlag).
+- **Umfang:** Was jede Rolle im Ablauf leistet, welche Sicht und welches Gerät sie bekommt, wer was darf. Rollen: **Werkzeugraum, Programmierer, Einrichter, Bediener, Controller, Lager/Einkauf, QS/Messraum, Meister/Fertigungsleitung, Instandhaltung, Admin/IT** (alle aufgenommen 13.12.2026).
+- **Stand (13.12.2026):** Brainstorming in `docs/ROLLEN.md` mit Aufgaben, Anforderungen an FINDUS, erstem Rechte-Entwurf. Ontologie: `Rolle_Werkzeugraum`, `Rolle_Programmierer`, `Rolle_Einrichter`, `Rolle_Bediener`, neu `Rolle_Controller`, `Rolle_LagerEinkauf`, `Rolle_QS`, `Rolle_Meister`, `Rolle_Instandhaltung`, `Rolle_Admin` (Vorschlag).
 - **Regel:** Auswertungen über Personen nur aggregiert (DSGVO/BDSG), keine Leistungskontrolle Einzelner.
 - **Offen:**
   - Controller = Controlling oder Qualitätskontrolle?
   - Wer legt KPW an (Werkzeugraum, Programmierer, beide)?
   - Einrichter und Bediener: eine App mit Rollenumschaltung?
-  - Welche weiteren Rollen kommen dazu?
-  - Wer gibt Ausnahmen frei (Messwert außer Toleranz, Standardwerkzeug zerlegen)?
+  - Wer übernimmt die Meister-Rolle je Schicht?
+  - Wer gibt Ausnahmen frei? Vorschlag: Meister.
 
 ---
 
 ## Änderungen
 - 13.12.2026: Zoller – ein Empfänger (server.py), mehrere Zoller, Vorschlag Scan-gesteuertes Einmessen.
 - 13.12.2026: Neu gegliedert nach Bereichen (Abschnitt 1 = für jeden Thread, 2–15 = Bereiche).
+- 13.12.2026: Alle zehn Rollen aufgenommen, Zweck der Meister-Rolle beschrieben.
 - 13.12.2026: Bereich 16 Rollen ergänzt, Brainstorming in `docs/ROLLEN.md`.
 - 12.12.2026: Server-Paket und Android-App im Repo.

@@ -455,6 +455,12 @@ for id, n, r in [("Rolle_Einrichter", "Einrichter/Rüster", "rüstet und bedient
 I("Rolle_Controller", "Rolle", "Controller (Controlling)",
   [("bedeutung", "wertet Werkzeugkosten je Auftrag/Artikel/KST, Standzeiten, Bestandswerte, Rüst- und Laufzeiten aus; nur lesend und nur aggregiert, keine Auswertung je Person (DSGVO/BDSG). Brainstorming aller Rollen: docs/ROLLEN.md")],
   status="Vorschlag", notiz="Anwender 13.12.2026: Rolle aufnehmen. Offen, ob Controlling oder Qualitätskontrolle gemeint ist.")
+for id, n, r in [("Rolle_LagerEinkauf", "Lager / Einkauf", "Bestellvorschläge aus Meldebestand und Werkzeugbedarf, Lieferanten, Preise, Wiederbeschaffungszeit"),
+                 ("Rolle_QS", "Qualitätssicherung / Messraum", "Prüfmittel und Kalibrierung, Messtaster, Zeiss-Messprogramme, Freigabe Erstteil"),
+                 ("Rolle_Meister", "Meister / Fertigungsleitung", "entscheidet bei Konflikten: Prioritäten, Personaleinsatz, Freigabe von Ausnahmen (Toleranz, Standardwerkzeug zerlegen); Empfänger der Eskalationen; eine Person je Schicht"),
+                 ("Rolle_Instandhaltung", "Instandhaltung", "Störmeldungen und Wartung der Maschinen"),
+                 ("Rolle_Admin", "Administrator / IT", "Benutzer, AD-Gruppen, Rollenrechte, Geräte, Sicherung")]:
+    I(id, "Rolle", n, [("bedeutung", r)], status="Vorschlag", notiz="Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md.")
 I("F_RuestenEMCO", "Faehigkeit", "Rüsten EMCO", [("faehigkeitFuer", R("M7193")), ("faehigkeitFuer", R("M7194")), ("faehigkeitFuer", R("M7232")), ("faehigkeitFuer", R("M7158")), ("faehigkeitFuer", R("M7159"))])
 I("F_Bedienen", "Faehigkeit", "Bedienen EMCO + 7072", [("faehigkeitFuer", R("M7072"))])
 
