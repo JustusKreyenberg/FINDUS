@@ -524,7 +524,7 @@ I("Sys_Prodat", "ITSystem", "Prodat (ERP, PostgreSQL)", [("fuehrendFuer", "Artik
 I("Sys_FINDUS", "ITSystem", "FINDUS (Fertigungsnahe Informationsplattform für Disposition und Übersicht von Schneidwerkzeugen)", [("fuehrendFuer", "Komplettwerkzeug-Stamm, Exemplare (Chip-UID), Messwerte, Einsatz, Journal, NC-Freigabe-Metadaten")], status="Vorschlag", notiz="Eigenes Schema findus in eigener PostgreSQL-DB; UI als Web-App, Auswertung in Grafana. Prototyp mit Testdatenbank existiert (27.11.2026).")
 I("Sys_WinTool", "ITSystem", "WinTool (SQL Server, WTData.dbo)", [("ersetztDurch", R("Sys_FINDUS")), ("fuehrendFuer", "bisher: KPW-Stamm (tools/toolparts), Komponenten (parts), Werkzeuglisten (toollists/toollist), Zusammenbauzeichnungen aus DXF-Vorlagen")], status="Vorschlag", notiz="Entscheidung des Anwenders 27.11.2026: WinTool spielt künftig keine Rolle; Abbildung über Prodat + FINDUS. Daten einmalig per ODBC (DSN wintool) migrieren.")
 I("Sys_ValueFacturing", "ITSystem", "ValueFacturing (Reinhausen)", [("ersetztDurch", R("Sys_FINDUS")), ("fuehrendFuer", "bisher an DMG: Werkzeug-Management, Zoller-Voreinstellprogramm, Postprozessor, Datenübertragung, NC-Management")], status="Vorschlag", notiz="Ablösegrund: kein RFID, Messwerte gehen beim Ausbau aus der Maschine verloren.")
-I("Sys_Zoller", "ITSystem", "Zoller Einstell- und Messgerät", [], status="dokumentiert", notiz="Offen: kann die Zoller-Software Chip-UID speichern/exportieren und ohne VF an Heidenhain/Siemens übertragen?")
+I("Sys_Zoller", "ITSystem", "Zoller Einstell- und Messgerät", [], status="dokumentiert", notiz="Die Übertragung an die Maschine übernimmt FINDUS, nicht der Zoller (Abschnitt Maschinenanbindung). Die Chip-UID läuft über LongComment/TFK1; ob der Zoller TFK1 zurückspiegelt, wird am Gerät getestet (siehe Offen).")
 I("Sys_Esprit", "ITSystem", "Esprit (CAM)", [("fuehrendFuer", "Halterketten je Programm, Einstellmaß L, Werkzeugliste je NC-Programm")], status="dokumentiert")
 I("Sys_Grafana", "ITSystem", "Grafana", [], status="dokumentiert")
 # Schnittstellen
@@ -541,7 +541,6 @@ BEGRIFFSFALLEN.append(("Exemplar / Inventarposition", "Inventarposition = einzel
 OFFEN += [
     "Speist WinTool heute die Esprit-Werkzeugbibliothek? Wenn ja: Esprit oder FINDUS wird führend für Halterketten/Sollgeometrie.",
     "KPW als Prodat-Stückliste abbilden oder nur in FINDUS?",
-    "Zoller: Chip-UID beim Messen speichern/exportieren; Übertragung an Heidenhain/Siemens ohne ValueFacturing?",
     "Siemens 'CMI': Bedeutung und Umfang.",
     "OPC UA: Dateizugriff für NC-Programme je Steuerungsversion verfügbar?",
 ]
@@ -556,7 +555,6 @@ P("zollerFeld", "Zoller-XML-Feld", None, "xsd:string", "dat", "Feld im Zoller-We
 I("ZF_LongComment", "Datenschnittstelle", "Zoller-Feld LongComment", [("zollerFeld", "LongComment"), ("bedeutung", "Freitext, wird in der Standard-XML-Ausgabe zurückgegeben; VF legt dort eigene Felder als JSON ab → Träger für Chip-UID")], status="Vorschlag")
 I("ZF_DuploNo", "Datenschnittstelle", "Zoller-Feld DuploNo", [("zollerFeld", "DuploNo"), ("bedeutung", "Schwesterwerkzeug-Nummer je ToolId; mögliche Exemplar-Kennung neben der UID")], status="Annahme")
 OFFEN += [
-    "VF-Hilfe zum Rückweg (Adapter SettingDevice.Adapters.Receiver): Format der Ist-Daten, welche Felder kommen zurück?",
     "Zoller-Werkzeugdatensätze (Messschritte, AdapterId) bleiben nach VF-Abschaltung in der Zoller-DB? Wer pflegt neue?",
 ]
 
@@ -701,11 +699,10 @@ OFFEN += ["Hänel-Bestand oder Prodat-Bestand führend für Verbrauchswerkzeuge?
 # =================================================================== 10.12.2026: Zoller-Einmessen in FINDUS
 I("Regel_ZollerEinmessen", "Plausibilitaetspruefung", "Einmessen am Zoller über Chip-UID",
   [("regel", "Zusammenbauen ohne Handwerte → Exemplar 'messen = offen', FINDUS legt Messauftrag (KPW = ToolId, Chip-UID im LongComment, Sollwerte, Stückliste) im Zoller-Auftragsordner ab. Zoller misst und legt Ist-Daten als XML in einen Share-Ordner (oder REST toolMeasurementResult); FINDUS liest alle 5 s, ordnet über die UID zu, hängt Messwert an, setzt 'messen = ok'. Ungemessene Werkzeuge werden in Werkzeugpass und Buchen markiert.")],
-  status="Vorschlag", notiz="Server: --zoller-ein / --zoller-aus (starten.bat ZOLLER_EIN/ZOLLER_AUS). Format des Messauftrags vorläufig, bis eine echte Zoller-Datei aus dem Share vorliegt.")
+  status="Vorschlag", notiz="Server: --zoller-ein / --zoller-aus (starten.bat ZOLLER_EIN/ZOLLER_AUS). Format seit 11.12.2026 nach echten Dateien (siehe Zoller_VF_Format).")
 for i in I_:
     if i["id"] == "SS_ZollerAustausch":
-        i["notiz"] = "Einfachster Weg für FINDUS ohne VF. Anwender bekommt Zugriff auf den Share-Ordner, in dem der Zoller Dateien ablegt (10.12.2026); Beispieldatei steht noch aus."
-OFFEN += ["Zoller-Share: genaues XML-Format der Ist-Daten und der Soll-Daten (TargetData) anhand einer echten Datei festlegen; Pfad des Shares."]
+        i["notiz"] = "Einfachster Weg für FINDUS ohne VF. Ordner je Gerät: IstDatenProduktiv (VF verschiebt nach Archive/Error), IstDatenTest, SollDaten, SollDatenTest. Echte Dateien liegen seit 11.12.2026 vor."
 
 # =================================================================== 10.12.2026: WinTool-Handbuch (HA-002, Rev. 3.0) und Messvorgabe
 I("WT_Messvorgabe", "Datenschnittstelle", "WinTool-Messvorgabe je Komplettwerkzeug (Tools)", [("bedeutung",
@@ -759,7 +756,7 @@ for i in I_:
 I("Maschinenpark_W2", "Inventarliste", "Steuerungen Werk 2 (Prodat, 10.12.2026)", [("bedeutung",
   "Heidenhain iTNC 530: 7035 DMC 635 V (2009), 7044 DMU 50 eVo (2008), 7137 DMU 60 eVo (iTNC 530 HSCI, 2014) → kein Heidenhain OPC UA, Weg LSV2/DNC. "
   "Siemens 840D(sl): 7033 DMC 60 H (840D, 2008), 7166/7167 MillTap 700 (2018), 7193/7194/7232 EMCO (840D sl), 7072 TWIN 65 (840D, seriell). "
-  "Steuerung in Prodat leer: 7087 DMP 70 (2023), 7093 DMU 70 eVo (2007), 7173 DMU 60 eVo, 7207/7223 DMU 40 eVo, 7158/7159 EMCO, 7221 Chiron. Einstellgerät: 7229 Zoller Hyperion 500.")],
+  "Steuerung in Prodat leer: 7087 DMP 70 (2023), 7093 DMU 70 eVo (2007), 7173 DMU 60 eVo, 7207/7223 DMU 40 eVo, 7158/7159 EMCO, 7221 Chiron. Einstellgeräte: 7229 Zoller Hyperion 500, 7202 Zoller Venturion 450.")],
   status="dokumentiert", notiz="Tabelle 'Maschinen' in der FINDUS-Roadmap.")
 OFFEN += ["Steuerung für 7087, 7093, 7173, 7207, 7223, 7158, 7159, 7221 in Prodat nachtragen; Baujahr 7173/7207/7223 prüfen.",
           "Welche Maschinen haben tatsächlich eine OPC-UA-Lizenz (Siemens Access MyMachine/OPC UA?)"]
@@ -840,6 +837,7 @@ I("Zeiss_Tastersystem", "Dokument", "Zeiss-Tastersysteme (Idee)",
                  "Abbildung analog KPW (System = KPW, Antastelement = Messpunkt, Kalibrierhistorie je Element). Details claude/findus/zeiss-taster.md.")],
   status="Vorschlag")
 OFFEN += ["Zoller: spiegelt der Zoller ValueFacturingTFK1 (Chip-UID) zurück, und misst er ohne AdapterId/Messprogramm im Soll? Test über SollDatenTest/IstDatenTest.",
+          "Zoller Venturion 450 (KST 7202) anbinden: gleiches Format wie der Hyperion 500, aber server.py beobachtet bisher nur einen Ist-Daten-Ordner und schreibt in einen Soll-Ordner.",
           "Zeiss: Software (Calypso?), Ablage der Messprogramme, Export der Kalibrierwerte; sind QT42xxx feste Stammnummern?"]
 
 I("FINDUS_Start", "Dokument", "FINDUS – Einstieg für neue Threads",

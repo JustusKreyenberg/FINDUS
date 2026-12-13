@@ -148,8 +148,9 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 - **Offen:** Geräteauswahl für den Pilot; Release-Signatur; Verteilung der App ohne USB; Etiketten/QR je Maschine.
 
 ## 6. Zoller
-- **Stand:**
-  - **Echtes Format eingebaut** (VF-Schnittstelle, geprüft an Dateien des Hyperion 500, KST 7229).
+- **Stand (13.12.2026):**
+  - **Echtes Format eingebaut** (VF-Schnittstelle, geprüft an Dateien des Hyperion 500, KST 7229, und des Venturion 450, KST 7202).
+  - Empfang in `server.py`: Ordner (`--zoller-ein`, alle 5 s) und REST-Pfad `…/toolMeasurementResult` wie bei VF.
   - Ist-Daten `EinstellSystemIstDaten`: Laenge1 = Z, **Quer = X als Radius**, Radius, Winkel1/2; mehrere KPW je Datei.
   - Soll-Daten `Data/SettingSheet`.
   - WinTool X1 ist der Ø, FINDUS rechnet um. CES = WinTool-Fokus.
@@ -158,7 +159,10 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Test am Zoller über `SollDatenTest`/`IstDatenTest`: Spiegelt der Zoller TFK1 zurück? Misst er ohne AdapterId?
   - Parallelbetrieb: `IstDatenProduktiv\Archive` lesend mit `--zoller-ab`
   - Etiketten (VF-Crystal-Report)
-  - Zoller Venturion 450 = KST 7202
+  - Venturion 450 (KST 7202) anbinden: `server.py` kann bisher nur einen Ist-Ordner und einen Soll-Ordner
+  - Bleiben die Zoller-Werkzeugdatensätze (Messschritte, AdapterId) nach VF-Abschaltung erhalten, wer pflegt neue?
+  - WinTool-Fokus (Focus1 21/05/04) und AWV1 am Zoller bestätigen
+  - Zwei Empfangswege zusammenführen: eigenständiger Empfänger `findus_zoller_empfaenger.py` ist veraltet (Vorschlag 13.12.2026, wartet auf Entscheidung)
 
 ## 7. Maschinenanbindung OPC UA / LSV2
 - **Stand:**

@@ -2439,7 +2439,7 @@ cnc:Sys_Zoller a owl:NamedIndividual, cnc:ITSystem ;
     cnc:angebundenUeber cnc:SS_ZollerDbService ;
     cnc:angebundenUeber cnc:SS_ZollerAustausch ;
     cnc:status "dokumentiert"@de ;
-    rdfs:comment "Offen: kann die Zoller-Software Chip-UID speichern/exportieren und ohne VF an Heidenhain/Siemens übertragen?"@de .
+    rdfs:comment "Die Übertragung an die Maschine übernimmt FINDUS, nicht der Zoller (Abschnitt Maschinenanbindung). Die Chip-UID läuft über LongComment/TFK1; ob der Zoller TFK1 zurückspiegelt, wird am Gerät getestet (siehe Offen)."@de .
 
 cnc:Sys_Esprit a owl:NamedIndividual, cnc:ITSystem ;
     rdfs:label "Esprit (CAM)"@de ;
@@ -2495,7 +2495,7 @@ cnc:SS_ZollerAustausch a owl:NamedIndividual, cnc:Datenschnittstelle ;
     rdfs:label "Zoller Austauschverzeichnis (XML über UNC-Freigabe)"@de ;
     cnc:bedeutung "Soll-Daten als XML in TargetData-Ordner, Montagegrafiken in ToolGraphics; Ist-Daten zurück über Pilot-Ausgabe 'Ausgabe der Daten zur Maschine' (PostProcessorId Zoller.Dnc.StandardFormatter.PilotXmlFormatter), zyklisch abgefragt" ;
     cnc:status "dokumentiert"@de ;
-    rdfs:comment "Einfachster Weg für FINDUS ohne VF. Anwender bekommt Zugriff auf den Share-Ordner, in dem der Zoller Dateien ablegt (10.12.2026); Beispieldatei steht noch aus."@de .
+    rdfs:comment "Einfachster Weg für FINDUS ohne VF. Ordner je Gerät: IstDatenProduktiv (VF verschiebt nach Archive/Error), IstDatenTest, SollDaten, SollDatenTest. Echte Dateien liegen seit 11.12.2026 vor."@de .
 
 cnc:ZF_LongComment a owl:NamedIndividual, cnc:Datenschnittstelle ;
     rdfs:label "Zoller-Feld LongComment"@de ;
@@ -2662,7 +2662,7 @@ cnc:Regel_ZollerEinmessen a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     rdfs:label "Einmessen am Zoller über Chip-UID"@de ;
     cnc:regel "Zusammenbauen ohne Handwerte → Exemplar 'messen = offen', FINDUS legt Messauftrag (KPW = ToolId, Chip-UID im LongComment, Sollwerte, Stückliste) im Zoller-Auftragsordner ab. Zoller misst und legt Ist-Daten als XML in einen Share-Ordner (oder REST toolMeasurementResult); FINDUS liest alle 5 s, ordnet über die UID zu, hängt Messwert an, setzt 'messen = ok'. Ungemessene Werkzeuge werden in Werkzeugpass und Buchen markiert." ;
     cnc:status "Vorschlag"@de ;
-    rdfs:comment "Server: --zoller-ein / --zoller-aus (starten.bat ZOLLER_EIN/ZOLLER_AUS). Format des Messauftrags vorläufig, bis eine echte Zoller-Datei aus dem Share vorliegt."@de .
+    rdfs:comment "Server: --zoller-ein / --zoller-aus (starten.bat ZOLLER_EIN/ZOLLER_AUS). Format seit 11.12.2026 nach echten Dateien (siehe Zoller_VF_Format)."@de .
 
 cnc:WT_Messvorgabe a owl:NamedIndividual, cnc:Datenschnittstelle ;
     rdfs:label "WinTool-Messvorgabe je Komplettwerkzeug (Tools)"@de ;
@@ -2695,7 +2695,7 @@ cnc:Prodat_KSParameter a owl:NamedIndividual, cnc:Datenschnittstelle ;
 
 cnc:Maschinenpark_W2 a owl:NamedIndividual, cnc:Inventarliste ;
     rdfs:label "Steuerungen Werk 2 (Prodat, 10.12.2026)"@de ;
-    cnc:bedeutung "Heidenhain iTNC 530: 7035 DMC 635 V (2009), 7044 DMU 50 eVo (2008), 7137 DMU 60 eVo (iTNC 530 HSCI, 2014) → kein Heidenhain OPC UA, Weg LSV2/DNC. Siemens 840D(sl): 7033 DMC 60 H (840D, 2008), 7166/7167 MillTap 700 (2018), 7193/7194/7232 EMCO (840D sl), 7072 TWIN 65 (840D, seriell). Steuerung in Prodat leer: 7087 DMP 70 (2023), 7093 DMU 70 eVo (2007), 7173 DMU 60 eVo, 7207/7223 DMU 40 eVo, 7158/7159 EMCO, 7221 Chiron. Einstellgerät: 7229 Zoller Hyperion 500." ;
+    cnc:bedeutung "Heidenhain iTNC 530: 7035 DMC 635 V (2009), 7044 DMU 50 eVo (2008), 7137 DMU 60 eVo (iTNC 530 HSCI, 2014) → kein Heidenhain OPC UA, Weg LSV2/DNC. Siemens 840D(sl): 7033 DMC 60 H (840D, 2008), 7166/7167 MillTap 700 (2018), 7193/7194/7232 EMCO (840D sl), 7072 TWIN 65 (840D, seriell). Steuerung in Prodat leer: 7087 DMP 70 (2023), 7093 DMU 70 eVo (2007), 7173 DMU 60 eVo, 7207/7223 DMU 40 eVo, 7158/7159 EMCO, 7221 Chiron. Einstellgeräte: 7229 Zoller Hyperion 500, 7202 Zoller Venturion 450." ;
     cnc:status "dokumentiert"@de ;
     rdfs:comment "Tabelle 'Maschinen' in der FINDUS-Roadmap."@de .
 
