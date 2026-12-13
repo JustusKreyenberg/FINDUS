@@ -1,4 +1,4 @@
-# CNCnow / FINDUS – Einstieg für neue Threads (Stand 13.12.2026, 5)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 13.12.2026, 6)
 
 **Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
@@ -132,8 +132,19 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - `server.py`: nur Standardbibliothek + psycopg. PostgreSQL-Schema über Migrationen geprüft; der laufende Server gegen PostgreSQL ist **noch ungetestet**.
   - Server-Paket im Repo (12.12.2026): `static/index.html`, `requirements.txt`, `.bat`-Dateien (lesen `.env`), `findus.service` (Zugangsdaten in `/etc/findus/findus.env`), `Caddyfile`, `sicherung.sh`. Anleitung `docs/SERVER-AUFBAU.md`.
   - Testbetrieb auf dem Surface im Heim-WLAN/Hotspot (`starten.bat`).
+  - **Datenqualität (13.12.2026, Teil 1):** `datenqualitaet.py` + Migration `0004`.
+    - Importe mit `--quelle` laufen als Abgleich: Herkunft `_herkunft`, Feldhoheit (FINDUS führt KPW.standard, Auftrag.phase/wkz/wl).
+    - Fehlende Datensätze werden als entfallen markiert, nicht gelöscht. Schutz bei > 20 % entfallen, `--probe`.
+    - Protokoll in `importlauf` / `importaenderung`.
+    - Regelkatalog DQ01–DQ19 → Tabelle `befund`. Läuft nach jedem Import, stündlich und mit `--pruefen`. API `/api/datenqualitaet`, Grafana-Sichten `v_befund_offen`, `v_befund_je_regel`, `v_importlauf`, `v_import_stand`.
+    - Migration an PostgreSQL geprüft, Server-Code nur mit SQLite.
 - **Wartet:** Server-VM im Werk, HTTPS, Anmeldung über AD.
-- **Offen:** Server gegen PostgreSQL testen; Rollen/Rechte (DB-Benutzer, später Gruppe SYS.Lager-Haenel für Prodat-Schreibzugriff).
+- **Offen:**
+  - Server gegen PostgreSQL testen (jetzt inkl. Datenqualität)
+  - Rollen/Rechte (DB-Benutzer, später Gruppe SYS.Lager-Haenel für Prodat-Schreibzugriff)
+  - Datenqualität Teil 2: Prodat-Aufträge direkt per SQL aus dem Server (stündlicher Importlauf statt CSV)
+  - Datenqualität Teil 3: Grafana-Dashboard „Datenqualität“ auf den Sichten; Befunde in der App je Rolle (→ Bereich 4)
+  - Erster echter Lauf: `wintool_laden.bat` u. a. einmal mit `--probe`, danach `server.py --pruefen` und die Befundzahlen ansehen; Regeln mit zu viel Rauschen nachschärfen
 
 ## 4. UI und Workflow
 - **Umfang:** Web-Oberfläche (Artifact „FINDUS Prototyp“ = `static/index.html`), Abläufe aus Sicht des Bedieners: Montieren, Einmessen, Buchen, Ausbau, Einlagern, Zerlegen.
@@ -217,8 +228,10 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Aufträge aus Prodat (`prodat_auftraege.sql` → CSV → `auftraege_import.py`), Maschinenliste (`prodat_maschinen.sql`), Verbrauchswerkzeuge (`verbrauch_import.py`), WinTool (`wintool_import.py`).
   - Prodat in der Testphase nur lesend; später schreibt FINDUS direkt (Entscheidung 11.12.2026).
   - Parallellauf-Analyse: `docs/analysen/105733_parallellauf.md`.
+  - Seit 13.12.2026 laufen alle `*_laden.bat` mit `--quelle` (Abgleich mit Änderungsprotokoll, siehe Bereich 3). AG, die im neuen Prodat-Export fehlen, sind „entfallen“ (Befund DQ03, falls in FINDUS nicht fertig).
 - **Offen:**
-  - lesender Abgleich Prodat → FINDUS (statt CSV direkt per SQL)
+  - lesender Abgleich Prodat → FINDUS (statt CSV direkt per SQL) – als Importlauf `prodat_auftraege`, Teil 2 der Datenqualität
+  - Feldhoheit Bestand Verbrauchswerkzeuge: Quelle (heute, Neuimport setzt zurück) oder FINDUS-Nachbuchen?
   - Plan für Übernahme der VF-Daten und Abschalttermin VF/WinTool
   - Welche Prodat-Tabellen FINDUS später beschreibt (Lagerabgang, Rückmeldungen …)
 
@@ -262,6 +275,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 13.12.2026: Datenqualität Teil 1 – Importabgleich mit Herkunft/Feldhoheit/entfallen, Regelkatalog DQ01–DQ19, Migration 0004, Grafana-Sichten (Bereiche 3 und 10).
 - 13.12.2026: `werkzeuge/excel_sammeln.py` (Excel-Rüstblätter anonymisiert herausziehen); Regel Kundenname klargestellt (gilt für Claude, nicht für die FINDUS-DB).
 - 13.12.2026: Rollen-Entscheidungen (Controlling, KPW nur Programmierer, eine App, Eskalation Werkzeugraum → Programmierer); Initialdaten Drehen als offener Punkt in Bereich 8.
 - 13.12.2026: Zoller – ein Empfänger (server.py), mehrere Zoller, Vorschlag Scan-gesteuertes Einmessen.

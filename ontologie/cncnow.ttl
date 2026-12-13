@@ -970,6 +970,31 @@ cnc:AusgabeSystem a owl:Class ;
     cnc:status "dokumentiert"@de ;
     cnc:modul "findus" .
 
+cnc:Importlauf a owl:Class ;
+    rdfs:label "Importlauf"@de ;
+    skos:definition "Ein Lauf eines Imports aus einer Quelle (WinTool, Prodat-Aufträge, Verbrauchswerkzeuge) mit Zählern neu / geändert / unverändert / entfallen / wieder da / abgelehnt und Änderungsprotokoll je Datensatz. Tabelle findus.importlauf, Änderungen in findus.importaenderung."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "findus" .
+
+cnc:Importquelle a owl:Class ;
+    rdfs:label "Importquelle"@de ;
+    skos:definition "System, aus dem FINDUS Stammdaten übernimmt. Jede Quelle führt eine feste Menge von Sammlungen; ein Datensatz gehört genau einer Quelle."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "findus" .
+
+cnc:Datenqualitaetsregel a owl:Class ;
+    rdfs:label "Datenqualitätsregel"@de ;
+    rdfs:subClassOf cnc:Plausibilitaetspruefung ;
+    skos:definition "Regel des Regelkatalogs (DQ01 …) mit Schwere (Fehler, Warnung, Hinweis) und zuständiger Rolle. Läuft über die ganze FINDUS-Datenbank nach jedem Import, stündlich im Server und auf Abruf."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "findus" .
+
+cnc:Befund a owl:Class ;
+    rdfs:label "Befund (Datenqualität)"@de ;
+    skos:definition "Ergebnis einer Datenqualitätsregel für einen Datensatz, mit erstmals / zuletzt / erledigt. Tabelle findus.befund; Grafana-Sichten v_befund_offen, v_befund_je_regel."@de ;
+    cnc:status "dokumentiert"@de ;
+    cnc:modul "findus" .
+
 
 # ==================================================================
 # Eigenschaften
@@ -1546,6 +1571,23 @@ cnc:standardwerkzeug a owl:DatatypeProperty ;
     rdfs:domain cnc:Komplettwerkzeug ;
     rdfs:range xsd:boolean ;
     skos:definition "Bleibt dauerhaft montiert: nach dem Einsatz komplett einlagern, nicht zerlegen."@de .
+
+cnc:liefertSammlung a owl:DatatypeProperty ;
+    rdfs:label "liefert Sammlung"@de ;
+    rdfs:domain cnc:Importquelle ;
+    skos:definition "FINDUS-Sammlung, die eine Quelle führt."@de .
+
+cnc:zustaendig a owl:ObjectProperty ;
+    rdfs:label "zuständig"@de ;
+    rdfs:domain cnc:Datenqualitaetsregel ;
+    rdfs:range cnc:Rolle ;
+    skos:definition "Rolle, die einen Befund dieser Regel behebt."@de .
+
+cnc:schwere a owl:DatatypeProperty ;
+    rdfs:label "Schwere"@de ;
+    rdfs:domain cnc:Datenqualitaetsregel ;
+    rdfs:range xsd:string ;
+    skos:definition "fehler | warnung | hinweis"@de .
 
 
 # ==================================================================
@@ -2872,3 +2914,153 @@ cnc:FINDUS_Hilfe a owl:NamedIndividual, cnc:Dokument ;
     cnc:bedeutung "Hilfe für Anwender: je Ansicht der App Titel, Wozu, Schritte, Wirkung eines Chip-Scans, Tipp. Eine Quelle, angezeigt in der App unter „?“ und als druckbare Fassung. Die Prüfung auf GitHub verlangt einen Text für jede Ansicht." ;
     cnc:status "bestätigt"@de ;
     rdfs:comment "Angelegt 13.12.2026 (24 Ansichten). Weitere Hilfen geplant: Kurzanleitungen zum Aushängen, Videos, Störungsliste, Schulungsplan Pilot."@de .
+
+cnc:Quelle_WinTool a owl:NamedIndividual, cnc:Importquelle ;
+    rdfs:label "WinTool-Export (wintool_import.py)"@de ;
+    cnc:liefertSammlung "kpw, werkzeuglisten, ncmaschinen, komponenten" ;
+    cnc:bedeutung "vollständige Quelle; gilt nach 7 Tage ohne Lauf als veraltet (DQ18)" ;
+    cnc:status "dokumentiert"@de .
+
+cnc:Quelle_ProdatAuftraege a owl:NamedIndividual, cnc:Importquelle ;
+    rdfs:label "Prodat-Aufträge (prodat_auftraege.sql → auftraege_import.py)"@de ;
+    cnc:liefertSammlung "auftraege" ;
+    cnc:bedeutung "vollständige Quelle; gilt nach 1 Tag ohne Lauf als veraltet (DQ18)" ;
+    cnc:status "dokumentiert"@de .
+
+cnc:Quelle_Verbrauch a owl:NamedIndividual, cnc:Importquelle ;
+    rdfs:label "Verbrauchswerkzeuge (Hänel-Zählliste, Prodat-Bestand, WinTool)"@de ;
+    cnc:liefertSammlung "verbrauch" ;
+    cnc:bedeutung "vollständige Quelle; gilt nach 30 Tage ohne Lauf als veraltet (DQ18)" ;
+    cnc:status "dokumentiert"@de .
+
+cnc:Regel_Herkunft a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Jeder importierte Datensatz trägt seine Herkunft"@de ;
+    cnc:regel "Feld _herkunft = {quelle, lauf, am, hash[, entfallen]}. Gleiche Prüfsumme → nicht schreiben (Geräte laden nichts neu). Ein Datensatz, der einer anderen Quelle gehört, wird nicht überschrieben (abgelehnt)." ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Umgesetzt 13.12.2026 in datenqualitaet.py; Import mit server.py --import … --quelle Q."@de .
+
+cnc:Regel_Feldhoheit a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Feldhoheit Quelle / FINDUS"@de ;
+    cnc:regel "Die Quelle führt alle Felder, die sie liefert; liefert sie ein Feld nicht mehr, verschwindet es. FINDUS führt: KPW.standard, Auftrag.phase / wkz / wl. Den Bestand der Verbrauchswerkzeuge führt vorerst die Quelle (Hänel/Prodat)." ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Umgesetzt 13.12.2026. Zu bestätigen: Bestand der Verbrauchswerkzeuge (Quelle oder FINDUS-Nachbuchen?)."@de .
+
+cnc:Regel_ImportEntfallen a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Entfallen markieren statt löschen, Schutz vor Massen-Entfallen"@de ;
+    cnc:regel "Fehlt ein Datensatz im neuen Export einer vollständigen Quelle, wird er mit _herkunft.entfallen markiert, nicht gelöscht; taucht er wieder auf, gilt er als wieder da. Würden mehr als 20 % (mind. 20) einer Sammlung entfallen, bricht der Lauf ab und schreibt nichts (--entfallen-ok für Absicht). --probe zeigt die Änderungen ohne zu schreiben." ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Umgesetzt 13.12.2026."@de .
+
+cnc:DQ_DQ01 a owl:NamedIndividual, cnc:Datenqualitaetsregel ;
+    rdfs:label "DQ01 Werkzeugliste verweist auf unbekanntes KPW"@de ;
+    cnc:schwere "fehler" ;
+    cnc:zustaendig cnc:Rolle_Programmierer ;
+    cnc:status "dokumentiert"@de .
+
+cnc:DQ_DQ02 a owl:NamedIndividual, cnc:Datenqualitaetsregel ;
+    rdfs:label "DQ02 Auftrag mit NC-Nummer ohne Werkzeugliste"@de ;
+    cnc:schwere "warnung" ;
+    cnc:zustaendig cnc:Rolle_Programmierer ;
+    cnc:status "dokumentiert"@de .
+
+cnc:DQ_DQ03 a owl:NamedIndividual, cnc:Datenqualitaetsregel ;
+    rdfs:label "DQ03 Auftrag in Prodat nicht mehr offen, in FINDUS noch offen"@de ;
+    cnc:schwere "warnung" ;
+    cnc:zustaendig cnc:Rolle_Werkzeugraum ;
+    cnc:status "dokumentiert"@de .
+
+cnc:DQ_DQ04 a owl:NamedIndividual, cnc:Datenqualitaetsregel ;
+    rdfs:label "DQ04 Exemplar zu unbekanntem KPW"@de ;
+    cnc:schwere "fehler" ;
+    cnc:zustaendig cnc:Rolle_Werkzeugraum ;
+    cnc:status "dokumentiert"@de .
+
+cnc:DQ_DQ05 a owl:NamedIndividual, cnc:Datenqualitaetsregel ;
+    rdfs:label "DQ05 KPW in WinTool entfallen, Exemplar noch aufgebaut"@de ;
+    cnc:schwere "fehler" ;
+    cnc:zustaendig cnc:Rolle_Werkzeugraum ;
+    cnc:status "dokumentiert"@de .
+
+cnc:DQ_DQ06 a owl:NamedIndividual, cnc:Datenqualitaetsregel ;
+    rdfs:label "DQ06 KPW ohne Stückliste"@de ;
+    cnc:schwere "warnung" ;
+    cnc:zustaendig cnc:Rolle_Programmierer ;
+    cnc:status "dokumentiert"@de .
+
+cnc:DQ_DQ07 a owl:NamedIndividual, cnc:Datenqualitaetsregel ;
+    rdfs:label "DQ07 Benutztes KPW ohne Messvorgabe"@de ;
+    cnc:schwere "hinweis" ;
+    cnc:zustaendig cnc:Rolle_Programmierer ;
+    cnc:status "dokumentiert"@de .
+
+cnc:DQ_DQ08 a owl:NamedIndividual, cnc:Datenqualitaetsregel ;
+    rdfs:label "DQ08 Messvorgabe unplausibel"@de ;
+    cnc:schwere "warnung" ;
+    cnc:zustaendig cnc:Rolle_Programmierer ;
+    cnc:status "dokumentiert"@de .
+
+cnc:DQ_DQ09 a owl:NamedIndividual, cnc:Datenqualitaetsregel ;
+    rdfs:label "DQ09 T-Nummer ≠ KPW-Nummer"@de ;
+    cnc:schwere "hinweis" ;
+    cnc:zustaendig cnc:Rolle_Programmierer ;
+    cnc:status "dokumentiert"@de .
+
+cnc:DQ_DQ10 a owl:NamedIndividual, cnc:Datenqualitaetsregel ;
+    rdfs:label "DQ10 Mehrere Werkzeuglisten zu einer NC-Nummer"@de ;
+    cnc:schwere "hinweis" ;
+    cnc:zustaendig cnc:Rolle_Programmierer ;
+    cnc:status "dokumentiert"@de .
+
+cnc:DQ_DQ11 a owl:NamedIndividual, cnc:Datenqualitaetsregel ;
+    rdfs:label "DQ11 Verbrauchswerkzeug ohne Hänel-Nummer"@de ;
+    cnc:schwere "warnung" ;
+    cnc:zustaendig cnc:Rolle_LagerEinkauf ;
+    cnc:status "dokumentiert"@de .
+
+cnc:DQ_DQ12 a owl:NamedIndividual, cnc:Datenqualitaetsregel ;
+    rdfs:label "DQ12 Bestand Hänel ≠ Prodat"@de ;
+    cnc:schwere "hinweis" ;
+    cnc:zustaendig cnc:Rolle_LagerEinkauf ;
+    cnc:status "dokumentiert"@de .
+
+cnc:DQ_DQ13 a owl:NamedIndividual, cnc:Datenqualitaetsregel ;
+    rdfs:label "DQ13 Verbrauchswerkzeug nur über die Bezeichnung erkannt"@de ;
+    cnc:schwere "hinweis" ;
+    cnc:zustaendig cnc:Rolle_Werkzeugraum ;
+    cnc:status "dokumentiert"@de .
+
+cnc:DQ_DQ14 a owl:NamedIndividual, cnc:Datenqualitaetsregel ;
+    rdfs:label "DQ14 Stücklistenposition ohne Komponentendaten"@de ;
+    cnc:schwere "hinweis" ;
+    cnc:zustaendig cnc:Rolle_Programmierer ;
+    cnc:status "dokumentiert"@de .
+
+cnc:DQ_DQ15 a owl:NamedIndividual, cnc:Datenqualitaetsregel ;
+    rdfs:label "DQ15 Auftrag mit unplausiblen Plandaten"@de ;
+    cnc:schwere "warnung" ;
+    cnc:zustaendig cnc:Rolle_Meister ;
+    cnc:status "dokumentiert"@de .
+
+cnc:DQ_DQ16 a owl:NamedIndividual, cnc:Datenqualitaetsregel ;
+    rdfs:label "DQ16 Exemplar gemessen ohne Messwert"@de ;
+    cnc:schwere "warnung" ;
+    cnc:zustaendig cnc:Rolle_Werkzeugraum ;
+    cnc:status "dokumentiert"@de .
+
+cnc:DQ_DQ17 a owl:NamedIndividual, cnc:Datenqualitaetsregel ;
+    rdfs:label "DQ17 Stammdatensatz ohne Herkunft"@de ;
+    cnc:schwere "hinweis" ;
+    cnc:zustaendig cnc:Rolle_Admin ;
+    cnc:status "dokumentiert"@de .
+
+cnc:DQ_DQ18 a owl:NamedIndividual, cnc:Datenqualitaetsregel ;
+    rdfs:label "DQ18 Import veraltet"@de ;
+    cnc:schwere "warnung" ;
+    cnc:zustaendig cnc:Rolle_Admin ;
+    cnc:status "dokumentiert"@de .
+
+cnc:DQ_DQ19 a owl:NamedIndividual, cnc:Datenqualitaetsregel ;
+    rdfs:label "DQ19 Import abgebrochen"@de ;
+    cnc:schwere "fehler" ;
+    cnc:zustaendig cnc:Rolle_Admin ;
+    cnc:status "dokumentiert"@de .

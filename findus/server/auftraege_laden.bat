@@ -7,7 +7,7 @@ if "%~1"=="" (
   exit /b 1
 )
 python auftraege_import.py "%~1" auftraege.json || goto fehler
-python server.py --import auftraege.json --ergaenzen || goto fehler
+python server.py --import auftraege.json --quelle prodat_auftraege || goto fehler
 echo Fertig.
 pause
 exit /b 0

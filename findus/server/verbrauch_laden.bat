@@ -11,7 +11,7 @@ if not exist "verbrauch.json" (
   pause
   exit /b 1
 )
-python server.py --import verbrauch.json --ergaenzen || goto fehler
+python server.py --import verbrauch.json --quelle verbrauch || goto fehler
 echo Fertig. Die Bestaende stehen jetzt auf dem Stand der Datei.
 pause
 exit /b 0
