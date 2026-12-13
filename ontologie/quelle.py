@@ -899,3 +899,10 @@ I("Regel_EineApp", "Plausibilitaetspruefung", "Eine App für alle Rollen",
   [("regel", "Es gibt keine getrennten Apps je Rolle. Eine App zeigt nach der Anmeldung die Bereiche der eigenen Rollen; eine Person kann mehrere Rollen haben (z. B. Einrichter und Bediener).")],
   status="dokumentiert", notiz="Entscheidung Anwender 13.12.2026.")
 OFFEN.append("Initialdaten Drehen: keine WinTool-Basis, nur Excel-Rüstblätter in verschachtelten Ordnern (teils mit Kundendaten). Format an Mustern klären, Import im Haus nur über Werkzeugzellen.")
+
+# --- 13.12.2026: Initialdaten Drehen und Klarstellung Kundendaten
+I("Regel_KundendatenClaude", "Plausibilitaetspruefung", "Kundendaten nicht an Claude",
+  [("regel", "Kundennamen und Artikelbezeichnungen gehen nicht an Claude (Chats, Projektdateien, Repo, freigegebene Ordner). In der FINDUS-Datenbank im Haus sind sie erlaubt. Excel-Rüstblätter werden vorher mit werkzeuge/excel_sammeln.py anonymisiert.")],
+  status="dokumentiert", notiz="Klarstellung Anwender 13.12.2026.")
+OFFEN[:] = [o for o in OFFEN if not o.startswith("Initialdaten Drehen:")]
+OFFEN.append("Initialdaten Drehen: Excel-Rüstblätter mit werkzeuge/excel_sammeln.py anonymisiert herausziehen, Claude wertet den Zielordner aus und schlägt das Import-Schema vor.")

@@ -1,4 +1,4 @@
-# CNCnow / FINDUS – Einstieg für neue Threads (Stand 13.12.2026, 4)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 13.12.2026, 5)
 
 **Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
@@ -38,7 +38,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Personenfelder nicht übernehmen: Who, MSign, GSign, USign, a2w_ncby, WindowsUser, WinToolUser, Signed, UserIDInserted/Modified, Personennamen in lifsch.l_azutx
   - Es gibt keinen Betriebsrat; die Begründung ist DSGVO/BDSG.
 - **Keine IP- oder MAC-Adressen** von Maschinen in Chats oder Projektdateien. FINDUS liest sie selbst auf dem eigenen Server aus Prodat.
-- **Keine Artikelbezeichnung und kein Kundenname** in der Test-DB der Aufträge.
+- **Kein Kundenname und keine Artikelbezeichnung an Claude** (Chats, Projektdateien, Repo, Dateien, die Claude liest). In der FINDUS-Datenbank im Haus sind sie erlaubt (Klarstellung Anwender 13.12.2026).
 - **Keine Zugangsdaten im Repo** (`.env`, Vorlage `.env.example`).
 - **Prodat:**
   - **Testphase:** nur lesend.
@@ -191,7 +191,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 - **Offen:**
   - KPW-Nummernkreis (ab 14082?)
   - Bedeutung WinTool `Locked`
-  - **Initialdaten Drehen:** Für das Fräsen ist WinTool die Datenbasis, für das Drehen gibt es nur Excel-Rüstblätter in einer verschachtelten Ordnerstruktur (teils mit Kundendaten). Vorschlag 13.12.2026: erst wenige Muster-Rüstblätter (ohne Kundendaten) ansehen, dann ein Importskript, das im Haus läuft und nur die Werkzeugzellen liest.
+  - **Initialdaten Drehen:** Für das Fräsen ist WinTool die Datenbasis, für das Drehen gibt es nur Excel-Rüstblätter in einer verschachtelten Ordnerstruktur (teils mit Kundendaten), zu unstrukturiert für ein festes Zellschema. Weg (13.12.2026): `werkzeuge/excel_sammeln.py` zieht alle Excel-Dateien im Haus anonymisiert heraus (neutrale Namen RB_00001…, nur Zellwerte, Schwärzliste für Kundennamen, Duplikate einmal, `index.csv`; Zuordnung zum Originalpfad bleibt im Haus). Claude wertet danach nur den Zielordner aus und schlägt das Schema für den Import vor.
   - Neue Quelle für Werkzeugdaten nach WinTool-Ablösung (hyperMILL-Export? Esprit?)
   - Werkzeugbedarf brutto/netto je NC-Programm
 
@@ -260,6 +260,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 13.12.2026: `werkzeuge/excel_sammeln.py` (Excel-Rüstblätter anonymisiert herausziehen); Regel Kundenname klargestellt (gilt für Claude, nicht für die FINDUS-DB).
 - 13.12.2026: Rollen-Entscheidungen (Controlling, KPW nur Programmierer, eine App, Eskalation Werkzeugraum → Programmierer); Initialdaten Drehen als offener Punkt in Bereich 8.
 - 13.12.2026: Zoller – ein Empfänger (server.py), mehrere Zoller, Vorschlag Scan-gesteuertes Einmessen.
 - 13.12.2026: Zoller – Einmessen per Scan umgesetzt (Messauftrag erst am Zoller, Station je Gerät, ein offener Auftrag je Exemplar).
