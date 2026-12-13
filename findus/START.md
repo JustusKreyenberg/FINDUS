@@ -69,6 +69,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 | **Hilfe** für Anwender (Knopf „?“ in der App, druckbar) | Quelle `docs/hilfe/texte.json` → `index.html` + `docs/HILFE.md` |
 | Roadmap / Featureliste | Claude-Sheet „FINDUS Roadmap – Featureliste“ (Blätter Übersicht, Features, Maschinen) |
 | Rollen und Rechte (Brainstorming) | `docs/ROLLEN.md` |
+| Werkzeugraum: Bereitstellung, Rüstkisten, Lagerorte, Etiketten | `docs/WERKZEUGRAUM-BEREITSTELLUNG.md`, `findus/server/etiketten.py` |
 | Zeiss-Taster (Idee) | `findus/zeiss-taster.md` |
 
 ### 1.5 Ideen (nur festhalten, nicht ungefragt bauen)
@@ -153,14 +154,19 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - KPW-Ansicht mit Stückliste, Messvorgabe, Kennzeichen Standardwerkzeug
   - Verbrauchswerkzeuge mit Nachbuchen
   - Ausbau-Ablauf (andere Maschine / einlagern / zerlegen)
-- **Regeln:** Einbau = Chip scannen + QR-Code der Maschine; Ausbau = nur Chip. Chip ↔ Aufnahme fest (`Regel_ChipAufnahme`).
-- **Offen:** Liste der Standardwerkzeuge; Rüst-UI mit Fotos/Tags (Idee, 1.5).
+  - **Werkzeugraum-Bereitstellung (13.12.2026):** Konzept `docs/WERKZEUGRAUM-BEREITSTELLUNG.md`. Als Prototyp umgesetzt: Lagerorte als Baum (Bereich → Regal → Fach), Rüstkisten mit Nummerngenerator (`RK-00001`), Umlagern per Scan (Chip → Kiste/Ort, Kiste → Ort/Maschine, Inhalt wandert mit), Kiste an Auftrag/AG binden/freigeben, Kennungen (QR, später RFID), Etiketten-PDF mit QR (`etiketten.py`, Avery L4776 Kisten / L4773 Fächer). Ansicht „Rüstkisten und Lagerorte“, nur mit dem eigenen Server.
+- **Regeln:** Einbau = Chip scannen + QR-Code der Maschine; Ausbau = nur Chip. Chip ↔ Aufnahme fest (`Regel_ChipAufnahme`). QR-Codes tragen den Typ: `FINDUS:RK:…`, `FINDUS:ORT:…`, `FINDUS:MA:…`. Neu einmessen nur nach Bruch/Schneidenwechsel (`Regel_NeuEinmessen`).
+- **Offen:**
+  - Werkzeugraum, nächste Bausteine: Reservierung, Arbeitsliste T−1, Lagercheck T−7, Beipack, Lagereinheit Schneide mit harter Rückgabeprüfung, Eilanforderung mit Pflichtangaben, Bestandsübersicht, KPW-Kennzeichen „Schneide maßhaltig wechselbar“
+  - Kollision: Messpflicht wie bei Bruch? (Anwender entscheidet später)
+  - Probedruck der Etiketten auf Normalpapier gegen die echten Bögen prüfen
+  - Liste der Standardwerkzeuge; Rüst-UI mit Fotos/Tags (Idee, 1.5)
 
 ## 5. Android-App und NFC-Hardware
 - **Umfang:** App (`findus/android/`), NFC-Chips (Neosid NeoTAG, ISO 15693), Geräteauswahl, QR-Codes der Maschinen, App-Build.
 - **Stand:** NFC-Scan und Kaltstart über den Chip funktionieren. Quellcode im Repo (12.12.2026). GitHub baut bei jeder Änderung die Debug-APK (Actions → Artifacts → `findus-app-debug`); Android Studio nur noch zum Entwickeln nötig.
 - **Rahmen:** USB zum Handy ist gesperrt → APK über GitHub laden.
-- **Offen:** Geräteauswahl für den Pilot; Release-Signatur; Verteilung der App ohne USB; Etiketten/QR je Maschine.
+- **Offen:** Geräteauswahl für den Pilot; Release-Signatur; Verteilung der App ohne USB; Etiketten/QR je Maschine (Inhalt `FINDUS:MA:<Nr>`, Etiketten-PDF dafür noch ergänzen); QR-Scan in der App (Rüstkisten, Fächer).
 
 ## 6. Zoller
 - **Stand (13.12.2026):**
@@ -221,6 +227,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 - **Offen:**
   - `prodat_haenel_nummern.sql` ausführen → `Haenel_Artikelnummern.xlsx` → Inventur über ak_nrhl neu abgleichen
   - Inventar für Aufnahmen bauen
+  - Offene Bestellungen für die Bestandsübersicht des Werkzeugraums (Bereich 4): aus welcher Prodat-Tabelle?
 
 ## 10. Prodat-Anbindung und Ablösung VF/WinTool
 - **Umfang:** alle Importe und Abgleiche mit Prodat, VF und WinTool; Parallelbetrieb; Übernahme der Altdaten; späteres Schreiben in Prodat; langfristige Ablösung von Prodat.
@@ -276,6 +283,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 
 ## Änderungen
 - 13.12.2026: Datenqualität Teil 1 – Importabgleich mit Herkunft/Feldhoheit/entfallen, Regelkatalog DQ01–DQ19, Migration 0004, Grafana-Sichten (Bereiche 3 und 10).
+- 13.12.2026: Werkzeugraum-Bereitstellung – Konzept, Lagerorte, Rüstkisten, Nummerngenerator, Umlagern per Scan, Etiketten-PDF (Bereich 4).
 - 13.12.2026: `werkzeuge/excel_sammeln.py` (Excel-Rüstblätter anonymisiert herausziehen); Regel Kundenname klargestellt (gilt für Claude, nicht für die FINDUS-DB).
 - 13.12.2026: Rollen-Entscheidungen (Controlling, KPW nur Programmierer, eine App, Eskalation Werkzeugraum → Programmierer); Initialdaten Drehen als offener Punkt in Bereich 8.
 - 13.12.2026: Zoller – ein Empfänger (server.py), mehrere Zoller, Vorschlag Scan-gesteuertes Einmessen.

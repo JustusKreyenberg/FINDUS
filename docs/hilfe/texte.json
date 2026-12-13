@@ -238,5 +238,30 @@
       "„Daten kopieren“ legt alle Daten in die Zwischenablage, z. B. für den Umzug auf einen anderen Server."
     ],
     "tipp": "Ausführliche Auswertungen gehören später nach Grafana."
+  },
+  "kisten": {
+    "titel": "Rüstkisten und Lagerorte",
+    "wozu": "Hier werden Werkzeuge und Rüstkisten umgelagert, neue Kistennummern vergeben, Lagerorte angelegt und Etiketten gedruckt.",
+    "schritte": [
+      "Umlagern: oben „Was“ scannen (Chip oder Kiste), dann „Wohin“ (Kiste, Fach oder Maschine), „Umlagern“.",
+      "Kiste umlagern: Alle Werkzeuge darin wandern mit. In die Maschine wird weiter über den Auftrag gebucht.",
+      "Neue Kisten: Anzahl eingeben, „Nummern vergeben“. Danach „Etiketten Rüstkisten (PDF)“ auf Avery L4776 drucken.",
+      "Lagerort anlegen: Code (z. B. A-03-02), Name, Art und übergeordneten Ort wählen.",
+      "Etiketten für Fächer: Regal oder Bereich wählen, PDF auf Avery L4773 drucken."
+    ],
+    "scan": "Ein Chip-Scan landet im Feld „Was“, ist es schon gefüllt, im Feld „Wohin“.",
+    "tipp": "Vor dem ersten Druck auf Folie einmal auf Normalpapier drucken und gegen den Bogen halten (Drucken in tatsächlicher Größe)."
+  },
+  "kiste": {
+    "titel": "Rüstkiste",
+    "wozu": "Zeigt, was in einer Rüstkiste liegt, wo sie steht und zu welchem Auftrag sie gehört.",
+    "schritte": [
+      "Freie Kiste: Auftrag wählen und „Binden“. Ein Auftrag kann mehrere Kisten haben („Kiste 1 von 2“).",
+      "Werkzeug hineinlegen: unter „Rüstkisten und Lagerorte“ erst den Chip, dann die Kiste scannen.",
+      "Leere Kiste nach der Rückgabe mit „Kiste freigeben“ wieder frei machen.",
+      "„Kennung zuordnen“: später eine RFID-UID an der Kiste hinterlegen.",
+      "„Etikett drucken“ druckt das Etikett dieser Kiste neu."
+    ],
+    "tipp": "Ein QR-Scanner im Tastaturmodus öffnet die Kiste direkt, wenn er FINDUS:RK:… liest."
   }
 }

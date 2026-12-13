@@ -26,7 +26,7 @@ GRUPPEN = [
     ("Grundlagen", ["home", "scan"]),
     ("Werkzeug: vom Chip bis zum Zerlegen", ["init", "neu", "zoller", "pass", "messen", "ausbau", "zerlegen"]),
     ("Aufträge und Maschinen", ["auftraege", "auftrag", "buchen", "masch", "lager", "suche", "bau", "engpass"]),
-    ("Lager und Stammdaten", ["nach", "kpw", "stamm"]),
+    ("Lager und Stammdaten", ["nach", "kisten", "kiste", "kpw", "stamm"]),
     ("Weitere Funktionen", ["ruest", "stand", "journal", "report"]),
 ]
 

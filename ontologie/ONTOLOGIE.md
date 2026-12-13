@@ -11,7 +11,7 @@ Gemeinsames Vokabular für alle Projekte rund um Werk 2 (Henstedt-Ulzburg): Rüs
 - **Status:** bestätigt · dokumentiert · Annahme · Vorschlag · offen. Nur „bestätigt“ ist an der Maschine/im Test verifiziert.
 - **Personen:** keine Namen und keine einzelnen MA-Nummern in der Ontologie, nur Rollen und Fähigkeiten (Betriebsrat).
 
-Umfang: 132 Begriffe (Klassen), 103 Beziehungen/Merkmale, 259 konkrete Einträge (Maschinen, Parameter, Regeln …).
+Umfang: 138 Begriffe (Klassen), 108 Beziehungen/Merkmale, 263 konkrete Einträge (Maschinen, Parameter, Regeln …).
 
 ## Kernzusammenhang
 
@@ -218,7 +218,7 @@ flowchart LR
 | **Messwert** (`Messwert`) | – | Messung eines Exemplars (Länge Z/X, Radius, Verschleiß, Standzeit) mit Zeitpunkt und Quelle (Zoller, Steuerung, manuell). Wird nie überschrieben, nur ergänzt. |  | Vorschlag |
 | **Einsatz** (`Einsatz`) | – | Aufenthalt eines Exemplars an einem Ort (Maschine mit T-Nummer/Platz oder Lagerort) von–bis, optional für eine ABK. Ersetzt die WinTool-/VF-Sicht 'Werkzeug in Maschine'. |  | Vorschlag |
 | **Werkzeugpass** (`Werkzeugpass`) | Dokument | Sicht auf ein Exemplar: aktuelle Messwerte, aktueller Ort, Messhistorie. Ziel: jederzeit wissen, welche Messwerte ein zusammengebautes Werkzeug hat – auch außerhalb der Maschine. |  | Vorschlag |
-| **Lagerort (Werkzeugraum)** (`Lagerort`) | – | Ort außerhalb der Maschine: Werkzeugregal, Vorbereitungsregal, Rückgaberegal. |  | Vorschlag |
+| **Lagerort (Werkzeugraum)** (`Lagerort`) | – | Ort außerhalb der Maschine als Baum Bereich → Regal → Fach (Code z. B. A-03-02 = Regal A, Ebene 3, Platz 2). Gebucht wird auf jeden Knoten, fein (Fach mit QR) dort, wo gesucht wird, grob (Regal) für Vorbereitungs- und Rückgaberegal. FINDUS-Sammlung orte; Code nur Großbuchstaben, Ziffern und -, nicht nur Ziffern (= Maschine), nicht RK-…. |  | bestätigt |
 | **Buchung (Journal)** (`Buchung`) | – | Protokollierter Vorgang: Zusammenbau, Messung, Auftrag, Rückgabe, Umlagerung, Zerlegen, Nachbuchen. Mit Zeitpunkt und Person (nur ID). |  | Vorschlag |
 | **IT-System** (`ITSystem`) | – | Software/Plattform in der Werkzeug- und Fertigungsdatenkette. |  | dokumentiert |
 | **Datenschnittstelle** (`Datenschnittstelle`) | – | Technischer Zugang zu einer Steuerung oder einem System (OPC UA, CMI, Netzlaufwerk, ODBC). |  | dokumentiert |
@@ -230,6 +230,12 @@ flowchart LR
 | **Importquelle** (`Importquelle`) | – | System, aus dem FINDUS Stammdaten übernimmt. Jede Quelle führt eine feste Menge von Sammlungen; ein Datensatz gehört genau einer Quelle. |  | dokumentiert |
 | **Datenqualitätsregel** (`Datenqualitaetsregel`) | Plausibilitätsprüfung | Regel des Regelkatalogs (DQ01 …) mit Schwere (Fehler, Warnung, Hinweis) und zuständiger Rolle. Läuft über die ganze FINDUS-Datenbank nach jedem Import, stündlich im Server und auf Abruf. |  | dokumentiert |
 | **Befund (Datenqualität)** (`Befund`) | – | Ergebnis einer Datenqualitätsregel für einen Datensatz, mit erstmals / zuletzt / erledigt. Tabelle findus.befund; Grafana-Sichten v_befund_offen, v_befund_je_regel. |  | dokumentiert |
+| **Rüstkiste (Ladungsträger)** (`Ruestkiste`) <br>*auch: Kiste, RK, Ladungsträger* | – | Kiste, in der die Werkzeuge eines Auftrags bereitgestellt werden. Eindeutige Nummer RK-00001 … aus dem FINDUS-Nummerngenerator, QR-Etikett. Wird zufällig gewählt und ist nicht maschinengebunden; während der Nutzung an genau einen Auftrag/AG gebunden, ein Auftrag kann mehrere Kisten haben. Steht auf einem Lagerort oder an einer Maschine; wird sie umgelagert, wandert ihr Inhalt mit. ⚠ nicht verwechseln mit Lagerort (Werkzeugraum). |  | bestätigt |
+| **Kennung (QR / RFID)** (`Kennung`) | – | Lesbares Kennzeichen eines Objekts, getrennt von seiner Nummer: QR-Text (FINDUS:RK:00017, FINDUS:ORT:A-03-02, FINDUS:MA:7044) oder später RFID-UID. Ein Objekt kann mehrere Kennungen haben; eine Kennung gehört genau einem Objekt. Der Typ im QR-Text sagt der App, was gescannt wurde. ⚠ nicht verwechseln mit RFID-Chip (Neosid NeoTAG). |  | Vorschlag |
+| **Nummernkreis** (`Nummernkreis`) | – | Fortlaufende Nummernvergabe im FINDUS-Server (Präfix, Stellen, Zähler): Rüstkisten RK-00001, KPW-Nummern (Start erst nach Festlegung), Messaufträge 9xxxxxxx, Lagerbelege FINDUS-00001. |  | Vorschlag |
+| **Reservierung** (`Reservierung`) | – | Ein vorhandenes, gemessenes Werkzeugexemplar ist für Auftrag/AG vorgesehen. Grundlage dafür, nicht jedes Mal neu zu montieren und einzumessen. |  | Vorschlag |
+| **Beipack** (`Beipack`) | – | Ersatzschneiden bzw. -komponenten, die nach prognostiziertem Verbrauch in die Rüstkiste gelegt werden. Lagerabgang auf KST/ABK, an die Kiste gebunden; Rückgabe mit Bezug auf Auftrag und Kiste. |  | Vorschlag |
+| **Schneide (Lagereinheit)** (`Schneide`) <br>*auch: Schneidecke* | – | Zähleinheit für Wendeschneidplatten neben Stück: Bestand in Schneiden = neue Platten × Schneiden je Platte + freie Schneiden angebrauchter Platten. Schneidenzahl aus der ISO-1832-Bezeichnung vorgeschlagen (Grundform: C/D/V/K 2, T/W 3, S 4 Ecken je Seite; N…G/M beidseitig) und je Artikel bestätigt. |  | bestätigt |
 
 ## Beziehungen
 
@@ -299,6 +305,11 @@ flowchart LR
 | `liegtIn` | liegt in – Platz im Hänel: Tableau + Fach (z. B. T7 F7/7); ein Artikel kann mehrere Plätze haben. | Verbrauchswerkzeug (schneidende Komponente) | Werkzeugausgabesystem (Hänel) |  |
 | `verbautIn` | verbaut in – Komplettwerkzeuge, deren WinTool-Stückliste die Komponente enthält. | Verbrauchswerkzeug (schneidende Komponente) | Komplettwerkzeug (KPW) |  |
 | `zustaendig` | zuständig – Rolle, die einen Befund dieser Regel behebt. | Datenqualitätsregel | Rolle |  |
+| `liegtInKiste` | liegt in Rüstkiste – Exemplar.ort = Kistennummer; der tatsächliche Ort ergibt sich über die Kiste. | Werkzeugexemplar (physische ID) | Rüstkiste (Ladungsträger) |  |
+| `stehtAuf` | steht auf – Kiste auf einem Lagerort oder an einer Maschine (Kiste.ort). | Rüstkiste (Ladungsträger) | Lagerort (Werkzeugraum) |  |
+| `gehoertZuAuftrag` | gehört zu Auftrag – Bindung während der Bereitstellung (ABK + AG); n Kisten je Auftrag. | Rüstkiste (Ladungsträger) | Fertigungsauftrag (ABK) |  |
+| `liegtUnter` | liegt unter – Ortsbaum Bereich → Regal → Fach. | Lagerort (Werkzeugraum) | Lagerort (Werkzeugraum) |  |
+| `hatKennung` | hat Kennung – QR-Text, später RFID-UID; auch für Lagerorte. | Rüstkiste (Ladungsträger) | Kennung (QR / RFID) |  |
 
 ## Merkmale (Datenfelder)
 
@@ -606,6 +617,9 @@ flowchart LR
 | `Regel_Herkunft` | Jeder importierte Datensatz trägt seine Herkunft | regel: Feld _herkunft = {quelle, lauf, am, hash[, entfallen]}. Gleiche Prüfsumme → nicht schreiben (Geräte laden nichts neu). Ein Datensatz, der einer anderen Quelle gehört, wird nicht überschrieben (abgelehnt). — Umgesetzt 13.12.2026 in datenqualitaet.py; Import mit server.py --import … --quelle Q. | dokumentiert |
 | `Regel_Feldhoheit` | Feldhoheit Quelle / FINDUS | regel: Die Quelle führt alle Felder, die sie liefert; liefert sie ein Feld nicht mehr, verschwindet es. FINDUS führt: KPW.standard, Auftrag.phase / wkz / wl. Den Bestand der Verbrauchswerkzeuge führt vorerst die Quelle (Hänel/Prodat). — Umgesetzt 13.12.2026. Zu bestätigen: Bestand der Verbrauchswerkzeuge (Quelle oder FINDUS-Nachbuchen?). | Vorschlag |
 | `Regel_ImportEntfallen` | Entfallen markieren statt löschen, Schutz vor Massen-Entfallen | regel: Fehlt ein Datensatz im neuen Export einer vollständigen Quelle, wird er mit _herkunft.entfallen markiert, nicht gelöscht; taucht er wieder auf, gilt er als wieder da. Würden mehr als 20 % (mind. 20) einer Sammlung entfallen, bricht der Lauf ab und schreibt nichts (--entfallen-ok für Absicht). --probe zeigt die Änderungen ohne zu schreiben. — Umgesetzt 13.12.2026. | dokumentiert |
+| `Regel_KisteUmlagern` | Kiste umlagern nimmt den Inhalt mit | regel: Werkzeug in die Kiste: Chip scannen, dann Kisten-QR. Kiste umlagern: Kisten-QR, dann Ort- oder Maschinen-QR; die Exemplare zeigen auf die Kiste und wandern mit. Einbau in die Maschine weiter über den Auftrag (T-Nummer). Freigeben nur, wenn die Kiste leer ist; Binden nur, wenn sie frei ist oder schon zu diesem Auftrag gehört. — Anwender 13.12.2026; umgesetzt in server.py (/api/bewegen, /api/kiste/…) und in der Ansicht 'Rüstkisten und Lagerorte'. | bestätigt |
+| `Regel_NeuEinmessen` | Wann ein wiederverwendetes Exemplar neu gemessen wird | regel: Messpflicht nach Werkzeugbruch bzw. Schneidenwechsel. Ausnahme: KPW mit Kennzeichen 'Schneide maßhaltig wechselbar' (Wendeschneidplatte in festem Sitz). Unverändertes Werkzeug wird nicht neu gemessen; Kontrollmessungen jederzeit. Kollision: offen. — Anwender 13.12.2026. Kennzeichen noch nicht umgesetzt. | bestätigt |
+| `Regel_SchneidenRueckgabe` | Rückgabe von Schneiden wird hart geprüft | regel: Gesperrt wird: angebrauchte Platte mit mehr als Schneiden − 1 freien Schneiden; freie Schneiden < angebrauchte Platten; mehr Platten zurück als für Kiste/Auftrag ausgegeben. Meldung nennt den konkreten Grund. — Anforderung Anwender 13.12.2026; noch nicht umgesetzt. | bestätigt |
 
 ### Hauptprogramm (.MPF)
 
@@ -659,6 +673,7 @@ flowchart LR
 | `FINDUS_Schaubild` | FINDUS Schaubild (Funktionen, Ablauf, Datenflüsse) | dateiname: docs/SCHAUBILD.md → docs/schaubild/index.html; bedeutung: Mermaid-Diagramme: Lebenslauf eines Werkzeugs, Funktionen der App, Datenflüsse; Status fertig/Prototyp/wartet/geplant. Wird in jedem Thread mit Änderungen an Funktionen oder Abläufen nachgeführt und als Artifact „FINDUS Schaubild“ veröffentlicht. — Angelegt 12.12.2026. Die Prüfung auf GitHub meldet, wenn index.html nicht neu gebaut wurde. | bestätigt |
 | `FINDUS_ServerAufbau` | FINDUS-Server aufbauen (Anleitung) | dateiname: docs/SERVER-AUFBAU.md; bedeutung: Schritt für Schritt einen neuen FINDUS-Server aufbauen: Pakete, Datenbank, Zugangsdaten in /etc/findus/findus.env, Migrationen (db/migrate.py), Datenübernahme aus Sicherung oder Quellen, Dienst (findus.service), HTTPS (Caddyfile), tägliche Sicherung (sicherung.sh). Programm und Schema liegen im Repo, Zugangsdaten im Passwort-Manager, Daten in PostgreSQL + Sicherung. — Angelegt 12.12.2026. Migrationen an PostgreSQL 16 geprüft: identisches Schema wie server.py --init. | bestätigt |
 | `FINDUS_Hilfe` | FINDUS-Hilfe (Knopf „?“ je Ansicht) | dateiname: docs/hilfe/texte.json → findus/server/static/index.html + docs/HILFE.md; bedeutung: Hilfe für Anwender: je Ansicht der App Titel, Wozu, Schritte, Wirkung eines Chip-Scans, Tipp. Eine Quelle, angezeigt in der App unter „?“ und als druckbare Fassung. Die Prüfung auf GitHub verlangt einen Text für jede Ansicht. — Angelegt 13.12.2026 (24 Ansichten). Weitere Hilfen geplant: Kurzanleitungen zum Aushängen, Videos, Störungsliste, Schulungsplan Pilot. | bestätigt |
+| `Etikett_L4776` | Etikett Rüstkiste (Avery Zweckform L4776, 99,1 × 42,3 mm, Folie) | bedeutung: QR links (FINDUS:RK:00017), rechts 'FINDUS · Rüstkiste', Nummer groß mit größeren letzten drei Ziffern, Fuß 'Werk 2 · bei Rückgabe Kiste scannen'. Kein Auftrag auf dem Etikett. Erzeugt von findus/server/etiketten.py. — Layout vom Anwender 13.12.2026 vorläufig übernommen. Fächer: L4773 (63,5 × 33,9 mm). Später Einzeletiketten über Brother, langfristig RFID. | bestätigt |
 
 ### Zuordnungssicherheit
 
@@ -901,6 +916,9 @@ flowchart LR
 - Datenqualität: Bestand der Verbrauchswerkzeuge – führt ihn die Quelle (Neuimport setzt ihn zurück) oder FINDUS (Nachbuchen)?
 - Datenqualität: Befunde in der App (Kachel je Rolle) und Grafana-Dashboard „Datenqualität“ auf den Sichten v_befund_offen / v_import_stand.
 - Prodat-Aufträge direkt per SQL aus dem Server lesen (statt CSV), dann stündlich als Importlauf prodat_auftraege.
+- Werkzeugraum: Reservierung, Arbeitsliste (T−1), Lagercheck (T−7), Beipack und Lagereinheit Schneide umsetzen (Konzept docs/WERKZEUGRAUM-BEREITSTELLUNG.md).
+- Kollision: Messpflicht wie bei Bruch? (Anwender entscheidet später.)
+- Offene Bestellungen für die Bestandsübersicht: aus welcher Prodat-Tabelle?
 
 ## Pflege
 

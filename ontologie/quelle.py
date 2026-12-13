@@ -964,3 +964,54 @@ for rid, titel, schwere, rolle in [
 OFFEN += ["Datenqualität: Bestand der Verbrauchswerkzeuge – führt ihn die Quelle (Neuimport setzt ihn zurück) oder FINDUS (Nachbuchen)?",
           "Datenqualität: Befunde in der App (Kachel je Rolle) und Grafana-Dashboard „Datenqualität“ auf den Sichten v_befund_offen / v_import_stand.",
           "Prodat-Aufträge direkt per SQL aus dem Server lesen (statt CSV), dann stündlich als Importlauf prodat_auftraege."]
+# --- 13.12.2026: Werkzeugraum-Bereitstellung (Konzept docs/WERKZEUGRAUM-BEREITSTELLUNG.md), erster Baustein umgesetzt
+for k in K:
+    if k["id"] == "Lagerort":
+        k["definition"] = ("Ort außerhalb der Maschine als Baum Bereich → Regal → Fach (Code z. B. A-03-02 = Regal A, Ebene 3, Platz 2). "
+                           "Gebucht wird auf jeden Knoten, fein (Fach mit QR) dort, wo gesucht wird, grob (Regal) für Vorbereitungs- und Rückgaberegal. "
+                           "FINDUS-Sammlung orte; Code nur Großbuchstaben, Ziffern und -, nicht nur Ziffern (= Maschine), nicht RK-….")
+        k["status"] = "bestätigt"
+C("Ruestkiste", "Rüstkiste (Ladungsträger)", None, "findus",
+  "Kiste, in der die Werkzeuge eines Auftrags bereitgestellt werden. Eindeutige Nummer RK-00001 … aus dem FINDUS-Nummerngenerator, QR-Etikett. "
+  "Wird zufällig gewählt und ist nicht maschinengebunden; während der Nutzung an genau einen Auftrag/AG gebunden, ein Auftrag kann mehrere Kisten haben. "
+  "Steht auf einem Lagerort oder an einer Maschine; wird sie umgelagert, wandert ihr Inhalt mit.",
+  synonyme=["Kiste", "RK", "Ladungsträger"], verwechsle=["Lagerort"], status="bestätigt")
+C("Kennung", "Kennung (QR / RFID)", None, "findus",
+  "Lesbares Kennzeichen eines Objekts, getrennt von seiner Nummer: QR-Text (FINDUS:RK:00017, FINDUS:ORT:A-03-02, FINDUS:MA:7044) oder später RFID-UID. "
+  "Ein Objekt kann mehrere Kennungen haben; eine Kennung gehört genau einem Objekt. Der Typ im QR-Text sagt der App, was gescannt wurde.",
+  verwechsle=["RFIDChip"], status="Vorschlag")
+C("Nummernkreis", "Nummernkreis", None, "findus",
+  "Fortlaufende Nummernvergabe im FINDUS-Server (Präfix, Stellen, Zähler): Rüstkisten RK-00001, KPW-Nummern (Start erst nach Festlegung), Messaufträge 9xxxxxxx, Lagerbelege FINDUS-00001.",
+  status="Vorschlag")
+C("Reservierung", "Reservierung", None, "findus",
+  "Ein vorhandenes, gemessenes Werkzeugexemplar ist für Auftrag/AG vorgesehen. Grundlage dafür, nicht jedes Mal neu zu montieren und einzumessen.",
+  status="Vorschlag")
+C("Beipack", "Beipack", None, "findus",
+  "Ersatzschneiden bzw. -komponenten, die nach prognostiziertem Verbrauch in die Rüstkiste gelegt werden. Lagerabgang auf KST/ABK, an die Kiste gebunden; Rückgabe mit Bezug auf Auftrag und Kiste.",
+  status="Vorschlag")
+C("Schneide", "Schneide (Lagereinheit)", None, "findus",
+  "Zähleinheit für Wendeschneidplatten neben Stück: Bestand in Schneiden = neue Platten × Schneiden je Platte + freie Schneiden angebrauchter Platten. "
+  "Schneidenzahl aus der ISO-1832-Bezeichnung vorgeschlagen (Grundform: C/D/V/K 2, T/W 3, S 4 Ecken je Seite; N…G/M beidseitig) und je Artikel bestätigt.",
+  synonyme=["Schneidecke"], status="bestätigt")
+P("liegtInKiste", "liegt in Rüstkiste", "Werkzeugexemplar", "Ruestkiste", "obj", "Exemplar.ort = Kistennummer; der tatsächliche Ort ergibt sich über die Kiste.", status="bestätigt")
+P("stehtAuf", "steht auf", "Ruestkiste", "Lagerort", "obj", "Kiste auf einem Lagerort oder an einer Maschine (Kiste.ort).", status="bestätigt")
+P("gehoertZuAuftrag", "gehört zu Auftrag", "Ruestkiste", "Fertigungsauftrag", "obj", "Bindung während der Bereitstellung (ABK + AG); n Kisten je Auftrag.", status="bestätigt")
+P("liegtUnter", "liegt unter", "Lagerort", "Lagerort", "obj", "Ortsbaum Bereich → Regal → Fach.", status="bestätigt")
+P("hatKennung", "hat Kennung", "Ruestkiste", "Kennung", "obj", "QR-Text, später RFID-UID; auch für Lagerorte.", status="Vorschlag")
+I("Regel_KisteUmlagern", "Plausibilitaetspruefung", "Kiste umlagern nimmt den Inhalt mit",
+  [("regel", "Werkzeug in die Kiste: Chip scannen, dann Kisten-QR. Kiste umlagern: Kisten-QR, dann Ort- oder Maschinen-QR; die Exemplare zeigen auf die Kiste und wandern mit. "
+             "Einbau in die Maschine weiter über den Auftrag (T-Nummer). Freigeben nur, wenn die Kiste leer ist; Binden nur, wenn sie frei ist oder schon zu diesem Auftrag gehört.")],
+  status="bestätigt", notiz="Anwender 13.12.2026; umgesetzt in server.py (/api/bewegen, /api/kiste/…) und in der Ansicht 'Rüstkisten und Lagerorte'.")
+I("Regel_NeuEinmessen", "Plausibilitaetspruefung", "Wann ein wiederverwendetes Exemplar neu gemessen wird",
+  [("regel", "Messpflicht nach Werkzeugbruch bzw. Schneidenwechsel. Ausnahme: KPW mit Kennzeichen 'Schneide maßhaltig wechselbar' (Wendeschneidplatte in festem Sitz). "
+             "Unverändertes Werkzeug wird nicht neu gemessen; Kontrollmessungen jederzeit. Kollision: offen.")],
+  status="bestätigt", notiz="Anwender 13.12.2026. Kennzeichen noch nicht umgesetzt.")
+I("Regel_SchneidenRueckgabe", "Plausibilitaetspruefung", "Rückgabe von Schneiden wird hart geprüft",
+  [("regel", "Gesperrt wird: angebrauchte Platte mit mehr als Schneiden − 1 freien Schneiden; freie Schneiden < angebrauchte Platten; mehr Platten zurück als für Kiste/Auftrag ausgegeben. Meldung nennt den konkreten Grund.")],
+  status="bestätigt", notiz="Anforderung Anwender 13.12.2026; noch nicht umgesetzt.")
+I("Etikett_L4776", "Dokument", "Etikett Rüstkiste (Avery Zweckform L4776, 99,1 × 42,3 mm, Folie)",
+  [("bedeutung", "QR links (FINDUS:RK:00017), rechts 'FINDUS · Rüstkiste', Nummer groß mit größeren letzten drei Ziffern, Fuß 'Werk 2 · bei Rückgabe Kiste scannen'. Kein Auftrag auf dem Etikett. Erzeugt von findus/server/etiketten.py.")],
+  status="bestätigt", notiz="Layout vom Anwender 13.12.2026 vorläufig übernommen. Fächer: L4773 (63,5 × 33,9 mm). Später Einzeletiketten über Brother, langfristig RFID.")
+OFFEN += ["Werkzeugraum: Reservierung, Arbeitsliste (T−1), Lagercheck (T−7), Beipack und Lagereinheit Schneide umsetzen (Konzept docs/WERKZEUGRAUM-BEREITSTELLUNG.md).",
+          "Kollision: Messpflicht wie bei Bruch? (Anwender entscheidet später.)",
+          "Offene Bestellungen für die Bestandsübersicht: aus welcher Prodat-Tabelle?"]
