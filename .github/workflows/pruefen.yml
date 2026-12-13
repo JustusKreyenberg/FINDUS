@@ -58,6 +58,12 @@ jobs:
           git diff --exit-code -- docs/schaubild \
             || { echo "SCHAUBILD.md geändert, aber docs/schaubild/build.py nicht ausgeführt"; exit 1; }
 
+      - name: Hilfe vollständig und aktuell (jede Ansicht hat einen Text)
+        run: |
+          python docs/hilfe/build.py
+          git diff --exit-code -- findus/server/static/index.html docs/HILFE.md \
+            || { echo "docs/hilfe/texte.json geändert, aber docs/hilfe/build.py nicht ausgeführt"; exit 1; }
+
       - name: Keine Zugangsdaten im Code
         run: |
           if git grep -nE "postgres(ql)?://[^ :'\"]+:[^@ '\"*]+@" -- ':!*.md' ':!.env.example' \

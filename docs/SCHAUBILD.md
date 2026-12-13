@@ -75,6 +75,7 @@ flowchart LR
         V2["Reporting<br/>Daten kopieren"]:::fertig
         V3["Einstellungen ⚙<br/>Serveradresse"]:::fertig
         V4["Anmeldung über AD"]:::wartet
+        V5["Hilfe ? in jeder Ansicht<br/>Texte: docs/hilfe/texte.json"]:::fertig
     end
 
     APP --> Werkzeug
@@ -127,3 +128,4 @@ flowchart LR
 |---|---|
 | 12.12.2026 | Erste Fassung aus START.md, Server-README und Ontologie |
 | 13.12.2026 | Zoller: Messauftrag erst beim Scan am Zoller (Station je Gerät, ein Auftrag je Exemplar) |
+| 13.12.2026 | Hilfe: Knopf „?“ in jeder Ansicht, druckbare Fassung docs/HILFE.md |

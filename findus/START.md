@@ -12,7 +12,7 @@
 Am Ende jedes Threads, in dieser Reihenfolge:
 1. **Repo:** Änderungen auf einem neuen Branch committen (Name nach Bereich, z. B. `findus/zoller-test`, siehe 1.6) und pushen. Nie direkt auf `main`. Ist die automatische Prüfung grün, übernimmt GitHub den Branch selbst nach `main` und löscht ihn. Ist sie rot, Fehler beheben und erneut pushen. Soll der Anwender vorher draufschauen: Branch `entwurf/…` nennen, dann wird nur geprüft.
 2. **Ontologie:** nur in `ontologie/quelle.py` ändern, danach `python3 ontologie/build.py`.
-   **Oberfläche:** Wurde das Artifact „FINDUS Prototyp“ geändert, dieselbe Datei als `findus/server/static/index.html` einchecken. **Datenbank:** neue Tabellen nur als Migration in `db/migrations/` (siehe README dort).
+   **Oberfläche:** Wurde das Artifact „FINDUS Prototyp“ geändert, dieselbe Datei als `findus/server/static/index.html` einchecken (und umgekehrt: Änderungen an `index.html` im Repo als Artifact veröffentlichen). **Hilfe:** Neue oder geänderte Ansicht → Text in `docs/hilfe/texte.json`, dann `python3 docs/hilfe/build.py` (die Prüfung bricht sonst ab). **Datenbank:** neue Tabellen nur als Migration in `db/migrations/` (siehe README dort).
 3. **Schaubild:** Hat sich eine Funktion der App, ein Ablauf oder ein Status (fertig / Prototyp / wartet / geplant) geändert, `docs/SCHAUBILD.md` anpassen (Stand-Datum und Zeile unter „Änderungen“). Danach `python3 docs/schaubild/build.py` ausführen und das Artifact **„FINDUS Schaubild“** (https://claude.ai/artifact/Nx6Qc5zVSxjyRxZF5hQBKa) mit `docs/schaubild/index.html` neu veröffentlichen, dieselbe Adresse.
 4. **Diese Datei:** nur den Abschnitt des eigenen Bereichs aktualisieren (Stand, Offen), dazu die Roadmap. Betrifft eine Änderung einen anderen Bereich, dort nur eine Zeile unter „Offen“ ergänzen.
 5. **Projekt-Kopie:** Solange das Projekt nicht direkt aus GitHub liest, geänderte Dateien mit gleichem Inhalt auch ins Projekt unter `claude/…` schreiben.
@@ -66,6 +66,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 | LUNA | `export/`, `export/LUNA-UEBERGABE.md`, `db/migrations/luna/` |
 | Begriffe, Regeln, offene Punkte | `ontologie/ONTOLOGIE.md` (Quelle `quelle.py`) |
 | Schaubild | `docs/SCHAUBILD.md` → Artifact „FINDUS Schaubild“ |
+| **Hilfe** für Anwender (Knopf „?“ in der App, druckbar) | Quelle `docs/hilfe/texte.json` → `index.html` + `docs/HILFE.md` |
 | Roadmap / Featureliste | Claude-Sheet „FINDUS Roadmap – Featureliste“ (Blätter Übersicht, Features, Maschinen) |
 | Rollen und Rechte (Brainstorming) | `docs/ROLLEN.md` |
 | Zeiss-Taster (Idee) | `findus/zeiss-taster.md` |
@@ -118,7 +119,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 - **Stand:**
   - Ein Repo für alles (Entscheidung 11.12.2026, „Weg 1“).
   - Branch → Prüfung → bei Grün automatischer PR, Squash nach `main`, Branch gelöscht. `entwurf/…` wird nur geprüft (Entscheidung 12.12.2026).
-  - Die Prüfung umfasst: Python übersetzbar, JSON gültig, Ontologie und Schaubild neu gebaut, keine Passwörter in Verbindungszeichenfolgen, pytest, Migrationen auf leerer PostgreSQL, Android-Debug-APK.
+  - Die Prüfung umfasst: Python übersetzbar, JSON gültig, Ontologie und Schaubild neu gebaut, keine Passwörter in Verbindungszeichenfolgen, pytest (u. a. Server-Kern: Anmeldung, Rollen, Schreiben, Konflikte, Lagerbelege), Migrationen auf leerer PostgreSQL, Hilfe vollständig, Android-Debug-APK.
 - **Offen:**
   - Fehlende Dateien einchecken: Lato-Schriften (optional), `export/assets/kreyenberg_logo.png`, `portal/PARAMETER_MAIN_V2.SPF`.
   - Abschnitt „Noch nicht im Repo“ in `README.md` ist veraltet (Server-Paket ist seit 12.12. drin) → bereinigen.
@@ -245,8 +246,9 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 
 ## 15. Ontologie / Dokumentation / Schaubild
 - **Umfang:** `ontologie/quelle.py` → ONTOLOGIE.md, `cncnow.ttl`, `ontologie_pg.sql`, `cncnow.json`; Schaubild; diese Datei; Roadmap.
-- **Stand:** Die Prüfung auf GitHub bricht ab, wenn Ontologie oder Schaubild nicht neu gebaut wurden.
-- **Offen:** Ontologie-Begriffe für alle Bereiche 11–14 vervollständigen; Vorschläge (Status „Vorschlag“) mit dem Anwender bestätigen.
+- **Stand:** Die Prüfung auf GitHub bricht ab, wenn Ontologie, Schaubild oder Hilfe nicht neu gebaut wurden oder eine Ansicht der App keinen Hilfetext hat.
+- **Hilfe (13.12.2026):** Knopf „?“ in allen 24 Ansichten; Texte je Ansicht: Wozu, So geht’s, Chip scannen, Tipp. Server-Kern mit 21 Tests abgesichert (`tests/test_server.py`).
+- **Offen:** Ontologie-Begriffe für alle Bereiche 11–14 vervollständigen; Vorschläge (Status „Vorschlag“) mit dem Anwender bestätigen. Kurzanleitungen zum Aushängen, Videos, Störungsliste (FAQ), Schulungsplan Pilot; Datenschutz-Unterlagen (Verzeichnis der Verarbeitungstätigkeiten).
 
 ## 16. Rollen und Rechte
 - **Umfang:** Was jede Rolle im Ablauf leistet, welche Sicht und welches Gerät sie bekommt, wer was darf. Rollen: **Werkzeugraum, Programmierer, Einrichter, Bediener, Controller, Lager/Einkauf, QS/Messraum, Meister/Fertigungsleitung, Instandhaltung, Admin/IT** (alle aufgenommen 13.12.2026).

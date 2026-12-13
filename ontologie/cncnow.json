@@ -5967,6 +5967,25 @@
    ],
    "status": "dokumentiert",
    "notiz": "Klarstellung Anwender 13.12.2026."
+  },
+  {
+   "id": "FINDUS_Hilfe",
+   "klasse": "Dokument",
+   "label": "FINDUS-Hilfe (Knopf „?“ je Ansicht)",
+   "props": [
+    [
+     "dateiname",
+     "docs/hilfe/texte.json → findus/server/static/index.html + docs/HILFE.md",
+     false
+    ],
+    [
+     "bedeutung",
+     "Hilfe für Anwender: je Ansicht der App Titel, Wozu, Schritte, Wirkung eines Chip-Scans, Tipp. Eine Quelle, angezeigt in der App unter „?“ und als druckbare Fassung. Die Prüfung auf GitHub verlangt einen Text für jede Ansicht.",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "Angelegt 13.12.2026 (24 Ansichten). Weitere Hilfen geplant: Kurzanleitungen zum Aushängen, Videos, Störungsliste, Schulungsplan Pilot."
   }
  ],
  "begriffsfallen": [

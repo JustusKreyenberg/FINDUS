@@ -906,3 +906,9 @@ I("Regel_KundendatenClaude", "Plausibilitaetspruefung", "Kundendaten nicht an Cl
   status="dokumentiert", notiz="Klarstellung Anwender 13.12.2026.")
 OFFEN[:] = [o for o in OFFEN if not o.startswith("Initialdaten Drehen:")]
 OFFEN.append("Initialdaten Drehen: Excel-Rüstblätter mit werkzeuge/excel_sammeln.py anonymisiert herausziehen, Claude wertet den Zielordner aus und schlägt das Import-Schema vor.")
+
+# --- 13.12.2026: Hilfe in der App, Server-Kern getestet
+I("FINDUS_Hilfe", "Dokument", "FINDUS-Hilfe (Knopf „?“ je Ansicht)",
+  [("dateiname", "docs/hilfe/texte.json → findus/server/static/index.html + docs/HILFE.md"),
+   ("bedeutung", "Hilfe für Anwender: je Ansicht der App Titel, Wozu, Schritte, Wirkung eines Chip-Scans, Tipp. Eine Quelle, angezeigt in der App unter „?“ und als druckbare Fassung. Die Prüfung auf GitHub verlangt einen Text für jede Ansicht.")],
+  status="bestätigt", notiz="Angelegt 13.12.2026 (24 Ansichten). Weitere Hilfen geplant: Kurzanleitungen zum Aushängen, Videos, Störungsliste, Schulungsplan Pilot.")
