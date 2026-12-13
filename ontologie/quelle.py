@@ -1026,3 +1026,8 @@ I("Regel_AppUpdate", "Plausibilitaetspruefung", "App-Update über den FINDUS-Ser
 I("Regel_Benutzerverwaltung", "Plausibilitaetspruefung", "Benutzer und Rollen verwaltet der Admin in der App",
   [("regel", "Nur Administratoren legen Benutzer an, vergeben Rollen (mehrere je Person, Schlüssel admin, werkzeugraum, programmierer, einrichter, bediener, meister, lager, qs, instandhaltung, controller, lesen), sperren Zugänge und setzen Passwörter zurück. Änderungen wirken sofort; Sperren oder Zurücksetzen beendet laufende Sitzungen. Es bleibt immer mindestens ein aktiver Administrator. Controlling und Nur lesen buchen nicht. Jeder ändert sein eigenes Passwort unter 'Mein Konto'.")],
   status="bestätigt", notiz="Anforderung Anwender 13.12.2026; umgesetzt in server.py (/api/benutzer, /api/passwort) und der Oberfläche, Tests tests/test_server.py. Feinere Rechte je Funktion folgen.")
+OFFEN += ["Google-Entwicklerprüfung für die Android-App (weltweit ab Januar 2027, voll ab voraussichtlich 01.03.2027): zuerst Konto mit begrenzter Verteilung (bis 50 Geräte), langfristig Firmenkonto oder Verteilung über die Geräteverwaltung (MDM) der IT."]
+for i in I_:
+    if i["id"] == "Regel_AppUpdate":
+        i["status"] = "bestätigt"
+        i["notiz"] = "Umgesetzt und am Handy getestet 13.12.2026 (App 0.3.124 mit festem Schlüssel, Update über den Testserver). Play Protect warnt bei der Installation; Installation ganz ohne Tippen nur mit Geräteverwaltung (MDM, IT)."

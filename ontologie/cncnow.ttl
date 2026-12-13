@@ -3170,8 +3170,8 @@ cnc:Regel_AppUpdate a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     rdfs:label "App-Update über den FINDUS-Server"@de ;
     cnc:regel "GitHub baut die Android-App bei jeder Änderung als Release, signiert mit einem festen Schlüssel (Secrets FINDUS_KEYSTORE_B64/FINDUS_KEYSTORE_PASSWORT; Schlüssel nur im Passwort-Manager, nie im Repo), Versionsnummer = Laufnummer + 100. Das Artifact findus-app (findus.apk + version.json mit Prüfsumme) wird unverändert in den App-Ordner des Servers gelegt. Die App fragt beim Start /app/version.json und bietet eine höhere Version an; Android fragt vor der Installation. Angeboten wird nur eine signierte App mit passender Prüfsumme. Die Oberfläche selbst kommt ohnehin bei jedem Start vom Server." ;
     cnc:dateiname "findus/android/README.md" ;
-    cnc:status "Vorschlag"@de ;
-    rdfs:comment "Umgesetzt 13.12.2026; wartet auf Schlüssel und Secrets. Installation ganz ohne Tippen nur mit Geräteverwaltung (MDM, IT)."@de .
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Umgesetzt und am Handy getestet 13.12.2026 (App 0.3.124 mit festem Schlüssel, Update über den Testserver). Play Protect warnt bei der Installation; Installation ganz ohne Tippen nur mit Geräteverwaltung (MDM, IT)."@de .
 
 cnc:Regel_Benutzerverwaltung a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     rdfs:label "Benutzer und Rollen verwaltet der Admin in der App"@de ;

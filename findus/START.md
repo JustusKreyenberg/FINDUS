@@ -1,4 +1,4 @@
-# CNCnow / FINDUS – Einstieg für neue Threads (Stand 13.12.2026, 7)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 13.12.2026, 8)
 
 **Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
@@ -168,7 +168,9 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 - **Stand:** NFC-Scan und Kaltstart über den Chip funktionieren. Quellcode im Repo (12.12.2026). GitHub baut bei jeder Änderung die Release-APK (Actions → Artifacts → `findus-app`, Version 0.3.<Laufnummer+100>); Android Studio nur noch zum Entwickeln nötig.
   - **App-Update (13.12.2026):** Die App fragt beim Start den Server (`/app/version.json`) und bietet eine neuere Version an; Android fragt vor der Installation. Server-Seite: `findus-app.zip` aus GitHub unverändert in `findus/server/app/` legen (`--app-ordner` / `FINDUS_APP_DIR`). Angeboten wird nur eine fest signierte App mit passender Prüfsumme. Anleitung `findus/android/README.md`.
 - **Rahmen:** USB zum Handy ist gesperrt → APK über GitHub laden.
-- **Wartet:** Anwender erzeugt den festen Signierschlüssel (`findus/android/schluessel_erstellen.bat`) und trägt die Secrets `FINDUS_KEYSTORE_B64`, `FINDUS_KEYSTORE_PASSWORT` ein; danach einmal alte App deinstallieren.
+  - **Fester Signierschlüssel eingerichtet (13.12.2026):** Secrets gesetzt, App 0.3.124 signiert installiert, Update über den Server erfolgreich getestet. Schlüssel im Passwort-Manager des Anwenders.
+  - Play Protect warnt beim Installieren („unbekannte App“, App darf Apps installieren) → „Weitere Details“ → „Trotzdem installieren“. Play Protect nicht abschalten.
+- **Offen – Frist:** Google-Entwicklerprüfung: ab Januar 2027 weltweit, volle Durchsetzung voraussichtlich 01.03.2027 (fällt in den Pilot). Nicht registrierte Apps lassen sich auf zertifizierten Geräten nicht mehr normal installieren. Plan des Anwenders (13.12.2026): **zuerst** kostenloses Konto mit begrenzter Verteilung (Android Developer Console, bis 50 Geräte), App `de.findus.scan` mit dem festen Schlüssel registrieren; **langfristig** Firmenkonto (25 $, D-U-N-S-Nummer) oder Verteilung über die Geräteverwaltung der IT (verwaltete Geräte brauchen keine Registrierung). Registrierungsschritte vor Ende Dezember nach Googles Anleitung klären.
 - **Offen:** Geräteauswahl für den Pilot; Geräteverwaltung (MDM) für Updates ohne Tippen mit der IT klären; Etiketten/QR je Maschine (Inhalt `FINDUS:MA:<Nr>`, Etiketten-PDF dafür noch ergänzen); QR-Scan in der App (Rüstkisten, Fächer).
 
 ## 6. Zoller
@@ -287,6 +289,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 13.12.2026: App-Update über den Server mit festem Schlüssel in Betrieb; Frist Google-Entwicklerprüfung (Januar/März 2027) als offener Punkt in Bereich 5.
 - 13.12.2026: Benutzerverwaltung für Admins und „Mein Konto“; 11 Fachrollen im Server, mehrere Rollen je Person (Bereich 16).
 - 13.12.2026: Kopfleiste schmaler, Home-Knopf in der Oberfläche, native App-Leiste flacher (Bereiche 4 und 5).
 - 13.12.2026: Datenqualität Teil 1 – Importabgleich mit Herkunft/Feldhoheit/entfallen, Regelkatalog DQ01–DQ19, Migration 0004, Grafana-Sichten (Bereiche 3 und 10).

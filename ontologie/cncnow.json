@@ -6682,8 +6682,8 @@
      false
     ]
    ],
-   "status": "Vorschlag",
-   "notiz": "Umgesetzt 13.12.2026; wartet auf Schlüssel und Secrets. Installation ganz ohne Tippen nur mit Geräteverwaltung (MDM, IT)."
+   "status": "bestätigt",
+   "notiz": "Umgesetzt und am Handy getestet 13.12.2026 (App 0.3.124 mit festem Schlüssel, Update über den Testserver). Play Protect warnt bei der Installation; Installation ganz ohne Tippen nur mit Geräteverwaltung (MDM, IT)."
   },
   {
    "id": "Regel_Benutzerverwaltung",
@@ -6863,6 +6863,7 @@
   "Prodat-Aufträge direkt per SQL aus dem Server lesen (statt CSV), dann stündlich als Importlauf prodat_auftraege.",
   "Werkzeugraum: Reservierung, Arbeitsliste (T−1), Lagercheck (T−7), Beipack und Lagereinheit Schneide umsetzen (Konzept docs/WERKZEUGRAUM-BEREITSTELLUNG.md).",
   "Kollision: Messpflicht wie bei Bruch? (Anwender entscheidet später.)",
-  "Offene Bestellungen für die Bestandsübersicht: aus welcher Prodat-Tabelle?"
+  "Offene Bestellungen für die Bestandsübersicht: aus welcher Prodat-Tabelle?",
+  "Google-Entwicklerprüfung für die Android-App (weltweit ab Januar 2027, voll ab voraussichtlich 01.03.2027): zuerst Konto mit begrenzter Verteilung (bis 50 Geräte), langfristig Firmenkonto oder Verteilung über die Geräteverwaltung (MDM) der IT."
  ]
 }
