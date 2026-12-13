@@ -183,22 +183,22 @@ class MainActivity : Activity(), NfcAdapter.ReaderCallback {
         // Kopfleiste: Logo, Name, letzter Chip, Chrome, Einstellungen
         val kopf = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(NAVY); setPadding(dp(12), dp(2), dp(6), dp(2))
+            setBackgroundColor(NAVY); setPadding(dp(12), 0, dp(4), 0)
         }
         // Schmale Leiste: Logo und Titel zeigt die FINDUS-Seite selbst.
         info = TextView(this).apply {
-            text = "bereit zum Scannen"; textSize = 13f; setTextColor(Color.parseColor("#C9D1E6"))
+            text = "bereit zum Scannen"; textSize = 12f; setTextColor(Color.parseColor("#C9D1E6"))
             setPadding(0, 0, dp(6), 0); gravity = Gravity.START
         }
         kopf.addView(info, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         fun knopf(t: String, f: () -> Unit) = Button(this).apply {
             text = t; textSize = 12f; setTextColor(Color.WHITE); isAllCaps = false
             backgroundTintList = ColorStateList.valueOf(Color.parseColor("#1E2A4C")); setOnClickListener { f() }
-            minWidth = 0; minimumWidth = 0; setPadding(dp(10), 0, dp(10), 0)
+            minWidth = 0; minimumWidth = 0; minHeight = 0; minimumHeight = 0; setPadding(dp(10), 0, dp(10), 0)
         }
         if (basis.startsWith("https://claude.ai/"))
-            kopf.addView(knopf("Chrome") { inChrome() }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(34)))
-        kopf.addView(knopf("⚙") { einstellungen() }, LinearLayout.LayoutParams(dp(40), dp(34)))
+            kopf.addView(knopf("Chrome") { inChrome() }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(28)))
+        kopf.addView(knopf("⚙") { einstellungen() }, LinearLayout.LayoutParams(dp(36), dp(28)))
         root.addView(kopf)
 
         // FINDUS-Weboberfläche
