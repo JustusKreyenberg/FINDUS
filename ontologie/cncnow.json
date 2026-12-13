@@ -6698,6 +6698,20 @@
    ],
    "status": "bestätigt",
    "notiz": "Anforderung Anwender 13.12.2026; umgesetzt in server.py (/api/benutzer, /api/passwort) und der Oberfläche, Tests tests/test_server.py. Feinere Rechte je Funktion folgen."
+  },
+  {
+   "id": "Regel_SelbstAktualisieren",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Der FINDUS-Server aktualisiert sich selbst von GitHub main",
+   "props": [
+    [
+     "regel",
+     "Ein Timer (alle 15 min) holt main in einen schreibgeschützten Spiegel (Deploy-Key ohne Schreibrecht). Nur Vorwärts-Änderungen werden eingespielt. Vor geänderten Migrationen läuft die Sicherung. Programmdateien werden kopiert, nichts gelöscht; danach Migration, Neustart, Prüfung der Startseite. Antwortet der Server nicht, wird der vorige Stand wieder eingespielt. Migrationen dürfen deshalb nur ergänzen. Ändern sich nur Dokumente, gibt es keinen Neustart.",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "Wunsch Anwender 13.12.2026 (kein Pull/Kopieren von Hand). findus/server/aktualisieren.sh, findus-update.service/.timer, docs/SERVER-AUFBAU.md Schritt 11, tests/test_aktualisieren.py. Auf der Server-VM noch nicht eingerichtet."
   }
  ],
  "begriffsfallen": [

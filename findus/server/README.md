@@ -262,6 +262,10 @@ Konzept: `docs/WERKZEUGRAUM-BEREITSTELLUNG.md`. In der App: Kachel „Rüstkiste
 - USB-Leser am PC (Tastatur-Modus) funktionieren ohne Einstellung.
 - **App-Update:** `findus-app.zip` aus GitHub Actions (Artifact `findus-app`) unverändert in den Ordner `app` neben `server.py` legen (anderer Ordner: `--app-ordner` bzw. `FINDUS_APP_DIR`). Die Handys fragen beim Start `/app/version.json` (ohne Anmeldung) und bieten die höchste fest signierte Version an. Kein Neustart nötig. Details: `findus/android/README.md`.
 
+## Selbst aktualisieren
+
+`aktualisieren.sh` mit `findus-update.timer` holt alle 15 Minuten den geprüften Stand von `main`, sichert vor geänderten Migrationen, kopiert die Programmdateien, migriert, startet neu und spielt bei einem Fehler den vorigen Stand wieder ein. `--pruefen` zeigt, was käme, `--stand` was läuft, `--zurueck` holt den vorigen Stand. Einrichtung: `docs/SERVER-AUFBAU.md`, Schritt 11.
+
 ## Sicherung
 
 Täglich `pg_dump -Fc findus > findus_$(date +%F).dump`, 30 Tage aufbewahren.

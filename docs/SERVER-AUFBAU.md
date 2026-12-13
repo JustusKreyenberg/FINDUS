@@ -1,6 +1,6 @@
 # FINDUS-Server aufbauen
 
-Stand 12.12.2026. Diese Anleitung reicht, um FINDUS auf einem neuen Rechner komplett aufzubauen, auch wenn der alte Server ausgefallen ist.
+Stand 13.12.2026. Diese Anleitung reicht, um FINDUS auf einem neuen Rechner komplett aufzubauen, auch wenn der alte Server ausgefallen ist.
 
 ## Was liegt wo
 
@@ -140,6 +140,59 @@ sudo crontab -e
 
 Einmal von Hand starten und prüfen, ob die Datei auf dem Netzlaufwerk ankommt. Mindestens einmal im Quartal eine Wiederherstellung auf einem Testrechner üben (Variante A).
 
+### 11. Selbst aktualisieren (empfohlen)
+
+Der Server holt neue Versionen selbst von GitHub, sobald sie auf `main` angekommen sind. Auf `main` kommt nur, was die Prüfung auf GitHub bestanden hat. Ein Pull oder Kopieren von Hand ist dann nicht mehr nötig.
+
+**Einmalig einrichten:**
+
+```bash
+# Schlüssel, der nur dieses Repo lesen darf
+sudo ssh-keygen -t ed25519 -N "" -C "findus-server lesen" -f /root/.ssh/findus_deploy
+sudo cat /root/.ssh/findus_deploy.pub
+```
+
+Den angezeigten Schlüssel auf GitHub eintragen: Repo → Settings → Deploy keys → Add deploy key, Titel „FINDUS-Server“, **„Allow write access“ nicht anhaken**.
+
+```bash
+sudo GIT_SSH_COMMAND="ssh -i /root/.ssh/findus_deploy -o IdentitiesOnly=yes" \
+     git clone --bare git@github.com:JustusKreyenberg/FINDUS.git /opt/findus-repo
+sudo git -C /opt/findus-repo config core.sshCommand "ssh -i /root/.ssh/findus_deploy -o IdentitiesOnly=yes"
+sudo chmod 750 /opt/findus/aktualisieren.sh
+sudo /opt/findus/aktualisieren.sh --pruefen          # zeigt, was käme – ändert nichts
+sudo /opt/findus/aktualisieren.sh                    # erster Lauf: spielt den aktuellen Stand ein
+sudo cp /opt/findus/findus-update.service /opt/findus/findus-update.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now findus-update.timer
+```
+
+**Was bei jedem Lauf passiert (alle 15 Minuten):**
+
+1. Neuen Stand von `main` holen. Gibt es nichts Neues, passiert nichts.
+2. Haben sich nur Dokumente, Ontologie oder App-Quellen geändert, wird nichts neu gestartet.
+3. Ändern sich Migrationen, läuft vorher `sicherung.sh`. Schlägt die Sicherung fehl, wird nichts eingespielt.
+4. Programmdateien aus `findus/server/` nach `/opt/findus` kopieren. Daten und Laufzeitdateien (`app/`, `findus.db`, `.env`) bleiben unberührt, gelöscht wird nichts.
+5. Python-Pakete nur, wenn sich `requirements.txt` geändert hat. Danach `db/migrate.py findus`.
+6. Dienst neu starten (FINDUS ist dabei wenige Sekunden nicht erreichbar) und prüfen, ob die Startseite antwortet.
+7. Antwortet sie nicht, wird der vorige Stand wieder eingespielt und der Lauf als Fehler gemeldet.
+
+Der eingespielte Stand steht in `/opt/findus/STAND`. Wird `main` jemals umgeschrieben (statt nur ergänzt), spielt das Skript nichts ein und meldet einen Fehler.
+
+**Nachsehen und eingreifen:**
+
+```bash
+systemctl list-timers findus-update.timer       # wann kommt der nächste Lauf
+journalctl -u findus-update -n 50               # Meldungen der letzten Läufe
+cat /var/lib/findus-update/verlauf.log          # Verlauf aller Einspielungen
+sudo /opt/findus/aktualisieren.sh --stand       # was läuft gerade
+sudo /opt/findus/aktualisieren.sh --zurueck     # vorigen Stand wieder einspielen …
+sudo systemctl disable --now findus-update.timer   # … und den Timer anhalten, bis der Fehler behoben ist
+```
+
+Neustarts nur außerhalb der Schichten: in `findus-update.timer` `OnCalendar` z. B. auf `*-*-* 05:30` ändern, dann `sudo systemctl daemon-reload`.
+
+**Wichtig für Entwickler:** Migrationen dürfen nur ergänzen (neue Tabellen, neue Spalten). Beim Zurückrollen bleibt die Datenbank auf dem neuen Stand, der alte Programmstand muss damit weiterlaufen.
+
 ## Prüfliste nach dem Aufbau
 
 - [ ] `https://findus.firma.local` zeigt die Anmeldung, das Schloss im Browser ist geschlossen.
@@ -149,8 +202,11 @@ Einmal von Hand starten und prüfen, ob die Datei auf dem Netzlaufwerk ankommt. 
 - [ ] `python3 server.py --pruefen` läuft durch; Fehler (DQ01, DQ04, DQ05, DQ19) sind geklärt.
 - [ ] Die Sicherungsdatei liegt auf dem Netzlaufwerk.
 - [ ] Nach einem Neustart des Servers läuft FINDUS von selbst wieder (`sudo reboot`, danach Adresse aufrufen).
+- [ ] `systemctl list-timers findus-update.timer` zeigt den nächsten Lauf, `aktualisieren.sh --stand` den eingespielten Stand.
 
 ## Auf eine neue Version aktualisieren
+
+Mit Schritt 11 macht der Server das selbst. Von Hand (ohne Schritt 11, oder um sofort zu aktualisieren: `sudo /opt/findus/aktualisieren.sh`):
 
 ```bash
 cd ~/FINDUS && git pull                                   # oder neues ZIP entpacken

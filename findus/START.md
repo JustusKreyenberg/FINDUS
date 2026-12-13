@@ -1,4 +1,4 @@
-# CNCnow / FINDUS – Einstieg für neue Threads (Stand 13.12.2026, 8)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 13.12.2026, 9)
 
 **Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
@@ -139,9 +139,12 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
     - Protokoll in `importlauf` / `importaenderung`.
     - Regelkatalog DQ01–DQ19 → Tabelle `befund`. Läuft nach jedem Import, stündlich und mit `--pruefen`. API `/api/datenqualitaet`, Grafana-Sichten `v_befund_offen`, `v_befund_je_regel`, `v_importlauf`, `v_import_stand`.
     - Migration an PostgreSQL geprüft, Server-Code nur mit SQLite.
+  - **Selbst aktualisieren (13.12.2026):** `aktualisieren.sh` + `findus-update.timer` holen alle 15 min den Stand von `main` (Spiegel `/opt/findus-repo` mit Deploy-Key, nur lesen), sichern vor Migrationen, kopieren, migrieren, starten neu und spielen bei Fehler den alten Stand wieder ein. Anleitung `docs/SERVER-AUFBAU.md` Schritt 11, Tests `tests/test_aktualisieren.py`. Folge: Migrationen dürfen nur ergänzen.
 - **Wartet:** Server-VM im Werk, HTTPS, Anmeldung über AD.
 - **Offen:**
   - Server gegen PostgreSQL testen (jetzt inkl. Datenqualität)
+  - Selbst aktualisieren auf der Server-VM einrichten (Deploy-Key auf GitHub, Schritt 11); Zeitfenster für Neustarts festlegen (alle 15 min oder außerhalb der Schichten)
+  - App-Update automatisch: neue APK aus GitHub Actions ebenfalls vom Server holen lassen (braucht ein Token mit Leserecht auf Actions)
   - Rollen/Rechte (DB-Benutzer, später Gruppe SYS.Lager-Haenel für Prodat-Schreibzugriff)
   - Datenqualität Teil 2: Prodat-Aufträge direkt per SQL aus dem Server (stündlicher Importlauf statt CSV)
   - Datenqualität Teil 3: Grafana-Dashboard „Datenqualität“ auf den Sichten; Befunde in der App je Rolle (→ Bereich 4)
@@ -289,6 +292,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 13.12.2026: Server aktualisiert sich selbst von GitHub (`aktualisieren.sh`, Timer, Rückfall bei Fehler).
 - 13.12.2026: App-Update über den Server mit festem Schlüssel in Betrieb; Frist Google-Entwicklerprüfung (Januar/März 2027) als offener Punkt in Bereich 5.
 - 13.12.2026: Benutzerverwaltung für Admins und „Mein Konto“; 11 Fachrollen im Server, mehrere Rollen je Person (Bereich 16).
 - 13.12.2026: Kopfleiste schmaler, Home-Knopf in der Oberfläche, native App-Leiste flacher (Bereiche 4 und 5).
