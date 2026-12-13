@@ -11,7 +11,7 @@ Gemeinsames Vokabular für alle Projekte rund um Werk 2 (Henstedt-Ulzburg): Rüs
 - **Status:** bestätigt · dokumentiert · Annahme · Vorschlag · offen. Nur „bestätigt“ ist an der Maschine/im Test verifiziert.
 - **Personen:** keine Namen und keine einzelnen MA-Nummern in der Ontologie, nur Rollen und Fähigkeiten (Betriebsrat).
 
-Umfang: 128 Begriffe (Klassen), 100 Beziehungen/Merkmale, 220 konkrete Einträge (Maschinen, Parameter, Regeln …).
+Umfang: 128 Begriffe (Klassen), 100 Beziehungen/Merkmale, 221 konkrete Einträge (Maschinen, Parameter, Regeln …).
 
 ## Kernzusammenhang
 
@@ -366,6 +366,7 @@ flowchart LR
 | `Rolle_Bediener` | Bediener | bedeutung: bedient anteilig (Bedienverhältnis) | dokumentiert |
 | `Rolle_Programmierer` | NC-Programmierer (KS 5001) | bedeutung: erstellt Esprit/ARC | dokumentiert |
 | `Rolle_Werkzeugraum` | Werkzeugraum/Voreinstellung | bedeutung: baut Halterketten, misst Einstellmaße | dokumentiert |
+| `Rolle_Controller` | Controller (Controlling) | bedeutung: wertet Werkzeugkosten je Auftrag/Artikel/KST, Standzeiten, Bestandswerte, Rüst- und Laufzeiten aus; nur lesend und nur aggregiert, keine Auswertung je Person (DSGVO/BDSG). Brainstorming aller Rollen: docs/ROLLEN.md — Anwender 13.12.2026: Rolle aufnehmen. Offen, ob Controlling oder Qualitätskontrolle gemeint ist. | Vorschlag |
 
 ### Artikel
 

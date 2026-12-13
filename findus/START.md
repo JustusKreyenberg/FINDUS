@@ -1,4 +1,4 @@
-# CNCnow / FINDUS – Einstieg für neue Threads (Stand 13.12.2026)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 13.12.2026, 2)
 
 **Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
@@ -67,6 +67,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 | Begriffe, Regeln, offene Punkte | `ontologie/ONTOLOGIE.md` (Quelle `quelle.py`) |
 | Schaubild | `docs/SCHAUBILD.md` → Artifact „FINDUS Schaubild“ |
 | Roadmap / Featureliste | Claude-Sheet „FINDUS Roadmap – Featureliste“ (Blätter Übersicht, Features, Maschinen) |
+| Rollen und Rechte (Brainstorming) | `docs/ROLLEN.md` |
 | Zeiss-Taster (Idee) | `findus/zeiss-taster.md` |
 
 ### 1.5 Ideen (nur festhalten, nicht ungefragt bauen)
@@ -99,11 +100,13 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 | 13 | Portal / Automatisierung | `portal/` | – |
 | 14 | LUNA (Ursprung, Nachweise, Ausfuhr) | `luna/` | Luna |
 | 15 | Ontologie / Dokumentation / Schaubild | `doku/` | – |
+| 16 | Rollen und Rechte | `rollen/` | – |
 
 **Abgrenzung bei Überschneidungen:**
 - WinTool-*Datenmodell* (KPW, Stückliste, Messvorgabe) → 8; *Importlauf und Ablösung* → 10.
 - Abläufe Einbau/Ausbau *fachlich* → 4; *Übertragung zur Maschine* → 7.
 - Datenbankschema/Migrationen → 3; *was* in die Tabellen gehört → jeweiliger Fachbereich.
+- Wer etwas darf und welche Sicht eine Rolle bekommt → 16; wie die Anmeldung technisch läuft (AD) → 3.
 - Neue Ideen aus einem Bereich → nur in 1.5 eintragen.
 
 **Startsatz** (gilt für alle Bereiche): „Wir arbeiten am Bereich **‹Name›** (Abschnitt ‹Nr.›). ‹Anliegen›“
@@ -242,8 +245,20 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 - **Stand:** Die Prüfung auf GitHub bricht ab, wenn Ontologie oder Schaubild nicht neu gebaut wurden.
 - **Offen:** Ontologie-Begriffe für alle Bereiche 11–14 vervollständigen; Vorschläge (Status „Vorschlag“) mit dem Anwender bestätigen.
 
+## 16. Rollen und Rechte
+- **Umfang:** Was jede Rolle im Ablauf leistet, welche Sicht und welches Gerät sie bekommt, wer was darf. Rollen: **Werkzeugraum, Programmierer, Einrichter, Bediener, Controller**; vorgeschlagen außerdem Lager/Einkauf, QS/Messraum, Meister, Instandhaltung, Admin.
+- **Stand (13.12.2026):** Brainstorming in `docs/ROLLEN.md` mit Aufgaben, Anforderungen an FINDUS, erstem Rechte-Entwurf. Ontologie: `Rolle_Werkzeugraum`, `Rolle_Programmierer`, `Rolle_Einrichter`, `Rolle_Bediener`, neu `Rolle_Controller` (Vorschlag).
+- **Regel:** Auswertungen über Personen nur aggregiert (DSGVO/BDSG), keine Leistungskontrolle Einzelner.
+- **Offen:**
+  - Controller = Controlling oder Qualitätskontrolle?
+  - Wer legt KPW an (Werkzeugraum, Programmierer, beide)?
+  - Einrichter und Bediener: eine App mit Rollenumschaltung?
+  - Welche weiteren Rollen kommen dazu?
+  - Wer gibt Ausnahmen frei (Messwert außer Toleranz, Standardwerkzeug zerlegen)?
+
 ---
 
 ## Änderungen
 - 13.12.2026: Neu gegliedert nach Bereichen (Abschnitt 1 = für jeden Thread, 2–15 = Bereiche).
+- 13.12.2026: Bereich 16 Rollen ergänzt, Brainstorming in `docs/ROLLEN.md`.
 - 12.12.2026: Server-Paket und Android-App im Repo.

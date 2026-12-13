@@ -4585,6 +4585,20 @@
    "notiz": null
   },
   {
+   "id": "Rolle_Controller",
+   "klasse": "Rolle",
+   "label": "Controller (Controlling)",
+   "props": [
+    [
+     "bedeutung",
+     "wertet Werkzeugkosten je Auftrag/Artikel/KST, Standzeiten, Bestandswerte, Rüst- und Laufzeiten aus; nur lesend und nur aggregiert, keine Auswertung je Person (DSGVO/BDSG). Brainstorming aller Rollen: docs/ROLLEN.md",
+     false
+    ]
+   ],
+   "status": "Vorschlag",
+   "notiz": "Anwender 13.12.2026: Rolle aufnehmen. Offen, ob Controlling oder Qualitätskontrolle gemeint ist."
+  },
+  {
    "id": "F_RuestenEMCO",
    "klasse": "Faehigkeit",
    "label": "Rüsten EMCO",
