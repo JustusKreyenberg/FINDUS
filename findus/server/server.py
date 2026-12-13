@@ -7,6 +7,8 @@ Ein Prozess liefert:
   /                 die FINDUS-Oberfläche (static/index.html)
   /api/login        Anmeldung (Kürzel + Passwort), Sitzung per Cookie
   /api/me, /api/logout, /api/profiles
+  /api/benutzer     Benutzer und Rollen (GET Liste, POST anlegen/ändern; nur Admin)
+  /api/passwort     eigenes Passwort ändern
   /api/sync?since=N geänderte Dokumente seit Änderungsnummer N (die Oberfläche fragt alle 2 s)
   /api/write        Schreibvorgänge (set / update / add / delete), alle oder keiner
   /api/zoller       eingerichtete Zoller; POST /api/zoller/einmessen {uid, geraet[, neu]} – Messauftrag beim Scan am Zoller
@@ -57,6 +59,46 @@ def jetzt():
 
 
 # ------------------------------------------------------------------ Datenbank
+# ------------------------------------------------------------------ Rollen (docs/ROLLEN.md)
+# Eine Person kann mehrere Rollen haben; gespeichert kommagetrennt in benutzer.rolle.
+# Wert: (Anzeigename, darf buchen, kurze Beschreibung). Feinere Rechte je Funktion folgen später.
+ROLLEN = {
+    "admin": ("Administrator / IT", True, "Benutzer und Rollen verwalten; darf alles"),
+    "werkzeugraum": ("Werkzeugraum", True, "Montieren, Einmessen, Bereitstellen, Rückgabe; Ausnahmen Stufe 1"),
+    "programmierer": ("Programmierer", True, "Legt KPW an, Programme; Ausnahmen Stufe 2"),
+    "einrichter": ("Einrichter", True, "Rüsten, Ein- und Ausbau an der Maschine"),
+    "bediener": ("Bediener", True, "Verbrauch buchen, Ausbau, Meldungen"),
+    "meister": ("Meister / Fertigungsleitung", True, "Prioritäten, Personaleinsatz, Alarme"),
+    "lager": ("Lager / Einkauf", True, "Bestand, Bestellvorschläge, Inventur"),
+    "qs": ("QS / Messraum", True, "Prüfmittel, Messtaster, Erstteil"),
+    "instandhaltung": ("Instandhaltung", True, "Störungen und Wartung"),
+    "controller": ("Controlling", False, "Nur lesen; Auswertungen nur zusammengefasst, nie je Person"),
+    "lesen": ("Nur lesen", False, "Nur ansehen, nichts buchen"),
+}
+ROLLEN_ALT = {"maschine": ["einrichter", "bediener"]}   # alte Rolle bis 13.12.2026
+
+
+def rollen_lesen(text):
+    """'werkzeugraum,admin' → ['admin','werkzeugraum'] (Reihenfolge wie ROLLEN, Unbekanntes fällt weg)."""
+    roh = text if isinstance(text, (list, tuple)) else str(text or "").split(",")
+    menge = set()
+    for r in (str(x).strip().lower() for x in roh):
+        menge.update(ROLLEN_ALT.get(r, [r]))
+    return [r for r in ROLLEN if r in menge]
+
+
+def rollen_pruefen(rollen):
+    roh = rollen if isinstance(rollen, (list, tuple)) else str(rollen or "").split(",")
+    roh = [str(x).strip().lower() for x in roh if str(x).strip()]
+    falsch = [r for r in roh if r not in ROLLEN and r not in ROLLEN_ALT]
+    if falsch:
+        raise ValueError("Unbekannte Rolle: " + ", ".join(falsch) + " (erlaubt: " + ", ".join(ROLLEN) + ")")
+    r = rollen_lesen(roh)
+    if not r:
+        raise ValueError("Mindestens eine Rolle wählen")
+    return r
+
+
 class DB:
     """Dünne Schicht über psycopg (PostgreSQL) oder sqlite3 (Test)."""
 
@@ -286,10 +328,66 @@ class DB:
         return f"pbkdf2${salz}${h}"
 
     def benutzer_anlegen(self, kuerzel, name, rolle, pw):
+        """Kommandozeile: legt an oder setzt zurück (Passwort neu, wieder aktiv). rolle = eine oder mehrere, kommagetrennt."""
+        rollen = rollen_pruefen(rolle)
         with self.lock:
             self.q("DELETE FROM {T}benutzer WHERE kuerzel=?", (kuerzel,))
             self.q("INSERT INTO {T}benutzer(kuerzel,name,rolle,pw) VALUES(?,?,?,?)",
-                   (kuerzel, name, rolle, self.pw_hash(pw)))
+                   (kuerzel, name, ",".join(rollen), self.pw_hash(pw)))
+            self.con.commit()
+
+    def benutzer_liste(self):
+        with self.lock:
+            rows = self.q("SELECT kuerzel,name,rolle,aktiv FROM {T}benutzer ORDER BY kuerzel", all=True)
+            self.con.commit()
+        return [{"kuerzel": k, "name": n, "rollen": rollen_lesen(r), "aktiv": bool(a)} for k, n, r, a in rows]
+
+    def benutzer_speichern(self, kuerzel, name, rollen, aktiv=True, pw=None, wer=None):
+        """Benutzerverwaltung (nur Admin): anlegen oder ändern. Ohne Passwort bleibt das alte."""
+        kuerzel = str(kuerzel or "").strip().lower()
+        name = str(name or "").strip()
+        if not re.fullmatch(r"[a-z0-9._-]{2,20}", kuerzel):
+            raise ValueError("Kürzel: 2–20 Zeichen, nur a–z, 0–9, Punkt, Strich")
+        if not name or len(name) > 80:
+            raise ValueError("Name fehlt")
+        rollen = rollen_pruefen(rollen)
+        if pw is not None and pw != "" and len(pw) < 8:
+            raise ValueError("Passwort: mindestens 8 Zeichen")
+        aktiv = bool(aktiv)
+        with self.lock:
+            try:
+                da = self.q("SELECT 1 FROM {T}benutzer WHERE kuerzel=?", (kuerzel,), one=True)
+                if da:
+                    self.q("UPDATE {T}benutzer SET name=?, rolle=?, aktiv=? WHERE kuerzel=?",
+                           (name, ",".join(rollen), aktiv, kuerzel))
+                else:
+                    if not pw:
+                        raise ValueError("Neuer Benutzer braucht ein Passwort")
+                    self.q("INSERT INTO {T}benutzer(kuerzel,name,rolle,pw,aktiv) VALUES(?,?,?,?,?)",
+                           (kuerzel, name, ",".join(rollen), self.pw_hash(pw), aktiv))
+                if pw:
+                    self.q("UPDATE {T}benutzer SET pw=? WHERE kuerzel=?", (self.pw_hash(pw), kuerzel))
+                admins = [r for r, a in self.q("SELECT rolle,aktiv FROM {T}benutzer", all=True)
+                          if a and "admin" in rollen_lesen(r)]
+                if not admins:
+                    raise ValueError("Es muss mindestens ein aktiver Administrator bleiben")
+                if not aktiv or (pw and kuerzel != wer):   # deaktiviert oder Passwort zurückgesetzt: Sitzungen beenden
+                    self.q("DELETE FROM {T}sitzung WHERE kuerzel=?", (kuerzel,))
+                self.con.commit()
+            except Exception:
+                self.con.rollback()
+                raise
+        return {"kuerzel": kuerzel, "name": name, "rollen": rollen, "aktiv": aktiv, "neu": not da}
+
+    def passwort_aendern(self, kuerzel, alt, neu):
+        if len(neu or "") < 8:
+            raise ValueError("Neues Passwort: mindestens 8 Zeichen")
+        with self.lock:
+            r = self.q("SELECT pw FROM {T}benutzer WHERE kuerzel=?", (kuerzel,), one=True)
+            if not r or not hmac.compare_digest(self.pw_hash(alt or "", r[0].split("$")[1]), r[0]):
+                self.con.commit()
+                raise PermissionError("Altes Passwort falsch")
+            self.q("UPDATE {T}benutzer SET pw=? WHERE kuerzel=?", (self.pw_hash(neu), kuerzel))
             self.con.commit()
 
     def login(self, kuerzel, pw):
@@ -313,7 +411,12 @@ class DB:
             r = self.q("SELECT s.kuerzel,b.name,b.rolle FROM {T}sitzung s JOIN {T}benutzer b ON b.kuerzel=s.kuerzel "
                        "WHERE s.token=? AND s.bis>? AND b.aktiv", (tok, time.time()), one=True)
             self.con.commit()
-        return {"id": r[0], "name": r[1], "rolle": r[2]} if r else None
+        if not r:
+            return None
+        rollen = rollen_lesen(r[2])
+        return {"id": r[0], "name": r[1], "rolle": ",".join(rollen), "rollen": rollen,
+                "rollen_namen": [ROLLEN[x][0] for x in rollen],
+                "admin": "admin" in rollen, "schreiben": any(ROLLEN[x][1] for x in rollen)}
 
     def logout(self, tok):
         with self.lock:
@@ -968,6 +1071,11 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/api/etiketten/formate":
             return self.antwort(200, {"formate": {k: f["name"] for k, f in etiketten.FORMATE.items()},
                                       "standard": etiketten.STANDARD_FORMAT})
+        if u.path == "/api/benutzer":
+            if not me["admin"]:
+                return self.antwort(403, {"fehler": "nur Administrator"})
+            return self.antwort(200, {"benutzer": self.db.benutzer_liste(),
+                                      "rollen": [{"id": k, "name": v[0], "schreiben": v[1], "text": v[2]} for k, v in ROLLEN.items()]})
         if u.path == "/api/profiles":
             ids = [x for x in (parse_qs(u.query).get("ids") or [""])[0].split(",") if x]
             return self.antwort(200, self.db.namen(ids))
@@ -1010,8 +1118,29 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/api/logout":
             self.db.logout(self.token())
             return self.antwort(200, {}, kopf=[("Set-Cookie", "findus=; Path=/; Max-Age=0")])
+        if u.path == "/api/benutzer":
+            if not me["admin"]:
+                return self.antwort(403, {"fehler": "nur Administrator"})
+            try:
+                j = json.loads(roh or b"{}")
+                r = self.db.benutzer_speichern(j.get("kuerzel"), j.get("name"), j.get("rollen") or [],
+                                               j.get("aktiv", True), j.get("passwort") or None, wer=me["id"])
+                self.log_message("Benutzer %s gespeichert von %s: %s", r["kuerzel"], me["id"], ",".join(r["rollen"]))
+                return self.antwort(200, r)
+            except (ValueError, TypeError) as e:
+                return self.antwort(400, {"fehler": str(e)})
+        if u.path == "/api/passwort":
+            try:
+                j = json.loads(roh or b"{}")
+                self.db.passwort_aendern(me["id"], str(j.get("alt", "")), str(j.get("neu", "")))
+                return self.antwort(200, {})
+            except PermissionError as e:
+                time.sleep(1)
+                return self.antwort(403, {"fehler": str(e)})
+            except (ValueError, TypeError) as e:
+                return self.antwort(400, {"fehler": str(e)})
         if u.path == "/api/write":
-            if me["rolle"] == "lesen":
+            if not me["schreiben"]:
                 return self.antwort(403, {"fehler": "nur Leserechte"})
             try:
                 ops = json.loads(roh).get("ops") or []
@@ -1029,7 +1158,7 @@ class H(BaseHTTPRequestHandler):
             except (ValueError, TypeError) as e:
                 return self.antwort(400, {"fehler": str(e)})
         if u.path == "/api/datenqualitaet/pruefen":
-            if me["rolle"] not in ("admin", "werkzeugraum"):
+            if not (me["admin"] or "werkzeugraum" in me["rollen"]):
                 return self.antwort(403, {"fehler": "nur Admin oder Werkzeugraum"})
             return self.antwort(200, {"offen": dq.pruefen(self.db)})
         aktionen = {
@@ -1040,7 +1169,7 @@ class H(BaseHTTPRequestHandler):
             "/api/kennung": lambda j: kennung_zuordnen(self.db, str(j.get("id", "")), j.get("kennung"), wer=me["id"]),
         }
         if u.path in aktionen:
-            if me["rolle"] == "lesen":
+            if not me["schreiben"]:
                 return self.antwort(403, {"fehler": "nur Leserechte"})
             try:
                 return self.antwort(200, aktionen[u.path](json.loads(roh or b"{}")))
@@ -1051,7 +1180,7 @@ class H(BaseHTTPRequestHandler):
             except (ValueError, TypeError) as e:
                 return self.antwort(400, {"fehler": str(e)})
         if u.path == "/api/zoller/einmessen":
-            if me["rolle"] == "lesen":
+            if not me["schreiben"]:
                 return self.antwort(403, {"fehler": "nur Leserechte"})
             try:
                 j = json.loads(roh or b"{}")
@@ -1086,7 +1215,7 @@ def main():
     ap.add_argument("--port", type=int, default=8080)
     ap.add_argument("--init", action="store_true", help="Tabellen anlegen")
     ap.add_argument("--benutzer-anlegen", nargs=3, metavar=("KUERZEL", "NAME", "ROLLE"),
-                    help="ROLLE: admin | werkzeugraum | maschine | lesen; Passwort wird abgefragt")
+                    help="ROLLE: eine oder mehrere, kommagetrennt (" + ", ".join(ROLLEN) + "); Passwort wird abgefragt")
     ap.add_argument("--import", dest="imp", metavar="DATEI", help="Testdaten (JSON) laden")
     ap.add_argument("--zoller-ein", metavar="ORDNER", action="append",
                     help="Ordner, in den ein Zoller Ist-Daten (XML) legt – wird alle 5 s gelesen. Mehrfach angeben für mehrere Zoller. "
@@ -1119,8 +1248,11 @@ def main():
         import getpass
         k, n, r = a.benutzer_anlegen
         pw = os.environ.get("FINDUS_PW") or getpass.getpass(f"Passwort für {k}: ")
-        db.benutzer_anlegen(k.lower(), n, r, pw)
-        print(f"Benutzer {k} angelegt ({r})")
+        try:
+            db.benutzer_anlegen(k.lower(), n, r, pw)
+        except ValueError as e:
+            sys.exit(str(e))
+        print(f"Benutzer {k} angelegt ({', '.join(rollen_pruefen(r))})")
         return
     if a.imp:
         daten = json.load(open(a.imp, encoding="utf-8"))

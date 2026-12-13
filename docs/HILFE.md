@@ -280,3 +280,37 @@ Kennzahlen live aus der Datenbank: Werkzeuge in Maschinen, durchschnittliche Res
 1. „Daten kopieren“ legt alle Daten in die Zwischenablage, z. B. für den Umzug auf einen anderen Server.
 
 > Ausführliche Auswertungen gehören später nach Grafana.
+
+## Anmeldung und Verwaltung
+
+### Mein Konto
+
+Zeigt, als wer du angemeldet bist und welche Rollen du hast. Hier änderst du dein eigenes Passwort.
+
+1. Altes Passwort eingeben.
+2. Neues Passwort zweimal eingeben (mindestens 8 Zeichen).
+3. „Passwort ändern“ tippen.
+
+> Rollen vergibt ein Administrator unter „Benutzer und Rollen“.
+
+### Benutzer und Rollen
+
+Nur für Administratoren: alle Benutzer von FINDUS mit ihren Rollen. Hier werden Benutzer angelegt, Rollen verteilt und Zugänge gesperrt.
+
+1. „Neuer Benutzer“ tippen, um jemanden anzulegen.
+2. Einen Benutzer antippen, um Name, Rollen, Passwort oder Zugang zu ändern.
+3. Unten stehen alle Rollen mit kurzer Beschreibung: „bucht“ heißt, die Rolle darf Buchungen machen, „liest“ heißt nur ansehen.
+
+> Eine Person kann mehrere Rollen haben, zum Beispiel Einrichter und Bediener. Es muss immer mindestens ein aktiver Administrator bleiben.
+
+### Benutzer bearbeiten
+
+Legt einen Benutzer an oder ändert ihn: Kürzel zum Anmelden, Name, Rollen, Passwort und ob der Zugang aktiv ist.
+
+1. Kürzel (2–20 Zeichen, nur Kleinbuchstaben, Ziffern, Punkt, Strich) und Namen eintragen. Das Kürzel lässt sich später nicht ändern.
+2. Eine oder mehrere Rollen anhaken.
+3. Bei einem neuen Benutzer ein Passwort mit mindestens 8 Zeichen vergeben. Bei einem bestehenden Benutzer setzt ein neues Passwort das alte zurück; leer lassen ändert nichts.
+4. „Aktiv“ abhaken, um den Zugang zu sperren.
+5. „Speichern“ bzw. „Benutzer anlegen“ tippen.
+
+> Rollen wirken sofort. Wird ein Zugang gesperrt oder das Passwort zurückgesetzt, endet die laufende Anmeldung auf allen Geräten dieses Benutzers.

@@ -181,7 +181,9 @@ Controller: liest alles aggregiert (Kosten, Zeiten, Bestände), schreibt nichts 
 
 **Eine App für alle Rollen:** Es gibt keine getrennten Apps. Die App zeigt nach der Anmeldung die Bereiche der eigenen Rollen (z. B. Einrichten und Bedienen nebeneinander).
 
-Umsetzung später über AD-Gruppen. Die Anmeldung setzt dann den Filter nach Bereich und Kostenstelle (`Regel_FilterRolle`). Eine Person kann mehrere Rollen haben.
+**Umgesetzt (13.12.2026):** Benutzerverwaltung in der App für Admins („Benutzer und Rollen“); alle Rollen dieses Dokuments sind im Server als Schlüssel angelegt (siehe `findus/server/README.md`). Die Rechte sind noch grob (buchen ja/nein); die Tabelle oben wird schrittweise umgesetzt.
+
+Später Anmeldung über AD-Gruppen. Die Anmeldung setzt dann den Filter nach Bereich und Kostenstelle (`Regel_FilterRolle`). Eine Person kann mehrere Rollen haben.
 
 ### Wozu die Rolle Meister / Fertigungsleitung?
 Die anderen Rollen **führen aus**. Der Meister **entscheidet, wenn etwas kollidiert**, und ist das Ziel der Eskalationen. Ohne ihn landen diese Entscheidungen zufällig bei dem, der gerade da ist, oder bleiben liegen.

@@ -263,5 +263,37 @@
       "„Etikett drucken“ druckt das Etikett dieser Kiste neu."
     ],
     "tipp": "Ein QR-Scanner im Tastaturmodus öffnet die Kiste direkt, wenn er FINDUS:RK:… liest."
+  },
+  "benutzer": {
+    "titel": "Benutzer und Rollen",
+    "wozu": "Nur für Administratoren: alle Benutzer von FINDUS mit ihren Rollen. Hier werden Benutzer angelegt, Rollen verteilt und Zugänge gesperrt.",
+    "schritte": [
+      "„Neuer Benutzer“ tippen, um jemanden anzulegen.",
+      "Einen Benutzer antippen, um Name, Rollen, Passwort oder Zugang zu ändern.",
+      "Unten stehen alle Rollen mit kurzer Beschreibung: „bucht“ heißt, die Rolle darf Buchungen machen, „liest“ heißt nur ansehen."
+    ],
+    "tipp": "Eine Person kann mehrere Rollen haben, zum Beispiel Einrichter und Bediener. Es muss immer mindestens ein aktiver Administrator bleiben."
+  },
+  "nutzer": {
+    "titel": "Benutzer bearbeiten",
+    "wozu": "Legt einen Benutzer an oder ändert ihn: Kürzel zum Anmelden, Name, Rollen, Passwort und ob der Zugang aktiv ist.",
+    "schritte": [
+      "Kürzel (2–20 Zeichen, nur Kleinbuchstaben, Ziffern, Punkt, Strich) und Namen eintragen. Das Kürzel lässt sich später nicht ändern.",
+      "Eine oder mehrere Rollen anhaken.",
+      "Bei einem neuen Benutzer ein Passwort mit mindestens 8 Zeichen vergeben. Bei einem bestehenden Benutzer setzt ein neues Passwort das alte zurück; leer lassen ändert nichts.",
+      "„Aktiv“ abhaken, um den Zugang zu sperren.",
+      "„Speichern“ bzw. „Benutzer anlegen“ tippen."
+    ],
+    "tipp": "Rollen wirken sofort. Wird ein Zugang gesperrt oder das Passwort zurückgesetzt, endet die laufende Anmeldung auf allen Geräten dieses Benutzers."
+  },
+  "konto": {
+    "titel": "Mein Konto",
+    "wozu": "Zeigt, als wer du angemeldet bist und welche Rollen du hast. Hier änderst du dein eigenes Passwort.",
+    "schritte": [
+      "Altes Passwort eingeben.",
+      "Neues Passwort zweimal eingeben (mindestens 8 Zeichen).",
+      "„Passwort ändern“ tippen."
+    ],
+    "tipp": "Rollen vergibt ein Administrator unter „Benutzer und Rollen“."
   }
 }

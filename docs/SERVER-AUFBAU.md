@@ -107,7 +107,7 @@ Woher die Dateien kommen, steht in `findus/server/README.md`.
 sudo sh -c 'set -a; . /etc/findus/findus.env; python3 /opt/findus/server.py --benutzer-anlegen KUERZEL "Name" admin'
 ```
 
-Das Programm fragt nach dem Passwort. Rollen: `admin`, `werkzeugraum`, `maschine`, `lesen`.
+Das Programm fragt nach dem Passwort. So wird nur der **erste Administrator** angelegt; alle weiteren Benutzer und Rollen verwaltet der Admin danach in der App unter „Benutzer und Rollen“. Rollen siehe `findus/server/README.md`.
 
 ### 8. Als Dienst starten
 

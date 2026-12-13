@@ -28,6 +28,7 @@ GRUPPEN = [
     ("Aufträge und Maschinen", ["auftraege", "auftrag", "buchen", "masch", "lager", "suche", "bau", "engpass"]),
     ("Lager und Stammdaten", ["nach", "kisten", "kiste", "kpw", "stamm"]),
     ("Weitere Funktionen", ["ruest", "stand", "journal", "report"]),
+    ("Anmeldung und Verwaltung", ["konto", "benutzer", "nutzer"]),
 ]
 
 

@@ -276,8 +276,10 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ## 16. Rollen und Rechte
 - **Umfang:** Was jede Rolle im Ablauf leistet, welche Sicht und welches Gerät sie bekommt, wer was darf. Rollen: **Werkzeugraum, Programmierer, Einrichter, Bediener, Controller, Lager/Einkauf, QS/Messraum, Meister/Fertigungsleitung, Instandhaltung, Admin/IT** (alle aufgenommen 13.12.2026).
 - **Stand (13.12.2026):** Brainstorming in `docs/ROLLEN.md` mit Aufgaben, Anforderungen an FINDUS, erstem Rechte-Entwurf. Ontologie: `Rolle_Werkzeugraum`, `Rolle_Programmierer`, `Rolle_Einrichter`, `Rolle_Bediener`, neu `Rolle_Controller`, `Rolle_LagerEinkauf`, `Rolle_QS`, `Rolle_Meister`, `Rolle_Instandhaltung`, `Rolle_Admin` (Vorschlag).
+- **In der App (13.12.2026):** Benutzerverwaltung für Admins (Kachel „Benutzer und Rollen“): anlegen, mehrere Rollen je Person, sperren, Passwort zurücksetzen; „Mein Konto“ mit eigenem Passwort. Server kennt die 11 Rollen (`ROLLEN` in `server.py`: admin, werkzeugraum, programmierer, einrichter, bediener, meister, lager, qs, instandhaltung, controller, lesen); Rechte bisher grob: Controlling und Nur lesen buchen nicht, alle anderen dürfen buchen. Alte Rolle `maschine` = Einrichter + Bediener. Tests in `tests/test_server.py`.
 - **Regel:** Auswertungen über Personen nur aggregiert (DSGVO/BDSG), keine Leistungskontrolle Einzelner.
 - **Offen:**
+  - Feinere Rechte je Funktion (z. B. KPW anlegen nur Programmierer, Ausnahmen-Freigabe Stufe 1/2) und Startseite je Rolle (passende Kacheln zuerst).
   - Wer übernimmt die Meister-Rolle je Schicht?
   - Welche Werkzeug-Ausnahme braucht Stufe 2 (Programmierer)? Wer vertritt, wenn beide nicht in der Schicht sind?
 - **Entschieden (13.12.2026):** Controller = Controlling. KPW legt nur der Programmierer an (Kollisionskontrolle nur im CAM). Eine App für alle Rollen mit Bereichen je Rolle. Werkzeug-Ausnahmen: Stufe 1 Werkzeugraum, Stufe 2 Programmierer.
@@ -285,6 +287,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 13.12.2026: Benutzerverwaltung für Admins und „Mein Konto“; 11 Fachrollen im Server, mehrere Rollen je Person (Bereich 16).
 - 13.12.2026: Kopfleiste schmaler, Home-Knopf in der Oberfläche, native App-Leiste flacher (Bereiche 4 und 5).
 - 13.12.2026: Datenqualität Teil 1 – Importabgleich mit Herkunft/Feldhoheit/entfallen, Regelkatalog DQ01–DQ19, Migration 0004, Grafana-Sichten (Bereiche 3 und 10).
 - 13.12.2026: Werkzeugraum-Bereitstellung – Konzept, Lagerorte, Rüstkisten, Nummerngenerator, Umlagern per Scan, Etiketten-PDF (Bereich 4).

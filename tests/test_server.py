@@ -117,7 +117,8 @@ def test_anmeldung_sitzung_und_cookie(srv):
     _, port = srv
     c = Client(port)
     status, me = c.anmelden("  WR ", "geheim-wr")          # Leerzeichen und Großschreibung egal
-    assert status == 200 and me == {"id": "wr", "name": "Test werkzeugraum", "rolle": "werkzeugraum"}
+    assert status == 200 and {k: me[k] for k in ("id", "name", "rolle")} == {"id": "wr", "name": "Test werkzeugraum", "rolle": "werkzeugraum"}
+    assert me["rollen"] == ["werkzeugraum"] and me["schreiben"] and not me["admin"]
     assert "HttpOnly" in c.set_cookie and "SameSite=Lax" in c.set_cookie
     assert c.get("/api/me") == (200, me)
 
@@ -289,3 +290,90 @@ def test_lagerbeleg_ohne_haenel_ordner_schreibt_keine_datei(srv, tmp_path):
     _, port = srv
     angemeldet(port).schreiben({"op": "add", "c": "lagerbelege", "d": {"pos": [{"art": "1", "menge": 1}]}})
     assert not list(tmp_path.glob("*.job"))
+
+
+# ------------------------------------------------------------------ Benutzerverwaltung (Admin)
+
+def test_nur_admin_sieht_und_aendert_benutzer(srv):
+    _, port = srv
+    wr = angemeldet(port, "wr")
+    assert wr.get("/api/benutzer")[0] == 403
+    assert wr.post("/api/benutzer", {"kuerzel": "xx", "name": "X", "rollen": ["admin"], "passwort": "12345678"})[0] == 403
+    ad = angemeldet(port, "ad")
+    st, r = ad.get("/api/benutzer")
+    assert st == 200 and {b["kuerzel"] for b in r["benutzer"]} == {"ad", "le", "wr"}
+    assert "meister" in {x["id"] for x in r["rollen"]}
+
+
+def test_admin_legt_benutzer_mit_mehreren_rollen_an(srv):
+    _, port = srv
+    ad = angemeldet(port, "ad")
+    st, r = ad.post("/api/benutzer", {"kuerzel": "EB1", "name": "Einrichter Test", "rollen": ["bediener", "einrichter"], "passwort": "geheim-eb1"})
+    assert st == 200 and r["neu"] and r["kuerzel"] == "eb1" and r["rollen"] == ["einrichter", "bediener"]
+    c = Client(port)
+    assert c.anmelden("eb1", "geheim-eb1")[0] == 200
+    me = c.get("/api/me")[1]
+    assert me["rollen"] == ["einrichter", "bediener"] and me["schreiben"] and not me["admin"]
+    assert me["rollen_namen"] == ["Einrichter", "Bediener"]
+
+
+def test_rollenwechsel_wirkt_sofort(srv):
+    _, port = srv
+    wr = angemeldet(port, "wr")
+    assert wr.schreiben({"op": "set", "c": "kpw", "id": "1", "d": {}})[0] == 200
+    ad = angemeldet(port, "ad")
+    assert ad.post("/api/benutzer", {"kuerzel": "wr", "name": "Test werkzeugraum", "rollen": ["controller"]})[0] == 200
+    assert wr.schreiben({"op": "set", "c": "kpw", "id": "2", "d": {}})[0] == 403   # Controlling liest nur
+    assert wr.anmelden("wr", "geheim-wr")[0] == 200                               # altes Passwort bleibt
+
+
+def test_deaktivieren_und_passwort_zuruecksetzen_beendet_sitzung(srv):
+    _, port = srv
+    wr = angemeldet(port, "wr")
+    ad = angemeldet(port, "ad")
+    assert ad.post("/api/benutzer", {"kuerzel": "wr", "name": "W", "rollen": ["werkzeugraum"], "passwort": "neu-12345"})[0] == 200
+    assert wr.get("/api/me")[0] == 401
+    assert Client(port).anmelden("wr", "neu-12345")[0] == 200
+    assert ad.post("/api/benutzer", {"kuerzel": "wr", "name": "W", "rollen": ["werkzeugraum"], "aktiv": False})[0] == 200
+    assert Client(port).anmelden("wr", "neu-12345")[0] == 401
+
+
+def test_letzter_admin_bleibt(srv):
+    db, port = srv
+    ad = angemeldet(port, "ad")
+    st, r = ad.post("/api/benutzer", {"kuerzel": "ad", "name": "A", "rollen": ["werkzeugraum"]})
+    assert st == 400 and "Administrator" in r["fehler"]
+    assert ad.post("/api/benutzer", {"kuerzel": "ad", "name": "A", "rollen": ["admin"], "aktiv": False})[0] == 400
+    assert ad.get("/api/me")[1]["admin"]                                          # nichts geändert
+
+
+def test_benutzer_pruefungen(srv):
+    _, port = srv
+    ad = angemeldet(port, "ad")
+    for daten, text in [
+        ({"kuerzel": "x", "name": "X", "rollen": ["lesen"], "passwort": "12345678"}, "Kürzel"),
+        ({"kuerzel": "neu", "name": "", "rollen": ["lesen"], "passwort": "12345678"}, "Name"),
+        ({"kuerzel": "neu", "name": "N", "rollen": [], "passwort": "12345678"}, "Rolle"),
+        ({"kuerzel": "neu", "name": "N", "rollen": ["chef"], "passwort": "12345678"}, "Unbekannte Rolle"),
+        ({"kuerzel": "neu", "name": "N", "rollen": ["lesen"], "passwort": "kurz"}, "8 Zeichen"),
+        ({"kuerzel": "neu", "name": "N", "rollen": ["lesen"]}, "Passwort"),
+    ]:
+        st, r = ad.post("/api/benutzer", daten)
+        assert st == 400 and text in r["fehler"], (daten, r)
+
+
+def test_eigenes_passwort_aendern(srv):
+    _, port = srv
+    le = angemeldet(port, "le")
+    assert le.post("/api/passwort", {"alt": "falsch", "neu": "neues-pw-1"})[0] == 403
+    assert le.post("/api/passwort", {"alt": "geheim-le", "neu": "kurz"})[0] == 400
+    assert le.post("/api/passwort", {"alt": "geheim-le", "neu": "neues-pw-1"})[0] == 200
+    assert Client(port).anmelden("le", "neues-pw-1")[0] == 200
+
+
+def test_alte_rolle_maschine_wird_einrichter_und_bediener(srv):
+    db, port = srv
+    db.benutzer_anlegen("ma", "Maschine alt", "maschine", "geheim-ma")
+    db.q("UPDATE benutzer SET rolle='maschine' WHERE kuerzel='ma'"); db.con.commit()   # Altbestand
+    me = angemeldet(port, "ma").get("/api/me")[1]
+    assert me["rollen"] == ["einrichter", "bediener"] and me["schreiben"]
