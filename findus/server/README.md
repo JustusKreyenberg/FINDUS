@@ -111,7 +111,7 @@ Gleiches Kürzel noch einmal anlegen = Passwort zurücksetzen. Später Anmeldung
 
 ## Zoller
 
-**Format (geprüft an echten Dateien des Hyperion 500, KST 7229, 11.12.2026)** – die ValueFacturing-Schnittstelle des Zoller:
+**Format (geprüft an echten Dateien des Hyperion 500, KST 7229, und des Venturion 450, KST 7202, 11.12.2026)** – die ValueFacturing-Schnittstelle des Zoller:
 - **Ist-Daten** `EinstellSystemIstDaten`:
   - `Auftrag GUID` = Messauftrag
   - je `KomplettWerkzeug Id` = KPW, `DuploNr`
@@ -158,7 +158,7 @@ Täglich `pg_dump -Fc findus > findus_$(date +%F).dump`, 30 Tage aufbewahren.
 ## Noch offen / Grenzen dieses Stands
 
 - Mit PostgreSQL ist der Server noch nicht getestet (hier nur mit SQLite) – beim ersten Start auf eurem Server bitte die Ausgabe ansehen.
-- Das genaue Zoller-XML kennen wir noch nicht; Feldnamen ggf. anpassen, sobald eine echte Lieferung in `zoller_roh` liegt.
+- Zoller: Der Server liest Ist-Daten aus einem Ordner und schreibt Messaufträge in einen Ordner. Für den zweiten Zoller (Venturion 450, KST 7202) fehlt noch ein zweites Ordnerpaar.
 - Schrift Lato kommt von Google Fonts. Hat der Server/das WLAN kein Internet, fällt die Anzeige auf die Systemschrift zurück; dann die Lato-Dateien lokal in `static/` legen.
 - Aufträge aus Prodat kommen vorerst per CSV (siehe oben); später direkt per Abfrage im Server. OPC UA zur Maschine folgt.
 - Aufträge ohne Werkzeugliste holen sie sich beim ersten Anzeigen aus den WinTool-Werkzeuglisten (gleiche NC-Programmnummer).
