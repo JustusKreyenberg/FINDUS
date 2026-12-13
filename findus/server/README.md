@@ -140,6 +140,9 @@ python server.py --zoller-ein \\server\zoller7229\IstDatenProduktiv\Archive --zo
 Ohne Angabe gelten `FINDUS_ZOLLER_EIN` / `FINDUS_ZOLLER_AUS` aus der `.env` (mehrere mit `;` getrennt). `starten.bat` übernimmt sie so automatisch.
 
 **Hinweg (Messauftrag → Zoller):** `--zoller-aus [KST=]ORDNER` schreibt `<SettingSheetId>_<KPW>.xml`.
+- Ausgelöst wird er **beim Scan am Zoller**, nicht beim Zusammenbau: Werkzeugpass → „Am Zoller einmessen“ (`POST /api/zoller/einmessen` mit `uid`, `geraet`). Welcher Zoller, stellt jedes Tablet/Handy einmal ein („Dieses Gerät steht am“); `GET /api/zoller` liefert die eingerichteten Geräte.
+- Je Exemplar höchstens ein offener Auftrag (Sammlung `messauftraege`, Status offen / ersetzt / erledigt; am Exemplar das Feld `zoller`). Erneuter Scan am selben Zoller schreibt keine zweite Datei, ein anderer Zoller ersetzt den Auftrag. Die eingehende Messung schließt ihn ab.
+- Ist der Zoller-Ordner nicht erreichbar, meldet die App das und FINDUS bleibt unverändert.
 - SettingSheetId kommt aus einem eigenen Nummernkreis 9xxxxxxx und kollidiert nicht mit VF.
 - Chip-UID steht in LongComment und TFK1, Sollwerte aus der WinTool-Messvorgabe.
 - **Vor dem Produktivbetrieb im Test-Ordner (SollDatenTest/IstDatenTest) am Zoller prüfen:** Ob der Zoller TFK1 zurückspiegelt und ob er ohne AdapterId/Messprogramm aus seinem eigenen Werkzeugdatensatz misst, ist noch nicht bestätigt.
@@ -151,7 +154,7 @@ Nach Änderungen in WinTool: Export-Makro, dann `wintool_laden.bat` (ergänzt �
 
 **Standardwerkzeug:** In der KPW-Ansicht „Als Standard kennzeichnen“. Exemplare dieses KPW sind im Werkzeugpass, beim Buchen und in der Maschinenansicht markiert; „Zerlegen“ ist nur noch als Ausnahme mit Warnhinweis möglich.
 
-**In der App:** Kachel „Zoller – einmessen“ zeigt gebaute, noch nicht gemessene Werkzeuge und die letzten Messungen.
+**In der App:** Kachel „Zoller – einmessen“ zeigt gebaute, noch nicht gemessene Werkzeuge (mit offenem Auftrag und Zoller) und die letzten Messungen. Chip scannen öffnet den Werkzeugpass mit „Am Zoller einmessen“ als nächstem Schritt.
 Werkzeugpass und Buchen markieren „nicht gemessen“. Messwerte von Hand sind beim Zusammenbauen weiter möglich (aufklappen).
 
 ## Android-App und Chips
@@ -168,7 +171,7 @@ Täglich `pg_dump -Fc findus > findus_$(date +%F).dump`, 30 Tage aufbewahren.
 ## Noch offen / Grenzen dieses Stands
 
 - Mit PostgreSQL ist der Server noch nicht getestet (hier nur mit SQLite) – beim ersten Start auf eurem Server bitte die Ausgabe ansehen.
-- Zoller: Messaufträge gehen bisher beim Zusammenbau an den ersten (Standard-)Zoller. Auslösen per Scan am Zoller ist geplant (START.md, Abschnitt 6).
+- Zoller: Einmessen per Scan am echten Zoller ausprobieren (START.md, Abschnitt 6).
 - Schrift Lato kommt von Google Fonts. Hat der Server/das WLAN kein Internet, fällt die Anzeige auf die Systemschrift zurück; dann die Lato-Dateien lokal in `static/` legen.
 - Aufträge aus Prodat kommen vorerst per CSV (siehe oben); später direkt per Abfrage im Server. OPC UA zur Maschine folgt.
 - Aufträge ohne Werkzeugliste holen sie sich beim ersten Anzeigen aus den WinTool-Werkzeuglisten (gleiche NC-Programmnummer).

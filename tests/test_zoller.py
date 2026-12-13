@@ -88,3 +88,47 @@ def test_ausgaenge_je_geraet():
     aus = server.zoller_ausgaenge(["7229=/mnt/a", r"C:\Zoller\Soll"])
     assert list(aus) == ["7229", "Zoller2"]
     assert aus["Zoller2"] == r"C:\Zoller\Soll"
+
+
+def test_einmessen_beim_scan_ein_auftrag_je_exemplar(tmp_path):
+    db = neue_db(tmp_path)
+    a, b = tmp_path / "7229", tmp_path / "7202"
+    a.mkdir()
+    b.mkdir()
+    aus = server.zoller_ausgaenge([f"7229={a}", f"7202={b}"])
+    r1 = server.zoller_einmessen(db, aus, UID, "7229")
+    assert r1["neu"] and r1["geraet"] == "7229" and len(os.listdir(a)) == 1
+    r2 = server.zoller_einmessen(db, aus, UID, "7229")        # zweiter Scan am selben Zoller: kein zweiter Auftrag
+    assert not r2["neu"] and r2["sid"] == r1["sid"] and len(os.listdir(a)) == 1
+    r3 = server.zoller_einmessen(db, aus, UID, "7202")        # anderer Zoller: alter Auftrag wird ersetzt
+    assert r3["neu"] and r3["ersetzt"] == r1["sid"] and len(os.listdir(b)) == 1
+    assert db.hole("messauftraege", str(int(r1["sid"])))[0]["status"] == "ersetzt"
+    e, _ = db.hole("exemplare", UID)
+    assert e["zoller"]["geraet"] == "7202" and e["zoller"]["sid"] == r3["sid"]
+    erg = server.zoller_auswerten(db, ist_daten("10067", guid=r3["sid"]))
+    assert erg.startswith("ok"), erg
+    e, _ = db.hole("exemplare", UID)
+    assert e["messen"] == "ok" and "zoller" not in e
+    assert db.hole("messauftraege", str(int(r3["sid"])))[0]["status"] == "erledigt"
+
+
+def test_einmessen_standard_und_fehler(tmp_path):
+    db = neue_db(tmp_path)
+    o = tmp_path / "soll"
+    o.mkdir()
+    aus = server.zoller_ausgaenge([str(o)])
+    assert server.zoller_einmessen(db, aus, UID)["geraet"] == "Zoller1"   # ohne Angabe: erster Zoller
+    for args, fehler in (((aus, UID, "9999"), ValueError), (({}, UID), ValueError),
+                         ((aus, "E0:00:00:00:00:00:00:00"), LookupError)):
+        try:
+            server.zoller_einmessen(db, *args)
+            assert False, args
+        except fehler:
+            pass
+
+
+def test_zusammenbau_schreibt_keinen_messauftrag_mehr(tmp_path):
+    """Seit 13.12.2026 entsteht der Messauftrag erst beim Scan am Zoller, nicht schon beim Zusammenbau."""
+    src = open(server.__file__, encoding="utf-8").read()
+    teil = src.split('if u.path == "/api/write":')[1].split('if u.path == "/api/zoller/einmessen"')[0]
+    assert "zoller_messauftrag" not in teil

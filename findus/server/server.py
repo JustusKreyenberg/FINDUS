@@ -9,6 +9,7 @@ Ein Prozess liefert:
   /api/me, /api/logout, /api/profiles
   /api/sync?since=N geänderte Dokumente seit Änderungsnummer N (die Oberfläche fragt alle 2 s)
   /api/write        Schreibvorgänge (set / update / add / delete), alle oder keiner
+  /api/zoller       eingerichtete Zoller; POST /api/zoller/einmessen {uid, geraet[, neu]} – Messauftrag beim Scan am Zoller
   /CM3Core.Adapters.SettingDevice.Receiver/api/v1/toolMeasurementResult
                     Messergebnisse vom Zoller (gleicher Pfad wie bei ValueFacturing)
 Zoller außerdem über Ordner: --zoller-ein ORDNER / --zoller-aus [KST=]ORDNER, je Zoller einmal
@@ -370,8 +371,11 @@ def zoller_auswerten(db, roh):
               "x": round(2 * quer, 4) if quer is not None else 0.0,   # Zoller liefert X als Radius, FINDUS führt Ø
               "r": _wert(s1, "Radius") or 0.0, "w1": _wert(s1, "Winkel1"), "w2": _wert(s1, "Winkel2"),
               "vz": 0, "vx": 0, "auftrag": guid, "geraet": host}
+        erledigt = {str(int(s)) for s in (guid if guid.isdigit() else "", (e.get("zoller") or {}).get("sid", "")) if str(s).isdigit()}
+        auftrags_ops = [{"op": "update", "c": "messauftraege", "id": a, "d": {"status": "erledigt", "erledigt": jetzt()}}
+                        for a in sorted(erledigt) if db.hole("messauftraege", a)[0]]
         db.schreiben([{"op": "update", "c": "exemplare", "id": uid, "ifVersion": v,
-                       "d": {"mw": (e.get("mw") or []) + [mw], "messen": "ok"}},
+                       "d": {"mw": (e.get("mw") or []) + [mw], "messen": "ok", "zoller": {"__delete__": True}}}] + auftrags_ops + [
                       {"op": "add", "c": "buchungen", "d": {"ts": jetzt(), "typ": "Messung",
                        "text": f"KPW {kw}: Z {mw['z']:.3f} Ø {mw['x']:.3f} R {mw['r']:.3f} (Zoller {host}, Auftrag {guid})"}}],
                      wer="zoller")
@@ -437,13 +441,13 @@ def zoller_ausgaenge(angaben):
     return aus
 
 
-def zoller_messauftrag(db, ordner, uid):
+def zoller_messauftrag(db, ordner, uid, geraet=""):
     """Messauftrag (Soll-Daten) für den Zoller ablegen – Format wie die ValueFacturing-Solldaten
     (<Data><SettingSheet>…, Beispiel KST 7229 00010683_10683.xml). Zoller-X = Radius → WinTool-Ø / 2.
     SettingSheetId kommt als Auftrag-GUID in den Ist-Daten zurück; TFK1 trägt die Chip-UID."""
     e, _ = db.hole("exemplare", uid)
     if not e:
-        return
+        return None
     kw = str(e.get("kw"))
     k, _ = db.hole("kpw", kw)
     k = k or {}
@@ -483,13 +487,52 @@ def zoller_messauftrag(db, ordner, uid):
               f'<ValueFacturingTFK1>{x(uidk)}</ValueFacturingTFK1><ValueFacturingTFK2>1|1</ValueFacturingTFK2>'
               f'<ValueFacturingTFK3>{sid}</ValueFacturingTFK3>'
               + "".join(schritte) + '</Tool></ToolInList></ToolList></SettingSheet></Data>\n')
-    db.schreiben([{"op": "set", "c": "messauftraege", "id": str(int(sid)),
-                   "d": {"sid": sid, "ts": jetzt(), "pos": [{"kw": kw, "duplo": "1", "uid": uid}]}}], wer="server")
     name = f"{sid}_{kw}.xml"
     tmp = os.path.join(ordner, name + ".tmp")
-    with open(tmp, "w", encoding="utf-8-sig") as f:
+    with open(tmp, "w", encoding="utf-8-sig") as f:     # erst die Datei – klappt das nicht, bleibt FINDUS unverändert
         f.write(inhalt)
     os.replace(tmp, os.path.join(ordner, name))
+    ts = jetzt()
+    db.schreiben([{"op": "set", "c": "messauftraege", "id": str(int(sid)),
+                   "d": {"sid": sid, "ts": ts, "geraet": geraet, "status": "offen", "datei": name,
+                         "pos": [{"kw": kw, "duplo": "1", "uid": uid}]}},
+                  {"op": "update", "c": "exemplare", "id": uid,
+                   "d": {"messen": "offen", "zoller": {"sid": sid, "geraet": geraet, "ts": ts}}}], wer="server")
+    return sid
+
+
+ZOLLER_NAMEN = {"7229": "Hyperion 500", "7202": "Venturion 450"}
+
+
+def zoller_geraete(ausgaenge):
+    return [{"kst": k, "name": ZOLLER_NAMEN.get(k, k)} for k in ausgaenge]
+
+
+def zoller_einmessen(db, ausgaenge, uid, geraet="", neu=False, wer=""):
+    """Scan am Zoller → Messauftrag für dieses Exemplar an dieses Gerät.
+    Höchstens ein offener Auftrag je Exemplar: erneuter Scan am selben Zoller nutzt ihn weiter (keine zweite Datei),
+    an einem anderen Zoller (oder mit neu=True) wird er ersetzt."""
+    if not ausgaenge:
+        raise ValueError("kein Zoller eingerichtet (--zoller-aus)")
+    geraet = str(geraet or next(iter(ausgaenge)))
+    if geraet not in ausgaenge:
+        raise ValueError(f"Zoller {geraet} ist am Server nicht eingerichtet")
+    e, _ = db.hole("exemplare", uid)
+    if not e or e.get("aktiv") is False:
+        raise LookupError(f"Chip {uid} hat kein aufgebautes Werkzeug")
+    alt = e.get("zoller") or {}
+    if alt.get("sid") and alt.get("geraet") == geraet and not neu:
+        return {"sid": alt["sid"], "geraet": geraet, "neu": False}
+    sid = zoller_messauftrag(db, ausgaenge[geraet], uid, geraet)
+    ops = []
+    if alt.get("sid") and db.hole("messauftraege", str(int(alt["sid"])))[0]:
+        ops.append({"op": "update", "c": "messauftraege", "id": str(int(alt["sid"])),
+                    "d": {"status": "ersetzt", "ersetzt_durch": sid}})
+    ops.append({"op": "add", "c": "buchungen", "d": {"ts": jetzt(), "typ": "Messauftrag",
+                "text": f"KPW {e.get('kw')} (Chip …{uid[-5:]}): Messauftrag {sid} an Zoller {geraet}"
+                        + (f", ersetzt {alt['sid']}" if alt.get("sid") else "")}})
+    db.schreiben(ops, wer=wer or "server")
+    return {"sid": sid, "geraet": geraet, "neu": True, "ersetzt": alt.get("sid")}
 
 
 # ------------------------------------------------------------------ HTTP
@@ -547,6 +590,8 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/api/werkzeugliste":
             ident = (parse_qs(u.query).get("ident") or [""])[0]
             return self.antwort(200, self.db.werkzeugliste(ident))
+        if u.path == "/api/zoller":
+            return self.antwort(200, {"geraete": zoller_geraete(H.zoller_aus)})
         if u.path == "/api/profiles":
             ids = [x for x in (parse_qs(u.query).get("ids") or [""])[0].split(",") if x]
             return self.antwort(200, self.db.namen(ids))
@@ -595,13 +640,6 @@ class H(BaseHTTPRequestHandler):
             try:
                 ops = json.loads(roh).get("ops") or []
                 res = self.db.schreiben(ops, wer=me["id"])
-                if H.zoller_aus:
-                    for op in ops:
-                        if op.get("c") == "exemplare" and (op.get("d") or {}).get("messen") == "offen":
-                            try:
-                                zoller_messauftrag(self.db, next(iter(H.zoller_aus.values())), op.get("id"))
-                            except OSError as e:
-                                self.log_message("Zoller-Messauftrag nicht geschrieben: %s", e)
                 if H.haenel_aus:
                     for op, r in zip(ops, res):
                         if op.get("c") == "lagerbelege" and op.get("op") == "add":
@@ -614,6 +652,20 @@ class H(BaseHTTPRequestHandler):
                 return self.antwort(409, {"fehler": str(e).strip("'\"")})
             except (ValueError, TypeError) as e:
                 return self.antwort(400, {"fehler": str(e)})
+        if u.path == "/api/zoller/einmessen":
+            if me["rolle"] == "lesen":
+                return self.antwort(403, {"fehler": "nur Leserechte"})
+            try:
+                j = json.loads(roh or b"{}")
+                return self.antwort(200, zoller_einmessen(self.db, H.zoller_aus, str(j.get("uid", "")),
+                                                          str(j.get("geraet") or ""), bool(j.get("neu")), wer=me["id"]))
+            except LookupError as e:
+                return self.antwort(404, {"fehler": str(e).strip("'\"")})
+            except (ValueError, TypeError) as e:
+                return self.antwort(400, {"fehler": str(e)})
+            except OSError as e:
+                self.log_message("Zoller-Messauftrag nicht geschrieben: %s", e)
+                return self.antwort(503, {"fehler": "Zoller-Ordner nicht erreichbar – Messauftrag nicht geschrieben"})
         self.antwort(404, {"fehler": "unbekannt"})
 
 
