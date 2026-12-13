@@ -1,0 +1,14 @@
+# FINDUS – wie oft nach einer neuen Version geschaut wird.
+# Ein Neustart unterbricht FINDUS für wenige Sekunden. Soll das nur außerhalb der Schichten passieren,
+# OnCalendar z. B. auf "*-*-* 05:30" (täglich) oder "Mon..Fri 12:15,23:55" ändern.
+
+[Unit]
+Description=FINDUS alle 15 Minuten auf neue Version prüfen
+
+[Timer]
+OnCalendar=*:0/15
+RandomizedDelaySec=60
+Persistent=true
+
+[Install]
+WantedBy=timers.target

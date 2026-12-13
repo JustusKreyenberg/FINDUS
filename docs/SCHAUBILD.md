@@ -1,6 +1,6 @@
 # FINDUS – Schaubild: Funktionen und Ablauf
 
-Stand: 13.12.2026 (3)
+Stand: 13.12.2026 (4)
 
 **Pflege:** Diese Datei ist die einzige Quelle des Schaubilds. Ändert ein Thread eine Funktion der App oder einen Ablauf, passt er sie hier an. Danach `python3 docs/schaubild/build.py` ausführen und das Artifact „FINDUS Schaubild“ neu veröffentlichen. Die Prüfung auf GitHub meldet, wenn die HTML-Seite nicht neu gebaut wurde.
 
@@ -112,6 +112,7 @@ flowchart LR
     MA["Maschinen<br/>DMG iTNC 530: 7035, 7044, 7137"]
     FI[["FINDUS-Server<br/>Python + SQLite / PostgreSQL"]]
     GR["Grafana"]
+    GH[("GitHub<br/>main, geprüft")]
 
     PR -- "Aufträge (CSV, lesend)" --> FI
     PR -- "Bestand, Hänel-Nr. ak_nrhl (lesend)" --> FI
@@ -122,11 +123,13 @@ flowchart LR
     PR -- "haenel_aktion → .job" --> HA
     FI -. "Werkzeugtabelle LSV2 (wartet auf IT-PC)" .-> MA
     MA -. "Verschleiß, Standzeit (später)" .-> FI
+    GH -- "neue Version alle 15 min<br/>(aktualisieren.sh, Rückfall bei Fehler)" --> FI
     FI -- "Sichten v_befund_offen, v_import_stand (lesend)" --> GR
 
     class FI fertig
     class Z,PR prototyp
     class MA wartet
+    class GH prototyp
     class GR,WT geplant
     classDef fertig fill:#d3f0dc,stroke:#2f8a4c,color:#10331c
     classDef prototyp fill:#dbe8fb,stroke:#3567b5,color:#0f2747
@@ -145,3 +148,4 @@ flowchart LR
 | 13.12.2026 | Werkzeugraum: Rüstkisten, Lagerorte, Umlagern per Scan, Etiketten-PDF; Reservierung, Arbeitsliste, Eilanforderung, Schneiden geplant |
 | 13.12.2026 | Android: App-Update über den FINDUS-Server, App mit festem Schlüssel signiert |
 | 13.12.2026 | Benutzerverwaltung für Admins: Benutzer anlegen, mehrere Rollen je Person (Fachrollen aus ROLLEN.md), sperren, Passwort zurücksetzen; „Mein Konto“ mit eigenem Passwort |
+| 13.12.2026 | Server holt neue Versionen selbst von GitHub (main), Sicherung vor Migrationen, Rückfall auf den alten Stand bei Fehler |

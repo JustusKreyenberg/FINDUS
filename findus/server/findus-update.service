@@ -1,0 +1,20 @@
+# FINDUS – holt neue Versionen von GitHub (main) und spielt sie ein. Gestartet von findus-update.timer.
+#
+#   sudo cp findus-update.service findus-update.timer /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now findus-update.timer
+#   systemctl list-timers findus-update.timer      # wann läuft der nächste Lauf
+#   journalctl -u findus-update                    # Meldungen
+#   sudo systemctl disable --now findus-update.timer   # anhalten (z. B. nach --zurueck)
+#
+# Einrichtung des Repo-Spiegels mit Deploy-Key: docs/SERVER-AUFBAU.md, Schritt 11.
+
+[Unit]
+Description=FINDUS selbst aktualisieren (GitHub main)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/findus/aktualisieren.sh
+TimeoutStartSec=15min
