@@ -2346,6 +2346,12 @@ cnc:Rolle_Werkzeugraum a owl:NamedIndividual, cnc:Rolle ;
     rdfs:label "Werkzeugraum/Voreinstellung"@de ;
     cnc:bedeutung "baut Halterketten, misst Einstellmaße" .
 
+cnc:Rolle_Controller a owl:NamedIndividual, cnc:Rolle ;
+    rdfs:label "Controller (Controlling)"@de ;
+    cnc:bedeutung "wertet Werkzeugkosten je Auftrag/Artikel/KST, Standzeiten, Bestandswerte, Rüst- und Laufzeiten aus; nur lesend und nur aggregiert, keine Auswertung je Person (DSGVO/BDSG). Brainstorming aller Rollen: docs/ROLLEN.md" ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Anwender 13.12.2026: Rolle aufnehmen. Offen, ob Controlling oder Qualitätskontrolle gemeint ist."@de .
+
 cnc:F_RuestenEMCO a owl:NamedIndividual, cnc:Faehigkeit ;
     rdfs:label "Rüsten EMCO"@de ;
     cnc:faehigkeitFuer cnc:M7193 ;

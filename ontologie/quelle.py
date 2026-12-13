@@ -452,6 +452,9 @@ for id, n, r in [("Rolle_Einrichter", "Einrichter/Rüster", "rüstet und bedient
                  ("Rolle_Programmierer", "NC-Programmierer (KS 5001)", "erstellt Esprit/ARC"),
                  ("Rolle_Werkzeugraum", "Werkzeugraum/Voreinstellung", "baut Halterketten, misst Einstellmaße")]:
     I(id, "Rolle", n, [("bedeutung", r)])
+I("Rolle_Controller", "Rolle", "Controller (Controlling)",
+  [("bedeutung", "wertet Werkzeugkosten je Auftrag/Artikel/KST, Standzeiten, Bestandswerte, Rüst- und Laufzeiten aus; nur lesend und nur aggregiert, keine Auswertung je Person (DSGVO/BDSG). Brainstorming aller Rollen: docs/ROLLEN.md")],
+  status="Vorschlag", notiz="Anwender 13.12.2026: Rolle aufnehmen. Offen, ob Controlling oder Qualitätskontrolle gemeint ist.")
 I("F_RuestenEMCO", "Faehigkeit", "Rüsten EMCO", [("faehigkeitFuer", R("M7193")), ("faehigkeitFuer", R("M7194")), ("faehigkeitFuer", R("M7232")), ("faehigkeitFuer", R("M7158")), ("faehigkeitFuer", R("M7159"))])
 I("F_Bedienen", "Faehigkeit", "Bedienen EMCO + 7072", [("faehigkeitFuer", R("M7072"))])
 
