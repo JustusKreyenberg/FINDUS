@@ -1,29 +1,37 @@
-# FINDUS – Einstieg für neue Threads (Stand 12.12.2026)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 13.12.2026)
 
-**Erst diese ganze Datei lesen, dann arbeiten.** Sie fasst den Stand zusammen; Details stehen in den verlinkten Dateien.
+**Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
-## Arbeitsweise (gilt für jeden Thread)
+---
+
+## 1. Für jeden Thread
+
+### 1.1 Arbeitsweise
 **Quelle der Wahrheit ist das GitHub-Repo `JustusKreyenberg/FINDUS`.** Die Ordner heißen dort wie hier, nur ohne `claude/` (z. B. `claude/findus/server/server.py` → `findus/server/server.py`). Die Projektdateien unter `claude/…` sind eine Kopie.
 
 Am Ende jedes Threads, in dieser Reihenfolge:
-1. **Repo:** Änderungen auf einem neuen Branch committen (Name z. B. `findus/zoller-test`) und pushen. Nie direkt auf `main`. Ist die automatische Prüfung grün, übernimmt GitHub den Branch selbst nach `main` und löscht ihn. Ist sie rot, Fehler beheben und erneut pushen. Soll der Anwender vorher draufschauen: Branch `entwurf/…` nennen, dann wird nur geprüft.
+1. **Repo:** Änderungen auf einem neuen Branch committen (Name nach Bereich, z. B. `findus/zoller-test`, siehe 1.6) und pushen. Nie direkt auf `main`. Ist die automatische Prüfung grün, übernimmt GitHub den Branch selbst nach `main` und löscht ihn. Ist sie rot, Fehler beheben und erneut pushen. Soll der Anwender vorher draufschauen: Branch `entwurf/…` nennen, dann wird nur geprüft.
 2. **Ontologie:** nur in `ontologie/quelle.py` ändern, danach `python3 ontologie/build.py`.
    **Oberfläche:** Wurde das Artifact „FINDUS Prototyp“ geändert, dieselbe Datei als `findus/server/static/index.html` einchecken. **Datenbank:** neue Tabellen nur als Migration in `db/migrations/` (siehe README dort).
 3. **Schaubild:** Hat sich eine Funktion der App, ein Ablauf oder ein Status (fertig / Prototyp / wartet / geplant) geändert, `docs/SCHAUBILD.md` anpassen (Stand-Datum und Zeile unter „Änderungen“). Danach `python3 docs/schaubild/build.py` ausführen und das Artifact **„FINDUS Schaubild“** (https://claude.ai/artifact/Nx6Qc5zVSxjyRxZF5hQBKa) mit `docs/schaubild/index.html` neu veröffentlichen, dieselbe Adresse.
-4. **Diese Datei** (Stand je Thema) und die Roadmap aktualisieren.
+4. **Diese Datei:** nur den Abschnitt des eigenen Bereichs aktualisieren (Stand, Offen), dazu die Roadmap. Betrifft eine Änderung einen anderen Bereich, dort nur eine Zeile unter „Offen“ ergänzen.
 5. **Projekt-Kopie:** Solange das Projekt nicht direkt aus GitHub liest, geänderte Dateien mit gleichem Inhalt auch ins Projekt unter `claude/…` schreiben.
 
 Hat ein Thread keinen Zugriff auf das Repo: geänderte Dateien vollständig ausgeben und im nächsten Thread mit Repo-Zugriff einchecken. Claude arbeitet in der Cloud und braucht keinen Zugriff vom Firmen-PC. Der Anwender hat das Repo lokal in GitHub Desktop (`C:\dev\FINDUS`) und holt den Stand mit „Fetch origin“ / „Pull origin“.
 
-## Worum es geht
-FINDUS ist die Werkzeugverwaltung für Werk 2 Henstedt-Ulzburg (**HU = Henstedt-Ulzburg, nicht Ungarn**).
+### 1.2 Worum es geht
+**CNCnow** ist das Gesamtprojekt: Fertigung in Werk 2 Henstedt-Ulzburg digital unterstützen, langfristig mit einem Endgerät je Mitarbeiter, über das alle Betriebsdaten erfasst und Informationen bereitgestellt werden. **HU = Henstedt-Ulzburg, nicht Ungarn.**
+
+**FINDUS** ist das größte Teilprojekt, die Werkzeugverwaltung.
 - FINDUS **ersetzt ValueFacturing (VF) und WinTool**.
 - **Ziel:** Ende Januar 2027 läuft der Weg Zoller → FINDUS → Maschine im Pilot auf den DMG-Fräsmaschinen.
 - **Langfristig** wird Prodat abgelöst; die FINDUS-Datenbank wird führend.
 
 Kette: Chip (Neosid, ISO 15693, fest an der Aufnahme) → Komplettwerkzeug montieren → am Zoller einmessen → auf die Maschine buchen → Ausbau (andere Maschine / einlagern / zerlegen).
 
-## Feste Regeln (immer einhalten)
+Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), Portallader, LUNA (Export/Zoll).
+
+### 1.3 Feste Regeln (immer einhalten)
 - **Benennung:** Komplettwerkzeug = **KPW**, nie „KW“.
 - **Datenschutz:**
   - keine Personennamen und keine MA-Nummern in Ontologie und Testdaten
@@ -31,100 +39,37 @@ Kette: Chip (Neosid, ISO 15693, fest an der Aufnahme) → Komplettwerkzeug monti
   - Es gibt keinen Betriebsrat; die Begründung ist DSGVO/BDSG.
 - **Keine IP- oder MAC-Adressen** von Maschinen in Chats oder Projektdateien. FINDUS liest sie selbst auf dem eigenen Server aus Prodat.
 - **Keine Artikelbezeichnung und kein Kundenname** in der Test-DB der Aufträge.
+- **Keine Zugangsdaten im Repo** (`.env`, Vorlage `.env.example`).
 - **Prodat:**
   - **Testphase:** nur lesend.
   - **Später** schreibt FINDUS direkt in die Prodat-DB (Entscheidung 11.12.2026).
-  - Keine neuen Tabellen in Prodat.
-- **Ordner auf dem Rechner** (`claude/ordner-zuordnung.md`):
-  - Zugriff je Unterhaltung nur auf den passenden Unterordner, für FINDUS `…\Desktop\Claude\Findus`
+  - Keine neuen Tabellen oder Views in Prodat.
+- **Ordner auf dem Rechner** (`docs/ordner-zuordnung.md`):
+  - Zugriff je Unterhaltung nur auf den passenden Unterordner: `…\Desktop\Claude\Findus` bzw. `…\Desktop\Claude\Luna`
   - Standard ist nur Lesen; Schreiben nur auf ausdrücklichen Wunsch und nur in einen Unterordner `Ausgabe`
   - nie löschen
 - **IT-Rahmen:** PowerShell-Skripte und USB zum Handy sind gesperrt.
 
-## Wo liegt was (Projekt CNCnow)
+### 1.4 Wo liegt was
 | Thema | Datei |
 |---|---|
-| Server, Start, Importe, Zoller, LSV2, Lagerbelege | `claude/findus/server/README.md`, `server.py` |
-| **Neuen Server aufbauen**, Sicherung, Wiederherstellung | `docs/SERVER-AUFBAU.md`, Migrationen `db/migrations/` + `db/migrate.py` |
-| Prodat-Lager, Hänel, Inventar (Befund) | `claude/findus/server/prodat_lager_befund.md` |
-| Inventur Hänel | `claude/inventur/haenel-hu-inventur.md` |
-| Zeiss-Taster (Idee) | `claude/findus/zeiss-taster.md` |
-| Begriffe, Regeln, offene Punkte | `claude/ontologie/ONTOLOGIE.md` (Quelle `quelle.py`) |
+| Repo, Arbeitsweise, Prüfung | `README.md`, `.github/workflows/pruefen.yml` |
+| Server, Start, Importe, Zoller, LSV2, Lagerbelege | `findus/server/README.md`, `server.py` |
+| Neuen Server aufbauen, Sicherung, Wiederherstellung | `docs/SERVER-AUFBAU.md`, `db/migrations/` + `db/migrate.py` |
+| Prodat-Lager, Hänel, Inventar (Befund) | `findus/server/prodat_lager_befund.md` |
+| Inventur Hänel | `docs/inventur/haenel-hu-inventur.md` |
+| Android-App | `findus/android/`, `findus/android/README.md` |
+| Prototyp-Oberfläche | Artifact „FINDUS Prototyp“ = `findus/server/static/index.html` |
+| Rüstblatt-Pipeline, Dateiformate Esprit | `werkzeuge/`, `docs/ruestblatt-anleitung.md`, `docs/esprit-dateiformat-notizen.md`, `merkmale/` |
+| Plantafel, Alarmierung | `plantafel/`, `docs/Handout_Prodat_Grafana.md` |
+| Portallader | `portal/`, `portal/portal-konzept.md` |
+| LUNA | `export/`, `export/LUNA-UEBERGABE.md`, `db/migrations/luna/` |
+| Begriffe, Regeln, offene Punkte | `ontologie/ONTOLOGIE.md` (Quelle `quelle.py`) |
+| Schaubild | `docs/SCHAUBILD.md` → Artifact „FINDUS Schaubild“ |
 | Roadmap / Featureliste | Claude-Sheet „FINDUS Roadmap – Featureliste“ (Blätter Übersicht, Features, Maschinen) |
-| Prototyp-Oberfläche | Artifact „FINDUS Prototyp“ = `static/index.html` im Server-Paket |
-| **Android-App** (Quellcode, Bauen, Stand) | `findus/android/`, Anleitung `findus/android/README.md` |
-| **Schaubild** Funktionen, Ablauf, Datenflüsse | `docs/SCHAUBILD.md` → Artifact „FINDUS Schaubild“ |
-| Repo, Arbeitsweise, Prüfung | GitHub `JustusKreyenberg/FINDUS`, `README.md`, `.github/workflows/pruefen.yml` |
+| Zeiss-Taster (Idee) | `findus/zeiss-taster.md` |
 
-## Stand je Thema
-
-### 1. Zoller
-- **Echtes Format eingebaut** (VF-Schnittstelle, geprüft an Dateien des Hyperion 500, KST 7229).
-  - Ist-Daten `EinstellSystemIstDaten`: Laenge1 = Z, **Quer = X als Radius**, Radius, Winkel1/2; mehrere KPW je Datei.
-  - Soll-Daten `Data/SettingSheet`.
-  - WinTool X1 ist der Ø, FINDUS rechnet um. CES = WinTool-Fokus.
-- FINDUS-Messauftrag:
-  - eigener Nummernkreis 9xxxxxxx
-  - Chip-UID in LongComment/TFK1
-- **Offen:**
-  - Test am Zoller über `SollDatenTest`/`IstDatenTest`: Spiegelt der Zoller TFK1 zurück? Misst er ohne AdapterId?
-  - Parallelbetrieb: `IstDatenProduktiv\Archive` lesend mit `--zoller-ab`
-  - Etiketten (VF-Crystal-Report)
-  - Zoller Venturion 450 = KST 7202
-
-### 2. Maschinenanbindung
-- **iTNC 530 (7035, 7044, 7137): kein OPC UA → LSV2** (Port 19000, ohne Lizenz).
-  - `lsv2_test.py` liest TOOL.T und TOOL_P.TCH, nur lesend.
-  - **Wartet** auf einen IT-PC mit Netzzugang zur Maschine.
-- OPC UA nur für TNC 640/620/TNC7; Siemens 840D sl (7193, 7194, 7232 …) später.
-- **T-Nummer = KPW-Nummer** (WinTool-Daten: nahezu 100 % bei Fräsprogrammen). Bestätigung mit einem Heidenhain-.H-Programm steht aus.
-- **Übertragung:** FINDUS schreibt, die Maschine holt nicht.
-  - Einbau = Chip scannen + QR-Code der Maschine (einer je Maschine)
-  - Ausbau = nur Chip
-  - Verhalten des Bestückers/Roboters ergibt sich aus dem LSV2-Test.
-- Steuerung fehlt in Prodat für 7087, 7093, 7173, 7207, 7223, 7158, 7159, 7221.
-
-### 3. Lager / Prodat / Hänel
-- **Grundsatz:**
-  - Nur **schneidende Verbrauchswerkzeuge** bekommen Lagerbuchungen; der Bestand ist die Grundlage für die Beschaffung.
-  - **Aufnahmen und andere nicht schneidende Teile = Inventar** (Vorbild Prodat `artinventar` / `artinventarausgabe`).
-- **Prodat ist heute Master, Hänel Slave.** Ein Lagerabgang in `lifsch` mindert `lag`, schreibt `lagerlog` und schickt selbst `haenel_aktion` → .job an den Lift.
-  - **Daher schreibt FINDUS solange keine eigene .job-Datei**, sondern später nur den Lagerabgang in Prodat.
-  - Der DB-Benutzer braucht dafür die Gruppe SYS.Lager-Haenel.
-- Hänel-Artikelnummer = **`art.ak_nrhl`** (harmonisiert).
-- .job-Format:
-  - 1. Zeile Kennung in Anführungszeichen
-  - je Position `"Nr";"+/-";Menge`
-- FINDUS-Lagerbelege (`FINDUS-00001`):
-  - bisher nur **vorbereitet**: Hänel-Auftrag und Prodat-Lagerabgang mit KST/ABK/Belegnr.
-- **Offen:**
-  - `prodat_haenel_nummern.sql` ausführen → `Haenel_Artikelnummern.xlsx` → Inventur über ak_nrhl neu abgleichen
-  - Inventar für Aufnahmen bauen
-  - lesender Abgleich Prodat → FINDUS
-
-### 4. App / Server
-- Python-Server (`server.py`, nur Standardbibliothek + psycopg); SQLite zum Testen, PostgreSQL produktiv. Das PostgreSQL-Schema ist über die Migrationen geprüft; der laufende Server gegen PostgreSQL ist noch ungetestet.
-- **Server-Paket komplett im Repo (12.12.2026):**
-  - Oberfläche `static/index.html`, `requirements.txt`, `.bat`-Dateien (lesen `.env`)
-  - `findus.service` (Zugangsdaten in `/etc/findus/findus.env`), `Caddyfile`, `sicherung.sh`
-  - Migrationen `db/migrations/` + `db/migrate.py`; die Prüfung auf GitHub spielt sie bei jedem Push in eine leere PostgreSQL ein
-  - Anleitung: `docs/SERVER-AUFBAU.md`
-  - Noch nicht im Repo: Lato-Schriften (optional), Logo für LUNA-Export (`export/assets/kreyenberg_logo.png`), `portal/PARAMETER_MAIN_V2.SPF`.
-- Android-App mit NFC-Scan, Kaltstart über den Chip funktioniert. **Quellcode im Repo unter `findus/android/`** (12.12.2026). GitHub baut bei jeder Änderung die Debug-APK (Actions → Artifacts → `findus-app-debug`); Android Studio nur noch zum Entwickeln nötig.
-- Testbetrieb auf dem Surface im Heim-WLAN/Hotspot (`starten.bat`).
-- Fertig bzw. Prototyp:
-  - Aufträge aus Prodat (CSV, Werk 2, Filter Bereich/KST)
-  - WinTool-Import inkl. Messvorgabe
-  - Verbrauchswerkzeuge (1.201) mit Nachbuchen
-  - Kennzeichen Standardwerkzeug
-  - Ausbau-Ablauf
-- **Wartet:** Server-VM im Werk, HTTPS, Anmeldung über AD.
-- **Entscheidungen offen:**
-  - KPW-Nummernkreis (ab 14082?)
-  - Bedeutung WinTool Locked
-  - Liste der Standardwerkzeuge
-
-### 5. Ideen (nur festhalten, nicht ungefragt bauen)
+### 1.5 Ideen (nur festhalten, nicht ungefragt bauen)
 - Rüst-UI mit Fotos und Tags
 - 3D-Viewer
 - Zeichnungen
@@ -137,8 +82,164 @@ Kette: Chip (Neosid, ISO 15693, fest an der Aufnahme) → Komplettwerkzeug monti
 - Standzeitwarnung an den Bediener
 - Zeiss-Messprogramme und Messtasterverwaltung
 
-## Startsätze für neue Threads
-- „Lies `claude/findus/START.md`, Abschnitt 1. Wir machen mit dem **Zoller** weiter.“
-- „Lies `claude/findus/START.md`, Abschnitt 2. **LSV2-Test**: Ich habe die Ergebnisse im Findus-Ordner.“
-- „Lies `claude/findus/START.md`, Abschnitt 3. **Lager/Hänel**: Die Hänel-Nummern liegen im Findus-Ordner.“
-- „Lies `claude/findus/START.md`, Abschnitt 4. **App/Server**: …“
+### 1.6 Bereiche (je Bereich ein eigener Thread)
+| Abschn. | Bereich | Branch-Präfix | Ordner am PC |
+|---|---|---|---|
+| 2 | GitHub und Entwicklungsstandards | `repo/` | – |
+| 3 | Server-Struktur und Betrieb | `server/` | Findus |
+| 4 | UI und Workflow | `ui/` | Findus |
+| 5 | Android-App und NFC-Hardware | `app/` | Findus |
+| 6 | Zoller | `findus/zoller-…` | Findus |
+| 7 | Maschinenanbindung OPC UA / LSV2 | `maschine/` | Findus |
+| 8 | Werkzeugdatenbank / Esprit / hyperMILL | `wzdb/` | Findus |
+| 9 | Lager / Hänel / Inventar | `lager/` | Findus |
+| 10 | Prodat-Anbindung und Ablösung VF/WinTool | `prodat/` | Findus |
+| 11 | Rüstblatt / NC-Analyse / Merkmale | `ruestblatt/` | Findus |
+| 12 | Plantafel / Grafana / Alarmierung | `plantafel/` | – |
+| 13 | Portal / Automatisierung | `portal/` | – |
+| 14 | LUNA (Ursprung, Nachweise, Ausfuhr) | `luna/` | Luna |
+| 15 | Ontologie / Dokumentation / Schaubild | `doku/` | – |
+
+**Abgrenzung bei Überschneidungen:**
+- WinTool-*Datenmodell* (KPW, Stückliste, Messvorgabe) → 8; *Importlauf und Ablösung* → 10.
+- Abläufe Einbau/Ausbau *fachlich* → 4; *Übertragung zur Maschine* → 7.
+- Datenbankschema/Migrationen → 3; *was* in die Tabellen gehört → jeweiliger Fachbereich.
+- Neue Ideen aus einem Bereich → nur in 1.5 eintragen.
+
+**Startsatz** (gilt für alle Bereiche): „Wir arbeiten am Bereich **‹Name›** (Abschnitt ‹Nr.›). ‹Anliegen›“
+
+---
+
+## 2. GitHub und Entwicklungsstandards
+- **Umfang:** Repo-Aufbau, Branch-Regeln, automatische Prüfung (`pruefen.yml`), Tests (`tests/`), Code-Stil, Abhängigkeiten, Umgang mit Binärdateien.
+- **Stand:**
+  - Ein Repo für alles (Entscheidung 11.12.2026, „Weg 1“).
+  - Branch → Prüfung → bei Grün automatischer PR, Squash nach `main`, Branch gelöscht. `entwurf/…` wird nur geprüft (Entscheidung 12.12.2026).
+  - Die Prüfung umfasst: Python übersetzbar, JSON gültig, Ontologie und Schaubild neu gebaut, keine Passwörter in Verbindungszeichenfolgen, pytest, Migrationen auf leerer PostgreSQL, Android-Debug-APK.
+- **Offen:**
+  - Fehlende Dateien einchecken: Lato-Schriften (optional), `export/assets/kreyenberg_logo.png`, `portal/PARAMETER_MAIN_V2.SPF`.
+  - Abschnitt „Noch nicht im Repo“ in `README.md` ist veraltet (Server-Paket ist seit 12.12. drin) → bereinigen.
+  - Projekt-Kopie unter `claude/…` ablösen, sobald das Projekt direkt aus GitHub liest.
+  - Entwicklungsstandards schriftlich festhalten (Benennung, Kommentarsprache, Tests je neuer Funktion).
+
+## 3. Server-Struktur und Betrieb
+- **Umfang:** Python-Server, Datenbank (SQLite Test / PostgreSQL produktiv), Migrationen, Dienst, HTTPS, Anmeldung, Sicherung, Server-VM im Werk.
+- **Stand:**
+  - `server.py`: nur Standardbibliothek + psycopg. PostgreSQL-Schema über Migrationen geprüft; der laufende Server gegen PostgreSQL ist **noch ungetestet**.
+  - Server-Paket im Repo (12.12.2026): `static/index.html`, `requirements.txt`, `.bat`-Dateien (lesen `.env`), `findus.service` (Zugangsdaten in `/etc/findus/findus.env`), `Caddyfile`, `sicherung.sh`. Anleitung `docs/SERVER-AUFBAU.md`.
+  - Testbetrieb auf dem Surface im Heim-WLAN/Hotspot (`starten.bat`).
+- **Wartet:** Server-VM im Werk, HTTPS, Anmeldung über AD.
+- **Offen:** Server gegen PostgreSQL testen; Rollen/Rechte (DB-Benutzer, später Gruppe SYS.Lager-Haenel für Prodat-Schreibzugriff).
+
+## 4. UI und Workflow
+- **Umfang:** Web-Oberfläche (Artifact „FINDUS Prototyp“ = `static/index.html`), Abläufe aus Sicht des Bedieners: Montieren, Einmessen, Buchen, Ausbau, Einlagern, Zerlegen.
+- **Stand (fertig bzw. Prototyp):**
+  - Aufträge aus Prodat (Werk 2, Filter Bereich/KST), auf Auftrag buchen (offene AG, 6 Wochen)
+  - KPW-Ansicht mit Stückliste, Messvorgabe, Kennzeichen Standardwerkzeug
+  - Verbrauchswerkzeuge mit Nachbuchen
+  - Ausbau-Ablauf (andere Maschine / einlagern / zerlegen)
+- **Regeln:** Einbau = Chip scannen + QR-Code der Maschine; Ausbau = nur Chip. Chip ↔ Aufnahme fest (`Regel_ChipAufnahme`).
+- **Offen:** Liste der Standardwerkzeuge; Rüst-UI mit Fotos/Tags (Idee, 1.5).
+
+## 5. Android-App und NFC-Hardware
+- **Umfang:** App (`findus/android/`), NFC-Chips (Neosid NeoTAG, ISO 15693), Geräteauswahl, QR-Codes der Maschinen, App-Build.
+- **Stand:** NFC-Scan und Kaltstart über den Chip funktionieren. Quellcode im Repo (12.12.2026). GitHub baut bei jeder Änderung die Debug-APK (Actions → Artifacts → `findus-app-debug`); Android Studio nur noch zum Entwickeln nötig.
+- **Rahmen:** USB zum Handy ist gesperrt → APK über GitHub laden.
+- **Offen:** Geräteauswahl für den Pilot; Release-Signatur; Verteilung der App ohne USB; Etiketten/QR je Maschine.
+
+## 6. Zoller
+- **Stand:**
+  - **Echtes Format eingebaut** (VF-Schnittstelle, geprüft an Dateien des Hyperion 500, KST 7229).
+  - Ist-Daten `EinstellSystemIstDaten`: Laenge1 = Z, **Quer = X als Radius**, Radius, Winkel1/2; mehrere KPW je Datei.
+  - Soll-Daten `Data/SettingSheet`.
+  - WinTool X1 ist der Ø, FINDUS rechnet um. CES = WinTool-Fokus.
+  - FINDUS-Messauftrag: eigener Nummernkreis 9xxxxxxx; Chip-UID in LongComment/TFK1.
+- **Offen:**
+  - Test am Zoller über `SollDatenTest`/`IstDatenTest`: Spiegelt der Zoller TFK1 zurück? Misst er ohne AdapterId?
+  - Parallelbetrieb: `IstDatenProduktiv\Archive` lesend mit `--zoller-ab`
+  - Etiketten (VF-Crystal-Report)
+  - Zoller Venturion 450 = KST 7202
+
+## 7. Maschinenanbindung OPC UA / LSV2
+- **Stand:**
+  - **iTNC 530 (7035, 7044, 7137): kein OPC UA → LSV2** (Port 19000, ohne Lizenz). `findus/server/lsv2_test.py` liest TOOL.T und TOOL_P.TCH, nur lesend.
+  - OPC UA nur für TNC 640/620/TNC7; Siemens 840D sl (7193, 7194, 7232 …) später.
+  - **T-Nummer = KPW-Nummer** (WinTool-Daten: nahezu 100 % bei Fräsprogrammen).
+  - **Übertragung:** FINDUS schreibt, die Maschine holt nicht.
+- **Wartet:** IT-PC mit Netzzugang zur Maschine für den LSV2-Test.
+- **Offen:**
+  - Bestätigung T-Nummer = KPW-Nummer mit einem Heidenhain-.H-Programm
+  - Verhalten des Bestückers/Roboters (ergibt sich aus dem LSV2-Test)
+  - Steuerung fehlt in Prodat für 7087, 7093, 7173, 7207, 7223, 7158, 7159, 7221
+  - Standzeit/Verschleiß zurück an FINDUS (später)
+
+## 8. Werkzeugdatenbank / Esprit / hyperMILL
+- **Umfang:** Datenmodell der Werkzeuge (Komponente, KPW, Stückliste, Exemplar, Messvorgabe), KPW-Nummernkreis, Fremd-IDs in hyperMILL/Esprit/WinTool, Werkzeugbedarf aus NC-Programmen.
+- **Stand:**
+  - WinTool-Import inkl. Messvorgabe (bis 3 Messpunkte je KPW); in FINDUS gesetzte Kennzeichen bleiben beim Neuimport erhalten.
+  - Ontologie: `Regel_KPWNummernkreis` (FINDUS führend, Fremd-IDs je System, Vorschlag), `Sys_hyperMILL` (Werkzeuglisten zunächst von Hand in WinTool, später extrahiert FINDUS die TOOL CALL-Sätze selbst), SolidCAM läuft aus.
+  - Esprit-Dateiformate entschlüsselt (siehe Abschnitt 11).
+- **Offen:**
+  - KPW-Nummernkreis (ab 14082?)
+  - Bedeutung WinTool `Locked`
+  - Neue Quelle für Werkzeugdaten nach WinTool-Ablösung (hyperMILL-Export? Esprit?)
+  - Werkzeugbedarf brutto/netto je NC-Programm
+
+## 9. Lager / Hänel / Inventar
+- **Grundsatz:**
+  - Nur **schneidende Verbrauchswerkzeuge** bekommen Lagerbuchungen; der Bestand ist die Grundlage für die Beschaffung.
+  - **Aufnahmen und andere nicht schneidende Teile = Inventar** (Vorbild Prodat `artinventar` / `artinventarausgabe`).
+- **Prodat ist heute Master, Hänel Slave.** Ein Lagerabgang in `lifsch` mindert `lag`, schreibt `lagerlog` und schickt selbst `haenel_aktion` → .job an den Lift.
+  - **Daher schreibt FINDUS solange keine eigene .job-Datei**, sondern später nur den Lagerabgang in Prodat.
+  - Der DB-Benutzer braucht dafür die Gruppe SYS.Lager-Haenel.
+- Hänel-Artikelnummer = **`art.ak_nrhl`** (harmonisiert).
+- .job-Format: 1. Zeile Kennung in Anführungszeichen; je Position `"Nr";"+/-";Menge`.
+- FINDUS-Lagerbelege (`FINDUS-00001`): bisher nur **vorbereitet** (Hänel-Auftrag und Prodat-Lagerabgang mit KST/ABK/Belegnr.).
+- Verbrauchswerkzeuge (1.201) mit Nachbuchen im Prototyp.
+- **Offen:**
+  - `prodat_haenel_nummern.sql` ausführen → `Haenel_Artikelnummern.xlsx` → Inventur über ak_nrhl neu abgleichen
+  - Inventar für Aufnahmen bauen
+
+## 10. Prodat-Anbindung und Ablösung VF/WinTool
+- **Umfang:** alle Importe und Abgleiche mit Prodat, VF und WinTool; Parallelbetrieb; Übernahme der Altdaten; späteres Schreiben in Prodat; langfristige Ablösung von Prodat.
+- **Stand:**
+  - Aufträge aus Prodat (`prodat_auftraege.sql` → CSV → `auftraege_import.py`), Maschinenliste (`prodat_maschinen.sql`), Verbrauchswerkzeuge (`verbrauch_import.py`), WinTool (`wintool_import.py`).
+  - Prodat in der Testphase nur lesend; später schreibt FINDUS direkt (Entscheidung 11.12.2026).
+  - Parallellauf-Analyse: `docs/analysen/105733_parallellauf.md`.
+- **Offen:**
+  - lesender Abgleich Prodat → FINDUS (statt CSV direkt per SQL)
+  - Plan für Übernahme der VF-Daten und Abschalttermin VF/WinTool
+  - Welche Prodat-Tabellen FINDUS später beschreibt (Lagerabgang, Rückmeldungen …)
+
+## 11. Rüstblatt / NC-Analyse / Merkmale
+- **Umfang:** Pipeline für die EMCO-Dreh-Fräszentren: .arc + .esprit (+ .prnx, Zeichnung) → Werkzeugraum, Rüstblatt, Korrekturliste, Zeichnung mit Merkmalen nach Werkzeug.
+- **Stand (24.11.2026):** Pipeline läuft (`werkzeuge/pipeline.py`), Beispiel ZN102421 Index C (Maschine 7193). Automatische Merkmalszuordnung bewusst vorsichtig (ZN103458_c: 24 von 133 Blasen sicher). Layout über `werkzeuge/layout.json`, noch nicht final.
+- **Offen:** Fragen an den Anwender in `docs/ruestblatt-anleitung.md` (Halter, Doppelhalter, HSK63-Inventar, radial/axial an der HT65); Feedback zum Layout; Anbindung an FINDUS (Rüstblatt aus KPW-Daten).
+
+## 12. Plantafel / Grafana / Alarmierung
+- **Umfang:** eigene Plantafel als Ersatz der Prodat-Plantafel (Grafana, später eigene Web-App), Materialzuteilung, Push-Alarme (Teams).
+- **Stand (26.11.2026):** Dashboard `plantafel_dashboard.json` (Entwurf v4) läuft mit Echtdaten für die Kopfkostenstelle EMCO; Testdashboard 7044; Problemregeln in `alarm_probleme.sql`.
+- **Offen:** siehe `plantafel/plantafel-konzept.md` → „Offen“ (Bedeutung `ag_astat`, Urlaube in `mitpln`, Rekursion über Baugruppen, Laufzeiten aus VF).
+- **Hinweis Datenschutz:** In den Plantafel-Dokumenten auf MA-Nummern prüfen und ggf. entfernen (Regel 1.3).
+
+## 13. Portal / Automatisierung
+- **Umfang:** Portallader an den EMCO-Maschinen (Sinumerik, Kanal 4), Esprit-Kundenmakros, Handshake über RG-Parameter.
+- **Stand (27.11.2026):** Vorschlag Rev. 0.1, **nicht an der Maschine getestet**. Programme unter `portal/`.
+- **Offen:** Sind RG[30]–RG[35] an allen Portalmaschinen frei? Esprit-Makro-Vorlage; `PARAMETER_MAIN_V2.SPF` fehlt im Repo; Test an der Maschine.
+
+## 14. LUNA (Ursprung, Nachweise, Ausfuhr)
+- **Umfang:** Export in die Schweiz: Proforma-PDF + ATLAS-Ausfuhranmeldung (DEXPDF-XML), später Ursprung/LLE.
+- **Stand (04.12.2026):** Engine `export/proforma_xml_gen.py` funktioniert (PR26-00059 nachgebaut). Stufe 0: eigene LUNA-DB (`db/migrations/luna/`), XML-Import der Altdaten getestet.
+- **Offen:** Stufe 1 (Sendung erfassen → Proforma + XML aus Stammdaten); Logo im Repo; Stückgewichte nachpflegen.
+- **Ordner am PC:** nur `Luna`.
+
+## 15. Ontologie / Dokumentation / Schaubild
+- **Umfang:** `ontologie/quelle.py` → ONTOLOGIE.md, `cncnow.ttl`, `ontologie_pg.sql`, `cncnow.json`; Schaubild; diese Datei; Roadmap.
+- **Stand:** Die Prüfung auf GitHub bricht ab, wenn Ontologie oder Schaubild nicht neu gebaut wurden.
+- **Offen:** Ontologie-Begriffe für alle Bereiche 11–14 vervollständigen; Vorschläge (Status „Vorschlag“) mit dem Anwender bestätigen.
+
+---
+
+## Änderungen
+- 13.12.2026: Neu gegliedert nach Bereichen (Abschnitt 1 = für jeden Thread, 2–15 = Bereiche).
+- 12.12.2026: Server-Paket und Android-App im Repo.
