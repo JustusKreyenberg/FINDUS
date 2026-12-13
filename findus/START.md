@@ -1,4 +1,4 @@
-# CNCnow / FINDUS – Einstieg für neue Threads (Stand 13.12.2026, 3)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 13.12.2026, 4)
 
 **Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
@@ -191,6 +191,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 - **Offen:**
   - KPW-Nummernkreis (ab 14082?)
   - Bedeutung WinTool `Locked`
+  - **Initialdaten Drehen:** Für das Fräsen ist WinTool die Datenbasis, für das Drehen gibt es nur Excel-Rüstblätter in einer verschachtelten Ordnerstruktur (teils mit Kundendaten). Vorschlag 13.12.2026: erst wenige Muster-Rüstblätter (ohne Kundendaten) ansehen, dann ein Importskript, das im Haus läuft und nur die Werkzeugzellen liest.
   - Neue Quelle für Werkzeugdaten nach WinTool-Ablösung (hyperMILL-Export? Esprit?)
   - Werkzeugbedarf brutto/netto je NC-Programm
 
@@ -252,15 +253,14 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 - **Stand (13.12.2026):** Brainstorming in `docs/ROLLEN.md` mit Aufgaben, Anforderungen an FINDUS, erstem Rechte-Entwurf. Ontologie: `Rolle_Werkzeugraum`, `Rolle_Programmierer`, `Rolle_Einrichter`, `Rolle_Bediener`, neu `Rolle_Controller`, `Rolle_LagerEinkauf`, `Rolle_QS`, `Rolle_Meister`, `Rolle_Instandhaltung`, `Rolle_Admin` (Vorschlag).
 - **Regel:** Auswertungen über Personen nur aggregiert (DSGVO/BDSG), keine Leistungskontrolle Einzelner.
 - **Offen:**
-  - Controller = Controlling oder Qualitätskontrolle?
-  - Wer legt KPW an (Werkzeugraum, Programmierer, beide)?
-  - Einrichter und Bediener: eine App mit Rollenumschaltung?
   - Wer übernimmt die Meister-Rolle je Schicht?
-  - Wer gibt Ausnahmen frei? Vorschlag: Meister.
+  - Welche Werkzeug-Ausnahme braucht Stufe 2 (Programmierer)? Wer vertritt, wenn beide nicht in der Schicht sind?
+- **Entschieden (13.12.2026):** Controller = Controlling. KPW legt nur der Programmierer an (Kollisionskontrolle nur im CAM). Eine App für alle Rollen mit Bereichen je Rolle. Werkzeug-Ausnahmen: Stufe 1 Werkzeugraum, Stufe 2 Programmierer.
 
 ---
 
 ## Änderungen
+- 13.12.2026: Rollen-Entscheidungen (Controlling, KPW nur Programmierer, eine App, Eskalation Werkzeugraum → Programmierer); Initialdaten Drehen als offener Punkt in Bereich 8.
 - 13.12.2026: Zoller – ein Empfänger (server.py), mehrere Zoller, Vorschlag Scan-gesteuertes Einmessen.
 - 13.12.2026: Neu gegliedert nach Bereichen (Abschnitt 1 = für jeden Thread, 2–15 = Bereiche).
 - 13.12.2026: Alle zehn Rollen aufgenommen, Zweck der Meister-Rolle beschrieben.

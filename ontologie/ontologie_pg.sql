@@ -401,7 +401,7 @@ INSERT INTO ontologie.instanz VALUES ('Rolle_Einrichter','Rolle','Einrichter/Rü
 INSERT INTO ontologie.instanz VALUES ('Rolle_Bediener','Rolle','Bediener','dokumentiert',NULL);
 INSERT INTO ontologie.instanz VALUES ('Rolle_Programmierer','Rolle','NC-Programmierer (KS 5001)','dokumentiert',NULL);
 INSERT INTO ontologie.instanz VALUES ('Rolle_Werkzeugraum','Rolle','Werkzeugraum/Voreinstellung','dokumentiert',NULL);
-INSERT INTO ontologie.instanz VALUES ('Rolle_Controller','Rolle','Controller (Controlling)','Vorschlag','Anwender 13.12.2026: Rolle aufnehmen. Offen, ob Controlling oder Qualitätskontrolle gemeint ist.');
+INSERT INTO ontologie.instanz VALUES ('Rolle_Controller','Rolle','Controller (Controlling)','Vorschlag','Anwender 13.12.2026: Rolle aufnehmen; gemeint ist das Controlling (nicht die Qualitätskontrolle).');
 INSERT INTO ontologie.instanz VALUES ('Rolle_LagerEinkauf','Rolle','Lager / Einkauf','Vorschlag','Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md.');
 INSERT INTO ontologie.instanz VALUES ('Rolle_QS','Rolle','Qualitätssicherung / Messraum','Vorschlag','Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md.');
 INSERT INTO ontologie.instanz VALUES ('Rolle_Meister','Rolle','Meister / Fertigungsleitung','Vorschlag','Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md.');
@@ -488,6 +488,9 @@ INSERT INTO ontologie.instanz VALUES ('FINDUS_ServerAufbau','Dokument','FINDUS-S
 INSERT INTO ontologie.instanz VALUES ('Zoller_Hyperion_7229','ITSystem','Zoller Hyperion 500 (KST 7229, Zoller-Hyp-1)','bestätigt',NULL);
 INSERT INTO ontologie.instanz VALUES ('Zoller_Venturion_7202','ITSystem','Zoller Venturion 450 (KST 7202, Zoller-Vent-1)','bestätigt','Gleiches Dateiformat wie der Hyperion (geprüft 11.12.2026).');
 INSERT INTO ontologie.instanz VALUES ('Regel_ZollerScan','Plausibilitaetspruefung','Einmessen per Chip-Scan, Status bestimmt den nächsten Schritt','Vorschlag','Vorschlag 13.12.2026, wartet auf Bestätigung und Test am Zoller (öffnet Pilot neue Einrichteblätter selbst?).');
+INSERT INTO ontologie.instanz VALUES ('Regel_KPWAnlegen','Plausibilitaetspruefung','KPW legt nur der Programmierer an','dokumentiert','Entscheidung Anwender 13.12.2026.');
+INSERT INTO ontologie.instanz VALUES ('Regel_AusnahmeEskalation','Plausibilitaetspruefung','Werkzeug-Ausnahmen in zwei Stufen','dokumentiert','Entscheidung Anwender 13.12.2026. Offen: welche Ausnahme Stufe 2 braucht, Vertretung in der Schicht.');
+INSERT INTO ontologie.instanz VALUES ('Regel_EineApp','Plausibilitaetspruefung','Eine App für alle Rollen','dokumentiert','Entscheidung Anwender 13.12.2026.');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('KS_EMCO','normkapazitaet_h','334.08');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,objekt) VALUES ('KS_EMCO','amStandort','Standort_HU');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('KS_60','nummer','60');
@@ -776,7 +779,7 @@ INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Rolle_Werkzeug
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Rolle_Controller','bedeutung','wertet Werkzeugkosten je Auftrag/Artikel/KST, Standzeiten, Bestandswerte, Rüst- und Laufzeiten aus; nur lesend und nur aggregiert, keine Auswertung je Person (DSGVO/BDSG). Brainstorming aller Rollen: docs/ROLLEN.md');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Rolle_LagerEinkauf','bedeutung','Bestellvorschläge aus Meldebestand und Werkzeugbedarf, Lieferanten, Preise, Wiederbeschaffungszeit');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Rolle_QS','bedeutung','Prüfmittel und Kalibrierung, Messtaster, Zeiss-Messprogramme, Freigabe Erstteil');
-INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Rolle_Meister','bedeutung','entscheidet bei Konflikten: Prioritäten, Personaleinsatz, Freigabe von Ausnahmen (Toleranz, Standardwerkzeug zerlegen); Empfänger der Eskalationen; eine Person je Schicht');
+INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Rolle_Meister','bedeutung','entscheidet bei Konflikten: Prioritäten, Personaleinsatz, organisatorische Ausnahmen; Empfänger der Alarme; eine Person je Schicht. Werkzeug-Ausnahmen gibt er nicht frei (Regel_AusnahmeEskalation)');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Rolle_Instandhaltung','bedeutung','Störmeldungen und Wartung der Maschinen');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Rolle_Admin','bedeutung','Benutzer, AD-Gruppen, Rollenrechte, Geräte, Sicherung');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,objekt) VALUES ('F_RuestenEMCO','faehigkeitFuer','M7193');
@@ -883,6 +886,9 @@ INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('FINDUS_ServerA
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,objekt) VALUES ('Zoller_Hyperion_7229','angebundenUeber','SS_ZollerAustausch');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,objekt) VALUES ('Zoller_Venturion_7202','angebundenUeber','SS_ZollerAustausch');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Regel_ZollerScan','regel','Der Messauftrag entsteht nicht beim Zusammenbau, sondern wenn der Chip zum Einmessen gescannt wird. Steht das Exemplar auf ''messen = offen'', schlägt FINDUS beim Scan ''Am Zoller einmessen'' als ersten Schritt vor; ein Tipp legt das Einrichteblatt in den Ordner des Zollers. Der Zoller ist am Gerät fest eingestellt (Station) oder wird gewählt; ein QR-Code am Zoller ist nicht nötig. Je Exemplar höchstens ein offener Messauftrag. Andere Schritte (Werkzeugpass, zerlegen) bleiben wählbar. Liste je ABK nur als Übersicht in FINDUS, nicht als Sammel-Einrichteblatt (Verwechslungsgefahr bei mehreren Exemplaren desselben KPW).');
+INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Regel_KPWAnlegen','regel','Ein neues Komplettwerkzeug (KPW) wird nur vom Programmierer angelegt, weil die Kollisionskontrolle nur im CAM stattfindet. Der Werkzeugraum baut, misst und gibt aus, legt aber keine KPW an.');
+INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Regel_AusnahmeEskalation','regel','Ausnahmen wie Messwert außerhalb Toleranz, Zerlegen eines Standardwerkzeugs oder Einbau ohne Messung: Stufe 1 Werkzeugraum, Stufe 2 Programmierer (wenn das Programm berührt ist). Jede Freigabe mit Begründung protokolliert.');
+INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Regel_EineApp','regel','Es gibt keine getrennten Apps je Rolle. Eine App zeigt nach der Anmeldung die Bereiche der eigenen Rollen; eine Person kann mehrere Rollen haben (z. B. Einrichter und Bediener).');
 INSERT INTO ontologie.begriffsfalle VALUES ('Arbeitsgang','Prodat-AG (ab2.a2_n, Kostenstelle, Soll-Zeit) ≠ NC-Arbeitsgang (GROUP_BEGIN „NNN: Name“ in Esprit/ARC). Eine Prodat-AG „Drehen 7193“ enthält viele NC-Arbeitsgänge.',ARRAY['PlanArbeitsgang','NCArbeitsgang']::text[]);
 INSERT INTO ontologie.begriffsfalle VALUES ('Werkzeug','Esprit/NC-Werkzeug (T="ID", Einstellmaß) ≠ Inventarposition (physisches Teil, Ident-Nr.) ≠ Prodat-Artikel der Klasse WKZ…',ARRAY['Werkzeug','Inventarposition','WerkzeugArtikel']::text[]);
 INSERT INTO ontologie.begriffsfalle VALUES ('Kanal / Kostenstelle','„Kanal 2“ ist ein NC-Kanal der Steuerung, keine Kostenstelle. Maschinen-Nr. = KS-Nr.',ARRAY['Kanal','Kostenstelle']::text[]);

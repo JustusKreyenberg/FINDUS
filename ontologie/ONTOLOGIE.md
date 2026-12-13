@@ -11,7 +11,7 @@ Gemeinsames Vokabular für alle Projekte rund um Werk 2 (Henstedt-Ulzburg): Rüs
 - **Status:** bestätigt · dokumentiert · Annahme · Vorschlag · offen. Nur „bestätigt“ ist an der Maschine/im Test verifiziert.
 - **Personen:** keine Namen und keine einzelnen MA-Nummern in der Ontologie, nur Rollen und Fähigkeiten (Betriebsrat).
 
-Umfang: 128 Begriffe (Klassen), 100 Beziehungen/Merkmale, 229 konkrete Einträge (Maschinen, Parameter, Regeln …).
+Umfang: 128 Begriffe (Klassen), 100 Beziehungen/Merkmale, 232 konkrete Einträge (Maschinen, Parameter, Regeln …).
 
 ## Kernzusammenhang
 
@@ -366,10 +366,10 @@ flowchart LR
 | `Rolle_Bediener` | Bediener | bedeutung: bedient anteilig (Bedienverhältnis) | dokumentiert |
 | `Rolle_Programmierer` | NC-Programmierer (KS 5001) | bedeutung: erstellt Esprit/ARC | dokumentiert |
 | `Rolle_Werkzeugraum` | Werkzeugraum/Voreinstellung | bedeutung: baut Halterketten, misst Einstellmaße | dokumentiert |
-| `Rolle_Controller` | Controller (Controlling) | bedeutung: wertet Werkzeugkosten je Auftrag/Artikel/KST, Standzeiten, Bestandswerte, Rüst- und Laufzeiten aus; nur lesend und nur aggregiert, keine Auswertung je Person (DSGVO/BDSG). Brainstorming aller Rollen: docs/ROLLEN.md — Anwender 13.12.2026: Rolle aufnehmen. Offen, ob Controlling oder Qualitätskontrolle gemeint ist. | Vorschlag |
+| `Rolle_Controller` | Controller (Controlling) | bedeutung: wertet Werkzeugkosten je Auftrag/Artikel/KST, Standzeiten, Bestandswerte, Rüst- und Laufzeiten aus; nur lesend und nur aggregiert, keine Auswertung je Person (DSGVO/BDSG). Brainstorming aller Rollen: docs/ROLLEN.md — Anwender 13.12.2026: Rolle aufnehmen; gemeint ist das Controlling (nicht die Qualitätskontrolle). | Vorschlag |
 | `Rolle_LagerEinkauf` | Lager / Einkauf | bedeutung: Bestellvorschläge aus Meldebestand und Werkzeugbedarf, Lieferanten, Preise, Wiederbeschaffungszeit — Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md. | Vorschlag |
 | `Rolle_QS` | Qualitätssicherung / Messraum | bedeutung: Prüfmittel und Kalibrierung, Messtaster, Zeiss-Messprogramme, Freigabe Erstteil — Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md. | Vorschlag |
-| `Rolle_Meister` | Meister / Fertigungsleitung | bedeutung: entscheidet bei Konflikten: Prioritäten, Personaleinsatz, Freigabe von Ausnahmen (Toleranz, Standardwerkzeug zerlegen); Empfänger der Eskalationen; eine Person je Schicht — Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md. | Vorschlag |
+| `Rolle_Meister` | Meister / Fertigungsleitung | bedeutung: entscheidet bei Konflikten: Prioritäten, Personaleinsatz, organisatorische Ausnahmen; Empfänger der Alarme; eine Person je Schicht. Werkzeug-Ausnahmen gibt er nicht frei (Regel_AusnahmeEskalation) — Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md. | Vorschlag |
 | `Rolle_Instandhaltung` | Instandhaltung | bedeutung: Störmeldungen und Wartung der Maschinen — Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md. | Vorschlag |
 | `Rolle_Admin` | Administrator / IT | bedeutung: Benutzer, AD-Gruppen, Rollenrechte, Geräte, Sicherung — Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md. | Vorschlag |
 
@@ -592,6 +592,9 @@ flowchart LR
 | `Regel_LagerVsInventar` | Lagerbuchung nur für schneidende Verbrauchswerkzeuge | regel: Nur schneidende Verbrauchswerkzeuge erhalten echte Lagerbuchungen (Bestand am Lagerort 'HU \| WKZ', Grundlage für die Beschaffung). Aufnahmen und andere nicht schneidende Komponenten ohne direkten Verschleiß werden als Inventar geführt (Einzelstück mit Standort, keine Bestandsbuchung), analog zu den Prüfmitteln in Prodat. Prodat-Entnahme an HU \| WKZ erfolgt heute als Lagerabgang (Tabelle lifsch: l_ks_abt = Kostenstelle, l_ab_ix = ABK, l_azutx = Text → lagerlog.lo_txt); lagerlog wird nur von Prodat-Triggern geschrieben. Prodat hat eine eingebaute Hänel-Anbindung: haenel_aktion ist eine kurzlebige Warteschlange, Prodat schreibt daraus .job-Dateien in den Ordner haenel.hl_outpath, die Hänel abholt und selbst bucht. Format Lagerbewegung: 1. Zeile Kennung als Freitext in Anführungszeichen (z. B. "FINDUS-00001"), danach je Position "Hänel-Artikelnr";"+" oder "-";Menge (Semikolon, cp1252). FINDUS erzeugt dieselben Dateien als Lagerbelege (Testphase nur vorbereitet, Schalter --haenel-aus). Rückweg vermutlich über haenel.hm_inpath. Hänel-Artikelnummer = art.ak_nrhl: in Prodat bereits harmonisierte Artikelnummer, damit der Hänel keine Leseprobleme hat (bestätigt 11.12.2026); Schlüssel für den Abgleich Hänel ↔ Prodat und für die .job-Aufträge. — Entscheidung Anwender 11.12.2026; Befund claude/findus/server/prodat_lager_befund.md | bestätigt |
 | `Regel_ProdatLagerabgangHaenel` | Prodat-Lagerabgang steuert den Hänel | regel: Ein INSERT in lifsch mindert lag, schreibt lagerlog '-' und erzeugt bei Hänel-Lagerort automatisch haenel_aktion (→ .job an den Lift). Solange Prodat führt, schreibt FINDUS nur den Lagerabgang in Prodat und KEINE eigene .job-Datei (sonst doppelte Hänel-Buchung). Schreibender DB-Benutzer braucht die Gruppe SYS.Lager-Haenel. Heutige Texte in l_azutx enthalten Personennamen – nicht nach FINDUS übernehmen. — Quelltext lifsch__a_i, haenel_aktion__b_iu (11.12.2026). | bestätigt |
 | `Regel_ZollerScan` | Einmessen per Chip-Scan, Status bestimmt den nächsten Schritt | regel: Der Messauftrag entsteht nicht beim Zusammenbau, sondern wenn der Chip zum Einmessen gescannt wird. Steht das Exemplar auf 'messen = offen', schlägt FINDUS beim Scan 'Am Zoller einmessen' als ersten Schritt vor; ein Tipp legt das Einrichteblatt in den Ordner des Zollers. Der Zoller ist am Gerät fest eingestellt (Station) oder wird gewählt; ein QR-Code am Zoller ist nicht nötig. Je Exemplar höchstens ein offener Messauftrag. Andere Schritte (Werkzeugpass, zerlegen) bleiben wählbar. Liste je ABK nur als Übersicht in FINDUS, nicht als Sammel-Einrichteblatt (Verwechslungsgefahr bei mehreren Exemplaren desselben KPW). — Vorschlag 13.12.2026, wartet auf Bestätigung und Test am Zoller (öffnet Pilot neue Einrichteblätter selbst?). | Vorschlag |
+| `Regel_KPWAnlegen` | KPW legt nur der Programmierer an | regel: Ein neues Komplettwerkzeug (KPW) wird nur vom Programmierer angelegt, weil die Kollisionskontrolle nur im CAM stattfindet. Der Werkzeugraum baut, misst und gibt aus, legt aber keine KPW an. — Entscheidung Anwender 13.12.2026. | dokumentiert |
+| `Regel_AusnahmeEskalation` | Werkzeug-Ausnahmen in zwei Stufen | regel: Ausnahmen wie Messwert außerhalb Toleranz, Zerlegen eines Standardwerkzeugs oder Einbau ohne Messung: Stufe 1 Werkzeugraum, Stufe 2 Programmierer (wenn das Programm berührt ist). Jede Freigabe mit Begründung protokolliert. — Entscheidung Anwender 13.12.2026. Offen: welche Ausnahme Stufe 2 braucht, Vertretung in der Schicht. | dokumentiert |
+| `Regel_EineApp` | Eine App für alle Rollen | regel: Es gibt keine getrennten Apps je Rolle. Eine App zeigt nach der Anmeldung die Bereiche der eigenen Rollen; eine Person kann mehrere Rollen haben (z. B. Einrichter und Bediener). — Entscheidung Anwender 13.12.2026. | dokumentiert |
 
 ### Hauptprogramm (.MPF)
 
@@ -850,6 +853,7 @@ flowchart LR
 - Zoller: spiegelt der Zoller ValueFacturingTFK1 (Chip-UID) zurück, und misst er ohne AdapterId/Messprogramm im Soll? Test über SollDatenTest/IstDatenTest.
 - Zeiss: Software (Calypso?), Ablage der Messprogramme, Export der Kalibrierwerte; sind QT42xxx feste Stammnummern?
 - Zoller-Pilot: öffnet ein neu eingetroffenes Einrichteblatt selbst, bzw. lässt es sich per Scanner-Eingabe suchen?
+- Initialdaten Drehen: keine WinTool-Basis, nur Excel-Rüstblätter in verschachtelten Ordnern (teils mit Kundendaten). Format an Mustern klären, Import im Haus nur über Werkzeugzellen.
 
 ## Pflege
 

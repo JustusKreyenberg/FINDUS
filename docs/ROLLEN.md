@@ -40,8 +40,8 @@ Controller: liest alles aggregiert (Kosten, Zeiten, Bestände), schreibt nichts 
 
 **Offene Fragen:**
 - Ist der Werkzeugraum nur in der Frühschicht besetzt? Wer übernimmt seine Aufgaben in der Spät- und Nachtschicht?
-- Wer darf ein neues KPW anlegen: der Werkzeugraum oder der Programmierer?
-- Wer gibt einen Messwert außerhalb der Toleranz frei?
+- ~~Wer darf ein neues KPW anlegen?~~ Entschieden 13.12.2026: nur der Programmierer.
+- ~~Wer gibt einen Messwert außerhalb der Toleranz frei?~~ Entschieden 13.12.2026: Stufe 1 Werkzeugraum, Stufe 2 Programmierer.
 
 ---
 
@@ -95,7 +95,7 @@ Controller: liest alles aggregiert (Kosten, Zeiten, Bestände), schreibt nichts 
 **Gerät:** Handy mit NFC an der Maschine, eventuell Tablet für Rüstblatt und Fotos.
 
 **Offene Fragen:**
-- Sind Einrichter und Bediener oft dieselbe Person? Das hätte Folgen für die App, nämlich eine gemeinsame App mit Rollenumschaltung.
+- ~~Sind Einrichter und Bediener oft dieselbe Person?~~ Entschieden 13.12.2026: ja, oft. Es gibt **eine** App für alle Rollen mit unterschiedlichen Bereichen.
 - Wer darf Werkzeugdaten in der Steuerung überschreiben?
 
 ---
@@ -159,7 +159,7 @@ Controller: liest alles aggregiert (Kosten, Zeiten, Bestände), schreibt nichts 
 |---|---|---|
 | **a) Lager / Einkauf** | Beschaffung ist nicht Aufgabe des Werkzeugraums | Bestellvorschläge aus Meldebestand und Werkzeugbedarf der nächsten Wochen; Lieferanten, Preise, Wiederbeschaffungszeit |
 | **b) Qualitätssicherung / Messraum** | Prüfmittel und Zeiss-Messprogramme | Prüfmittelverwaltung (Kalibrierung), Messtaster (analog KPW), Freigabe Erstteil |
-| **c) Meister / Fertigungsleitung** | Prioritäten und Freigaben | Plantafel, Personaleinsatz, Eskalationen, Freigabe von Ausnahmen (z. B. Messwert außerhalb Toleranz, Zerlegen eines Standardwerkzeugs) |
+| **c) Meister / Fertigungsleitung** | Prioritäten | Plantafel, Personaleinsatz, Alarme und organisatorische Eskalationen. Werkzeug-Ausnahmen gibt er nicht frei (siehe Eskalation unten) |
 | **d) Instandhaltung** | Maschinenstörungen | Störmeldungen, Wartungspläne; die Maschinendaten stammen aus derselben Anbindung |
 | **e) Administrator / IT** | Betrieb | Benutzer und AD-Gruppen, Rollenrechte, Geräte, Sicherung |
 
@@ -169,14 +169,17 @@ Controller: liest alles aggregiert (Kosten, Zeiten, Bestände), schreibt nichts 
 
 | Aktion | Werkzeugraum | Programmierer | Einrichter | Bediener | Controller |
 |---|---|---|---|---|---|
-| KPW anlegen / ändern | ✓ (?) | ✓ (?) | – | – | – |
+| KPW anlegen / ändern | – | ✓ | – | – | – |
 | Chip initialisieren, montieren, zerlegen | ✓ | – | – | – | – |
-| Messwert übernehmen / freigeben | ✓ | – | – | – | – |
+| Messwert übernehmen | ✓ | – | – | – | – |
+| Ausnahme freigeben (Stufe 1 / Stufe 2) | ✓ Stufe 1 | ✓ Stufe 2 | – | – | – |
 | Auf Maschine buchen (Einbau / Ausbau) | ✓ | – | ✓ | ✓ (?) | – |
 | Werkzeugdaten in Steuerung schreiben | – | – | ✓ | – | – |
 | Verbrauch buchen | ✓ | – | ✓ | ✓ | – |
 | Programm ablegen / freigeben | – | ✓ | – | – | – |
 | Auswertungen lesen | eigene | eigene | eigene | eigene | alle (aggregiert) |
+
+**Eine App für alle Rollen:** Es gibt keine getrennten Apps. Die App zeigt nach der Anmeldung die Bereiche der eigenen Rollen (z. B. Einrichten und Bedienen nebeneinander).
 
 Umsetzung später über AD-Gruppen. Die Anmeldung setzt dann den Filter nach Bereich und Kostenstelle (`Regel_FilterRolle`). Eine Person kann mehrere Rollen haben.
 
@@ -185,18 +188,28 @@ Die anderen Rollen **führen aus**. Der Meister **entscheidet, wenn etwas kollid
 
 - **Prioritäten:** Zwei Aufträge wollen dieselbe Maschine oder dasselbe KPW-Exemplar → wer zuerst? Reihenfolge in der Plantafel bestätigen oder ändern.
 - **Personaleinsatz:** Wer rüstet heute welche Maschine, Sonderschicht ja/nein, Mitbetreuung in der Spätschicht. (Planung, keine Leistungsauswertung.)
-- **Freigabe von Ausnahmen:** Messwert außerhalb der Toleranz trotzdem einsetzen, Standardwerkzeug zerlegen, Werkzeug ohne Messung einbauen, Auftrag ohne fertiges Programm starten.
+- **Organisatorische Ausnahmen:** z. B. Auftrag vorziehen oder ohne fertiges Programm einplanen. Werkzeug-Ausnahmen laufen über die Eskalation Werkzeugraum → Programmierer (siehe unten).
 - **Empfänger der Alarme:** Die Push-Meldungen der Plantafel (Termin überschritten, Material fehlt, Programm fehlt) gehen an ihn; er quittiert sie oder gibt sie weiter.
 - **Hallenüberblick:** Alle Maschinen eines Bereichs mit Status, nächstem Eingriff und offenen Tickets auf einen Blick (später Hallenmonitor).
 
-In FINDUS heißt das: eigene Sicht „Bereich/Halle“, Freigabe-Knopf bei Ausnahmen (mit Begründung, protokolliert), Empfang der Eskalationen. Gibt es keinen Meister, übernimmt das z. B. ein Schicht- oder Teamleiter; wichtig ist nur, dass die Rolle **einer Person je Schicht** zugeordnet ist.
+In FINDUS heißt das: eigener Bereich „Halle“ in der App, Empfang der Alarme und organisatorischen Eskalationen. Gibt es keinen Meister, übernimmt das z. B. ein Schicht- oder Teamleiter; wichtig ist nur, dass die Rolle **einer Person je Schicht** zugeordnet ist.
+
+### Freigabe von Werkzeug-Ausnahmen (Eskalation)
+Beispiele: Messwert außerhalb der Toleranz trotzdem einsetzen, Standardwerkzeug zerlegen, Werkzeug ohne Messung einbauen, anderes KPW als im Programm verwenden.
+
+1. **Stufe 1 – Werkzeugraum:** entscheidet selbst, wenn die Abweichung rein werkzeugseitig ist (Maß, Verschleiß, Ersatzkomponente gleicher Geometrie).
+2. **Stufe 2 – Programmierer:** wenn die Abweichung das Programm berührt (Länge, Radius, Ausspannung, anderes KPW). Grund: Die Kollisionskontrolle findet nur im CAM statt.
+
+Jede Freigabe wird mit Begründung, Stufe und Zeitpunkt protokolliert (Person nur als Rolle in Auswertungen). Wann Stufe 1 reicht und wann Stufe 2 nötig ist, muss noch je Ausnahme festgelegt werden.
 
 ## Entscheidungen
 - 13.12.2026: Alle Rollen 6 a–e werden aufgenommen.
+- 13.12.2026: „Controller“ = Controlling.
+- 13.12.2026: KPW legt nur der Programmierer an, weil die Kollisionskontrolle nur im CAM stattfindet.
+- 13.12.2026: Eine App für alle Rollen, mit unterschiedlichen Bereichen je Rolle; keine getrennten Apps.
+- 13.12.2026: Werkzeug-Ausnahmen in zwei Stufen: 1. Werkzeugraum, 2. Programmierer.
 
 ## Entscheidungen, die anstehen
-1. Ist „Controller“ das Controlling oder die Qualitätskontrolle?
-2. Wer legt KPW an: der Werkzeugraum, der Programmierer oder beide?
-3. Bekommen Einrichter und Bediener eine gemeinsame App mit Rollenumschaltung?
-4. Wer übernimmt die Meister-Rolle je Schicht (Meister, Schicht- oder Teamleiter)?
-5. Wer gibt Ausnahmen frei? Vorschlag: Meister (siehe oben).
+1. Wer übernimmt die Meister-Rolle je Schicht (Meister, Schicht- oder Teamleiter)?
+2. Welche Werkzeug-Ausnahme braucht Stufe 2 (Programmierer), welche reicht mit Stufe 1?
+3. Wer gibt Ausnahmen frei, wenn Werkzeugraum oder Programmierer in der Schicht nicht da sind?
