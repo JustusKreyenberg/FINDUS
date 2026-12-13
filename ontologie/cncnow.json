@@ -4599,6 +4599,76 @@
    "notiz": "Anwender 13.12.2026: Rolle aufnehmen. Offen, ob Controlling oder Qualitätskontrolle gemeint ist."
   },
   {
+   "id": "Rolle_LagerEinkauf",
+   "klasse": "Rolle",
+   "label": "Lager / Einkauf",
+   "props": [
+    [
+     "bedeutung",
+     "Bestellvorschläge aus Meldebestand und Werkzeugbedarf, Lieferanten, Preise, Wiederbeschaffungszeit",
+     false
+    ]
+   ],
+   "status": "Vorschlag",
+   "notiz": "Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md."
+  },
+  {
+   "id": "Rolle_QS",
+   "klasse": "Rolle",
+   "label": "Qualitätssicherung / Messraum",
+   "props": [
+    [
+     "bedeutung",
+     "Prüfmittel und Kalibrierung, Messtaster, Zeiss-Messprogramme, Freigabe Erstteil",
+     false
+    ]
+   ],
+   "status": "Vorschlag",
+   "notiz": "Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md."
+  },
+  {
+   "id": "Rolle_Meister",
+   "klasse": "Rolle",
+   "label": "Meister / Fertigungsleitung",
+   "props": [
+    [
+     "bedeutung",
+     "entscheidet bei Konflikten: Prioritäten, Personaleinsatz, Freigabe von Ausnahmen (Toleranz, Standardwerkzeug zerlegen); Empfänger der Eskalationen; eine Person je Schicht",
+     false
+    ]
+   ],
+   "status": "Vorschlag",
+   "notiz": "Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md."
+  },
+  {
+   "id": "Rolle_Instandhaltung",
+   "klasse": "Rolle",
+   "label": "Instandhaltung",
+   "props": [
+    [
+     "bedeutung",
+     "Störmeldungen und Wartung der Maschinen",
+     false
+    ]
+   ],
+   "status": "Vorschlag",
+   "notiz": "Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md."
+  },
+  {
+   "id": "Rolle_Admin",
+   "klasse": "Rolle",
+   "label": "Administrator / IT",
+   "props": [
+    [
+     "bedeutung",
+     "Benutzer, AD-Gruppen, Rollenrechte, Geräte, Sicherung",
+     false
+    ]
+   ],
+   "status": "Vorschlag",
+   "notiz": "Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md."
+  },
+  {
    "id": "F_RuestenEMCO",
    "klasse": "Faehigkeit",
    "label": "Rüsten EMCO",

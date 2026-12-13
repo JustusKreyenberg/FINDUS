@@ -1,4 +1,4 @@
-# Rollen in CNCnow / FINDUS – Brainstorming (Stand 13.12.2026)
+# Rollen in CNCnow / FINDUS – Brainstorming (Stand 13.12.2026, 2)
 
 Dieses Dokument sammelt, was jede Rolle im Ablauf leisten muss und was FINDUS ihr dafür geben muss. Es ist ein **Brainstorming**: Nichts davon ist schon beschlossen, außer es steht ausdrücklich dabei.
 
@@ -153,7 +153,7 @@ Controller: liest alles aggregiert (Kosten, Zeiten, Bestände), schreibt nichts 
 
 ---
 
-## 6. Weitere Rollen (Vorschlag, noch nicht bestätigt)
+## 6. Weitere Rollen (aufgenommen 13.12.2026)
 
 | Rolle | Warum eigene Rolle | Kernaufgabe in FINDUS |
 |---|---|---|
@@ -180,9 +180,23 @@ Controller: liest alles aggregiert (Kosten, Zeiten, Bestände), schreibt nichts 
 
 Umsetzung später über AD-Gruppen. Die Anmeldung setzt dann den Filter nach Bereich und Kostenstelle (`Regel_FilterRolle`). Eine Person kann mehrere Rollen haben.
 
+### Wozu die Rolle Meister / Fertigungsleitung?
+Die anderen Rollen **führen aus**. Der Meister **entscheidet, wenn etwas kollidiert**, und ist das Ziel der Eskalationen. Ohne ihn landen diese Entscheidungen zufällig bei dem, der gerade da ist, oder bleiben liegen.
+
+- **Prioritäten:** Zwei Aufträge wollen dieselbe Maschine oder dasselbe KPW-Exemplar → wer zuerst? Reihenfolge in der Plantafel bestätigen oder ändern.
+- **Personaleinsatz:** Wer rüstet heute welche Maschine, Sonderschicht ja/nein, Mitbetreuung in der Spätschicht. (Planung, keine Leistungsauswertung.)
+- **Freigabe von Ausnahmen:** Messwert außerhalb der Toleranz trotzdem einsetzen, Standardwerkzeug zerlegen, Werkzeug ohne Messung einbauen, Auftrag ohne fertiges Programm starten.
+- **Empfänger der Alarme:** Die Push-Meldungen der Plantafel (Termin überschritten, Material fehlt, Programm fehlt) gehen an ihn; er quittiert sie oder gibt sie weiter.
+- **Hallenüberblick:** Alle Maschinen eines Bereichs mit Status, nächstem Eingriff und offenen Tickets auf einen Blick (später Hallenmonitor).
+
+In FINDUS heißt das: eigene Sicht „Bereich/Halle“, Freigabe-Knopf bei Ausnahmen (mit Begründung, protokolliert), Empfang der Eskalationen. Gibt es keinen Meister, übernimmt das z. B. ein Schicht- oder Teamleiter; wichtig ist nur, dass die Rolle **einer Person je Schicht** zugeordnet ist.
+
+## Entscheidungen
+- 13.12.2026: Alle Rollen 6 a–e werden aufgenommen.
+
 ## Entscheidungen, die anstehen
 1. Ist „Controller“ das Controlling oder die Qualitätskontrolle?
 2. Wer legt KPW an: der Werkzeugraum, der Programmierer oder beide?
 3. Bekommen Einrichter und Bediener eine gemeinsame App mit Rollenumschaltung?
-4. Welche der Rollen 6 a–e kommen dazu?
-5. Wer gibt Ausnahmen frei (Toleranz, Standardwerkzeug zerlegen)?
+4. Wer übernimmt die Meister-Rolle je Schicht (Meister, Schicht- oder Teamleiter)?
+5. Wer gibt Ausnahmen frei? Vorschlag: Meister (siehe oben).

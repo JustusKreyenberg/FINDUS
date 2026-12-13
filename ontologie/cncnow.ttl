@@ -2352,6 +2352,36 @@ cnc:Rolle_Controller a owl:NamedIndividual, cnc:Rolle ;
     cnc:status "Vorschlag"@de ;
     rdfs:comment "Anwender 13.12.2026: Rolle aufnehmen. Offen, ob Controlling oder Qualitätskontrolle gemeint ist."@de .
 
+cnc:Rolle_LagerEinkauf a owl:NamedIndividual, cnc:Rolle ;
+    rdfs:label "Lager / Einkauf"@de ;
+    cnc:bedeutung "Bestellvorschläge aus Meldebestand und Werkzeugbedarf, Lieferanten, Preise, Wiederbeschaffungszeit" ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md."@de .
+
+cnc:Rolle_QS a owl:NamedIndividual, cnc:Rolle ;
+    rdfs:label "Qualitätssicherung / Messraum"@de ;
+    cnc:bedeutung "Prüfmittel und Kalibrierung, Messtaster, Zeiss-Messprogramme, Freigabe Erstteil" ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md."@de .
+
+cnc:Rolle_Meister a owl:NamedIndividual, cnc:Rolle ;
+    rdfs:label "Meister / Fertigungsleitung"@de ;
+    cnc:bedeutung "entscheidet bei Konflikten: Prioritäten, Personaleinsatz, Freigabe von Ausnahmen (Toleranz, Standardwerkzeug zerlegen); Empfänger der Eskalationen; eine Person je Schicht" ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md."@de .
+
+cnc:Rolle_Instandhaltung a owl:NamedIndividual, cnc:Rolle ;
+    rdfs:label "Instandhaltung"@de ;
+    cnc:bedeutung "Störmeldungen und Wartung der Maschinen" ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md."@de .
+
+cnc:Rolle_Admin a owl:NamedIndividual, cnc:Rolle ;
+    rdfs:label "Administrator / IT"@de ;
+    cnc:bedeutung "Benutzer, AD-Gruppen, Rollenrechte, Geräte, Sicherung" ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md."@de .
+
 cnc:F_RuestenEMCO a owl:NamedIndividual, cnc:Faehigkeit ;
     rdfs:label "Rüsten EMCO"@de ;
     cnc:faehigkeitFuer cnc:M7193 ;

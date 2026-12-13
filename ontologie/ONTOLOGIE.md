@@ -11,7 +11,7 @@ Gemeinsames Vokabular für alle Projekte rund um Werk 2 (Henstedt-Ulzburg): Rüs
 - **Status:** bestätigt · dokumentiert · Annahme · Vorschlag · offen. Nur „bestätigt“ ist an der Maschine/im Test verifiziert.
 - **Personen:** keine Namen und keine einzelnen MA-Nummern in der Ontologie, nur Rollen und Fähigkeiten (Betriebsrat).
 
-Umfang: 128 Begriffe (Klassen), 100 Beziehungen/Merkmale, 224 konkrete Einträge (Maschinen, Parameter, Regeln …).
+Umfang: 128 Begriffe (Klassen), 100 Beziehungen/Merkmale, 229 konkrete Einträge (Maschinen, Parameter, Regeln …).
 
 ## Kernzusammenhang
 
@@ -367,6 +367,11 @@ flowchart LR
 | `Rolle_Programmierer` | NC-Programmierer (KS 5001) | bedeutung: erstellt Esprit/ARC | dokumentiert |
 | `Rolle_Werkzeugraum` | Werkzeugraum/Voreinstellung | bedeutung: baut Halterketten, misst Einstellmaße | dokumentiert |
 | `Rolle_Controller` | Controller (Controlling) | bedeutung: wertet Werkzeugkosten je Auftrag/Artikel/KST, Standzeiten, Bestandswerte, Rüst- und Laufzeiten aus; nur lesend und nur aggregiert, keine Auswertung je Person (DSGVO/BDSG). Brainstorming aller Rollen: docs/ROLLEN.md — Anwender 13.12.2026: Rolle aufnehmen. Offen, ob Controlling oder Qualitätskontrolle gemeint ist. | Vorschlag |
+| `Rolle_LagerEinkauf` | Lager / Einkauf | bedeutung: Bestellvorschläge aus Meldebestand und Werkzeugbedarf, Lieferanten, Preise, Wiederbeschaffungszeit — Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md. | Vorschlag |
+| `Rolle_QS` | Qualitätssicherung / Messraum | bedeutung: Prüfmittel und Kalibrierung, Messtaster, Zeiss-Messprogramme, Freigabe Erstteil — Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md. | Vorschlag |
+| `Rolle_Meister` | Meister / Fertigungsleitung | bedeutung: entscheidet bei Konflikten: Prioritäten, Personaleinsatz, Freigabe von Ausnahmen (Toleranz, Standardwerkzeug zerlegen); Empfänger der Eskalationen; eine Person je Schicht — Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md. | Vorschlag |
+| `Rolle_Instandhaltung` | Instandhaltung | bedeutung: Störmeldungen und Wartung der Maschinen — Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md. | Vorschlag |
+| `Rolle_Admin` | Administrator / IT | bedeutung: Benutzer, AD-Gruppen, Rollenrechte, Geräte, Sicherung — Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md. | Vorschlag |
 
 ### Artikel
 

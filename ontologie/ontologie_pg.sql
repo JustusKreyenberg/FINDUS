@@ -402,6 +402,11 @@ INSERT INTO ontologie.instanz VALUES ('Rolle_Bediener','Rolle','Bediener','dokum
 INSERT INTO ontologie.instanz VALUES ('Rolle_Programmierer','Rolle','NC-Programmierer (KS 5001)','dokumentiert',NULL);
 INSERT INTO ontologie.instanz VALUES ('Rolle_Werkzeugraum','Rolle','Werkzeugraum/Voreinstellung','dokumentiert',NULL);
 INSERT INTO ontologie.instanz VALUES ('Rolle_Controller','Rolle','Controller (Controlling)','Vorschlag','Anwender 13.12.2026: Rolle aufnehmen. Offen, ob Controlling oder Qualitätskontrolle gemeint ist.');
+INSERT INTO ontologie.instanz VALUES ('Rolle_LagerEinkauf','Rolle','Lager / Einkauf','Vorschlag','Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md.');
+INSERT INTO ontologie.instanz VALUES ('Rolle_QS','Rolle','Qualitätssicherung / Messraum','Vorschlag','Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md.');
+INSERT INTO ontologie.instanz VALUES ('Rolle_Meister','Rolle','Meister / Fertigungsleitung','Vorschlag','Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md.');
+INSERT INTO ontologie.instanz VALUES ('Rolle_Instandhaltung','Rolle','Instandhaltung','Vorschlag','Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md.');
+INSERT INTO ontologie.instanz VALUES ('Rolle_Admin','Rolle','Administrator / IT','Vorschlag','Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md.');
 INSERT INTO ontologie.instanz VALUES ('F_RuestenEMCO','Faehigkeit','Rüsten EMCO','dokumentiert',NULL);
 INSERT INTO ontologie.instanz VALUES ('F_Bedienen','Faehigkeit','Bedienen EMCO + 7072','dokumentiert',NULL);
 INSERT INTO ontologie.instanz VALUES ('PR_Termin','Problemregel','Bedarfstermin überschritten','dokumentiert',NULL);
@@ -769,6 +774,11 @@ INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Rolle_Bediener
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Rolle_Programmierer','bedeutung','erstellt Esprit/ARC');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Rolle_Werkzeugraum','bedeutung','baut Halterketten, misst Einstellmaße');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Rolle_Controller','bedeutung','wertet Werkzeugkosten je Auftrag/Artikel/KST, Standzeiten, Bestandswerte, Rüst- und Laufzeiten aus; nur lesend und nur aggregiert, keine Auswertung je Person (DSGVO/BDSG). Brainstorming aller Rollen: docs/ROLLEN.md');
+INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Rolle_LagerEinkauf','bedeutung','Bestellvorschläge aus Meldebestand und Werkzeugbedarf, Lieferanten, Preise, Wiederbeschaffungszeit');
+INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Rolle_QS','bedeutung','Prüfmittel und Kalibrierung, Messtaster, Zeiss-Messprogramme, Freigabe Erstteil');
+INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Rolle_Meister','bedeutung','entscheidet bei Konflikten: Prioritäten, Personaleinsatz, Freigabe von Ausnahmen (Toleranz, Standardwerkzeug zerlegen); Empfänger der Eskalationen; eine Person je Schicht');
+INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Rolle_Instandhaltung','bedeutung','Störmeldungen und Wartung der Maschinen');
+INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Rolle_Admin','bedeutung','Benutzer, AD-Gruppen, Rollenrechte, Geräte, Sicherung');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,objekt) VALUES ('F_RuestenEMCO','faehigkeitFuer','M7193');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,objekt) VALUES ('F_RuestenEMCO','faehigkeitFuer','M7194');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,objekt) VALUES ('F_RuestenEMCO','faehigkeitFuer','M7232');
