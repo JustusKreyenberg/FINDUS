@@ -454,10 +454,10 @@ for id, n, r in [("Rolle_Einrichter", "Einrichter/Rüster", "rüstet und bedient
     I(id, "Rolle", n, [("bedeutung", r)])
 I("Rolle_Controller", "Rolle", "Controller (Controlling)",
   [("bedeutung", "wertet Werkzeugkosten je Auftrag/Artikel/KST, Standzeiten, Bestandswerte, Rüst- und Laufzeiten aus; nur lesend und nur aggregiert, keine Auswertung je Person (DSGVO/BDSG). Brainstorming aller Rollen: docs/ROLLEN.md")],
-  status="Vorschlag", notiz="Anwender 13.12.2026: Rolle aufnehmen. Offen, ob Controlling oder Qualitätskontrolle gemeint ist.")
+  status="Vorschlag", notiz="Anwender 13.12.2026: Rolle aufnehmen; gemeint ist das Controlling (nicht die Qualitätskontrolle).")
 for id, n, r in [("Rolle_LagerEinkauf", "Lager / Einkauf", "Bestellvorschläge aus Meldebestand und Werkzeugbedarf, Lieferanten, Preise, Wiederbeschaffungszeit"),
                  ("Rolle_QS", "Qualitätssicherung / Messraum", "Prüfmittel und Kalibrierung, Messtaster, Zeiss-Messprogramme, Freigabe Erstteil"),
-                 ("Rolle_Meister", "Meister / Fertigungsleitung", "entscheidet bei Konflikten: Prioritäten, Personaleinsatz, Freigabe von Ausnahmen (Toleranz, Standardwerkzeug zerlegen); Empfänger der Eskalationen; eine Person je Schicht"),
+                 ("Rolle_Meister", "Meister / Fertigungsleitung", "entscheidet bei Konflikten: Prioritäten, Personaleinsatz, organisatorische Ausnahmen; Empfänger der Alarme; eine Person je Schicht. Werkzeug-Ausnahmen gibt er nicht frei (Regel_AusnahmeEskalation)"),
                  ("Rolle_Instandhaltung", "Instandhaltung", "Störmeldungen und Wartung der Maschinen"),
                  ("Rolle_Admin", "Administrator / IT", "Benutzer, AD-Gruppen, Rollenrechte, Geräte, Sicherung")]:
     I(id, "Rolle", n, [("bedeutung", r)], status="Vorschlag", notiz="Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md.")
@@ -880,3 +880,15 @@ I("Regel_ZollerScan", "Plausibilitaetspruefung", "Einmessen per Chip-Scan, Statu
   status="Vorschlag", notiz="Vorschlag 13.12.2026, wartet auf Bestätigung und Test am Zoller (öffnet Pilot neue Einrichteblätter selbst?).")
 OFFEN += ["Zoller-Pilot: öffnet ein neu eingetroffenes Einrichteblatt selbst, bzw. lässt es sich per Scanner-Eingabe suchen?"]
 OFFEN[:] = [o for o in OFFEN if not o.startswith("Zoller Venturion 450 (KST 7202) anbinden")]
+
+# --- 13.12.2026: Rollen-Entscheidungen des Anwenders
+I("Regel_KPWAnlegen", "Plausibilitaetspruefung", "KPW legt nur der Programmierer an",
+  [("regel", "Ein neues Komplettwerkzeug (KPW) wird nur vom Programmierer angelegt, weil die Kollisionskontrolle nur im CAM stattfindet. Der Werkzeugraum baut, misst und gibt aus, legt aber keine KPW an.")],
+  status="dokumentiert", notiz="Entscheidung Anwender 13.12.2026.")
+I("Regel_AusnahmeEskalation", "Plausibilitaetspruefung", "Werkzeug-Ausnahmen in zwei Stufen",
+  [("regel", "Ausnahmen wie Messwert außerhalb Toleranz, Zerlegen eines Standardwerkzeugs oder Einbau ohne Messung: Stufe 1 Werkzeugraum, Stufe 2 Programmierer (wenn das Programm berührt ist). Jede Freigabe mit Begründung protokolliert.")],
+  status="dokumentiert", notiz="Entscheidung Anwender 13.12.2026. Offen: welche Ausnahme Stufe 2 braucht, Vertretung in der Schicht.")
+I("Regel_EineApp", "Plausibilitaetspruefung", "Eine App für alle Rollen",
+  [("regel", "Es gibt keine getrennten Apps je Rolle. Eine App zeigt nach der Anmeldung die Bereiche der eigenen Rollen; eine Person kann mehrere Rollen haben (z. B. Einrichter und Bediener).")],
+  status="dokumentiert", notiz="Entscheidung Anwender 13.12.2026.")
+OFFEN.append("Initialdaten Drehen: keine WinTool-Basis, nur Excel-Rüstblätter in verschachtelten Ordnern (teils mit Kundendaten). Format an Mustern klären, Import im Haus nur über Werkzeugzellen.")

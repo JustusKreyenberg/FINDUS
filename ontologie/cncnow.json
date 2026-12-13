@@ -4596,7 +4596,7 @@
     ]
    ],
    "status": "Vorschlag",
-   "notiz": "Anwender 13.12.2026: Rolle aufnehmen. Offen, ob Controlling oder Qualitätskontrolle gemeint ist."
+   "notiz": "Anwender 13.12.2026: Rolle aufnehmen; gemeint ist das Controlling (nicht die Qualitätskontrolle)."
   },
   {
    "id": "Rolle_LagerEinkauf",
@@ -4633,7 +4633,7 @@
    "props": [
     [
      "bedeutung",
-     "entscheidet bei Konflikten: Prioritäten, Personaleinsatz, Freigabe von Ausnahmen (Toleranz, Standardwerkzeug zerlegen); Empfänger der Eskalationen; eine Person je Schicht",
+     "entscheidet bei Konflikten: Prioritäten, Personaleinsatz, organisatorische Ausnahmen; Empfänger der Alarme; eine Person je Schicht. Werkzeug-Ausnahmen gibt er nicht frei (Regel_AusnahmeEskalation)",
      false
     ]
    ],
@@ -5911,6 +5911,48 @@
    ],
    "status": "Vorschlag",
    "notiz": "Vorschlag 13.12.2026, wartet auf Bestätigung und Test am Zoller (öffnet Pilot neue Einrichteblätter selbst?)."
+  },
+  {
+   "id": "Regel_KPWAnlegen",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "KPW legt nur der Programmierer an",
+   "props": [
+    [
+     "regel",
+     "Ein neues Komplettwerkzeug (KPW) wird nur vom Programmierer angelegt, weil die Kollisionskontrolle nur im CAM stattfindet. Der Werkzeugraum baut, misst und gibt aus, legt aber keine KPW an.",
+     false
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": "Entscheidung Anwender 13.12.2026."
+  },
+  {
+   "id": "Regel_AusnahmeEskalation",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Werkzeug-Ausnahmen in zwei Stufen",
+   "props": [
+    [
+     "regel",
+     "Ausnahmen wie Messwert außerhalb Toleranz, Zerlegen eines Standardwerkzeugs oder Einbau ohne Messung: Stufe 1 Werkzeugraum, Stufe 2 Programmierer (wenn das Programm berührt ist). Jede Freigabe mit Begründung protokolliert.",
+     false
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": "Entscheidung Anwender 13.12.2026. Offen: welche Ausnahme Stufe 2 braucht, Vertretung in der Schicht."
+  },
+  {
+   "id": "Regel_EineApp",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Eine App für alle Rollen",
+   "props": [
+    [
+     "regel",
+     "Es gibt keine getrennten Apps je Rolle. Eine App zeigt nach der Anmeldung die Bereiche der eigenen Rollen; eine Person kann mehrere Rollen haben (z. B. Einrichter und Bediener).",
+     false
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": "Entscheidung Anwender 13.12.2026."
   }
  ],
  "begriffsfallen": [
@@ -6069,6 +6111,7 @@
   "Hänel: wie kommen Entnahmen heute nach Prodat, und bekommt Hänel den Bestand von Prodat?",
   "Zoller: spiegelt der Zoller ValueFacturingTFK1 (Chip-UID) zurück, und misst er ohne AdapterId/Messprogramm im Soll? Test über SollDatenTest/IstDatenTest.",
   "Zeiss: Software (Calypso?), Ablage der Messprogramme, Export der Kalibrierwerte; sind QT42xxx feste Stammnummern?",
-  "Zoller-Pilot: öffnet ein neu eingetroffenes Einrichteblatt selbst, bzw. lässt es sich per Scanner-Eingabe suchen?"
+  "Zoller-Pilot: öffnet ein neu eingetroffenes Einrichteblatt selbst, bzw. lässt es sich per Scanner-Eingabe suchen?",
+  "Initialdaten Drehen: keine WinTool-Basis, nur Excel-Rüstblätter in verschachtelten Ordnern (teils mit Kundendaten). Format an Mustern klären, Import im Haus nur über Werkzeugzellen."
  ]
 }

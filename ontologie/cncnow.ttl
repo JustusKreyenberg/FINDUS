@@ -2350,7 +2350,7 @@ cnc:Rolle_Controller a owl:NamedIndividual, cnc:Rolle ;
     rdfs:label "Controller (Controlling)"@de ;
     cnc:bedeutung "wertet Werkzeugkosten je Auftrag/Artikel/KST, Standzeiten, Bestandswerte, Rüst- und Laufzeiten aus; nur lesend und nur aggregiert, keine Auswertung je Person (DSGVO/BDSG). Brainstorming aller Rollen: docs/ROLLEN.md" ;
     cnc:status "Vorschlag"@de ;
-    rdfs:comment "Anwender 13.12.2026: Rolle aufnehmen. Offen, ob Controlling oder Qualitätskontrolle gemeint ist."@de .
+    rdfs:comment "Anwender 13.12.2026: Rolle aufnehmen; gemeint ist das Controlling (nicht die Qualitätskontrolle)."@de .
 
 cnc:Rolle_LagerEinkauf a owl:NamedIndividual, cnc:Rolle ;
     rdfs:label "Lager / Einkauf"@de ;
@@ -2366,7 +2366,7 @@ cnc:Rolle_QS a owl:NamedIndividual, cnc:Rolle ;
 
 cnc:Rolle_Meister a owl:NamedIndividual, cnc:Rolle ;
     rdfs:label "Meister / Fertigungsleitung"@de ;
-    cnc:bedeutung "entscheidet bei Konflikten: Prioritäten, Personaleinsatz, Freigabe von Ausnahmen (Toleranz, Standardwerkzeug zerlegen); Empfänger der Eskalationen; eine Person je Schicht" ;
+    cnc:bedeutung "entscheidet bei Konflikten: Prioritäten, Personaleinsatz, organisatorische Ausnahmen; Empfänger der Alarme; eine Person je Schicht. Werkzeug-Ausnahmen gibt er nicht frei (Regel_AusnahmeEskalation)" ;
     cnc:status "Vorschlag"@de ;
     rdfs:comment "Anwender 13.12.2026: aufgenommen. Details docs/ROLLEN.md."@de .
 
@@ -2841,3 +2841,21 @@ cnc:Regel_ZollerScan a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     cnc:regel "Der Messauftrag entsteht nicht beim Zusammenbau, sondern wenn der Chip zum Einmessen gescannt wird. Steht das Exemplar auf 'messen = offen', schlägt FINDUS beim Scan 'Am Zoller einmessen' als ersten Schritt vor; ein Tipp legt das Einrichteblatt in den Ordner des Zollers. Der Zoller ist am Gerät fest eingestellt (Station) oder wird gewählt; ein QR-Code am Zoller ist nicht nötig. Je Exemplar höchstens ein offener Messauftrag. Andere Schritte (Werkzeugpass, zerlegen) bleiben wählbar. Liste je ABK nur als Übersicht in FINDUS, nicht als Sammel-Einrichteblatt (Verwechslungsgefahr bei mehreren Exemplaren desselben KPW)." ;
     cnc:status "Vorschlag"@de ;
     rdfs:comment "Vorschlag 13.12.2026, wartet auf Bestätigung und Test am Zoller (öffnet Pilot neue Einrichteblätter selbst?)."@de .
+
+cnc:Regel_KPWAnlegen a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "KPW legt nur der Programmierer an"@de ;
+    cnc:regel "Ein neues Komplettwerkzeug (KPW) wird nur vom Programmierer angelegt, weil die Kollisionskontrolle nur im CAM stattfindet. Der Werkzeugraum baut, misst und gibt aus, legt aber keine KPW an." ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Entscheidung Anwender 13.12.2026."@de .
+
+cnc:Regel_AusnahmeEskalation a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Werkzeug-Ausnahmen in zwei Stufen"@de ;
+    cnc:regel "Ausnahmen wie Messwert außerhalb Toleranz, Zerlegen eines Standardwerkzeugs oder Einbau ohne Messung: Stufe 1 Werkzeugraum, Stufe 2 Programmierer (wenn das Programm berührt ist). Jede Freigabe mit Begründung protokolliert." ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Entscheidung Anwender 13.12.2026. Offen: welche Ausnahme Stufe 2 braucht, Vertretung in der Schicht."@de .
+
+cnc:Regel_EineApp a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Eine App für alle Rollen"@de ;
+    cnc:regel "Es gibt keine getrennten Apps je Rolle. Eine App zeigt nach der Anmeldung die Bereiche der eigenen Rollen; eine Person kann mehrere Rollen haben (z. B. Einrichter und Bediener)." ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Entscheidung Anwender 13.12.2026."@de .
