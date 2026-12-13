@@ -12,7 +12,7 @@ Der Name „FINDUS“ steht für das größte Teilprojekt, die Werkzeugverwaltun
 | `plantafel/` | Plantafel in Grafana: SQL, Dashboards, Alarmierung |
 | `portal/` | Portallader-NC-Programme (Sinumerik, Kanal 4) und Esprit-Makros |
 | `ontologie/` | Begriffe und Beziehungen des ganzen Projekts. **Nur `quelle.py` bearbeiten**, dann `python3 build.py` |
-| `docs/` | **`docs/SERVER-AUFBAU.md`** = neuen Server aufbauen, Sicherung, Wiederherstellung. Anleitungen, Dateiformate, Prodat-/Grafana-Handout, Analysen, Inventur. **`docs/SCHAUBILD.md`** = Schaubild der App-Funktionen und Abläufe (Seite: `docs/schaubild/`) |
+| `docs/` | **`docs/SERVER-AUFBAU.md`** = neuen Server aufbauen, Sicherung, Wiederherstellung. Anleitungen, Dateiformate, Prodat-/Grafana-Handout, Analysen, Inventur. **`docs/SCHAUBILD.md`** = Schaubild der App-Funktionen und Abläufe (Seite: `docs/schaubild/`). **`docs/HILFE.md`** = Hilfe für Anwender (Quelle `docs/hilfe/texte.json`, erscheint in der App unter „?“) |
 | `db/` | Migrationen für die eigenen Datenbanken (FINDUS, LUNA) und `migrate.py` zum Einspielen – siehe `db/migrations/README.md` |
 | `tests/` | automatische Tests (pytest) |
 
@@ -33,6 +33,7 @@ Der Name „FINDUS“ steht für das größte Teilprojekt, die Werkzeugverwaltun
    - Die Ontologie und das Schaubild sind neu gebaut.
    - Es stehen keine Passwörter in Verbindungszeichenfolgen.
    - Die Tests laufen durch.
+   - Jede Ansicht der App hat einen Hilfetext, und die Hilfe ist neu gebaut.
    - Die Datenbank-Migrationen laufen auf einer leeren PostgreSQL.
    - Die Android-App lässt sich bauen; die APK liegt danach unter „Artifacts“ zum Herunterladen.
 3. **Ist die Prüfung grün, legt GitHub selbst einen Pull Request an, übernimmt ihn nach `main` (Squash) und löscht den Branch.** Ist sie rot, bleibt alles liegen, bis der Fehler behoben ist.

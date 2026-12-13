@@ -2865,3 +2865,10 @@ cnc:Regel_KundendatenClaude a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     cnc:regel "Kundennamen und Artikelbezeichnungen gehen nicht an Claude (Chats, Projektdateien, Repo, freigegebene Ordner). In der FINDUS-Datenbank im Haus sind sie erlaubt. Excel-Rüstblätter werden vorher mit werkzeuge/excel_sammeln.py anonymisiert." ;
     cnc:status "dokumentiert"@de ;
     rdfs:comment "Klarstellung Anwender 13.12.2026."@de .
+
+cnc:FINDUS_Hilfe a owl:NamedIndividual, cnc:Dokument ;
+    rdfs:label "FINDUS-Hilfe (Knopf „?“ je Ansicht)"@de ;
+    cnc:dateiname "docs/hilfe/texte.json → findus/server/static/index.html + docs/HILFE.md" ;
+    cnc:bedeutung "Hilfe für Anwender: je Ansicht der App Titel, Wozu, Schritte, Wirkung eines Chip-Scans, Tipp. Eine Quelle, angezeigt in der App unter „?“ und als druckbare Fassung. Die Prüfung auf GitHub verlangt einen Text für jede Ansicht." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Angelegt 13.12.2026 (24 Ansichten). Weitere Hilfen geplant: Kurzanleitungen zum Aushängen, Videos, Störungsliste, Schulungsplan Pilot."@de .

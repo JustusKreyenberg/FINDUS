@@ -1,0 +1,256 @@
+# FINDUS – Hilfe
+
+Diese Texte erscheinen in der App unter dem **?** oben rechts, jeweils für die Ansicht, in der man gerade ist.
+Erzeugt aus `docs/hilfe/texte.json` – Änderungen dort machen, dann `python3 docs/hilfe/build.py`.
+
+## Grundlagen
+
+### Startseite
+
+Von hier aus erreichst du alle Funktionen von FINDUS. Oben links führt ‹ immer eine Ansicht zurück, das ? oben rechts erklärt die Ansicht, in der du gerade bist.
+
+1. Werkzeug in der Hand? Chip ans Handy halten – FINDUS öffnet den passenden Werkzeugpass.
+2. Kein Chip zur Hand? „Chip scannen“ antippen und die UID eingeben.
+3. Für alles andere die passende Kachel unter „Funktionen“ wählen.
+
+**Chip scannen:** Ein Scan auf der Startseite öffnet den Werkzeugpass. Ist der Chip noch keiner Aufnahme zugeordnet, bietet FINDUS „Chip initialisieren“ an; ist die Aufnahme leer, „Werkzeug zusammenbauen“.
+
+> Die App liest Chips, solange sie im Vordergrund ist. Ist sie geschlossen, startet Android sie beim Scan von selbst.
+
+### Chip scannen
+
+Öffnet ein Werkzeug über seinen Chip – auch ohne NFC, zum Beispiel am PC.
+
+1. Handy an den Chip halten, oder
+2. die UID (z. B. aus NFC Tools, Schreibweise E0:04:01:…) ins Feld einfügen und „Chip öffnen“ tippen.
+3. Für einen ganz neuen Chip „Neuen Chip initialisieren“ wählen.
+
+**Chip scannen:** Wie auf der Startseite: Werkzeugpass, „Chip initialisieren“ oder „Werkzeug zusammenbauen“ – je nachdem, was zum Chip schon bekannt ist.
+
+> Am PC funktioniert ein USB-Chipleser, der wie eine Tastatur arbeitet, ohne Einstellung: einfach Chip auflegen.
+
+## Werkzeug: vom Chip bis zum Zerlegen
+
+### Chip initialisieren
+
+Verbindet einen neuen Chip einmalig und dauerhaft mit einer Aufnahme (z. B. Schrumpffutter, Spannzangenfutter). Der Chip bleibt über alle späteren Aufbauten an dieser Aufnahme.
+
+1. Chip scannen – die UID wird eingetragen.
+2. Die Art der Aufnahme auswählen.
+3. Optional die Inventar- oder Ident-Nummer der Aufnahme eintragen.
+4. „Initialisieren“ tippen.
+
+**Chip scannen:** Ein Scan trägt die UID ins Feld ein. Ist der Chip schon initialisiert, meldet FINDUS das.
+
+> Ein Chip gehört immer zu genau einer Aufnahme. Wird die Aufnahme ausgemustert, den Chip nicht einfach an eine andere kleben.
+
+### Werkzeug zusammenbauen
+
+Baut ein Komplettwerkzeug (KPW) auf einer Aufnahme mit Chip auf. Danach gibt es dieses Werkzeug als Exemplar mit eigenem Werkzeugpass.
+
+1. Aufnahme wählen oder ihren Chip scannen. Angeboten werden nur freie Aufnahmen, die zum KPW passen.
+2. KPW-Nummer wählen (nur KPW, deren Stückliste diese Aufnahme enthält).
+3. Lagerort wählen.
+4. Messwerte leer lassen, wenn am Zoller gemessen wird. Von Hand nur, wenn es keinen Zoller-Weg gibt (aufklappen).
+5. „Aufbauen“ tippen.
+
+**Chip scannen:** Ein Scan wählt die gescannte Aufnahme aus.
+
+> Ohne Messwerte steht das Werkzeug als „nicht gemessen“ und erscheint beim Zoller unter „Warten auf Messung“.
+
+### Zoller – einmessen
+
+Schickt Werkzeuge zum Einmessen an den Zoller. Die Ist-Werte kommen automatisch zurück in den Werkzeugpass.
+
+1. Gibt es mehrere Zoller: oben den Zoller wählen, an dem du stehst.
+2. Chip am Zoller scannen und „Am Zoller einmessen“ tippen – der Messauftrag geht an diesen Zoller.
+3. Am Zoller messen wie gewohnt.
+4. Nach dem Messen verschwindet das Werkzeug aus „Warten auf Messung“ und steht unter „Zuletzt gemessen“.
+
+**Chip scannen:** Ein Scan wählt das Werkzeug zum Einmessen aus.
+
+> Kommt nach dem Messen nichts zurück, ist meist der Austauschordner des Zollers nicht erreichbar. Dann bitte Bescheid geben.
+
+### Werkzeugpass
+
+Alles zu einem gebauten Werkzeug: KPW, Chip und Aufnahme, wo es gerade ist, aktuelle Messwerte mit Soll/Ist-Vergleich und die ganze Messhistorie.
+
+1. Oben stehen Ort (Regal oder Maschine mit T-Nummer) und Messstand.
+2. „Am Zoller nachmessen“ schickt einen neuen Messauftrag an den Zoller.
+3. „Messwert erfassen“ nur, wenn ohne Zoller gemessen wurde.
+4. „Ausbauen“, wenn das Werkzeug aus der Maschine kommt.
+
+**Chip scannen:** Ein Scan öffnet den Pass des gescannten Werkzeugs.
+
+> „nicht gemessen“ heißt: Das Werkzeug darf so nicht auf die Maschine. Erst einmessen.
+
+### Messwert erfassen
+
+Messwerte von Hand nachtragen, wenn ein Werkzeug ohne Zoller-Anbindung gemessen wurde.
+
+1. Länge Z, Länge X (Durchmesser) und Radius eintragen.
+2. Quelle wählen (Zoller oder manuell).
+3. „Speichern“ tippen.
+
+> Weicht die Länge Z um mehr als 0,5 mm von der Erstmessung ab, warnt FINDUS. Bitte dann nachprüfen, bevor das Werkzeug auf die Maschine geht.
+
+### Ausbauen
+
+Bucht ein Werkzeug aus der Maschine aus und entscheidet, wohin es geht. Verschleiß, Reststandzeit und Zustand werden als Messwert festgehalten.
+
+1. Verschleiß (DL, DR), Reststandzeit und Zustand prüfen bzw. eintragen.
+2. Ziel wählen: direkt auf eine andere Maschine (Messwerte gehen mit, kein neues Einmessen), komplett einlagern oder zerlegen.
+3. FINDUS schlägt das Ziel vor: andere Maschine, wenn dort ein Auftrag dasselbe KPW braucht; Lager bei Standardwerkzeugen.
+4. „Ausbau buchen“ tippen.
+
+**Chip scannen:** Zum Ausbauen reicht der Scan des Chips – die Maschine kennt FINDUS aus der letzten Buchung.
+
+> Standardwerkzeuge werden normalerweise nicht zerlegt, sondern komplett eingelagert.
+
+### Zerlegen
+
+Löst ein Komplettwerkzeug auf. Die Messhistorie wird archiviert, die Aufnahme ist danach frei für den nächsten Aufbau.
+
+1. Prüfen, ob wirklich zerlegt werden soll (bei Standardwerkzeugen nur bei Defekt, Schneidenwechsel oder Ausmusterung).
+2. „Zerlegen bestätigen“ tippen.
+3. Schneide und Zwischenteile zurück ins Lager bzw. zum Nachschleifen oder Verschrotten.
+
+> Der Chip bleibt an der Aufnahme. Nach dem Zerlegen zeigt ein Scan „Werkzeug zusammenbauen“ für diese Aufnahme.
+
+## Aufträge und Maschinen
+
+### Auf Auftrag buchen
+
+Zeigt die offenen Arbeitsgänge aus Prodat nach Termin. Von hier aus werden die Werkzeuge für einen Auftrag bereitgestellt.
+
+1. Oben Bereich und Kostenstelle wählen – FINDUS merkt sich die Auswahl auf diesem Gerät.
+2. Auftrag antippen.
+3. Die Farbe zeigt den Stand: was fehlt, was bereit ist, was schon an der Maschine ist.
+
+> Die Aufträge kommen aus Prodat. Fehlt einer, wurde die Auftragsliste noch nicht neu eingelesen.
+
+### Auftrag
+
+Ein Arbeitsgang mit seinen Komplettwerkzeugen: was schon im Magazin ist, was im Regal liegt und was noch gebaut werden muss.
+
+1. Werkzeugliste prüfen (kommt aus dem NC-Programm bzw. WinTool).
+2. „Auf Maschine“ oder „Auf Vorbereitungslager“ tippen, um die Werkzeuge zu buchen.
+3. Wenn alles erledigt ist: „Auftrag abschließen“.
+
+> Ohne NC-Programm gibt es noch keine Werkzeugliste.
+
+### Lagerbuchung
+
+Bucht die Werkzeuge eines Auftrags auf die Maschine oder ins Vorbereitungslager.
+
+1. Die Werkzeuge auf dem Wagen nacheinander scannen – jedes gescannte wird abgehakt, eine Meldung zählt mit.
+2. Alternativ Haken von Hand setzen oder entfernen.
+3. „Auswahl buchen“ tippen. Gebucht werden nur die ausgewählten Werkzeuge.
+
+**Chip scannen:** Ein Scan hakt das Werkzeug ab. Gehört es nicht zum Auftrag, meldet FINDUS das – nichts wird gebucht.
+
+> Nicht gemessene Werkzeuge sind markiert. Sie sollten vor dem Buchen auf die Maschine eingemessen werden.
+
+### Maschine
+
+Zeigt, welche Werkzeuge in einer Maschine stecken, mit T-Nummer, Reststandzeit und ob sie noch gebraucht werden.
+
+1. „nächster Bedarf hier“: Werkzeug bleibt drin.
+2. „Bedarf an #…“: kann direkt an die andere Maschine.
+3. „kein Bedarf geplant“: Kandidat zum Ausbauen.
+4. Werkzeug antippen, dann „Ausbauen“.
+
+### Ins Lager buchen
+
+Holt Werkzeuge aus einer Maschine zurück ins Lager.
+
+1. Maschine wählen.
+2. Werkzeug antippen und „Ausbauen“ wählen – dort entscheidest du: andere Maschine, einlagern oder zerlegen.
+
+**Chip scannen:** Schneller geht es mit dem Scan: Chip scannen, im Werkzeugpass „Ausbauen“.
+
+### Abrüsten / Werkzeugsuche
+
+Findet Werkzeuge und hilft beim Abrüsten: Was kann weg, was wird noch gebraucht?
+
+1. Suchbegriff eingeben (KPW, Bezeichnung).
+2. Die Ampel zeigt: grün keine Nutzung geplant, gelb Nutzung an anderer Maschine, rot Nutzung an derselben Maschine.
+3. Werkzeuge markieren, Lagerort wählen, „Markierte buchen“.
+
+### Werkzeugbau
+
+Was der Werkzeugraum bauen muss: Komplettwerkzeuge, die offene Aufträge brauchen und für die es kein Exemplar im Magazin oder Regal gibt – sortiert nach Bedarfstermin.
+
+1. Von oben nach unten abarbeiten.
+2. Eintrag antippen, KPW prüfen, „Exemplar zusammenbauen“.
+
+> Gleiche Werkzeuge für mehrere Aufträge erscheinen nur einmal, mit der Anzahl rechts.
+
+### Engpass
+
+Zeigt Komplettwerkzeuge, die für die offenen Aufträge knapp werden – berechnet aus allen Aufträgen und vorhandenen Exemplaren.
+
+1. Oben stehen die dringendsten Engpässe.
+2. Abhilfe: weiteres Exemplar bauen (siehe „Werkzeugbau“) oder Aufträge anders verteilen.
+
+## Lager und Stammdaten
+
+### Werkzeuge nachbuchen
+
+Entnahme von Verbrauchswerkzeugen (Bohrer, Fräser, Wendeplatten …) aus dem Lager, mit Auftrag und Kostenstelle.
+
+1. ABK und Kostenstelle eintragen.
+2. Werkzeug suchen, z. B. „bo 6,8 ik“, „dcgt“ oder die Artikelnummer; optional nach Art filtern.
+3. Menge mit + und − wählen.
+4. „Buchen“ tippen. FINDUS legt einen Lagerbeleg an (FINDUS-00001 …).
+
+> Testphase: Der Lagerbeleg wird nur vorbereitet – an Prodat und den Hänel geht noch nichts.
+
+### Komplettwerkzeug (KPW)
+
+Der Typ eines Werkzeugs: Stückliste, Sollmaße, Messvorgabe für den Zoller und alle gebauten Exemplare.
+
+1. Stückliste und Skizze prüfen.
+2. „Exemplar zusammenbauen“, um ein weiteres Stück aufzubauen.
+3. „Als Standard kennzeichnen“ für Werkzeuge, die dauerhaft montiert bleiben.
+
+> KPW = Komplettwerkzeug, die Nummer ist im Fräsprogramm zugleich die T-Nummer.
+
+### Komplettwerkzeuge
+
+Alle Komplettwerkzeuge im Stamm (aus WinTool übernommen).
+
+1. Im Suchfeld KPW-Nummer oder Bezeichnung eingeben.
+2. Treffer antippen, um Stückliste und Exemplare zu sehen.
+
+## Weitere Funktionen
+
+### Rüstblatt erzeugen
+
+Erzeugt das Rüstblatt für einen Arbeitsgang.
+
+1. ABK-Nummer und Arbeitsgang eintragen.
+2. „Rüstblatt erzeugen“ tippen.
+
+> Prototyp: Das Rüstblatt für die EMCO-Dreh-Fräszentren entsteht heute noch über die Rüstblatt-Pipeline außerhalb der App.
+
+### Standzeiten anpassen
+
+Passt die geplanten Standzeiten der Werkzeuge eines Auftrags an die Erfahrung an.
+
+1. Je KPW die neue Standzeit in Minuten eintragen.
+2. „Übernehmen“ tippen.
+
+### Buchungsjournal
+
+Alle Buchungen, neueste zuerst: Zusammenbau, Messung, Auftrag, Ausbau, Zerlegen, Nachbuchen.
+
+1. Zum Nachvollziehen, wann ein Werkzeug wo war und wer gebucht hat.
+
+### Reporting
+
+Kennzahlen live aus der Datenbank: Werkzeuge in Maschinen, durchschnittliche Reststandzeit, Belegung je Maschine.
+
+1. „Daten kopieren“ legt alle Daten in die Zwischenablage, z. B. für den Umzug auf einen anderen Server.
+
+> Ausführliche Auswertungen gehören später nach Grafana.
