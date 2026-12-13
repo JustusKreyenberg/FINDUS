@@ -11,7 +11,7 @@ Gemeinsames Vokabular für alle Projekte rund um Werk 2 (Henstedt-Ulzburg): Rüs
 - **Status:** bestätigt · dokumentiert · Annahme · Vorschlag · offen. Nur „bestätigt“ ist an der Maschine/im Test verifiziert.
 - **Personen:** keine Namen und keine einzelnen MA-Nummern in der Ontologie, nur Rollen und Fähigkeiten (Betriebsrat).
 
-Umfang: 138 Begriffe (Klassen), 108 Beziehungen/Merkmale, 263 konkrete Einträge (Maschinen, Parameter, Regeln …).
+Umfang: 138 Begriffe (Klassen), 108 Beziehungen/Merkmale, 264 konkrete Einträge (Maschinen, Parameter, Regeln …).
 
 ## Kernzusammenhang
 
@@ -620,6 +620,7 @@ flowchart LR
 | `Regel_KisteUmlagern` | Kiste umlagern nimmt den Inhalt mit | regel: Werkzeug in die Kiste: Chip scannen, dann Kisten-QR. Kiste umlagern: Kisten-QR, dann Ort- oder Maschinen-QR; die Exemplare zeigen auf die Kiste und wandern mit. Einbau in die Maschine weiter über den Auftrag (T-Nummer). Freigeben nur, wenn die Kiste leer ist; Binden nur, wenn sie frei ist oder schon zu diesem Auftrag gehört. — Anwender 13.12.2026; umgesetzt in server.py (/api/bewegen, /api/kiste/…) und in der Ansicht 'Rüstkisten und Lagerorte'. | bestätigt |
 | `Regel_NeuEinmessen` | Wann ein wiederverwendetes Exemplar neu gemessen wird | regel: Messpflicht nach Werkzeugbruch bzw. Schneidenwechsel. Ausnahme: KPW mit Kennzeichen 'Schneide maßhaltig wechselbar' (Wendeschneidplatte in festem Sitz). Unverändertes Werkzeug wird nicht neu gemessen; Kontrollmessungen jederzeit. Kollision: offen. — Anwender 13.12.2026. Kennzeichen noch nicht umgesetzt. | bestätigt |
 | `Regel_SchneidenRueckgabe` | Rückgabe von Schneiden wird hart geprüft | regel: Gesperrt wird: angebrauchte Platte mit mehr als Schneiden − 1 freien Schneiden; freie Schneiden < angebrauchte Platten; mehr Platten zurück als für Kiste/Auftrag ausgegeben. Meldung nennt den konkreten Grund. — Anforderung Anwender 13.12.2026; noch nicht umgesetzt. | bestätigt |
+| `Regel_AppUpdate` | App-Update über den FINDUS-Server | regel: GitHub baut die Android-App bei jeder Änderung als Release, signiert mit einem festen Schlüssel (Secrets FINDUS_KEYSTORE_B64/FINDUS_KEYSTORE_PASSWORT; Schlüssel nur im Passwort-Manager, nie im Repo), Versionsnummer = Laufnummer + 100. Das Artifact findus-app (findus.apk + version.json mit Prüfsumme) wird unverändert in den App-Ordner des Servers gelegt. Die App fragt beim Start /app/version.json und bietet eine höhere Version an; Android fragt vor der Installation. Angeboten wird nur eine signierte App mit passender Prüfsumme. Die Oberfläche selbst kommt ohnehin bei jedem Start vom Server.; dateiname: findus/android/README.md — Umgesetzt 13.12.2026; wartet auf Schlüssel und Secrets. Installation ganz ohne Tippen nur mit Geräteverwaltung (MDM, IT). | Vorschlag |
 
 ### Hauptprogramm (.MPF)
 

@@ -3165,3 +3165,10 @@ cnc:Etikett_L4776 a owl:NamedIndividual, cnc:Dokument ;
     cnc:bedeutung "QR links (FINDUS:RK:00017), rechts 'FINDUS · Rüstkiste', Nummer groß mit größeren letzten drei Ziffern, Fuß 'Werk 2 · bei Rückgabe Kiste scannen'. Kein Auftrag auf dem Etikett. Erzeugt von findus/server/etiketten.py." ;
     cnc:status "bestätigt"@de ;
     rdfs:comment "Layout vom Anwender 13.12.2026 vorläufig übernommen. Fächer: L4773 (63,5 × 33,9 mm). Später Einzeletiketten über Brother, langfristig RFID."@de .
+
+cnc:Regel_AppUpdate a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "App-Update über den FINDUS-Server"@de ;
+    cnc:regel "GitHub baut die Android-App bei jeder Änderung als Release, signiert mit einem festen Schlüssel (Secrets FINDUS_KEYSTORE_B64/FINDUS_KEYSTORE_PASSWORT; Schlüssel nur im Passwort-Manager, nie im Repo), Versionsnummer = Laufnummer + 100. Das Artifact findus-app (findus.apk + version.json mit Prüfsumme) wird unverändert in den App-Ordner des Servers gelegt. Die App fragt beim Start /app/version.json und bietet eine höhere Version an; Android fragt vor der Installation. Angeboten wird nur eine signierte App mit passender Prüfsumme. Die Oberfläche selbst kommt ohnehin bei jedem Start vom Server." ;
+    cnc:dateiname "findus/android/README.md" ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Umgesetzt 13.12.2026; wartet auf Schlüssel und Secrets. Installation ganz ohne Tippen nur mit Geräteverwaltung (MDM, IT)."@de .

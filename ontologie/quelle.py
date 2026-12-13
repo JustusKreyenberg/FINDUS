@@ -1015,3 +1015,9 @@ I("Etikett_L4776", "Dokument", "Etikett Rüstkiste (Avery Zweckform L4776, 99,1 
 OFFEN += ["Werkzeugraum: Reservierung, Arbeitsliste (T−1), Lagercheck (T−7), Beipack und Lagereinheit Schneide umsetzen (Konzept docs/WERKZEUGRAUM-BEREITSTELLUNG.md).",
           "Kollision: Messpflicht wie bei Bruch? (Anwender entscheidet später.)",
           "Offene Bestellungen für die Bestandsübersicht: aus welcher Prodat-Tabelle?"]
+
+# --- 13.12.2026: App-Update für Android über den FINDUS-Server
+I("Regel_AppUpdate", "Plausibilitaetspruefung", "App-Update über den FINDUS-Server",
+  [("regel", "GitHub baut die Android-App bei jeder Änderung als Release, signiert mit einem festen Schlüssel (Secrets FINDUS_KEYSTORE_B64/FINDUS_KEYSTORE_PASSWORT; Schlüssel nur im Passwort-Manager, nie im Repo), Versionsnummer = Laufnummer + 100. Das Artifact findus-app (findus.apk + version.json mit Prüfsumme) wird unverändert in den App-Ordner des Servers gelegt. Die App fragt beim Start /app/version.json und bietet eine höhere Version an; Android fragt vor der Installation. Angeboten wird nur eine signierte App mit passender Prüfsumme. Die Oberfläche selbst kommt ohnehin bei jedem Start vom Server."),
+   ("dateiname", "findus/android/README.md")],
+  status="Vorschlag", notiz="Umgesetzt 13.12.2026; wartet auf Schlüssel und Secrets. Installation ganz ohne Tippen nur mit Geräteverwaltung (MDM, IT).")

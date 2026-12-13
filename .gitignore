@@ -60,3 +60,7 @@ findus/android/.idea/
 *.jks
 *.keystore
 keystore.properties
+# App-Stände zum Verteilen an die Handys (findus-app.zip aus GitHub Actions), siehe findus/android/README.md
+findus/server/app/
+*.p12
+*.base64.txt

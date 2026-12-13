@@ -3,9 +3,11 @@ package de.findus.scan
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.PendingIntent
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
+import android.content.pm.PackageInstaller
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
@@ -24,6 +26,10 @@ import android.webkit.CookieManager
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.*
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.MessageDigest
 
 /**
  * FINDUS (Android) – zeigt die FINDUS-Weboberfläche in der App und liefert jeden
@@ -32,6 +38,10 @@ import android.widget.*
  * Übergabe an FINDUS: Die App setzt den Seitenanker auf  #chip-<UID>-<Zähler>.
  * FINDUS entscheidet selbst, was der Scan in der aktuellen Ansicht bedeutet
  * (beim Buchen: Werkzeug abhaken, beim Initialisieren: UID eintragen, sonst: Werkzeugpass).
+ *
+ * App-Update: Beim Start fragt die App den FINDUS-Server nach /app/version.json. Gibt es dort eine
+ * neuere (mit demselben Schlüssel signierte) Version, bietet sie das Update an; Android fragt vor
+ * der Installation selbst nach.
  *
  * Bewusst ohne Bibliotheken: nur Android-SDK + Kotlin.
  */
@@ -51,6 +61,7 @@ class MainActivity : Activity(), NfcAdapter.ReaderCallback {
     private val prefs by lazy { getSharedPreferences("findus", MODE_PRIVATE) }
     private val basis get() = prefs.getString("base", STANDARD_URL)!!.substringBefore("#")
 
+    private val ACTION_INSTALL = "de.findus.scan.INSTALL_STATUS"
     private var geladen = false
     private var wartend: String? = null
 
@@ -65,6 +76,7 @@ class MainActivity : Activity(), NfcAdapter.ReaderCallback {
             !nfc!!.isEnabled -> info.text = "NFC ist aus"
         }
         handleIntent(intent)
+        if (intent?.action != ACTION_INSTALL) updatePruefen(meldenWennAktuell = false)
     }
 
     override fun onResume() {
@@ -95,6 +107,7 @@ class MainActivity : Activity(), NfcAdapter.ReaderCallback {
 
     /** App wurde durch Antippen eines Chips gestartet. */
     private fun handleIntent(i: Intent?) {
+        if (i?.action == ACTION_INSTALL) { installStatus(i); return }
         if (i?.action != NfcAdapter.ACTION_TECH_DISCOVERED) return
         val tag: Tag? = if (Build.VERSION.SDK_INT >= 33)
             i.getParcelableExtra(NfcAdapter.EXTRA_TAG, Tag::class.java)
@@ -142,10 +155,19 @@ class MainActivity : Activity(), NfcAdapter.ReaderCallback {
         val feld = EditText(this).apply {
             setText(basis); inputType = InputType.TYPE_TEXT_VARIATION_URI; textSize = 14f
         }
+        val inhalt = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(4), dp(20), 0)
+            addView(feld)
+            addView(TextView(context).apply {
+                text = "App-Version ${BuildConfig.VERSION_NAME} – Nach Update suchen"
+                textSize = 13f; setTextColor(ORANGE); setPadding(0, dp(12), 0, dp(4))
+                setOnClickListener { updatePruefen(meldenWennAktuell = true) }
+            })
+        }
         AlertDialog.Builder(this)
             .setTitle("Adresse von FINDUS")
             .setMessage("Später die Adresse des eigenen Servers eintragen.")
-            .setView(feld)
+            .setView(inhalt)
             .setPositiveButton("Speichern") { _, _ ->
                 val u = feld.text.toString().trim()
                 if (!adresseErlaubt(u))
@@ -162,6 +184,105 @@ class MainActivity : Activity(), NfcAdapter.ReaderCallback {
         (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager)
             .setPrimaryClip(ClipData.newPlainText("Chip-UID", uid))
         toast("UID kopiert: $uid")
+    }
+
+    // ------------------------------------------------------------------ App-Update
+    /** Adresse des FINDUS-Servers (ohne Pfad) – nicht beim Prototyp auf claude.ai. */
+    private fun serverWurzel(): String? {
+        val u = Uri.parse(basis)
+        if (u.host == null || u.host == "claude.ai" || !adresseErlaubt(basis)) return null
+        return "${u.scheme}://${u.encodedAuthority}"
+    }
+
+    /** Fragt den Server nach einer neueren App und bietet das Update an. */
+    private fun updatePruefen(meldenWennAktuell: Boolean) {
+        val wurzel = serverWurzel()
+        if (wurzel == null) {
+            if (meldenWennAktuell) toast("Updates gibt es nur vom eigenen FINDUS-Server")
+            return
+        }
+        Thread {
+            val info = try {
+                val c = URL("$wurzel/app/version.json").openConnection() as HttpURLConnection
+                c.connectTimeout = 5000; c.readTimeout = 5000
+                try {
+                    if (c.responseCode == 200) JSONObject(c.inputStream.bufferedReader().readText()) else null
+                } finally { c.disconnect() }
+            } catch (e: Exception) { null }
+            runOnUiThread {
+                if (isFinishing) return@runOnUiThread
+                val code = info?.optInt("versionCode") ?: 0
+                if (info == null || code <= BuildConfig.VERSION_CODE) {
+                    if (meldenWennAktuell)
+                        toast(if (info == null) "Keine App auf dem Server" else "App ist aktuell (${BuildConfig.VERSION_NAME})")
+                    return@runOnUiThread
+                }
+                val name = info.optString("versionName", code.toString())
+                AlertDialog.Builder(this)
+                    .setTitle("Neue FINDUS-App")
+                    .setMessage("Version $name ist verfügbar (installiert: ${BuildConfig.VERSION_NAME}).\nJetzt aktualisieren?")
+                    .setPositiveButton("Aktualisieren") { _, _ -> updateLaden(wurzel, info.optString("sha256")) }
+                    .setNegativeButton("Später", null)
+                    .show()
+            }
+        }.start()
+    }
+
+    /** Lädt die APK direkt in eine Installations-Sitzung, prüft die Prüfsumme und übergibt an Android. */
+    private fun updateLaden(wurzel: String, sha: String) {
+        toast("App wird geladen …")
+        Thread {
+            val installer = packageManager.packageInstaller
+            var id = -1
+            val fehler = try {
+                id = installer.createSession(PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL))
+                installer.openSession(id).use { s ->
+                    val md = MessageDigest.getInstance("SHA-256")
+                    val c = URL("$wurzel/app/findus.apk").openConnection() as HttpURLConnection
+                    c.connectTimeout = 5000; c.readTimeout = 30000
+                    try {
+                        if (c.responseCode != 200) throw IllegalStateException("Server antwortet ${c.responseCode}")
+                        s.openWrite("findus.apk", 0, -1).use { out ->
+                            c.inputStream.use { inp ->
+                                val buf = ByteArray(64 * 1024)
+                                while (true) {
+                                    val n = inp.read(buf)
+                                    if (n < 0) break
+                                    md.update(buf, 0, n); out.write(buf, 0, n)
+                                }
+                            }
+                            s.fsync(out)
+                        }
+                    } finally { c.disconnect() }
+                    val ist = md.digest().joinToString("") { "%02x".format(it) }
+                    if (!ist.equals(sha, ignoreCase = true)) throw IllegalStateException("Prüfsumme passt nicht")
+                    val ziel = Intent(this, MainActivity::class.java).setAction(ACTION_INSTALL)
+                    val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+                        (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
+                    s.commit(PendingIntent.getActivity(this, 1, ziel, flags).intentSender)
+                }
+                null
+            } catch (e: Exception) {
+                if (id >= 0) try { installer.abandonSession(id) } catch (_: Exception) {}
+                e.message ?: e.javaClass.simpleName
+            }
+            if (fehler != null) runOnUiThread { toast("Update fehlgeschlagen: $fehler") }
+        }.start()
+    }
+
+    /** Rückmeldung von Android zur Installation. */
+    private fun installStatus(i: Intent) {
+        when (i.getIntExtra(PackageInstaller.EXTRA_STATUS, -999)) {
+            PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                val bestaetigen: Intent? = if (Build.VERSION.SDK_INT >= 33)
+                    i.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+                else @Suppress("DEPRECATION") i.getParcelableExtra(Intent.EXTRA_INTENT)
+                bestaetigen?.let { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            }
+            PackageInstaller.STATUS_SUCCESS -> toast("App aktualisiert")
+            else -> toast("Update nicht installiert: " +
+                (i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "abgebrochen"))
+        }
     }
 
     private fun toast(t: String) = Toast.makeText(this, t, Toast.LENGTH_SHORT).show()

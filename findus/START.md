@@ -1,4 +1,4 @@
-# CNCnow / FINDUS – Einstieg für neue Threads (Stand 13.12.2026, 6)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 13.12.2026, 7)
 
 **Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
@@ -165,9 +165,11 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 
 ## 5. Android-App und NFC-Hardware
 - **Umfang:** App (`findus/android/`), NFC-Chips (Neosid NeoTAG, ISO 15693), Geräteauswahl, QR-Codes der Maschinen, App-Build.
-- **Stand:** NFC-Scan und Kaltstart über den Chip funktionieren. Quellcode im Repo (12.12.2026). GitHub baut bei jeder Änderung die Debug-APK (Actions → Artifacts → `findus-app-debug`); Android Studio nur noch zum Entwickeln nötig.
+- **Stand:** NFC-Scan und Kaltstart über den Chip funktionieren. Quellcode im Repo (12.12.2026). GitHub baut bei jeder Änderung die Release-APK (Actions → Artifacts → `findus-app`, Version 0.3.<Laufnummer+100>); Android Studio nur noch zum Entwickeln nötig.
+  - **App-Update (13.12.2026):** Die App fragt beim Start den Server (`/app/version.json`) und bietet eine neuere Version an; Android fragt vor der Installation. Server-Seite: `findus-app.zip` aus GitHub unverändert in `findus/server/app/` legen (`--app-ordner` / `FINDUS_APP_DIR`). Angeboten wird nur eine fest signierte App mit passender Prüfsumme. Anleitung `findus/android/README.md`.
 - **Rahmen:** USB zum Handy ist gesperrt → APK über GitHub laden.
-- **Offen:** Geräteauswahl für den Pilot; Release-Signatur; Verteilung der App ohne USB; Etiketten/QR je Maschine (Inhalt `FINDUS:MA:<Nr>`, Etiketten-PDF dafür noch ergänzen); QR-Scan in der App (Rüstkisten, Fächer).
+- **Wartet:** Anwender erzeugt den festen Signierschlüssel (`findus/android/schluessel_erstellen.bat`) und trägt die Secrets `FINDUS_KEYSTORE_B64`, `FINDUS_KEYSTORE_PASSWORT` ein; danach einmal alte App deinstallieren.
+- **Offen:** Geräteauswahl für den Pilot; Geräteverwaltung (MDM) für Updates ohne Tippen mit der IT klären; Etiketten/QR je Maschine (Inhalt `FINDUS:MA:<Nr>`, Etiketten-PDF dafür noch ergänzen); QR-Scan in der App (Rüstkisten, Fächer).
 
 ## 6. Zoller
 - **Stand (13.12.2026):**

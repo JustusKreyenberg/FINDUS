@@ -84,6 +84,7 @@ flowchart LR
         V3["Einstellungen ⚙<br/>Serveradresse"]:::fertig
         V4["Anmeldung über AD"]:::wartet
         V5["Hilfe ? in jeder Ansicht<br/>Texte: docs/hilfe/texte.json"]:::fertig
+        V6["App-Update vom Server<br/>fester Schlüssel, Nachfrage beim Start"]:::prototyp
         V6["Datenqualität<br/>Importabgleich, Regelkatalog DQ01–DQ19, Befunde"]:::prototyp
         V7["Befunde in der App je Rolle"]:::geplant
     end
@@ -141,3 +142,4 @@ flowchart LR
 | 13.12.2026 | Hilfe: Knopf „?“ in jeder Ansicht, druckbare Fassung docs/HILFE.md |
 | 13.12.2026 | Datenqualität: Importe als Abgleich mit Herkunft und Feldhoheit, Regelkatalog DQ01–DQ19, Grafana-Sichten |
 | 13.12.2026 | Werkzeugraum: Rüstkisten, Lagerorte, Umlagern per Scan, Etiketten-PDF; Reservierung, Arbeitsliste, Eilanforderung, Schneiden geplant |
+| 13.12.2026 | Android: App-Update über den FINDUS-Server, App mit festem Schlüssel signiert |
