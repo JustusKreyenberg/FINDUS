@@ -126,3 +126,4 @@ flowchart LR
 | Datum | Was |
 |---|---|
 | 12.12.2026 | Erste Fassung aus START.md, Server-README und Ontologie |
+| 13.12.2026 | Zoller: Messauftrag erst beim Scan am Zoller (Station je Gerät, ein Auftrag je Exemplar) |
