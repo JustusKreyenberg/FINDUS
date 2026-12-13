@@ -1021,3 +1021,8 @@ I("Regel_AppUpdate", "Plausibilitaetspruefung", "App-Update über den FINDUS-Ser
   [("regel", "GitHub baut die Android-App bei jeder Änderung als Release, signiert mit einem festen Schlüssel (Secrets FINDUS_KEYSTORE_B64/FINDUS_KEYSTORE_PASSWORT; Schlüssel nur im Passwort-Manager, nie im Repo), Versionsnummer = Laufnummer + 100. Das Artifact findus-app (findus.apk + version.json mit Prüfsumme) wird unverändert in den App-Ordner des Servers gelegt. Die App fragt beim Start /app/version.json und bietet eine höhere Version an; Android fragt vor der Installation. Angeboten wird nur eine signierte App mit passender Prüfsumme. Die Oberfläche selbst kommt ohnehin bei jedem Start vom Server."),
    ("dateiname", "findus/android/README.md")],
   status="Vorschlag", notiz="Umgesetzt 13.12.2026; wartet auf Schlüssel und Secrets. Installation ganz ohne Tippen nur mit Geräteverwaltung (MDM, IT).")
+
+# --- 13.12.2026: Benutzerverwaltung in der App
+I("Regel_Benutzerverwaltung", "Plausibilitaetspruefung", "Benutzer und Rollen verwaltet der Admin in der App",
+  [("regel", "Nur Administratoren legen Benutzer an, vergeben Rollen (mehrere je Person, Schlüssel admin, werkzeugraum, programmierer, einrichter, bediener, meister, lager, qs, instandhaltung, controller, lesen), sperren Zugänge und setzen Passwörter zurück. Änderungen wirken sofort; Sperren oder Zurücksetzen beendet laufende Sitzungen. Es bleibt immer mindestens ein aktiver Administrator. Controlling und Nur lesen buchen nicht. Jeder ändert sein eigenes Passwort unter 'Mein Konto'.")],
+  status="bestätigt", notiz="Anforderung Anwender 13.12.2026; umgesetzt in server.py (/api/benutzer, /api/passwort) und der Oberfläche, Tests tests/test_server.py. Feinere Rechte je Funktion folgen.")

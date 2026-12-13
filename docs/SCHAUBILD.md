@@ -1,6 +1,6 @@
 # FINDUS – Schaubild: Funktionen und Ablauf
 
-Stand: 13.12.2026 (2)
+Stand: 13.12.2026 (3)
 
 **Pflege:** Diese Datei ist die einzige Quelle des Schaubilds. Ändert ein Thread eine Funktion der App oder einen Ablauf, passt er sie hier an. Danach `python3 docs/schaubild/build.py` ausführen und das Artifact „FINDUS Schaubild“ neu veröffentlichen. Die Prüfung auf GitHub meldet, wenn die HTML-Seite nicht neu gebaut wurde.
 
@@ -79,7 +79,8 @@ flowchart LR
     end
 
     subgraph Verwaltung["Verwaltung"]
-        V1["Anmeldung und Rollen<br/>admin, werkzeugraum, maschine, lesen"]:::fertig
+        V1["Anmeldung, Mein Konto<br/>eigenes Passwort ändern"]:::fertig
+        V8["Benutzer und Rollen (Admin)<br/>anlegen, 11 Rollen verteilen, sperren"]:::fertig
         V2["Reporting<br/>Daten kopieren"]:::fertig
         V3["Einstellungen ⚙<br/>Serveradresse"]:::fertig
         V4["Anmeldung über AD"]:::wartet
@@ -143,3 +144,4 @@ flowchart LR
 | 13.12.2026 | Datenqualität: Importe als Abgleich mit Herkunft und Feldhoheit, Regelkatalog DQ01–DQ19, Grafana-Sichten |
 | 13.12.2026 | Werkzeugraum: Rüstkisten, Lagerorte, Umlagern per Scan, Etiketten-PDF; Reservierung, Arbeitsliste, Eilanforderung, Schneiden geplant |
 | 13.12.2026 | Android: App-Update über den FINDUS-Server, App mit festem Schlüssel signiert |
+| 13.12.2026 | Benutzerverwaltung für Admins: Benutzer anlegen, mehrere Rollen je Person (Fachrollen aus ROLLEN.md), sperren, Passwort zurücksetzen; „Mein Konto“ mit eigenem Passwort |

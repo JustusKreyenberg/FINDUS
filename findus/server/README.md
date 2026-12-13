@@ -164,16 +164,29 @@ Umzug auf den richtigen Server: `daten.json` wird nicht gebraucht – in FINDUS 
 
 ## Benutzer und Rollen
 
-`python3 server.py --benutzer-anlegen KUERZEL "Name" ROLLE`
+**In der App:** Ein Administrator verwaltet Benutzer unter „Benutzer und Rollen“ (Kachel nur für Admins sichtbar): anlegen, Rollen anhaken, sperren, Passwort zurücksetzen. Jeder Benutzer ändert sein eigenes Passwort unter „Mein Konto“. Es bleibt immer mindestens ein aktiver Administrator.
 
-| Rolle | Darf |
-|---|---|
-| `admin` | alles |
-| `werkzeugraum` | alles buchen |
-| `maschine` | alles buchen |
-| `lesen` | nur ansehen |
+**Erster Administrator** (oder Notfall-Zurücksetzen) über die Kommandozeile:
+`python3 server.py --benutzer-anlegen KUERZEL "Name" ROLLE[,ROLLE…]`
+Gleiches Kürzel noch einmal = Passwort zurücksetzen und wieder aktiv.
 
-Gleiches Kürzel noch einmal anlegen = Passwort zurücksetzen. Später Anmeldung über Active Directory/Entra ID möglich.
+Eine Person kann mehrere Rollen haben (gespeichert kommagetrennt in `benutzer.rolle`). Fachliche Beschreibung: `docs/ROLLEN.md`.
+
+| Rolle | Anzeige | Darf buchen |
+|---|---|---|
+| `admin` | Administrator / IT | ja, dazu Benutzerverwaltung |
+| `werkzeugraum` | Werkzeugraum | ja, dazu Datenqualität prüfen |
+| `programmierer` | Programmierer | ja |
+| `einrichter` | Einrichter | ja |
+| `bediener` | Bediener | ja |
+| `meister` | Meister / Fertigungsleitung | ja |
+| `lager` | Lager / Einkauf | ja |
+| `qs` | QS / Messraum | ja |
+| `instandhaltung` | Instandhaltung | ja |
+| `controller` | Controlling | nein, nur lesen |
+| `lesen` | Nur lesen | nein |
+
+Die alte Rolle `maschine` wird als Einrichter + Bediener gelesen. Feinere Rechte je Funktion (z. B. nur Programmierer legt KPW an) folgen. Später Anmeldung über Active Directory/Entra ID möglich.
 
 ## Zoller
 

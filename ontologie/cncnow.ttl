@@ -3172,3 +3172,9 @@ cnc:Regel_AppUpdate a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     cnc:dateiname "findus/android/README.md" ;
     cnc:status "Vorschlag"@de ;
     rdfs:comment "Umgesetzt 13.12.2026; wartet auf Schlüssel und Secrets. Installation ganz ohne Tippen nur mit Geräteverwaltung (MDM, IT)."@de .
+
+cnc:Regel_Benutzerverwaltung a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Benutzer und Rollen verwaltet der Admin in der App"@de ;
+    cnc:regel "Nur Administratoren legen Benutzer an, vergeben Rollen (mehrere je Person, Schlüssel admin, werkzeugraum, programmierer, einrichter, bediener, meister, lager, qs, instandhaltung, controller, lesen), sperren Zugänge und setzen Passwörter zurück. Änderungen wirken sofort; Sperren oder Zurücksetzen beendet laufende Sitzungen. Es bleibt immer mindestens ein aktiver Administrator. Controlling und Nur lesen buchen nicht. Jeder ändert sein eigenes Passwort unter 'Mein Konto'." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Anforderung Anwender 13.12.2026; umgesetzt in server.py (/api/benutzer, /api/passwort) und der Oberfläche, Tests tests/test_server.py. Feinere Rechte je Funktion folgen."@de .
