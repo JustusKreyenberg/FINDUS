@@ -10,7 +10,7 @@ Jeder Scan geht an die gerade offene Seite, FINDUS entscheidet je nach Ansicht:
 | Werkzeug zusammenbauen | die gescannte Aufnahme wird ausgewählt |
 | überall sonst | Werkzeugpass bzw. „zusammenbauen“/„initialisieren“ für diesen Chip |
 
-Kopfleiste: letzter Chip · **Chrome** (dieselbe Seite in Chrome öffnen, falls die Anmeldung in der App nicht klappt) · **⚙** (Adresse von FINDUS ändern, UID kopieren).
+Kopfleiste: letzter Chip · **Chrome** (nur beim Prototyp auf claude.ai) · **⚙** (Adresse von FINDUS ändern, UID kopieren, App-Version und „Nach Update suchen“).
 Läuft die App nicht, startet Android sie beim Antippen eines ISO-15693-Chips automatisch.
 
 ## Adresse von FINDUS (⚙)
@@ -25,13 +25,38 @@ Läuft die App nicht, startet Android sie beim Antippen eines ISO-15693-Chips au
 
 GitHub baut die App bei jeder Änderung im Repo selbst (Job „android“ in `.github/workflows/pruefen.yml`).
 1. github.com → Repo `FINDUS` → **Actions** → oberster grüner Lauf „Prüfen“ öffnen (oder selbst bauen lassen: links „Prüfen“ → „Run workflow“).
-2. Unten unter **Artifacts** auf `findus-app-debug` tippen (ZIP mit `app-debug.apk`, 30 Tage verfügbar).
-3. Auf dem Handy entpacken, APK öffnen, „Installation aus unbekannten Quellen“ erlauben.
+2. Unten unter **Artifacts** `findus-app` herunterladen (ZIP mit `findus.apk` und `version.json`, 30 Tage verfügbar).
+3. **Erstinstallation** auf einem Handy: ZIP entpacken, `findus.apk` öffnen, „Installation aus unbekannten Quellen“ erlauben.
 
-Geht am besten direkt auf dem Handy im Browser (angemeldet bei GitHub) – USB ist nicht nötig.
+Danach kommen neue Versionen über den FINDUS-Server (nächster Abschnitt), ohne Download auf jedem Handy.
 Schlägt der Build fehl, wird die Prüfung rot und die Änderung kommt nicht nach `main`.
 
-**Signaturschlüssel:** Die Debug-APK ist mit einem zufälligen Schlüssel des Build-Rechners signiert. Eine neue Debug-APK lässt sich deshalb nicht über eine von einem anderen Rechner installierte Version installieren (vorher deinstallieren). Für die Verteilung im Werk kommt eine Release-Signatur: Schlüssel (`.jks`) im Passwort-Manager und als GitHub-Secret, **nie im Repo** (`.gitignore` schließt `*.jks`, `*.keystore` aus).
+## App-Update über den FINDUS-Server
+
+Die Oberfläche (Ansichten, Hilfe, Abläufe) kommt ohnehin bei jedem Start vom Server. Ein App-Update ist nur nötig, wenn sich am Rahmen etwas ändert (NFC, Berechtigungen, Standard-Adresse, Update-Funktion).
+
+1. Neue App auf GitHub herunterladen (oben, Schritte 1–2): Datei `findus-app.zip` – **nicht entpacken**.
+2. Die ZIP in den Ordner `app` neben `server.py` legen (Testbetrieb: `C:\dev\FINDUS\findus\server\app\`, Ordner bei Bedarf anlegen; anderer Ordner: `FINDUS_APP_DIR` in der `.env`). Alte ZIPs dürfen liegen bleiben, angeboten wird die höchste Version. Ein Neustart des Servers ist nicht nötig.
+3. Jedes Handy fragt beim Start der App den Server (`/app/version.json`). Ist dort eine neuere Version, erscheint „Neue FINDUS-App … Jetzt aktualisieren?“ → **Aktualisieren** → Android fragt „Installieren?“ → bestätigen.
+   Beim allerersten Update fragt Android einmal, ob FINDUS Apps installieren darf → in den Einstellungen erlauben, zurück, erneut bestätigen.
+4. Von Hand prüfen: ⚙ → „App-Version … – Nach Update suchen“.
+
+Angeboten wird nur eine App, die mit dem festen Schlüssel signiert ist und deren Prüfsumme stimmt (`version.json`: `signiert`, `sha256`). `starten.bat` zeigt beim Start an, welche Version der Server anbietet. Ganz ohne Tippen installiert Android Apps nur über eine Geräteverwaltung (MDM) – dafür wäre die IT zuständig.
+
+## Fester Signierschlüssel (einmalig)
+
+Android installiert ein Update nur, wenn es mit demselben Schlüssel signiert ist wie die installierte App. Deshalb signiert GitHub jede App mit einem festen Schlüssel aus den Secrets. Ohne diese Secrets baut GitHub mit einem Testschlüssel (Warnung im Lauf), und `version.json` trägt `"signiert": false` – der Server bietet so eine App nicht an.
+
+1. **Schlüssel erzeugen:** im Explorer `C:\dev\FINDUS\findus\android\schluessel_erstellen.bat` doppelklicken. Passwort nur aus Buchstaben und Ziffern, mind. 12 Zeichen. Ergebnis in `%USERPROFILE%\FINDUS-Schluessel` (außerhalb des Repos).
+2. **Passwort-Manager:** `findus-app.p12` als Anhang und das Passwort speichern. Geht der Schlüssel verloren, lässt sich die App auf keinem Handy mehr updaten (nur deinstallieren und neu installieren).
+3. **GitHub:** Repo → Settings → Secrets and variables → Actions → Reiter **„Secrets“** → „New repository secret“:
+   - `FINDUS_KEYSTORE_B64` = gesamter Inhalt von `findus-app.p12.base64.txt` (eine lange Zeile)
+   - `FINDUS_KEYSTORE_PASSWORT` = das Passwort
+4. `findus-app.p12.base64.txt` löschen. Dann einen neuen Build starten (Actions → „Prüfen“ → „Run workflow“). Im Lauf steht „Fester Signierschlüssel wird verwendet“.
+5. **Einmal umsteigen:** Die bisher installierte App ist mit einem Testschlüssel signiert. Sie einmal deinstallieren und die neue `findus.apk` installieren. Ab dann laufen Updates über den Server.
+
+Lokal in Android Studio mit demselben Schlüssel bauen (selten nötig): in `%USERPROFILE%\.gradle\gradle.properties` `findusKeystore=C:/Users/…/FINDUS-Schluessel/findus-app.p12` und `findusKeystorePasswort=…` eintragen, dann **Build → Build APK(s)** mit Variante `release`.
+Der Schlüssel liegt **nie im Repo** (`.gitignore` schließt `*.p12`, `*.jks`, `*.keystore`, `*.base64.txt` aus).
 
 ## Bauen (einmalig, ca. 30 Minuten)
 
@@ -57,10 +82,11 @@ Kein Google-Konto, keine Gebühr, kein Play Store nötig.
 - `gradle.properties` enthält `kotlin.compiler.execution.strategy=in-process`. Das verhindert den Absturz des Kotlin-Daemons auf Firmenrechnern; die Zeile drinlassen.
 - Fragt Android Studio nach einer JVM: das mitgelieferte JDK von Android Studio nehmen.
 
-## Stand (12.12.2026)
+## Stand (13.12.2026)
 
-- Version 0.2, Paket `de.findus.scan`, minSdk 26 (Android 8), targetSdk 35, Gradle 8.14.3, AGP 8.7.3, Kotlin 2.0.21.
+- Version 0.3.<Laufnummer + 100>, Paket `de.findus.scan`, minSdk 26 (Android 8), targetSdk 35, Gradle 8.14.3, AGP 8.7.3, Kotlin 2.0.21.
 - Funktioniert: NFC-Scan (ISO 15693), Kaltstart über den Chip, eigene Server-Adresse (http nur privat), Scan in jeder FINDUS-Ansicht.
 - USB zum Handy ist im Werk gesperrt: APK bauen und per Download/Teams/Mail aufs Handy bringen.
-- Debug-APK baut GitHub automatisch (Artifact `findus-app-debug`).
-- Offen: iPhone (dort NFC-Link auf dem Chip statt App), signierte Release-APK mit festem Schlüssel.
+- Release-APK baut GitHub automatisch (Artifact `findus-app`), signiert mit festem Schlüssel, sobald die Secrets eingetragen sind.
+- App-Update über den FINDUS-Server (`/app/version.json`, `/app/findus.apk`).
+- Offen: iPhone (dort NFC-Link auf dem Chip statt App); Verteilung ohne Tippen nur mit Geräteverwaltung (IT).

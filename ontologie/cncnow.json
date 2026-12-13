@@ -6665,6 +6665,25 @@
    ],
    "status": "bestätigt",
    "notiz": "Layout vom Anwender 13.12.2026 vorläufig übernommen. Fächer: L4773 (63,5 × 33,9 mm). Später Einzeletiketten über Brother, langfristig RFID."
+  },
+  {
+   "id": "Regel_AppUpdate",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "App-Update über den FINDUS-Server",
+   "props": [
+    [
+     "regel",
+     "GitHub baut die Android-App bei jeder Änderung als Release, signiert mit einem festen Schlüssel (Secrets FINDUS_KEYSTORE_B64/FINDUS_KEYSTORE_PASSWORT; Schlüssel nur im Passwort-Manager, nie im Repo), Versionsnummer = Laufnummer + 100. Das Artifact findus-app (findus.apk + version.json mit Prüfsumme) wird unverändert in den App-Ordner des Servers gelegt. Die App fragt beim Start /app/version.json und bietet eine höhere Version an; Android fragt vor der Installation. Angeboten wird nur eine signierte App mit passender Prüfsumme. Die Oberfläche selbst kommt ohnehin bei jedem Start vom Server.",
+     false
+    ],
+    [
+     "dateiname",
+     "findus/android/README.md",
+     false
+    ]
+   ],
+   "status": "Vorschlag",
+   "notiz": "Umgesetzt 13.12.2026; wartet auf Schlüssel und Secrets. Installation ganz ohne Tippen nur mit Geräteverwaltung (MDM, IT)."
   }
  ],
  "begriffsfallen": [

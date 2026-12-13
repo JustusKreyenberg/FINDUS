@@ -247,6 +247,7 @@ Konzept: `docs/WERKZEUGRAUM-BEREITSTELLUNG.md`. In der App: Kachel „Rüstkiste
 - NFC-Link auf den Chips (iPhone): `https://findus.EURE-DOMAIN.de/#chip-<UID ohne Doppelpunkte>`
   – steht im Werkzeugpass jedes Werkzeugs zum Kopieren.
 - USB-Leser am PC (Tastatur-Modus) funktionieren ohne Einstellung.
+- **App-Update:** `findus-app.zip` aus GitHub Actions (Artifact `findus-app`) unverändert in den Ordner `app` neben `server.py` legen (anderer Ordner: `--app-ordner` bzw. `FINDUS_APP_DIR`). Die Handys fragen beim Start `/app/version.json` (ohne Anmeldung) und bieten die höchste fest signierte Version an. Kein Neustart nötig. Details: `findus/android/README.md`.
 
 ## Sicherung
 

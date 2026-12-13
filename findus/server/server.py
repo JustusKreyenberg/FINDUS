@@ -17,6 +17,7 @@ Ein Prozess liefert:
   POST /api/bewegen {was, nach}      Chip → Kiste/Ort, Kiste → Ort/Maschine (Kiste nimmt ihren Inhalt mit)
   POST /api/kiste/binden {kiste, abk, ag, m}, /api/kiste/freigeben {kiste}, /api/kennung {id, kennung}
   /api/etiketten.pdf?art=kiste|ort&ids=…&format=L4776&start=1   Etiketten (QR + Klartext) auf Avery-Bögen
+  /app/version.json, /app/findus.apk   App-Update für Android (ohne Anmeldung), Quelle --app-ordner
   /CM3Core.Adapters.SettingDevice.Receiver/api/v1/toolMeasurementResult
                     Messergebnisse vom Zoller (gleicher Pfad wie bei ValueFacturing)
 Zoller außerdem über Ordner: --zoller-ein ORDNER / --zoller-aus [KST=]ORDNER, je Zoller einmal
@@ -810,11 +811,74 @@ def etiketten_pdf(db, art, ids=None, von=None, bis=None, unter=None, format=None
     return etiketten.pdf_etiketten(et, format or etiketten.STANDARD_FORMAT[art], int(start or 1))
 
 
+# ------------------------------------------------------------------ App-Update (Android)
+APP_TYP = "application/vnd.android.package-archive"
+
+
+def _app_info_pruefen(info):
+    """version.json der App: nur eine signierte App mit Versionsnummer und Prüfsumme wird angeboten."""
+    if not isinstance(info, dict) or not info.get("signiert"):
+        return None
+    try:
+        code = int(info["versionCode"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    sha = str(info.get("sha256", "")).lower()
+    if not re.fullmatch(r"[0-9a-f]{64}", sha):
+        return None
+    return {"versionCode": code, "versionName": str(info.get("versionName") or code), "sha256": sha}
+
+
+def app_pakete(ordner):
+    """Alle App-Stände im Ordner: findus-app*.zip (so wie von GitHub Actions heruntergeladen)
+    oder lose findus.apk + version.json. Liefert [(info, lesen)] – lesen() gibt die APK-Bytes."""
+    import zipfile
+    funde = []
+    if not ordner or not os.path.isdir(ordner):
+        return funde
+    for n in sorted(os.listdir(ordner)):
+        pfad = os.path.join(ordner, n)
+        if n.lower().endswith(".zip"):
+            try:
+                with zipfile.ZipFile(pfad) as z:
+                    namen = {os.path.basename(x): x for x in z.namelist()}
+                    if "version.json" not in namen or "findus.apk" not in namen:
+                        continue
+                    info = _app_info_pruefen(json.loads(z.read(namen["version.json"])))
+            except (zipfile.BadZipFile, OSError, ValueError):
+                continue
+            if info:
+                funde.append((info, lambda p=pfad, m=namen["findus.apk"]: zipfile.ZipFile(p).read(m)))
+    lose = os.path.join(ordner, "version.json"), os.path.join(ordner, "findus.apk")
+    if all(os.path.isfile(x) for x in lose):
+        try:
+            with open(lose[0], encoding="utf-8") as f:
+                info = _app_info_pruefen(json.load(f))
+        except (OSError, ValueError):
+            info = None
+        if info:
+            funde.append((info, lambda p=lose[1]: open(p, "rb").read()))
+    return funde
+
+
+def app_neueste(ordner):
+    """Höchste Version im Ordner, deren APK zur Prüfsumme passt – oder (None, None)."""
+    for info, lesen in sorted(app_pakete(ordner), key=lambda x: -x[0]["versionCode"]):
+        try:
+            apk = lesen()
+        except OSError:
+            continue
+        if hashlib.sha256(apk).hexdigest() == info["sha256"]:
+            return dict(info, groesse=len(apk)), apk
+    return None, None
+
+
 # ------------------------------------------------------------------ HTTP
 class H(BaseHTTPRequestHandler):
     db: DB = None
     zoller_aus = {}      # Gerät (KST) → Ordner für Messaufträge; der erste Eintrag ist der Standard
     haenel_aus = None
+    app_ordner = None    # Ordner mit dem aktuellen App-Stand (findus-app.zip von GitHub)
     server_version = "FINDUS"
 
     def log_message(self, fmt, *a):
@@ -852,6 +916,15 @@ class H(BaseHTTPRequestHandler):
                    "css": "text/css; charset=utf-8",
                    "ttf": "font/ttf", "woff2": "font/woff2"}.get(n.rsplit(".", 1)[-1], "application/octet-stream")
             return self.datei(n, typ)
+        if u.path in ("/app/version.json", "/app/findus.apk"):
+            # ohne Anmeldung: die App fragt beim Start nach einer neueren Version
+            info, apk = app_neueste(H.app_ordner)
+            if not info:
+                return self.antwort(404, {"fehler": "keine App zum Verteilen auf dem Server"})
+            if u.path.endswith(".json"):
+                return self.antwort(200, info)
+            return self.antwort(200, body=apk, typ=APP_TYP,
+                                kopf=[("Content-Disposition", f'attachment; filename="findus-{info["versionName"]}.apk"')])
         me = self.db.sitzung(self.token())
         if u.path == "/api/me":
             return self.antwort(200, me) if me else self.antwort(401, {"fehler": "nicht angemeldet"})
@@ -1022,6 +1095,8 @@ def main():
                     help="Ordner für Messaufträge (Soll-Daten) an einen Zoller, z. B. 7229=/mnt/zoller7229/SollDatenTest. "
                          "Mehrfach angeben für mehrere Zoller; der erste ist der Standard. Standard: FINDUS_ZOLLER_AUS (mit ; getrennt)")
     ap.add_argument("--zoller-ab", metavar="JJJJ-MM-TT", help="nur Ist-Dateien ab diesem Datum einlesen (Standard: heute)")
+    ap.add_argument("--app-ordner", metavar="ORDNER", default=os.environ.get("FINDUS_APP_DIR") or os.path.join(HIER, "app"),
+                    help="Ordner mit findus-app.zip (Download aus GitHub Actions) – Handys bieten das Update an")
     ap.add_argument("--haenel-aus", metavar="ORDNER",
                     help="Ordner, in den der Hänel .job-Aufträge liest. OHNE diese Angabe werden Lagerbelege nur vorbereitet (Testphase). NICHT zusammen mit Lagerabgängen in Prodat verwenden: Prodat schickt den Hänel-Auftrag dann selbst (doppelte Buchung).")
     ap.add_argument("--beleg-kennung", choices=["findus", "benutzer"], default="findus",
@@ -1076,6 +1151,9 @@ def main():
     H.zoller_aus = zoller_ausgaenge(a.zoller_aus or _liste(os.environ.get("FINDUS_ZOLLER_AUS")))
     zoller_ein = a.zoller_ein or _liste(os.environ.get("FINDUS_ZOLLER_EIN"))
     H.haenel_aus = a.haenel_aus
+    H.app_ordner = a.app_ordner
+    app_info, _ = app_neueste(a.app_ordner)
+    print(f"App-Update: {'Version ' + app_info['versionName'] + ' wird angeboten' if app_info else 'keine signierte App in ' + a.app_ordner}")
     global BELEG_KENNUNG
     BELEG_KENNUNG = a.beleg_kennung
     print(f"Hänel-Aufträge: {'nach ' + a.haenel_aus if a.haenel_aus else 'nur vorbereitet (Testphase, keine Datei)'}")

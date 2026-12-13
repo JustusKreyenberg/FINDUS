@@ -85,7 +85,9 @@ jobs:
           python db/migrate.py findus --status
 
   android:
-    # Baut die Android-App (Debug-APK) und legt sie zum Herunterladen ab (Actions → Lauf → Artifacts).
+    # Baut die Android-App und legt sie zum Herunterladen ab (Actions → Lauf → Artifacts → findus-app).
+    # Signiert mit dem festen Schlüssel aus den Secrets FINDUS_KEYSTORE_B64 / FINDUS_KEYSTORE_PASSWORT,
+    # damit jede neue App die alte ersetzen kann (Update ohne Deinstallieren). Ohne Secrets: Testschlüssel.
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -103,18 +105,53 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Signierschlüssel bereitstellen
+        env:
+          KEYSTORE_B64: ${{ secrets.FINDUS_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | grep -v -- '-----' | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/findus-app.p12"
+            echo "FINDUS_KEYSTORE=$RUNNER_TEMP/findus-app.p12" >> "$GITHUB_ENV"
+            echo "Fester Signierschlüssel wird verwendet"
+          else
+            echo "::warning::Kein Signierschlüssel (Secret FINDUS_KEYSTORE_B64) – App mit Testschlüssel, Update über die alte App nicht möglich"
+          fi
+
       - name: App bauen
         env:
           FINDUS_URL: ${{ vars.FINDUS_URL }}   # Standard-Adresse, leer = Prototyp auf claude.ai
+          FINDUS_KEYSTORE_PASSWORT: ${{ secrets.FINDUS_KEYSTORE_PASSWORT }}
+          FINDUS_VERSION_CODE: ${{ github.run_number }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+          ./gradlew --no-daemon assembleRelease
+          mkdir -p ../../app-ausgabe
+          cp app/build/outputs/apk/release/app-release.apk ../../app-ausgabe/findus.apk
 
-      - name: APK zum Herunterladen ablegen
+      - name: Versionsangabe für den Server (version.json)
+        working-directory: app-ausgabe
+        env:
+          SIGNIERT: ${{ env.FINDUS_KEYSTORE != '' }}
+          FINDUS_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os
+          code = int(os.environ["FINDUS_VERSION_CODE"]) + 100
+          info = {"versionCode": code, "versionName": f"0.3.{code}",
+                  "signiert": os.environ["SIGNIERT"] == "true",
+                  "sha256": hashlib.sha256(open("findus.apk", "rb").read()).hexdigest(),
+                  "commit": os.environ["GITHUB_SHA"][:12]}
+          json.dump(info, open("version.json", "w"), indent=2)
+          print(info)
+          PY
+
+      - name: App zum Herunterladen ablegen
         uses: actions/upload-artifact@v4
         with:
-          name: findus-app-debug
-          path: findus/android/app/build/outputs/apk/debug/app-debug.apk
+          name: findus-app
+          path: |
+            app-ausgabe/findus.apk
+            app-ausgabe/version.json
           retention-days: 30
 
   zusammenfuehren:
