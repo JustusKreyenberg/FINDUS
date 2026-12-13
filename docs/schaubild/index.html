@@ -24,7 +24,7 @@ nav a{color:var(--ink);font-weight:500}
 .leg span{display:inline-flex;align-items:center;gap:8px}
 .leg i{width:22px;height:14px;border:1.5px solid;display:inline-block}
 </style>
-<header><div><h1>FINDUS – Schaubild: Funktionen und Ablauf</h1><span class="stand">Stand <b>12.12.2026</b></span></div>
+<header><div><h1>FINDUS – Schaubild: Funktionen und Ablauf</h1><span class="stand">Stand <b>13.12.2026</b></span></div>
 <nav><a href="#teil-1">1. Lebenslauf eines Werkzeugs</a><a href="#teil-2">2. Funktionen der App</a><a href="#teil-3">3. Datenflüsse zu anderen Systemen</a><a href="#teil-4">Änderungen</a></nav></header>
 <main>
 <div class="leg"><span><i style="background:#d3f0dc;border-color:#2f8a4c"></i>fertig im Prototyp</span><span><i style="background:#dbe8fb;border-color:#3567b5"></i>Prototyp, noch nicht erprobt</span><span><i style="background:#fde5cc;border-color:#c56a12"></i>wartet auf IT oder Test</span><span><i style="background:#f1f2f4;border-color:#8a9099;border-style:dashed"></i>geplant</span></div>
@@ -41,7 +41,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 <section id="teil-1"><h2>1. Lebenslauf eines Werkzeugs</h2><figure><pre class="mermaid">flowchart TD
     A[&quot;Chip an Aufnahme initialisieren&lt;br/&gt;(Chip-UID fest an der Aufnahme)&quot;]:::fertig
     B[&quot;Komplettwerkzeug (KPW) aufbauen&lt;br/&gt;nur passende Aufnahme, Aufnahme frei&quot;]:::fertig
-    C[&quot;Messauftrag an Zoller&lt;br/&gt;SettingSheet 9xxxxxxx, UID in LongComment/TFK1&quot;]:::prototyp
+    C[&quot;Chip am Zoller scannen → „Am Zoller einmessen“&lt;br/&gt;Messauftrag an diesen Zoller (Station je Gerät)&lt;br/&gt;SettingSheet 9xxxxxxx, UID in TFK1, ein Auftrag je Exemplar&quot;]:::prototyp
     D[&quot;Zoller misst&quot;]:::wartet
     E[&quot;Ist-Daten einlesen (alle 5 s)&lt;br/&gt;Messwert anhängen, messen = ok&quot;]:::prototyp
     F[&quot;Auf Auftrag buchen / bereitstellen&lt;br/&gt;Aufträge aus Prodat, Filter Bereich/KST&quot;]:::fertig
@@ -72,7 +72,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     subgraph Werkzeug[&quot;Werkzeuge&quot;]
         W1[&quot;Zusammenbauen&quot;]:::fertig
         W2[&quot;Werkzeugpass&lt;br/&gt;Messwerte, Ort, Historie, Soll/Ist&quot;]:::fertig
-        W3[&quot;Zoller – einmessen&lt;br/&gt;offene Messungen, letzte Messungen&quot;]:::prototyp
+        W3[&quot;Zoller – einmessen&lt;br/&gt;offene Messungen mit Auftrag, letzte Messungen&quot;]:::prototyp
         W4[&quot;KPW-Ansicht&lt;br/&gt;Stückliste, Messvorgabe, Standardwerkzeug&quot;]:::fertig
         W5[&quot;Ausbauen&quot;]:::prototyp
     end

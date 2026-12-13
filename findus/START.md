@@ -159,6 +159,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Soll-Daten `Data/SettingSheet`.
   - WinTool X1 ist der Ø, FINDUS rechnet um. CES = WinTool-Fokus.
   - FINDUS-Messauftrag: eigener Nummernkreis 9xxxxxxx; Chip-UID in LongComment/TFK1.
+  - **Einmessen per Scan (umgesetzt 13.12.2026):** Der Messauftrag entsteht nicht mehr beim Zusammenbau. Chip scannen → Werkzeugpass schlägt bei „nicht gemessen“ „Am Zoller einmessen“ vor (ein Tipp, kein QR-Code). Station je Gerät (Auswahl „Dieses Gerät steht am“, im Browser gemerkt; bei nur einem Zoller entfällt sie). Je Exemplar höchstens ein offener Auftrag: erneuter Scan am selben Zoller nutzt ihn, am anderen Zoller wird er ersetzt. Die Messung schließt den Auftrag ab. Bereits gemessene Werkzeuge: „Am Zoller nachmessen“. Server: `/api/zoller`, `/api/zoller/einmessen`; Tests in `tests/test_zoller.py`.
 - **Offen:**
   - Test am Zoller über `SollDatenTest`/`IstDatenTest`: Spiegelt der Zoller TFK1 zurück? Misst er ohne AdapterId?
   - Parallelbetrieb: `IstDatenProduktiv\Archive` lesend mit `--zoller-ab`
@@ -166,8 +167,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Bleiben die Zoller-Werkzeugdatensätze (Messschritte, AdapterId) nach VF-Abschaltung erhalten, wer pflegt neue?
   - WinTool-Fokus (Focus1 21/05/04) und AWV1 am Zoller bestätigen
   - Test am Zoller zusätzlich: Öffnet Pilot ein neu eingetroffenes Einrichteblatt selbst bzw. wie findet der Bediener es (Suche per Scanner-Eingabe)?
-  - **Ablauf Einmessen (Vorschlag 13.12.2026, wartet auf Bestätigung):** Messauftrag nicht mehr beim Zusammenbau, sondern beim Scan am Zoller. Der Status des Exemplars bestimmt den nächsten Schritt: Chip-Scan bei „messen = offen“ schlägt „Am Zoller einmessen“ vor (ein Tipp), ohne QR-Code. Welcher Zoller: fest eingestellt je Gerät („Station“), sonst Auswahl. Abweichen (Werkzeugpass ansehen, zerlegen …) bleibt möglich. Messauftrag je Exemplar nur einmal (erneuter Scan nutzt den offenen Auftrag).
-  - Messaufträge gehen bis dahin beim Zusammenbau an den ersten (Standard-)Zoller.
+  - Einmessen per Scan am Zoller ausprobieren (Tablet/Handy an jedem Zoller, Station einstellen); „Am Zoller einmessen“ geht nur mit dem eigenen Server, nicht in der Claude-Vorschau.
 
 ## 7. Maschinenanbindung OPC UA / LSV2
 - **Stand:**
@@ -262,6 +262,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ## Änderungen
 - 13.12.2026: Rollen-Entscheidungen (Controlling, KPW nur Programmierer, eine App, Eskalation Werkzeugraum → Programmierer); Initialdaten Drehen als offener Punkt in Bereich 8.
 - 13.12.2026: Zoller – ein Empfänger (server.py), mehrere Zoller, Vorschlag Scan-gesteuertes Einmessen.
+- 13.12.2026: Zoller – Einmessen per Scan umgesetzt (Messauftrag erst am Zoller, Station je Gerät, ein offener Auftrag je Exemplar).
 - 13.12.2026: Neu gegliedert nach Bereichen (Abschnitt 1 = für jeden Thread, 2–15 = Bereiche).
 - 13.12.2026: Alle zehn Rollen aufgenommen, Zweck der Meister-Rolle beschrieben.
 - 13.12.2026: Bereich 16 Rollen ergänzt, Brainstorming in `docs/ROLLEN.md`.

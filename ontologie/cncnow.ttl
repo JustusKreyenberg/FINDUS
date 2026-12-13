@@ -2839,8 +2839,8 @@ cnc:Zoller_Venturion_7202 a owl:NamedIndividual, cnc:ITSystem ;
 cnc:Regel_ZollerScan a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     rdfs:label "Einmessen per Chip-Scan, Status bestimmt den nächsten Schritt"@de ;
     cnc:regel "Der Messauftrag entsteht nicht beim Zusammenbau, sondern wenn der Chip zum Einmessen gescannt wird. Steht das Exemplar auf 'messen = offen', schlägt FINDUS beim Scan 'Am Zoller einmessen' als ersten Schritt vor; ein Tipp legt das Einrichteblatt in den Ordner des Zollers. Der Zoller ist am Gerät fest eingestellt (Station) oder wird gewählt; ein QR-Code am Zoller ist nicht nötig. Je Exemplar höchstens ein offener Messauftrag. Andere Schritte (Werkzeugpass, zerlegen) bleiben wählbar. Liste je ABK nur als Übersicht in FINDUS, nicht als Sammel-Einrichteblatt (Verwechslungsgefahr bei mehreren Exemplaren desselben KPW)." ;
-    cnc:status "Vorschlag"@de ;
-    rdfs:comment "Vorschlag 13.12.2026, wartet auf Bestätigung und Test am Zoller (öffnet Pilot neue Einrichteblätter selbst?)."@de .
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Entscheidung Anwender 13.12.2026, im FINDUS-Prototyp umgesetzt (server.py /api/zoller/einmessen, Werkzeugpass 'Am Zoller einmessen', Station je Gerät im Browser). Messauftrag Status offen / ersetzt / erledigt; die Messung schließt ihn ab. Noch nicht am echten Zoller erprobt."@de .
 
 cnc:Regel_KPWAnlegen a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     rdfs:label "KPW legt nur der Programmierer an"@de ;

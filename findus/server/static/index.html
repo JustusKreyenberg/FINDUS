@@ -114,6 +114,7 @@ function login(msg){if(document.getElementById('anm'))return;const d=document.cr
  document.body.appendChild(d);d.querySelector('form').addEventListener('submit',async ev=>{ev.preventDefault();
   try{me=await j('/api/login',{method:'POST',body:JSON.stringify({kuerzel:d.querySelector('#ak').value,passwort:d.querySelector('#ap').value})});location.reload()}
   catch(e){d.querySelector('.f').textContent=e.message}});setTimeout(()=>d.querySelector('#ak').focus(),50)}
+window.__findusSync=sync;
 window.findusAbmelden=async()=>{try{await j('/api/logout',{method:'POST'})}catch(e){}location.reload()};
 window.claude={use:async n=>{if(!me){try{me=await j('/api/me')}catch(e){login();throw e}}
  if(n==='db'){if(!window.__fs){window.__fs=1;setTimeout(sync,0);setInterval(sync,2000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})}return DB}
@@ -129,6 +130,14 @@ const GOT={};let AUF={},KP={},EX=[],ORD=[],VERB=[],BEL=[],LOG=[],QTY={},db=null,
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{const n=Number(v);return isFinite(n)?n:0};
 const ex=u=>EX.find(e=>e.uid===u);
+// Zoller: eingerichtete Geräte (vom eigenen Server) und die Station dieses Geräts (Tablet/Handy am Zoller)
+let ZG=[],STA=(()=>{try{return localStorage.getItem('findus.zoller')||''}catch(e){return ''}})();
+const zName=k=>{const g=ZG.find(g=>g.kst===k);return g&&g.name!==k?g.name+' ('+k+')':String(k||'')};
+const zWahl=()=>ZG.length>1?`<label for="zst">Dieses Gerät steht am</label><select id="zst">${ZG.some(g=>g.kst===STA)?'':'<option value="">Zoller wählen …</option>'}${ZG.map(g=>`<option value="${esc(g.kst)}"${g.kst===STA?' selected':''}>${esc(zName(g.kst))}</option>`).join('')}</select>`:'';
+const zBlock=(e,u)=>{if(!ZG.length)return gem(e)?'':'<p class="note" style="border-left:3px solid var(--org);padding-left:10px">Noch keine Messwerte. Werkzeug am Zoller messen – die Werte erscheinen hier automatisch.</p>';
+ if(e.zoller)return `<div class="list" style="padding:12px 14px;border-left:3px solid var(--org)"><div class="t"><b>Messauftrag an Zoller ${esc(zName(e.zoller.geraet))}</b></div><div class="s">Einrichteblatt ${esc(e.zoller.sid)} · seit ${fmt(e.zoller.ts)}. Am Zoller aufrufen und messen – die Werte erscheinen hier automatisch.</div>${zWahl()}<button class="btn" style="width:100%;margin-top:10px" data-act="einmessen" data-p="${esc(u)}|neu">An ${ZG.length>1?'gewählten':'den'} Zoller neu senden</button></div>`;
+ if(gem(e))return '';
+ return `<div class="list" style="padding:12px 14px;border-left:3px solid var(--org)"><div class="t"><b>Nächster Schritt: am Zoller einmessen</b></div><div class="s">Noch keine Messwerte. Ein Tipp schickt den Messauftrag an den Zoller, die Werte kommen danach automatisch zurück.</div>${zWahl()}<button class="btn p" style="width:100%;margin-top:10px" data-act="einmessen" data-p="${esc(u)}">Am Zoller einmessen</button></div>`};
 const gem=e=>(e.mw||[]).length>0;
 const istStd=kw=>!!(KP[String(kw)]||{}).standard;
 const STDPILL='<span class="pill neu">Standardwerkzeug</span>';
@@ -265,12 +274,12 @@ pass(u){const e=ex(u);if(!e){head('Werkzeugpass');return '<p class="note">Werkze
 return `<div class="pass"><div class="head"><div class="kw">KPW ${esc(e.kw)}</div><div>${esc(e.bez)}</div><div class="uid">Chip ${esc(e.uid)}${AUF[u]?' · Aufnahme '+esc(AUF[u].bez)+(AUF[u].inv?' (Inv. '+esc(AUF[u].inv)+')':''):''}</div>
 <div style="margin-top:10px"><span class="pill ${isM(e.ort)?'neu':'ok'}">${isM(e.ort)?'Maschine #'+esc(e.ort)+' · T'+esc(e.t):esc(e.ort)}</span>${gem(e)?'':' <span class="pill warn">nicht gemessen</span>'}${istStd(e.kw)?' '+STDPILL:''}</div></div>
 ${istStd(e.kw)?'<p class="note" style="border-left:3px solid var(--pri);padding-left:10px">Standardwerkzeug: nach dem Einsatz nicht zerlegen, komplett wieder einlagern.</p>':''}
-${gem(e)?'':'<p class="note" style="border-left:3px solid var(--org);padding-left:10px">Noch keine Messwerte. Werkzeug am Zoller messen – die Werte erscheinen hier automatisch.</p>'}${vergleich(e)}
+${zBlock(e,u)}${vergleich(e)}
 <div class="vals"><div><small>Länge Z</small><b>${f2(m.z,2)}</b></div><div><small>Länge X</small><b>${f2(m.x,2)}</b></div><div><small>Radius</small><b>${f2(m.r,2)}</b></div>
 <div><small>Verschl. Z</small><b>${f2(m.vz,3)}</b></div><div><small>Verschl. X</small><b>${f2(m.vx,3)}</b></div><div><small>Standzeit</small><b>${num(e.st)} %</b><div class="meter"><i style="width:${num(e.st)}%;background:${stc(num(e.st))}"></i></div></div></div></div>
 ${AUF[u]?`<div class="list" style="padding:10px 14px"><div class="s" style="font-size:13px;color:var(--mut)">NFC-Link für diesen Chip (mit NFC Tools als URL-Eintrag schreiben)</div><div style="font-family:monospace;font-size:12px;overflow-wrap:anywhere;margin:4px 0 8px">${esc(NFCURL+u.replace(/:/g,''))}</div><button class="btn" style="width:100%" data-act="kopie" data-p="${esc(NFCURL+u.replace(/:/g,''))}">Link kopieren</button></div>`:''}
 <h2>Messhistorie</h2><div class="list">${(e.mw||[]).slice().reverse().map(w=>`<div class="row"><div class="main"><div class="t">${esc(w.q)}</div><div class="s">Z ${f2(w.z,2)} · X ${f2(w.x,2)} · R ${f2(w.r,2)} · VZ ${f2(w.vz,3)}</div></div><span class="s">${fmt(w.ts)}</span></div>`).join('')||'<div class="row s">Noch keine Messung</div>'}</div>
-<div class="btns"><button class="btn" data-go="messen" data-p="${esc(u)}">Messwert erfassen</button>${isM(e.ort)?`<button class="btn p" data-go="ausbau" data-p="${esc(u)}">Ausbauen</button>`:''}<button class="btn${istStd(e.kw)?'':' d'}" data-go="zerlegen" data-p="${esc(u)}">${istStd(e.kw)?'Zerlegen (Ausnahme)':'Zerlegen'}</button></div>`},
+<div class="btns">${gem(e)&&ZG.length&&!e.zoller?`<button class="btn" data-act="einmessen" data-p="${esc(u)}">Am Zoller nachmessen</button>`:''}<button class="btn" data-go="messen" data-p="${esc(u)}">Messwert erfassen</button>${isM(e.ort)?`<button class="btn p" data-go="ausbau" data-p="${esc(u)}">Ausbauen</button>`:''}<button class="btn${istStd(e.kw)?'':' d'}" data-go="zerlegen" data-p="${esc(u)}">${istStd(e.kw)?'Zerlegen (Ausnahme)':'Zerlegen'}</button></div>`},
 ausbau(u){const e=ex(u);if(!e)return '';head('Ausbauen','KPW '+e.kw+' von #'+e.ort);const l=last(e),std=istStd(e.kw),nb=naechsterBedarf(e,e.ort);
 const ziel=nb?'masch':std?'lager':'zerlegen',opt=(v,t,sub)=>`<label class="row" style="gap:10px;cursor:pointer"><input type="radio" name="az" value="${v}"${ziel===v?' checked':''} style="width:20px;min-height:20px;flex:none"><div class="main"><div class="t">${t}</div><div class="s">${sub}</div></div></label>`;
 return `<div class="list" style="padding:10px 14px;font-size:14px"><div><b>Chip …${esc(u.slice(-5))}</b> · T${esc(e.t||'–')} an Maschine #${esc(e.ort)}${std?' '+STDPILL:''}</div><div class="s" style="color:var(--mut)">Länge ${f2(l.z,3)} · Radius ${f2(l.r,3)} (zuletzt ${esc(l.q||'')})</div></div>
@@ -329,7 +338,7 @@ return `<input id="sq" placeholder="KPW, Bezeichnung, Ort oder Chip" aria-label=
 engpass(){head('Engpass','aus offenen Aufträgen berechnet');const E=engp();
 return `${status()}<div class="list">${E.map(e=>`<div class="row"><div class="main"><div class="t">${esc(e[1])}</div><div class="s">ABK ${esc(e[0])}</div></div><span class="pill ${e[2]==='fehlt'?'bad':'warn'}">${e[2]}</span></div>`).join('')||'<div class="row s">Kein Engpass</div>'}</div>`},
 zoller(){head('Zoller','Werkzeuge einmessen');const W=EX.filter(e=>!gem(e)).sort((a,b)=>String(a.zusammengebaut||'').localeCompare(String(b.zusammengebaut||''))),G=LOG.filter(l=>l.typ==='Messung').slice(0,10);
-return `<p class="note">Werkzeug am Zoller messen. Die Chip-Kennung geht mit dem Messauftrag an den Zoller, die Ist-Werte kommen automatisch zurück in den Werkzeugpass. Chip scannen öffnet den Werkzeugpass.</p><h2>Warten auf Messung (${W.length})</h2><div class="list">${W.map(e=>`<button class="row" data-pass="${esc(e.uid)}"><div class="main"><div class="t">KPW ${esc(e.kw)} · Chip …${esc(e.uid.slice(-5))}</div><div class="s">${esc(e.bez||'')} · ${esc(e.ort)} · gebaut ${fmt(e.zusammengebaut)}</div></div><span class="chev">›</span></button>`).join('')||'<div class="row s">Alles gemessen</div>'}</div>
+return `<p class="note">Chip am Zoller scannen und „Am Zoller einmessen“ tippen. Der Messauftrag geht an diesen Zoller, die Ist-Werte kommen automatisch zurück in den Werkzeugpass.</p>${ZG.length>1?`<div class="list" style="padding:4px 14px 12px">${zWahl()}</div>`:''}<h2>Warten auf Messung (${W.length})</h2><div class="list">${W.map(e=>`<button class="row" data-pass="${esc(e.uid)}"><div class="main"><div class="t">KPW ${esc(e.kw)} · Chip …${esc(e.uid.slice(-5))}</div><div class="s">${esc(e.bez||'')} · ${esc(e.ort)} · gebaut ${fmt(e.zusammengebaut)}</div></div>${e.zoller?`<span class="pill neu">Auftrag an ${esc(e.zoller.geraet)}</span>`:''}<span class="chev">›</span></button>`).join('')||'<div class="row s">Alles gemessen</div>'}</div>
 <h2>Zuletzt gemessen</h2><div class="list">${G.map(l=>`<div class="row"><div class="main"><div class="t">${esc(l.text)}</div></div><span class="s">${fmt(l.ts)}</span></div>`).join('')||'<div class="row s">Noch keine Messung empfangen</div>'}</div>`},
 nach(){head('Nachbuchen','Verbrauchswerkzeuge');const TY=[...new Set(VERB.map(v=>v.typ).filter(Boolean))].sort();
 return `<div class="grid2"><div><label for="na">ABK</label><input id="na" value=""></div><div><label for="nk">KST</label><input id="nk" value="${esc(FLT.k||'')}"></div></div>
@@ -379,6 +388,9 @@ let busy=false;
 const run=async f=>{if(busy)return;if(!db)return toast('Keine Datenbank');busy=true;try{await f()}catch(e){err(e)}finally{busy=false}};
 const ACT={
 chipoeffnen:()=>onScan($('su').value),
+einmessen:p=>run(async()=>{const[u,neu]=String(p).split('|'),g=$('zst')?$('zst').value:(ZG.some(x=>x.kst===STA)?STA:(ZG[0]||{}).kst);if(!g)return toast('Erst den Zoller wählen, an dem dieses Gerät steht');
+ const r=await fetch('/api/zoller/einmessen',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:u,geraet:g,neu:neu==='neu'})}),t=await r.json().catch(()=>({}));if(!r.ok)return toast(t.fehler||('Fehler '+r.status));
+ if(window.__findusSync)await window.__findusSync();toast(t.neu?'Messauftrag '+t.sid+' an Zoller '+zName(g)+' – dort aufrufen':'Messauftrag '+t.sid+' liegt schon am Zoller '+zName(g))}),
 export:()=>{const m=(a,k)=>Object.fromEntries(a.map(x=>[String(x[k]),x]));const d={kpw:m(Object.values(KP),'id'),auftraege:Object.fromEntries(ORD.map(o=>[String(o.doc||o.abk),o])),exemplare:m(EX,'uid'),aufnahmen:m(Object.values(AUF),'uid'),verbrauch:m(VERB,'art'),buchungen:Object.fromEntries(LOG.map((l,i)=>['b'+String(l.ts).replace(/\D/g,'')+i,{ts:l.ts,typ:l.typ,text:l.text,wer:''}]))};
 const t=JSON.stringify(d);try{navigator.clipboard.writeText(t).then(()=>toast('Kopiert: '+(t.length/1024).toFixed(0)+' KB'),()=>toast('Kopieren nicht erlaubt'))}catch(e){toast('Kopieren nicht erlaubt')}},
 abmelden:()=>window.findusAbmelden&&window.findusAbmelden(),
@@ -404,7 +416,7 @@ await log('Zerlegen','KPW '+e.kw+' nach Ausbau von #'+von+' zerlegt, Schneide: '
 zerleg:u=>run(async()=>{const e=ex(u),ts=new Date().toISOString();await db.collection('montagen').doc(u.replace(/:/g,'')+'_'+Date.now()).set({...clone(e),zerlegt:ts});await exRef(u).update({aktiv:false,zerlegt:new Date().toISOString(),ort:'zerlegt',t:null});await log('Zerlegen','KPW '+e.kw+' zerlegt, Komponenten zurück ins Lager');toast(AUF[u]?'Zerlegt – Chip bleibt an '+AUF[u].bez+', Aufnahme ist frei':'Zerlegt, Historie bleibt erhalten');stack=[['home']];draw()}),
 savemw:u=>run(async()=>{const e=ex(u),g=id=>parseFloat($(id).value.replace(',','.')),z=g('mz'),x=g('mx'),r=g('mr');
 if([z,x,r].some(isNaN))return toast('Bitte Zahlen eingeben');if(e.mw&&e.mw[0]&&Math.abs(z-num(e.mw[0].z))>0.5)return toast('Abweichung zu groß, bitte prüfen');
-const mw=clone(e.mw||[]);mw.push({ts:new Date().toISOString(),q:$('mq').value,z,x,r,vz:0,vx:0});await exRef(u).update({mw,st:100});await log('Messung','KPW '+e.kw+': Z '+z.toFixed(3)+' R '+r.toFixed(3));toast('Messwert gespeichert');back()}),
+const mw=clone(e.mw||[]);mw.push({ts:new Date().toISOString(),q:$('mq').value,z,x,r,vz:0,vx:0});await exRef(u).update({mw,st:100,zoller:null});await log('Messung','KPW '+e.kw+': Z '+z.toFixed(3)+' R '+r.toFixed(3));toast('Messwert gespeichert');back()}),
 book:p=>run(async()=>{const[i,z]=p.split('|'),o=ORD[i],ziel=z==='m'?o.m:'Vorbereitungsregal 1',sel=new Set([...document.querySelectorAll('.bsel:checked')].map(c=>c.value));if(!sel.size)return toast('Nichts ausgewählt');let n=0;const used=new Set(EX.filter(e=>e.ort===o.m).map(e=>String(e.t)));
 for(const {w,e} of zut(o)){if(!e||!sel.has(e.uid))continue;let t=null;if(z==='m'){t=w.t||(e.ort===o.m&&e.t)||null;if(!t){t=1;while(used.has(String(t)))t++}used.add(String(t))}e.ort=ziel;e.t=t;await exRef(e.uid).update({ort:ziel,t});n++}
 const alle=zut(o).every(x=>x.e&&x.e.ort===o.m),neu=z==='m'?(alle?'maschine':'teil'):(ph(o)==='teil'?'teil':'vorbereitet');
@@ -420,7 +432,7 @@ nachbuch:()=>run(async()=>{const sel=VERB.filter(v=>QTY[v.art]>0);if(!sel.length
 for(const v of sel)await db.collection('verbrauch').doc(v.art).update({bestand:Math.max(0,num(v.bestand)-QTY[v.art])});
 await db.collection('lagerbelege').add({typ:'Entnahme',richtung:'-',kst,abk,ts:new Date().toISOString(),pos:sel.map(v=>({art:v.art,hl:v.hl||v.art,prodat:v.prodat||v.art,bez:v.bez||'',menge:QTY[v.art]}))});
 const n=sel.reduce((a,v)=>a+QTY[v.art],0);await log('Nachbuchen',n+' Teile ('+sel.map(v=>QTY[v.art]+'× '+v.art).join(', ')+') auf KST '+kst+(abk?' / ABK '+abk:''));QTY={};toast(n+' Teile gebucht');draw()})};
-document.addEventListener('change',ev=>{const c=ev.target;if(c.id==='fb'||c.id==='fk'){if(c.id==='fb'){FLT.b=c.value;FLT.k=''}else FLT.k=c.value;try{localStorage.setItem('findus.filter',JSON.stringify(FLT))}catch(e){}draw(true);wlNachladen();return}if(c.classList&&c.classList.contains('bsel')){const p=(stack[stack.length-1]||[])[1];if(!SCAN||SCAN.p!==p)SCAN={p,set:new Set([...document.querySelectorAll('.bsel:checked')].map(x=>x.value))};else c.checked?SCAN.set.add(c.value):SCAN.set.delete(c.value)}});
+document.addEventListener('change',ev=>{const c=ev.target;if(c.id==='zst'){STA=c.value;try{localStorage.setItem('findus.zoller',STA)}catch(e){}return}if(c.id==='fb'||c.id==='fk'){if(c.id==='fb'){FLT.b=c.value;FLT.k=''}else FLT.k=c.value;try{localStorage.setItem('findus.filter',JSON.stringify(FLT))}catch(e){}draw(true);wlNachladen();return}if(c.classList&&c.classList.contains('bsel')){const p=(stack[stack.length-1]||[])[1];if(!SCAN||SCAN.p!==p)SCAN={p,set:new Set([...document.querySelectorAll('.bsel:checked')].map(x=>x.value))};else c.checked?SCAN.set.add(c.value):SCAN.set.delete(c.value)}});
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
 if(b.id==='back'||'back' in d)return back();
 if(d.go)return go(d.go,d.p);if(d.pass)return go('pass',d.pass);
@@ -431,6 +443,7 @@ go('home');
 const tm=setTimeout(()=>{if(state==='laden'){state='fehler';draw(true)}},30000);
 try{db=await claude.use('db');user=await claude.use('user')}catch(e){}
 if(!db){clearTimeout(tm);state='fehler';return draw(true)}
+if(window.__FINDUS_STANDALONE)fetch('/api/zoller',{credentials:'same-origin'}).then(r=>r.ok?r.json():{}).then(r=>{ZG=r.geraete||[];draw(true)}).catch(()=>{});
 try{me=user?await user.id():null}catch(e){}
 const sub=(c,f)=>db.collection(c).onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(tm);state='ok';GOT[c]=1}f(s.docs.filter(x=>x.exists).map(x=>x.data()));draw(true)},()=>{clearTimeout(tm);state='fehler';draw(true)});
 sub('exemplare',a=>{EX=a.filter(e=>e.aktiv!==false)});

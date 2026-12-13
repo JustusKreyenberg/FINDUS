@@ -881,6 +881,13 @@ I("Regel_ZollerScan", "Plausibilitaetspruefung", "Einmessen per Chip-Scan, Statu
 OFFEN += ["Zoller-Pilot: öffnet ein neu eingetroffenes Einrichteblatt selbst, bzw. lässt es sich per Scanner-Eingabe suchen?"]
 OFFEN[:] = [o for o in OFFEN if not o.startswith("Zoller Venturion 450 (KST 7202) anbinden")]
 
+# --- 13.12.2026: Einmessen per Scan umgesetzt
+for i in I_:
+    if i["id"] == "Regel_ZollerScan":
+        i["status"] = "bestätigt"
+        i["notiz"] = ("Entscheidung Anwender 13.12.2026, im FINDUS-Prototyp umgesetzt (server.py /api/zoller/einmessen, Werkzeugpass 'Am Zoller einmessen', Station je Gerät im Browser). "
+                      "Messauftrag Status offen / ersetzt / erledigt; die Messung schließt ihn ab. Noch nicht am echten Zoller erprobt.")
+
 # --- 13.12.2026: Rollen-Entscheidungen des Anwenders
 I("Regel_KPWAnlegen", "Plausibilitaetspruefung", "KPW legt nur der Programmierer an",
   [("regel", "Ein neues Komplettwerkzeug (KPW) wird nur vom Programmierer angelegt, weil die Kollisionskontrolle nur im CAM stattfindet. Der Werkzeugraum baut, misst und gibt aus, legt aber keine KPW an.")],

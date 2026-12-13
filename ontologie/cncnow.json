@@ -5909,8 +5909,8 @@
      false
     ]
    ],
-   "status": "Vorschlag",
-   "notiz": "Vorschlag 13.12.2026, wartet auf Bestätigung und Test am Zoller (öffnet Pilot neue Einrichteblätter selbst?)."
+   "status": "bestätigt",
+   "notiz": "Entscheidung Anwender 13.12.2026, im FINDUS-Prototyp umgesetzt (server.py /api/zoller/einmessen, Werkzeugpass 'Am Zoller einmessen', Station je Gerät im Browser). Messauftrag Status offen / ersetzt / erledigt; die Messung schließt ihn ab. Noch nicht am echten Zoller erprobt."
   },
   {
    "id": "Regel_KPWAnlegen",

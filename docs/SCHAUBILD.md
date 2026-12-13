@@ -1,6 +1,6 @@
 # FINDUS – Schaubild: Funktionen und Ablauf
 
-Stand: 12.12.2026
+Stand: 13.12.2026
 
 **Pflege:** Diese Datei ist die einzige Quelle des Schaubilds. Ändert ein Thread eine Funktion der App oder einen Ablauf, passt er sie hier an. Danach `python3 docs/schaubild/build.py` ausführen und das Artifact „FINDUS Schaubild“ neu veröffentlichen. Die Prüfung auf GitHub meldet, wenn die HTML-Seite nicht neu gebaut wurde.
 
@@ -16,7 +16,7 @@ Stand: 12.12.2026
 flowchart TD
     A["Chip an Aufnahme initialisieren<br/>(Chip-UID fest an der Aufnahme)"]:::fertig
     B["Komplettwerkzeug (KPW) aufbauen<br/>nur passende Aufnahme, Aufnahme frei"]:::fertig
-    C["Messauftrag an Zoller<br/>SettingSheet 9xxxxxxx, UID in LongComment/TFK1"]:::prototyp
+    C["Chip am Zoller scannen → „Am Zoller einmessen“<br/>Messauftrag an diesen Zoller (Station je Gerät)<br/>SettingSheet 9xxxxxxx, UID in TFK1, ein Auftrag je Exemplar"]:::prototyp
     D["Zoller misst"]:::wartet
     E["Ist-Daten einlesen (alle 5 s)<br/>Messwert anhängen, messen = ok"]:::prototyp
     F["Auf Auftrag buchen / bereitstellen<br/>Aufträge aus Prodat, Filter Bereich/KST"]:::fertig
@@ -52,7 +52,7 @@ flowchart LR
     subgraph Werkzeug["Werkzeuge"]
         W1["Zusammenbauen"]:::fertig
         W2["Werkzeugpass<br/>Messwerte, Ort, Historie, Soll/Ist"]:::fertig
-        W3["Zoller – einmessen<br/>offene Messungen, letzte Messungen"]:::prototyp
+        W3["Zoller – einmessen<br/>offene Messungen mit Auftrag, letzte Messungen"]:::prototyp
         W4["KPW-Ansicht<br/>Stückliste, Messvorgabe, Standardwerkzeug"]:::fertig
         W5["Ausbauen"]:::prototyp
     end
