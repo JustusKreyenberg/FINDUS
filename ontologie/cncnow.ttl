@@ -921,8 +921,8 @@ cnc:Werkzeugpass a owl:Class ;
 
 cnc:Lagerort a owl:Class ;
     rdfs:label "Lagerort (Werkzeugraum)"@de ;
-    skos:definition "Ort außerhalb der Maschine: Werkzeugregal, Vorbereitungsregal, Rückgaberegal."@de ;
-    cnc:status "Vorschlag"@de ;
+    skos:definition "Ort außerhalb der Maschine als Baum Bereich → Regal → Fach (Code z. B. A-03-02 = Regal A, Ebene 3, Platz 2). Gebucht wird auf jeden Knoten, fein (Fach mit QR) dort, wo gesucht wird, grob (Regal) für Vorbereitungs- und Rückgaberegal. FINDUS-Sammlung orte; Code nur Großbuchstaben, Ziffern und -, nicht nur Ziffern (= Maschine), nicht RK-…."@de ;
+    cnc:status "bestätigt"@de ;
     cnc:modul "findus" .
 
 cnc:Buchung a owl:Class ;
@@ -993,6 +993,48 @@ cnc:Befund a owl:Class ;
     rdfs:label "Befund (Datenqualität)"@de ;
     skos:definition "Ergebnis einer Datenqualitätsregel für einen Datensatz, mit erstmals / zuletzt / erledigt. Tabelle findus.befund; Grafana-Sichten v_befund_offen, v_befund_je_regel."@de ;
     cnc:status "dokumentiert"@de ;
+    cnc:modul "findus" .
+
+cnc:Ruestkiste a owl:Class ;
+    rdfs:label "Rüstkiste (Ladungsträger)"@de ;
+    skos:definition "Kiste, in der die Werkzeuge eines Auftrags bereitgestellt werden. Eindeutige Nummer RK-00001 … aus dem FINDUS-Nummerngenerator, QR-Etikett. Wird zufällig gewählt und ist nicht maschinengebunden; während der Nutzung an genau einen Auftrag/AG gebunden, ein Auftrag kann mehrere Kisten haben. Steht auf einem Lagerort oder an einer Maschine; wird sie umgelagert, wandert ihr Inhalt mit."@de ;
+    skos:altLabel "Kiste"@de ;
+    skos:altLabel "RK"@de ;
+    skos:altLabel "Ladungsträger"@de ;
+    cnc:nichtVerwechselnMit cnc:Lagerort ;
+    cnc:status "bestätigt"@de ;
+    cnc:modul "findus" .
+
+cnc:Kennung a owl:Class ;
+    rdfs:label "Kennung (QR / RFID)"@de ;
+    skos:definition "Lesbares Kennzeichen eines Objekts, getrennt von seiner Nummer: QR-Text (FINDUS:RK:00017, FINDUS:ORT:A-03-02, FINDUS:MA:7044) oder später RFID-UID. Ein Objekt kann mehrere Kennungen haben; eine Kennung gehört genau einem Objekt. Der Typ im QR-Text sagt der App, was gescannt wurde."@de ;
+    cnc:nichtVerwechselnMit cnc:RFIDChip ;
+    cnc:status "Vorschlag"@de ;
+    cnc:modul "findus" .
+
+cnc:Nummernkreis a owl:Class ;
+    rdfs:label "Nummernkreis"@de ;
+    skos:definition "Fortlaufende Nummernvergabe im FINDUS-Server (Präfix, Stellen, Zähler): Rüstkisten RK-00001, KPW-Nummern (Start erst nach Festlegung), Messaufträge 9xxxxxxx, Lagerbelege FINDUS-00001."@de ;
+    cnc:status "Vorschlag"@de ;
+    cnc:modul "findus" .
+
+cnc:Reservierung a owl:Class ;
+    rdfs:label "Reservierung"@de ;
+    skos:definition "Ein vorhandenes, gemessenes Werkzeugexemplar ist für Auftrag/AG vorgesehen. Grundlage dafür, nicht jedes Mal neu zu montieren und einzumessen."@de ;
+    cnc:status "Vorschlag"@de ;
+    cnc:modul "findus" .
+
+cnc:Beipack a owl:Class ;
+    rdfs:label "Beipack"@de ;
+    skos:definition "Ersatzschneiden bzw. -komponenten, die nach prognostiziertem Verbrauch in die Rüstkiste gelegt werden. Lagerabgang auf KST/ABK, an die Kiste gebunden; Rückgabe mit Bezug auf Auftrag und Kiste."@de ;
+    cnc:status "Vorschlag"@de ;
+    cnc:modul "findus" .
+
+cnc:Schneide a owl:Class ;
+    rdfs:label "Schneide (Lagereinheit)"@de ;
+    skos:definition "Zähleinheit für Wendeschneidplatten neben Stück: Bestand in Schneiden = neue Platten × Schneiden je Platte + freie Schneiden angebrauchter Platten. Schneidenzahl aus der ISO-1832-Bezeichnung vorgeschlagen (Grundform: C/D/V/K 2, T/W 3, S 4 Ecken je Seite; N…G/M beidseitig) und je Artikel bestätigt."@de ;
+    skos:altLabel "Schneidecke"@de ;
+    cnc:status "bestätigt"@de ;
     cnc:modul "findus" .
 
 
@@ -1588,6 +1630,41 @@ cnc:schwere a owl:DatatypeProperty ;
     rdfs:domain cnc:Datenqualitaetsregel ;
     rdfs:range xsd:string ;
     skos:definition "fehler | warnung | hinweis"@de .
+
+cnc:liegtInKiste a owl:ObjectProperty ;
+    rdfs:label "liegt in Rüstkiste"@de ;
+    rdfs:domain cnc:Werkzeugexemplar ;
+    rdfs:range cnc:Ruestkiste ;
+    skos:definition "Exemplar.ort = Kistennummer; der tatsächliche Ort ergibt sich über die Kiste."@de ;
+    cnc:status "bestätigt"@de .
+
+cnc:stehtAuf a owl:ObjectProperty ;
+    rdfs:label "steht auf"@de ;
+    rdfs:domain cnc:Ruestkiste ;
+    rdfs:range cnc:Lagerort ;
+    skos:definition "Kiste auf einem Lagerort oder an einer Maschine (Kiste.ort)."@de ;
+    cnc:status "bestätigt"@de .
+
+cnc:gehoertZuAuftrag a owl:ObjectProperty ;
+    rdfs:label "gehört zu Auftrag"@de ;
+    rdfs:domain cnc:Ruestkiste ;
+    rdfs:range cnc:Fertigungsauftrag ;
+    skos:definition "Bindung während der Bereitstellung (ABK + AG); n Kisten je Auftrag."@de ;
+    cnc:status "bestätigt"@de .
+
+cnc:liegtUnter a owl:ObjectProperty ;
+    rdfs:label "liegt unter"@de ;
+    rdfs:domain cnc:Lagerort ;
+    rdfs:range cnc:Lagerort ;
+    skos:definition "Ortsbaum Bereich → Regal → Fach."@de ;
+    cnc:status "bestätigt"@de .
+
+cnc:hatKennung a owl:ObjectProperty ;
+    rdfs:label "hat Kennung"@de ;
+    rdfs:domain cnc:Ruestkiste ;
+    rdfs:range cnc:Kennung ;
+    skos:definition "QR-Text, später RFID-UID; auch für Lagerorte."@de ;
+    cnc:status "Vorschlag"@de .
 
 
 # ==================================================================
@@ -3064,3 +3141,27 @@ cnc:DQ_DQ19 a owl:NamedIndividual, cnc:Datenqualitaetsregel ;
     cnc:schwere "fehler" ;
     cnc:zustaendig cnc:Rolle_Admin ;
     cnc:status "dokumentiert"@de .
+
+cnc:Regel_KisteUmlagern a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Kiste umlagern nimmt den Inhalt mit"@de ;
+    cnc:regel "Werkzeug in die Kiste: Chip scannen, dann Kisten-QR. Kiste umlagern: Kisten-QR, dann Ort- oder Maschinen-QR; die Exemplare zeigen auf die Kiste und wandern mit. Einbau in die Maschine weiter über den Auftrag (T-Nummer). Freigeben nur, wenn die Kiste leer ist; Binden nur, wenn sie frei ist oder schon zu diesem Auftrag gehört." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Anwender 13.12.2026; umgesetzt in server.py (/api/bewegen, /api/kiste/…) und in der Ansicht 'Rüstkisten und Lagerorte'."@de .
+
+cnc:Regel_NeuEinmessen a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Wann ein wiederverwendetes Exemplar neu gemessen wird"@de ;
+    cnc:regel "Messpflicht nach Werkzeugbruch bzw. Schneidenwechsel. Ausnahme: KPW mit Kennzeichen 'Schneide maßhaltig wechselbar' (Wendeschneidplatte in festem Sitz). Unverändertes Werkzeug wird nicht neu gemessen; Kontrollmessungen jederzeit. Kollision: offen." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Anwender 13.12.2026. Kennzeichen noch nicht umgesetzt."@de .
+
+cnc:Regel_SchneidenRueckgabe a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Rückgabe von Schneiden wird hart geprüft"@de ;
+    cnc:regel "Gesperrt wird: angebrauchte Platte mit mehr als Schneiden − 1 freien Schneiden; freie Schneiden < angebrauchte Platten; mehr Platten zurück als für Kiste/Auftrag ausgegeben. Meldung nennt den konkreten Grund." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Anforderung Anwender 13.12.2026; noch nicht umgesetzt."@de .
+
+cnc:Etikett_L4776 a owl:NamedIndividual, cnc:Dokument ;
+    rdfs:label "Etikett Rüstkiste (Avery Zweckform L4776, 99,1 × 42,3 mm, Folie)"@de ;
+    cnc:bedeutung "QR links (FINDUS:RK:00017), rechts 'FINDUS · Rüstkiste', Nummer groß mit größeren letzten drei Ziffern, Fuß 'Werk 2 · bei Rückgabe Kiste scannen'. Kein Auftrag auf dem Etikett. Erzeugt von findus/server/etiketten.py." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Layout vom Anwender 13.12.2026 vorläufig übernommen. Fächer: L4773 (63,5 × 33,9 mm). Später Einzeletiketten über Brother, langfristig RFID."@de .

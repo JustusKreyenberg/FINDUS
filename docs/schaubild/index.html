@@ -24,7 +24,7 @@ nav a{color:var(--ink);font-weight:500}
 .leg span{display:inline-flex;align-items:center;gap:8px}
 .leg i{width:22px;height:14px;border:1.5px solid;display:inline-block}
 </style>
-<header><div><h1>FINDUS – Schaubild: Funktionen und Ablauf</h1><span class="stand">Stand <b>13.12.2026</b></span></div>
+<header><div><h1>FINDUS – Schaubild: Funktionen und Ablauf</h1><span class="stand">Stand <b>13.12.2026 (2)</b></span></div>
 <nav><a href="#teil-1">1. Lebenslauf eines Werkzeugs</a><a href="#teil-2">2. Funktionen der App</a><a href="#teil-3">3. Datenflüsse zu anderen Systemen</a><a href="#teil-4">Änderungen</a></nav></header>
 <main>
 <div class="leg"><span><i style="background:#d3f0dc;border-color:#2f8a4c"></i>fertig im Prototyp</span><span><i style="background:#dbe8fb;border-color:#3567b5"></i>Prototyp, noch nicht erprobt</span><span><i style="background:#fde5cc;border-color:#c56a12"></i>wartet auf IT oder Test</span><span><i style="background:#f1f2f4;border-color:#8a9099;border-style:dashed"></i>geplant</span></div>
@@ -45,6 +45,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     D[&quot;Zoller misst&quot;]:::wartet
     E[&quot;Ist-Daten einlesen (alle 5 s)&lt;br/&gt;Messwert anhängen, messen = ok&quot;]:::prototyp
     F[&quot;Auf Auftrag buchen / bereitstellen&lt;br/&gt;Aufträge aus Prodat, Filter Bereich/KST&quot;]:::fertig
+    F2[&quot;In Rüstkiste legen&lt;br/&gt;Chip + Kisten-QR, Kiste an Auftrag/AG gebunden&quot;]:::prototyp
+    F3[&quot;Reservierung, Arbeitsliste T−1, Lagercheck T−7, Beipack&quot;]:::geplant
     G[&quot;Einbau an der Maschine&lt;br/&gt;Chip + QR-Code der Maschine scannen&quot;]:::prototyp
     H[&quot;FINDUS schreibt Werkzeugtabelle&lt;br/&gt;LSV2 (iTNC 530) / OPC UA&quot;]:::wartet
     I[&quot;Ausbau: nur Chip scannen&lt;br/&gt;Verschleiß, Reststandzeit, Zustand&quot;]:::prototyp
@@ -54,7 +56,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     M[&quot;Zerlegen&lt;br/&gt;Montage archiviert, Aufnahme frei&quot;]:::fertig
     N[&quot;Schneide: Lager / Nachschleifen / Verschrotten&quot;]:::fertig
 
-    A --&gt; B --&gt; C --&gt; D --&gt; E --&gt; F --&gt; G --&gt; H
+    A --&gt; B --&gt; C --&gt; D --&gt; E --&gt; F --&gt; F2 --&gt; G --&gt; H
+    F3 -.-&gt; F
     G --&gt; I --&gt; J
     J --&gt; K --&gt; G
     J --&gt; L --&gt; F
@@ -82,12 +85,17 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
         F2[&quot;Engpass&quot;]:::prototyp
         F3[&quot;Werkzeugbau&lt;br/&gt;was ist zu bauen&quot;]:::prototyp
         F4[&quot;Maschinenansicht&lt;br/&gt;was steckt wo&quot;]:::prototyp
+        F5[&quot;Rüstkisten&lt;br/&gt;Nummerngenerator RK-00001, binden, freigeben&quot;]:::prototyp
+        F6[&quot;Eilanforderung mit Pflichtangaben&quot;]:::geplant
     end
 
     subgraph Lager[&quot;Lager&quot;]
         L1[&quot;Werkzeuge nachbuchen&lt;br/&gt;1.201 Verbrauchswerkzeuge, Suche, Filter&quot;]:::fertig
         L2[&quot;Lagerbelege FINDUS-00001&lt;br/&gt;Hänel-Auftrag + Prodat-Abgang, vorbereitet&quot;]:::prototyp
         L3[&quot;Inventar für Aufnahmen&quot;]:::geplant
+        L4[&quot;Lagerorte Bereich → Regal → Fach&lt;br/&gt;Umlagern per Scan, Kiste nimmt Inhalt mit&quot;]:::prototyp
+        L5[&quot;Etiketten-PDF (QR)&lt;br/&gt;Avery L4776 Kisten, L4773 Fächer&quot;]:::prototyp
+        L6[&quot;Bestandsübersicht in Stück und Schneiden&quot;]:::geplant
     end
 
     subgraph Verwaltung[&quot;Verwaltung&quot;]
@@ -137,7 +145,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     classDef prototyp fill:#dbe8fb,stroke:#3567b5,color:#0f2747
     classDef wartet fill:#fde5cc,stroke:#c56a12,color:#4a2600
     classDef geplant fill:#f1f2f4,stroke:#8a9099,color:#3a3f45,stroke-dasharray:5 4
-</pre></figure></section><section id="teil-4"><h2>Änderungen</h2><div class="scroll"><table><thead><tr><th>Datum</th><th>Was</th></tr></thead><tbody><tr><td>12.12.2026</td><td>Erste Fassung aus START.md, Server-README und Ontologie</td></tr><tr><td>13.12.2026</td><td>Zoller: Messauftrag erst beim Scan am Zoller (Station je Gerät, ein Auftrag je Exemplar)</td></tr><tr><td>13.12.2026</td><td>Hilfe: Knopf „?“ in jeder Ansicht, druckbare Fassung docs/HILFE.md</td></tr><tr><td>13.12.2026</td><td>Datenqualität: Importe als Abgleich mit Herkunft und Feldhoheit, Regelkatalog DQ01–DQ19, Grafana-Sichten</td></tr></tbody></table></div></section>
+</pre></figure></section><section id="teil-4"><h2>Änderungen</h2><div class="scroll"><table><thead><tr><th>Datum</th><th>Was</th></tr></thead><tbody><tr><td>12.12.2026</td><td>Erste Fassung aus START.md, Server-README und Ontologie</td></tr><tr><td>13.12.2026</td><td>Zoller: Messauftrag erst beim Scan am Zoller (Station je Gerät, ein Auftrag je Exemplar)</td></tr><tr><td>13.12.2026</td><td>Hilfe: Knopf „?“ in jeder Ansicht, druckbare Fassung docs/HILFE.md</td></tr><tr><td>13.12.2026</td><td>Datenqualität: Importe als Abgleich mit Herkunft und Feldhoheit, Regelkatalog DQ01–DQ19, Grafana-Sichten</td></tr><tr><td>13.12.2026</td><td>Werkzeugraum: Rüstkisten, Lagerorte, Umlagern per Scan, Etiketten-PDF; Reservierung, Arbeitsliste, Eilanforderung, Schneiden geplant</td></tr></tbody></table></div></section>
 </main>
 <script>{
   const quellen = ["https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.4.1/mermaid.min.js", "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"];

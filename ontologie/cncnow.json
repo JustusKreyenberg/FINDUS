@@ -957,8 +957,8 @@
    "label": "Lagerort (Werkzeugraum)",
    "ober": null,
    "modul": "findus",
-   "definition": "Ort außerhalb der Maschine: Werkzeugregal, Vorbereitungsregal, Rückgaberegal.",
-   "status": "Vorschlag"
+   "definition": "Ort außerhalb der Maschine als Baum Bereich → Regal → Fach (Code z. B. A-03-02 = Regal A, Ebene 3, Platz 2). Gebucht wird auf jeden Knoten, fein (Fach mit QR) dort, wo gesucht wird, grob (Regal) für Vorbereitungs- und Rückgaberegal. FINDUS-Sammlung orte; Code nur Großbuchstaben, Ziffern und -, nicht nur Ziffern (= Maschine), nicht RK-….",
+   "status": "bestätigt"
   },
   {
    "id": "Buchung",
@@ -1099,6 +1099,68 @@
    "modul": "findus",
    "definition": "Ergebnis einer Datenqualitätsregel für einen Datensatz, mit erstmals / zuletzt / erledigt. Tabelle findus.befund; Grafana-Sichten v_befund_offen, v_befund_je_regel.",
    "status": "dokumentiert"
+  },
+  {
+   "id": "Ruestkiste",
+   "label": "Rüstkiste (Ladungsträger)",
+   "ober": null,
+   "modul": "findus",
+   "definition": "Kiste, in der die Werkzeuge eines Auftrags bereitgestellt werden. Eindeutige Nummer RK-00001 … aus dem FINDUS-Nummerngenerator, QR-Etikett. Wird zufällig gewählt und ist nicht maschinengebunden; während der Nutzung an genau einen Auftrag/AG gebunden, ein Auftrag kann mehrere Kisten haben. Steht auf einem Lagerort oder an einer Maschine; wird sie umgelagert, wandert ihr Inhalt mit.",
+   "synonyme": [
+    "Kiste",
+    "RK",
+    "Ladungsträger"
+   ],
+   "verwechsle": [
+    "Lagerort"
+   ],
+   "status": "bestätigt"
+  },
+  {
+   "id": "Kennung",
+   "label": "Kennung (QR / RFID)",
+   "ober": null,
+   "modul": "findus",
+   "definition": "Lesbares Kennzeichen eines Objekts, getrennt von seiner Nummer: QR-Text (FINDUS:RK:00017, FINDUS:ORT:A-03-02, FINDUS:MA:7044) oder später RFID-UID. Ein Objekt kann mehrere Kennungen haben; eine Kennung gehört genau einem Objekt. Der Typ im QR-Text sagt der App, was gescannt wurde.",
+   "verwechsle": [
+    "RFIDChip"
+   ],
+   "status": "Vorschlag"
+  },
+  {
+   "id": "Nummernkreis",
+   "label": "Nummernkreis",
+   "ober": null,
+   "modul": "findus",
+   "definition": "Fortlaufende Nummernvergabe im FINDUS-Server (Präfix, Stellen, Zähler): Rüstkisten RK-00001, KPW-Nummern (Start erst nach Festlegung), Messaufträge 9xxxxxxx, Lagerbelege FINDUS-00001.",
+   "status": "Vorschlag"
+  },
+  {
+   "id": "Reservierung",
+   "label": "Reservierung",
+   "ober": null,
+   "modul": "findus",
+   "definition": "Ein vorhandenes, gemessenes Werkzeugexemplar ist für Auftrag/AG vorgesehen. Grundlage dafür, nicht jedes Mal neu zu montieren und einzumessen.",
+   "status": "Vorschlag"
+  },
+  {
+   "id": "Beipack",
+   "label": "Beipack",
+   "ober": null,
+   "modul": "findus",
+   "definition": "Ersatzschneiden bzw. -komponenten, die nach prognostiziertem Verbrauch in die Rüstkiste gelegt werden. Lagerabgang auf KST/ABK, an die Kiste gebunden; Rückgabe mit Bezug auf Auftrag und Kiste.",
+   "status": "Vorschlag"
+  },
+  {
+   "id": "Schneide",
+   "label": "Schneide (Lagereinheit)",
+   "ober": null,
+   "modul": "findus",
+   "definition": "Zähleinheit für Wendeschneidplatten neben Stück: Bestand in Schneiden = neue Platten × Schneiden je Platte + freie Schneiden angebrauchter Platten. Schneidenzahl aus der ISO-1832-Bezeichnung vorgeschlagen (Grundform: C/D/V/K 2, T/W 3, S 4 Ecken je Seite; N…G/M beidseitig) und je Artikel bestätigt.",
+   "synonyme": [
+    "Schneidecke"
+   ],
+   "status": "bestätigt"
   }
  ],
  "eigenschaften": [
@@ -1937,6 +1999,51 @@
    "range": "xsd:string",
    "art": "dat",
    "definition": "fehler | warnung | hinweis"
+  },
+  {
+   "id": "liegtInKiste",
+   "label": "liegt in Rüstkiste",
+   "domain": "Werkzeugexemplar",
+   "range": "Ruestkiste",
+   "art": "obj",
+   "definition": "Exemplar.ort = Kistennummer; der tatsächliche Ort ergibt sich über die Kiste.",
+   "status": "bestätigt"
+  },
+  {
+   "id": "stehtAuf",
+   "label": "steht auf",
+   "domain": "Ruestkiste",
+   "range": "Lagerort",
+   "art": "obj",
+   "definition": "Kiste auf einem Lagerort oder an einer Maschine (Kiste.ort).",
+   "status": "bestätigt"
+  },
+  {
+   "id": "gehoertZuAuftrag",
+   "label": "gehört zu Auftrag",
+   "domain": "Ruestkiste",
+   "range": "Fertigungsauftrag",
+   "art": "obj",
+   "definition": "Bindung während der Bereitstellung (ABK + AG); n Kisten je Auftrag.",
+   "status": "bestätigt"
+  },
+  {
+   "id": "liegtUnter",
+   "label": "liegt unter",
+   "domain": "Lagerort",
+   "range": "Lagerort",
+   "art": "obj",
+   "definition": "Ortsbaum Bereich → Regal → Fach.",
+   "status": "bestätigt"
+  },
+  {
+   "id": "hatKennung",
+   "label": "hat Kennung",
+   "domain": "Ruestkiste",
+   "range": "Kennung",
+   "art": "obj",
+   "definition": "QR-Text, später RFID-UID; auch für Lagerorte.",
+   "status": "Vorschlag"
   }
  ],
  "instanzen": [
@@ -6502,6 +6609,62 @@
    ],
    "status": "dokumentiert",
    "notiz": null
+  },
+  {
+   "id": "Regel_KisteUmlagern",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Kiste umlagern nimmt den Inhalt mit",
+   "props": [
+    [
+     "regel",
+     "Werkzeug in die Kiste: Chip scannen, dann Kisten-QR. Kiste umlagern: Kisten-QR, dann Ort- oder Maschinen-QR; die Exemplare zeigen auf die Kiste und wandern mit. Einbau in die Maschine weiter über den Auftrag (T-Nummer). Freigeben nur, wenn die Kiste leer ist; Binden nur, wenn sie frei ist oder schon zu diesem Auftrag gehört.",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "Anwender 13.12.2026; umgesetzt in server.py (/api/bewegen, /api/kiste/…) und in der Ansicht 'Rüstkisten und Lagerorte'."
+  },
+  {
+   "id": "Regel_NeuEinmessen",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Wann ein wiederverwendetes Exemplar neu gemessen wird",
+   "props": [
+    [
+     "regel",
+     "Messpflicht nach Werkzeugbruch bzw. Schneidenwechsel. Ausnahme: KPW mit Kennzeichen 'Schneide maßhaltig wechselbar' (Wendeschneidplatte in festem Sitz). Unverändertes Werkzeug wird nicht neu gemessen; Kontrollmessungen jederzeit. Kollision: offen.",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "Anwender 13.12.2026. Kennzeichen noch nicht umgesetzt."
+  },
+  {
+   "id": "Regel_SchneidenRueckgabe",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Rückgabe von Schneiden wird hart geprüft",
+   "props": [
+    [
+     "regel",
+     "Gesperrt wird: angebrauchte Platte mit mehr als Schneiden − 1 freien Schneiden; freie Schneiden < angebrauchte Platten; mehr Platten zurück als für Kiste/Auftrag ausgegeben. Meldung nennt den konkreten Grund.",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "Anforderung Anwender 13.12.2026; noch nicht umgesetzt."
+  },
+  {
+   "id": "Etikett_L4776",
+   "klasse": "Dokument",
+   "label": "Etikett Rüstkiste (Avery Zweckform L4776, 99,1 × 42,3 mm, Folie)",
+   "props": [
+    [
+     "bedeutung",
+     "QR links (FINDUS:RK:00017), rechts 'FINDUS · Rüstkiste', Nummer groß mit größeren letzten drei Ziffern, Fuß 'Werk 2 · bei Rückgabe Kiste scannen'. Kein Auftrag auf dem Etikett. Erzeugt von findus/server/etiketten.py.",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "Layout vom Anwender 13.12.2026 vorläufig übernommen. Fächer: L4773 (63,5 × 33,9 mm). Später Einzeletiketten über Brother, langfristig RFID."
   }
  ],
  "begriffsfallen": [
@@ -6664,6 +6827,9 @@
   "Initialdaten Drehen: Excel-Rüstblätter mit werkzeuge/excel_sammeln.py anonymisiert herausziehen, Claude wertet den Zielordner aus und schlägt das Import-Schema vor.",
   "Datenqualität: Bestand der Verbrauchswerkzeuge – führt ihn die Quelle (Neuimport setzt ihn zurück) oder FINDUS (Nachbuchen)?",
   "Datenqualität: Befunde in der App (Kachel je Rolle) und Grafana-Dashboard „Datenqualität“ auf den Sichten v_befund_offen / v_import_stand.",
-  "Prodat-Aufträge direkt per SQL aus dem Server lesen (statt CSV), dann stündlich als Importlauf prodat_auftraege."
+  "Prodat-Aufträge direkt per SQL aus dem Server lesen (statt CSV), dann stündlich als Importlauf prodat_auftraege.",
+  "Werkzeugraum: Reservierung, Arbeitsliste (T−1), Lagercheck (T−7), Beipack und Lagereinheit Schneide umsetzen (Konzept docs/WERKZEUGRAUM-BEREITSTELLUNG.md).",
+  "Kollision: Messpflicht wie bei Bruch? (Anwender entscheidet später.)",
+  "Offene Bestellungen für die Bestandsübersicht: aus welcher Prodat-Tabelle?"
  ]
 }

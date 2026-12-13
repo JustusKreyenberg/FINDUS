@@ -1,6 +1,6 @@
 # FINDUS – Schaubild: Funktionen und Ablauf
 
-Stand: 13.12.2026
+Stand: 13.12.2026 (2)
 
 **Pflege:** Diese Datei ist die einzige Quelle des Schaubilds. Ändert ein Thread eine Funktion der App oder einen Ablauf, passt er sie hier an. Danach `python3 docs/schaubild/build.py` ausführen und das Artifact „FINDUS Schaubild“ neu veröffentlichen. Die Prüfung auf GitHub meldet, wenn die HTML-Seite nicht neu gebaut wurde.
 
@@ -20,6 +20,8 @@ flowchart TD
     D["Zoller misst"]:::wartet
     E["Ist-Daten einlesen (alle 5 s)<br/>Messwert anhängen, messen = ok"]:::prototyp
     F["Auf Auftrag buchen / bereitstellen<br/>Aufträge aus Prodat, Filter Bereich/KST"]:::fertig
+    F2["In Rüstkiste legen<br/>Chip + Kisten-QR, Kiste an Auftrag/AG gebunden"]:::prototyp
+    F3["Reservierung, Arbeitsliste T−1, Lagercheck T−7, Beipack"]:::geplant
     G["Einbau an der Maschine<br/>Chip + QR-Code der Maschine scannen"]:::prototyp
     H["FINDUS schreibt Werkzeugtabelle<br/>LSV2 (iTNC 530) / OPC UA"]:::wartet
     I["Ausbau: nur Chip scannen<br/>Verschleiß, Reststandzeit, Zustand"]:::prototyp
@@ -29,7 +31,8 @@ flowchart TD
     M["Zerlegen<br/>Montage archiviert, Aufnahme frei"]:::fertig
     N["Schneide: Lager / Nachschleifen / Verschrotten"]:::fertig
 
-    A --> B --> C --> D --> E --> F --> G --> H
+    A --> B --> C --> D --> E --> F --> F2 --> G --> H
+    F3 -.-> F
     G --> I --> J
     J --> K --> G
     J --> L --> F
@@ -62,12 +65,17 @@ flowchart LR
         F2["Engpass"]:::prototyp
         F3["Werkzeugbau<br/>was ist zu bauen"]:::prototyp
         F4["Maschinenansicht<br/>was steckt wo"]:::prototyp
+        F5["Rüstkisten<br/>Nummerngenerator RK-00001, binden, freigeben"]:::prototyp
+        F6["Eilanforderung mit Pflichtangaben"]:::geplant
     end
 
     subgraph Lager["Lager"]
         L1["Werkzeuge nachbuchen<br/>1.201 Verbrauchswerkzeuge, Suche, Filter"]:::fertig
         L2["Lagerbelege FINDUS-00001<br/>Hänel-Auftrag + Prodat-Abgang, vorbereitet"]:::prototyp
         L3["Inventar für Aufnahmen"]:::geplant
+        L4["Lagerorte Bereich → Regal → Fach<br/>Umlagern per Scan, Kiste nimmt Inhalt mit"]:::prototyp
+        L5["Etiketten-PDF (QR)<br/>Avery L4776 Kisten, L4773 Fächer"]:::prototyp
+        L6["Bestandsübersicht in Stück und Schneiden"]:::geplant
     end
 
     subgraph Verwaltung["Verwaltung"]
@@ -132,3 +140,4 @@ flowchart LR
 | 13.12.2026 | Zoller: Messauftrag erst beim Scan am Zoller (Station je Gerät, ein Auftrag je Exemplar) |
 | 13.12.2026 | Hilfe: Knopf „?“ in jeder Ansicht, druckbare Fassung docs/HILFE.md |
 | 13.12.2026 | Datenqualität: Importe als Abgleich mit Herkunft und Feldhoheit, Regelkatalog DQ01–DQ19, Grafana-Sichten |
+| 13.12.2026 | Werkzeugraum: Rüstkisten, Lagerorte, Umlagern per Scan, Etiketten-PDF; Reservierung, Arbeitsliste, Eilanforderung, Schneiden geplant |

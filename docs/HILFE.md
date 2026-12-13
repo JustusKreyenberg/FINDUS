@@ -206,6 +206,32 @@ Entnahme von Verbrauchswerkzeugen (Bohrer, Fräser, Wendeplatten …) aus dem La
 
 > Testphase: Der Lagerbeleg wird nur vorbereitet – an Prodat und den Hänel geht noch nichts.
 
+### Rüstkisten und Lagerorte
+
+Hier werden Werkzeuge und Rüstkisten umgelagert, neue Kistennummern vergeben, Lagerorte angelegt und Etiketten gedruckt.
+
+1. Umlagern: oben „Was“ scannen (Chip oder Kiste), dann „Wohin“ (Kiste, Fach oder Maschine), „Umlagern“.
+2. Kiste umlagern: Alle Werkzeuge darin wandern mit. In die Maschine wird weiter über den Auftrag gebucht.
+3. Neue Kisten: Anzahl eingeben, „Nummern vergeben“. Danach „Etiketten Rüstkisten (PDF)“ auf Avery L4776 drucken.
+4. Lagerort anlegen: Code (z. B. A-03-02), Name, Art und übergeordneten Ort wählen.
+5. Etiketten für Fächer: Regal oder Bereich wählen, PDF auf Avery L4773 drucken.
+
+**Chip scannen:** Ein Chip-Scan landet im Feld „Was“, ist es schon gefüllt, im Feld „Wohin“.
+
+> Vor dem ersten Druck auf Folie einmal auf Normalpapier drucken und gegen den Bogen halten (Drucken in tatsächlicher Größe).
+
+### Rüstkiste
+
+Zeigt, was in einer Rüstkiste liegt, wo sie steht und zu welchem Auftrag sie gehört.
+
+1. Freie Kiste: Auftrag wählen und „Binden“. Ein Auftrag kann mehrere Kisten haben („Kiste 1 von 2“).
+2. Werkzeug hineinlegen: unter „Rüstkisten und Lagerorte“ erst den Chip, dann die Kiste scannen.
+3. Leere Kiste nach der Rückgabe mit „Kiste freigeben“ wieder frei machen.
+4. „Kennung zuordnen“: später eine RFID-UID an der Kiste hinterlegen.
+5. „Etikett drucken“ druckt das Etikett dieser Kiste neu.
+
+> Ein QR-Scanner im Tastaturmodus öffnet die Kiste direkt, wenn er FINDUS:RK:… liest.
+
 ### Komplettwerkzeug (KPW)
 
 Der Typ eines Werkzeugs: Stückliste, Sollmaße, Messvorgabe für den Zoller und alle gebauten Exemplare.

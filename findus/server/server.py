@@ -12,6 +12,11 @@ Ein Prozess liefert:
   /api/zoller       eingerichtete Zoller; POST /api/zoller/einmessen {uid, geraet[, neu]} – Messauftrag beim Scan am Zoller
   /api/datenqualitaet   Regelkatalog, offene Befunde, letzte Importläufe; POST …/pruefen prüft sofort
   /api/importlauf?nr=N  Änderungen eines Importlaufs
+  /api/scan?code=   gescannten Code auflösen (Chip, Rüstkiste, Ort, Maschine, RFID-Kennung)
+  POST /api/nummern {kreis, anzahl}  Nummerngenerator (Rüstkisten RK-00001 …, KPW-Nummern)
+  POST /api/bewegen {was, nach}      Chip → Kiste/Ort, Kiste → Ort/Maschine (Kiste nimmt ihren Inhalt mit)
+  POST /api/kiste/binden {kiste, abk, ag, m}, /api/kiste/freigeben {kiste}, /api/kennung {id, kennung}
+  /api/etiketten.pdf?art=kiste|ort&ids=…&format=L4776&start=1   Etiketten (QR + Klartext) auf Avery-Bögen
   /CM3Core.Adapters.SettingDevice.Receiver/api/v1/toolMeasurementResult
                     Messergebnisse vom Zoller (gleicher Pfad wie bei ValueFacturing)
 Zoller außerdem über Ordner: --zoller-ein ORDNER / --zoller-aus [KST=]ORDNER, je Zoller einmal
@@ -30,6 +35,7 @@ Beispiele:
 """
 import argparse, hashlib, hmac, http.cookies, json, os, re, secrets, sys, threading, time
 import xml.etree.ElementTree as ET
+import etiketten
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
@@ -40,7 +46,8 @@ import datenqualitaet as dq  # noqa: E402  (Importabgleich, Regelkatalog, Befund
 HIER = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HIER, "static")
 SAMMLUNGEN = {"kpw", "auftraege", "exemplare", "aufnahmen", "verbrauch", "buchungen", "montagen",
-              "werkzeuglisten", "ncmaschinen", "komponenten", "lagerbelege", "messauftraege"}
+              "werkzeuglisten", "ncmaschinen", "komponenten", "lagerbelege", "messauftraege",
+              "orte", "kisten"}
 SITZUNG_H = 12  # Stunden
 UID_RE = re.compile(r"E0(?::?[0-9A-Fa-f]{2}){7}")
 
@@ -149,8 +156,9 @@ class DB:
             docs = [x for x in docs if x["d"] is not None]
         return {"nr": stand, "docs": docs}
 
-    def schreiben(self, ops, wer=""):
-        """Alle Operationen in einer Transaktion. Fehler → nichts geschrieben."""
+    def schreiben(self, ops, wer="", intern=False):
+        """Alle Operationen in einer Transaktion. Fehler → nichts geschrieben.
+        intern=True: Aufruf aus dem Server selbst (z. B. Nummerngenerator), nicht vom Browser."""
         res = []
         with self.lock:
             try:
@@ -187,6 +195,10 @@ class DB:
                         raise ValueError(f"unbekannte Operation {art!r}")
                     if c == "werkzeuglisten":
                         self._wl = None
+                    if c == "kisten" and art in ("set", "add", "merge") and not intern:
+                        raise ValueError("Rüstkisten nur über den Nummerngenerator anlegen")
+                    if c == "orte":
+                        self._ort_pruefen(i, daten)
                     if c == "buchungen" and daten is not None and art == "add":
                         daten["wer"] = wer  # nie dem Browser glauben
                     if c == "lagerbelege" and daten is not None and art == "add":
@@ -213,6 +225,30 @@ class DB:
                 self.con.rollback()
                 raise
         return res
+
+    def _ort_pruefen(self, i, daten):
+        """Orte bilden einen Baum (Bereich → Regal → Fach). Läuft innerhalb von schreiben() (Sperre gehalten)."""
+        if daten is None:
+            kinder = [r for r in self.q("SELECT daten FROM {T}dokument WHERE sammlung='orte' AND NOT geloescht", all=True)
+                      if self.lade(r[0]).get("eltern") == i]
+            if kinder:
+                raise ValueError(f"Ort {i} hat noch {len(kinder)} Unterorte")
+            return
+        if not ORT_RE.fullmatch(i) or i.startswith("RK-") or i.isdigit():
+            raise ValueError(f"Ort-Code {i!r} ungültig: Großbuchstaben, Ziffern und -, nicht nur Ziffern, nicht RK-…")
+        daten["id"] = i                     # die Oberfläche sieht nur die Daten, nicht den Schlüssel
+        if daten.get("art") not in ORT_ARTEN:
+            raise ValueError(f"Ort-Art muss {', '.join(ORT_ARTEN)} sein")
+        e = daten.get("eltern")
+        gesehen = {i}
+        while e:
+            if e in gesehen:
+                raise ValueError(f"Ort {i}: Kreis in der Ortsstruktur")
+            gesehen.add(e)
+            r = self.q("SELECT daten,geloescht FROM {T}dokument WHERE sammlung='orte' AND id=?", (e,), one=True)
+            if not r or r[1]:
+                raise ValueError(f"übergeordneter Ort {e} fehlt")
+            e = self.lade(r[0]).get("eltern")
 
     def hole(self, c, i):
         with self.lock:
@@ -556,6 +592,224 @@ def zoller_einmessen(db, ausgaenge, uid, geraet="", neu=False, wer=""):
     return {"sid": sid, "geraet": geraet, "neu": True, "ersetzt": alt.get("sid")}
 
 
+# ------------------------------------------------------------------ Orte, Rüstkisten, Nummernkreise
+# Ein Exemplar (Chip) liegt in einer Rüstkiste (ort = "RK-00017"), auf einem Ort (ort = "A-03-02")
+# oder in einer Maschine (ort = "7044"). Eine Kiste steht auf einem Ort oder an einer Maschine;
+# wird sie bewegt, wandert ihr Inhalt mit, weil die Exemplare nur auf die Kiste zeigen.
+ORT_RE = re.compile(r"[A-Z0-9][A-Z0-9-]{0,39}")
+ORT_ARTEN = ("bereich", "regal", "fach")
+KISTE_RE = re.compile(r"RK-\d{5}")
+NUMMERNKREISE = {
+    "kiste": {"praefix": "RK-", "stellen": 5, "zaehler": "kiste"},
+    # KPW-Nummern: FINDUS führend (Regel_KPWNummernkreis). Start erst festlegen (FINDUS_KPW_START), dann freigeben.
+    "kpw": {"praefix": "", "stellen": 0, "zaehler": "kpw", "start_env": "FINDUS_KPW_START"},
+}
+
+
+def kennung_norm(k):
+    """QR-Text oder RFID-UID vergleichbar machen: Großbuchstaben, ohne Leerzeichen; reine Hex-UIDs ohne Trenner."""
+    k = str(k or "").strip().upper()
+    h = re.sub(r"[^0-9A-F]", "", k)
+    return h if re.fullmatch(r"[0-9A-F]{2}([:\- ]?[0-9A-F]{2}){3,}", k) else re.sub(r"\s+", "", k)
+
+
+def _chip(k):
+    h = re.sub(r"[^0-9A-Fa-f]", "", str(k or "")).upper()
+    return ":".join(h[i:i + 2] for i in range(0, 16, 2)) if len(h) == 16 and h.startswith("E0") else None
+
+
+def nummern_vergeben(db, kreis, anzahl=1, wer=""):
+    """Nächste freie Nummern eines Kreises. Für Rüstkisten wird je Nummer gleich die Kiste angelegt."""
+    k = NUMMERNKREISE.get(kreis)
+    if not k:
+        raise ValueError(f"unbekannter Nummernkreis {kreis!r}")
+    anzahl = int(anzahl)
+    if not 1 <= anzahl <= 500:
+        raise ValueError("Anzahl 1 … 500")
+    start = None
+    if k.get("start_env"):
+        start = os.environ.get(k["start_env"], "").strip()
+        if not start.isdigit():
+            raise ValueError(f"Nummernkreis {kreis} ist noch nicht festgelegt ({k['start_env']} in der .env setzen)")
+    with db.lock:
+        try:
+            if start and not db.q("SELECT wert FROM {T}zaehler WHERE name=?", (k["zaehler"],), one=True):
+                db.q("INSERT INTO {T}zaehler(name,wert) VALUES(?,?)", (k["zaehler"], int(start) - 1))
+            nrn = [db.naechster_zaehler(k["zaehler"]) for _ in range(anzahl)]
+            db.con.commit()
+        except Exception:
+            db.con.rollback()
+            raise
+    ids = [f"{k['praefix']}{n:0{k['stellen']}d}" if k["stellen"] else f"{k['praefix']}{n}" for n in nrn]
+    ops = []
+    if kreis == "kiste":
+        ops += [{"op": "set", "c": "kisten", "id": i, "d": {"nr": i, "status": "frei", "ort": "", "auftrag": None,
+                                                            "kennungen": [kennung_norm("FINDUS:RK:" + i[3:])], "angelegt": jetzt()}}
+                for i in ids]
+    ops.append({"op": "add", "c": "buchungen", "d": {"ts": jetzt(), "typ": "Nummern",
+                "text": f"{kreis}: {ids[0]}" + (f" … {ids[-1]}" if len(ids) > 1 else "") + f" ({len(ids)})"}})
+    db.schreiben(ops, wer=wer or "server", intern=True)
+    return ids
+
+
+def scan_aufloesen(db, code):
+    """Gescannten Code einordnen → {typ: chip|kiste|ort|maschine|unbekannt, id, daten}."""
+    roh = str(code or "").strip()
+    m = re.fullmatch(r"FINDUS:(RK|ORT|MA):(.+)", roh, flags=re.I)
+    if m:
+        art, wert = m.group(1).upper(), m.group(2).strip().upper()
+        if art == "RK":
+            i = "RK-" + wert.zfill(5) if wert.isdigit() else wert
+            d, _ = db.hole("kisten", i)
+            return {"typ": "kiste" if d else "unbekannt", "id": i, "daten": d}
+        if art == "ORT":
+            d, _ = db.hole("orte", wert)
+            return {"typ": "ort" if d else "unbekannt", "id": wert, "daten": d}
+        return {"typ": "maschine", "id": wert, "daten": None}
+    u = _chip(roh)
+    if u and (db.hole("exemplare", u)[0] or db.hole("aufnahmen", u)[0]):
+        return {"typ": "chip", "id": u, "daten": db.hole("exemplare", u)[0]}
+    kn = kennung_norm(roh)
+    for c, typ in (("kisten", "kiste"), ("orte", "ort")):
+        treffer = db.finde(c, lambda d: kn in (d.get("kennungen") or []))
+        if treffer:
+            return {"typ": typ, "id": treffer[0], "daten": db.hole(c, treffer[0])[0]}
+    if u:
+        return {"typ": "chip", "id": u, "daten": None}
+    up = roh.upper()
+    if KISTE_RE.fullmatch(up):
+        d, _ = db.hole("kisten", up)
+        return {"typ": "kiste" if d else "unbekannt", "id": up, "daten": d}
+    if up.isdigit():
+        return {"typ": "maschine", "id": up, "daten": None}
+    d, _ = db.hole("orte", up)
+    return {"typ": "ort" if d else "unbekannt", "id": up, "daten": d}
+
+
+def kiste_inhalt(db, kid):
+    return db.finde("exemplare", lambda d: d.get("ort") == kid and d.get("aktiv", True) is not False)
+
+
+def bewegen(db, was, nach, wer=""):
+    """Chip → Rüstkiste oder Ort; Rüstkiste → Ort oder Maschine. Einbau in die Maschine bleibt beim Buchen (T-Nummer)."""
+    a, b = scan_aufloesen(db, was), scan_aufloesen(db, nach)
+    if b["typ"] == "unbekannt":
+        raise LookupError(f"Ziel {b['id']} ist nicht angelegt")
+    if a["typ"] == "chip":
+        e, v = db.hole("exemplare", a["id"])
+        if not e or e.get("aktiv") is False:
+            raise LookupError(f"Chip {a['id']} hat kein aufgebautes Werkzeug")
+        if b["typ"] == "maschine":
+            raise ValueError("Einbau in die Maschine über „Auf Maschine buchen“ (Chip + Maschinen-QR beim Auftrag)")
+        if b["typ"] not in ("kiste", "ort"):
+            raise ValueError("Ein Werkzeug kann nur in eine Rüstkiste oder auf einen Ort")
+        if e.get("ort") == b["id"]:
+            return {"ok": True, "text": f"KPW {e.get('kw')} ist schon in {b['id']}"}
+        text = f"KPW {e.get('kw')} (Chip …{a['id'][-5:]}): {e.get('ort') or '–'} → {b['id']}"
+        db.schreiben([{"op": "update", "c": "exemplare", "id": a["id"], "ifVersion": v, "d": {"ort": b["id"]}},
+                      {"op": "add", "c": "buchungen", "d": {"ts": jetzt(), "typ": "Bewegung", "text": text}}], wer=wer)
+        return {"ok": True, "text": text}
+    if a["typ"] == "kiste":
+        if b["typ"] not in ("ort", "maschine"):
+            raise ValueError("Eine Rüstkiste kann nur auf einen Ort oder an eine Maschine")
+        k, v = db.hole("kisten", a["id"])
+        n = len(kiste_inhalt(db, a["id"]))
+        text = f"Rüstkiste {a['id']} ({n} Werkzeuge): {k.get('ort') or '–'} → {('#' if b['typ'] == 'maschine' else '') + b['id']}"
+        db.schreiben([{"op": "update", "c": "kisten", "id": a["id"], "ifVersion": v, "d": {"ort": b["id"]}},
+                      {"op": "add", "c": "buchungen", "d": {"ts": jetzt(), "typ": "Bewegung", "text": text}}], wer=wer)
+        return {"ok": True, "text": text}
+    raise ValueError("Zuerst den Chip oder die Rüstkiste scannen")
+
+
+def kiste_binden(db, kid, abk, ag, m="", wer=""):
+    """Freie Rüstkiste an Auftrag/AG binden. Ein Auftrag darf mehrere Kisten haben."""
+    k, v = db.hole("kisten", kid)
+    if not k:
+        raise LookupError(f"Rüstkiste {kid} gibt es nicht")
+    abk, ag = str(abk or "").strip(), str(ag or "").strip()
+    if not abk:
+        raise ValueError("Auftrag (ABK) fehlt")
+    a = k.get("auftrag") or {}
+    if a and (str(a.get("abk")), str(a.get("ag"))) != (abk, ag):
+        raise ValueError(f"Rüstkiste {kid} gehört noch zu ABK {a.get('abk')} AG {a.get('ag')} – erst freigeben")
+    db.schreiben([{"op": "update", "c": "kisten", "id": kid, "ifVersion": v,
+                   "d": {"auftrag": {"abk": abk, "ag": ag, "m": str(m or "")}, "status": "belegt", "gebunden": jetzt()}},
+                  {"op": "add", "c": "buchungen", "d": {"ts": jetzt(), "typ": "Rüstkiste",
+                   "text": f"{kid} an ABK {abk} AG {ag}" + (f" (#{m})" if m else "")}}], wer=wer)
+    return {"ok": True}
+
+
+def kiste_freigeben(db, kid, wer=""):
+    k, v = db.hole("kisten", kid)
+    if not k:
+        raise LookupError(f"Rüstkiste {kid} gibt es nicht")
+    n = len(kiste_inhalt(db, kid))
+    if n:
+        raise ValueError(f"In Rüstkiste {kid} liegen noch {n} Werkzeuge – erst einlagern, umsetzen oder zerlegen")
+    db.schreiben([{"op": "update", "c": "kisten", "id": kid, "ifVersion": v,
+                   "d": {"auftrag": None, "status": "frei", "gebunden": {"__delete__": True}}},
+                  {"op": "add", "c": "buchungen", "d": {"ts": jetzt(), "typ": "Rüstkiste", "text": f"{kid} freigegeben"}}], wer=wer)
+    return {"ok": True}
+
+
+def kennung_zuordnen(db, ziel, kennung, wer=""):
+    """Weitere Kennung (z. B. RFID-UID) für eine Rüstkiste oder einen Ort. Eine Kennung gehört genau einem Objekt."""
+    kn = kennung_norm(kennung)
+    if len(kn) < 4:
+        raise ValueError("Kennung zu kurz")
+    c = "kisten" if KISTE_RE.fullmatch(str(ziel)) else "orte"
+    d, v = db.hole(c, ziel)
+    if not d:
+        raise LookupError(f"{ziel} gibt es nicht")
+    for cc in ("kisten", "orte"):
+        for i in db.finde(cc, lambda x: kn in (x.get("kennungen") or [])):
+            if i != ziel:
+                raise ValueError(f"Kennung gehört schon zu {i}")
+    if _chip(kn) and (db.hole("exemplare", _chip(kn))[0] or db.hole("aufnahmen", _chip(kn))[0]):
+        raise ValueError("Diese UID ist ein Werkzeug-Chip")
+    if kn in (d.get("kennungen") or []):
+        return {"ok": True}
+    db.schreiben([{"op": "update", "c": c, "id": ziel, "ifVersion": v, "d": {"kennungen": (d.get("kennungen") or []) + [kn]}}],
+                 wer=wer, intern=True)
+    return {"ok": True}
+
+
+def etiketten_pdf(db, art, ids=None, von=None, bis=None, unter=None, format=None, start=1):
+    """PDF mit Etiketten für Rüstkisten (art=kiste) oder Orte (art=ort)."""
+    if art == "kiste":
+        if not ids and von:
+            ids = [f"RK-{n:05d}" for n in range(int(von), int(bis or von) + 1)]
+        ids = [i for i in ids or [] if db.hole("kisten", i)[0]]
+        et = [etiketten.etikett_kiste(i) for i in ids]
+    elif art == "ort":
+        alle = {i: db.hole("orte", i)[0] for i in db.finde("orte", lambda d: True)}
+        if unter:
+            def drunter(i):
+                e = alle.get(i, {}).get("eltern")
+                while e:
+                    if e == unter:
+                        return True
+                    e = alle.get(e, {}).get("eltern")
+                return False
+            ids = sorted(i for i in alle if drunter(i) and alle[i].get("art") == "fach") or sorted(i for i in alle if drunter(i))
+        et = []
+        for i in ids or []:
+            d = alle.get(i)
+            if not d:
+                continue
+            kette, e = [], d.get("eltern")
+            while e and e in alle:
+                kette.insert(0, alle[e].get("name") or e)
+                e = alle[e].get("eltern")
+            fuss = "" if re.fullmatch(r"[A-Z]+-\d+-\d+", i) else " · ".join(kette)
+            et.append(etiketten.etikett_ort(i, fuss, {"bereich": "Bereich", "regal": "Regal", "fach": "Fach"}.get(d.get("art"), "Ort")))
+    else:
+        raise ValueError("art muss kiste oder ort sein")
+    if not et:
+        raise LookupError("keine passenden Einträge für Etiketten")
+    return etiketten.pdf_etiketten(et, format or etiketten.STANDARD_FORMAT[art], int(start or 1))
+
+
 # ------------------------------------------------------------------ HTTP
 class H(BaseHTTPRequestHandler):
     db: DB = None
@@ -621,6 +875,26 @@ class H(BaseHTTPRequestHandler):
             except ValueError:
                 return self.antwort(400, {"fehler": "nr fehlt"})
             return self.antwort(200, {"nr": nr, "aenderungen": dq.lauf_aenderungen(self.db, nr)})
+        if u.path == "/api/scan":
+            code = (parse_qs(u.query).get("code") or [""])[0]
+            r = scan_aufloesen(self.db, code)
+            if r["typ"] == "kiste":
+                r["inhalt"] = kiste_inhalt(self.db, r["id"])
+            return self.antwort(200, r)
+        if u.path == "/api/etiketten.pdf":
+            qs = {k: v[0] for k, v in parse_qs(u.query).items()}
+            try:
+                pdf = etiketten_pdf(self.db, qs.get("art"), [x for x in qs.get("ids", "").split(",") if x],
+                                    qs.get("von"), qs.get("bis"), qs.get("unter"), qs.get("format"), qs.get("start", 1))
+            except LookupError as e:
+                return self.antwort(404, {"fehler": str(e).strip("'\"")})
+            except (ValueError, TypeError) as e:
+                return self.antwort(400, {"fehler": str(e)})
+            return self.antwort(200, body=pdf, typ="application/pdf",
+                                kopf=[("Content-Disposition", f'inline; filename="FINDUS-Etiketten-{qs.get("art")}.pdf"')])
+        if u.path == "/api/etiketten/formate":
+            return self.antwort(200, {"formate": {k: f["name"] for k, f in etiketten.FORMATE.items()},
+                                      "standard": etiketten.STANDARD_FORMAT})
         if u.path == "/api/profiles":
             ids = [x for x in (parse_qs(u.query).get("ids") or [""])[0].split(",") if x]
             return self.antwort(200, self.db.namen(ids))
@@ -685,6 +959,24 @@ class H(BaseHTTPRequestHandler):
             if me["rolle"] not in ("admin", "werkzeugraum"):
                 return self.antwort(403, {"fehler": "nur Admin oder Werkzeugraum"})
             return self.antwort(200, {"offen": dq.pruefen(self.db)})
+        aktionen = {
+            "/api/nummern": lambda j: {"ids": nummern_vergeben(self.db, str(j.get("kreis", "")), j.get("anzahl", 1), wer=me["id"])},
+            "/api/bewegen": lambda j: bewegen(self.db, j.get("was"), j.get("nach"), wer=me["id"]),
+            "/api/kiste/binden": lambda j: kiste_binden(self.db, str(j.get("kiste", "")), j.get("abk"), j.get("ag"), j.get("m"), wer=me["id"]),
+            "/api/kiste/freigeben": lambda j: kiste_freigeben(self.db, str(j.get("kiste", "")), wer=me["id"]),
+            "/api/kennung": lambda j: kennung_zuordnen(self.db, str(j.get("id", "")), j.get("kennung"), wer=me["id"]),
+        }
+        if u.path in aktionen:
+            if me["rolle"] == "lesen":
+                return self.antwort(403, {"fehler": "nur Leserechte"})
+            try:
+                return self.antwort(200, aktionen[u.path](json.loads(roh or b"{}")))
+            except KeyError as e:          # Versionskonflikt: inzwischen von jemand anderem geändert
+                return self.antwort(409, {"fehler": str(e).strip("'\"")})
+            except LookupError as e:
+                return self.antwort(404, {"fehler": str(e).strip("'\"")})
+            except (ValueError, TypeError) as e:
+                return self.antwort(400, {"fehler": str(e)})
         if u.path == "/api/zoller/einmessen":
             if me["rolle"] == "lesen":
                 return self.antwort(403, {"fehler": "nur Leserechte"})

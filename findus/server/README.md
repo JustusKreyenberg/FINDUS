@@ -223,6 +223,24 @@ Nach Änderungen in WinTool: Export-Makro, dann `wintool_laden.bat` (ergänzt �
 **In der App:** Kachel „Zoller – einmessen“ zeigt gebaute, noch nicht gemessene Werkzeuge (mit offenem Auftrag und Zoller) und die letzten Messungen. Chip scannen öffnet den Werkzeugpass mit „Am Zoller einmessen“ als nächstem Schritt.
 Werkzeugpass und Buchen markieren „nicht gemessen“. Messwerte von Hand sind beim Zusammenbauen weiter möglich (aufklappen).
 
+## Rüstkisten, Lagerorte und Etiketten
+
+Konzept: `docs/WERKZEUGRAUM-BEREITSTELLUNG.md`. In der App: Kachel „Rüstkisten und Lagerorte“ (nur mit diesem Server, nicht im Claude-Artifact).
+
+- **Lagerorte** (Sammlung `orte`) bilden einen Baum Bereich → Regal → Fach. Der Code besteht nur aus Großbuchstaben, Ziffern und `-`, z. B. `A-03-02` = Regal A, Ebene 3, Platz 2. Reine Ziffern sind Maschinen, `RK-…` sind Kisten. Der Server prüft, dass der übergeordnete Ort existiert und kein Kreis entsteht.
+- **Rüstkisten** (Sammlung `kisten`) entstehen nur über den Nummerngenerator: `POST /api/nummern {"kreis":"kiste","anzahl":12}` → `RK-00001 …`. Eine Kiste wird an Auftrag/AG gebunden (`/api/kiste/binden`) und nur leer wieder freigegeben (`/api/kiste/freigeben`).
+- **Umlagern per Scan:** `POST /api/bewegen {"was":…, "nach":…}`.
+  - Chip → Kiste oder Ort: `exemplar.ort` = Kistennummer bzw. Ort-Code.
+  - Kiste → Ort oder Maschine: Die Kiste bekommt den neuen Ort; der Inhalt wandert mit.
+  - Den Einbau in die Maschine bucht man weiter über den Auftrag (T-Nummer).
+- **Scan-Codes** (`/api/scan?code=…`): `FINDUS:RK:00017`, `FINDUS:ORT:A-03-02`, `FINDUS:MA:7044`, Chip-UID `E0…`. Weitere Kennungen (z. B. RFID-UID einer Kiste) ordnet `/api/kennung` zu. Ein QR-Scanner im Tastaturmodus, der `FINDUS:RK:…` + Enter schickt, öffnet die Kiste direkt.
+- **Etiketten:** `/api/etiketten.pdf?art=kiste&von=1&bis=24` bzw. `?art=ort&unter=A`.
+  - Optionen: `&format=L4776|L4773|3474`, `&start=5`. Die Startposition ist das erste freie Etikett auf einem angebrochenen Bogen.
+  - Formate: Kisten Avery Zweckform **L4776** (Folie, 99,1 × 42,3 mm, 12 je Bogen), Fächer **L4773** (Folie, 63,5 × 33,9 mm, 24 je Bogen), Probedruck **3474** (Papier).
+  - QR-Code und PDF erzeugt `etiketten.py`, ohne Zusatzpakete.
+  - **Vor dem ersten Druck auf Folie einmal auf Normalpapier drucken und gegen den Bogen halten.** Die Ränder sind die Standardmaße der Bögen; der Drucker muss „Tatsächliche Größe“ (100 %) drucken, nicht „An Seite anpassen“.
+- **KPW-Nummern:** Der Kreis `kpw` ist vorbereitet, vergibt aber erst, wenn `FINDUS_KPW_START` in der `.env` gesetzt ist (Start noch offen, siehe START.md Abschnitt 8).
+
 ## Android-App und Chips
 
 - App: ⚙ → Adresse `https://findus.EURE-DOMAIN.de` eintragen.
