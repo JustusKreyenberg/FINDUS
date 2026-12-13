@@ -85,16 +85,19 @@ sudo sh -c 'set -a; . /etc/findus/findus.env; pg_restore -d "$FINDUS_DB" --no-ow
 
 Danach Schritt 5 noch einmal ausführen, falls die Sicherung älter ist als die letzte Migration.
 
-**Variante B – neu aus den Quellen** (erster Aufbau oder ohne Sicherung). Die Reihenfolge ist wichtig, weil spätere Importe gleiche Einträge überschreiben:
+**Variante B – neu aus den Quellen** (erster Aufbau oder ohne Sicherung). Jede Quelle führt ihre eigenen Sammlungen, die Reihenfolge ist deshalb egal. Nur die Testdaten aus dem Prototyp (ohne `--quelle`) kommen zuerst:
 
 ```bash
 cd /opt/findus
 set -a; . /etc/findus/findus.env; set +a
 python3 server.py --import daten.json                         # optional: Testdaten aus dem Prototyp
-python3 wintool_import.py /pfad/WinTool wintool.json && python3 server.py --import wintool.json
-python3 auftraege_import.py auftraege.csv auftraege.json && python3 server.py --import auftraege.json --ergaenzen
-python3 verbrauch_import.py /pfad/Findus verbrauch.json && python3 server.py --import verbrauch.json --ergaenzen
+python3 wintool_import.py /pfad/WinTool wintool.json && python3 server.py --import wintool.json --quelle wintool
+python3 auftraege_import.py auftraege.csv auftraege.json && python3 server.py --import auftraege.json --quelle prodat_auftraege
+python3 verbrauch_import.py /pfad/Findus verbrauch.json && python3 server.py --import verbrauch.json --quelle verbrauch
+python3 server.py --pruefen                                   # Datenqualität: offene Befunde je Regel
 ```
+
+Mit `--probe` zeigt jeder Import vorher, was er ändern würde. Bricht ein Import ab, weil zu viele Datensätze entfallen würden, ist meist der Export unvollständig. Siehe `findus/server/README.md`, Abschnitt „Importe und Datenqualität“.
 
 Woher die Dateien kommen, steht in `findus/server/README.md`.
 
@@ -143,6 +146,7 @@ Einmal von Hand starten und prüfen, ob die Datei auf dem Netzlaufwerk ankommt. 
 - [ ] Anmelden mit dem neuen Benutzer klappt.
 - [ ] Auf dem Handy: Adresse unter ⚙ eintragen, anmelden, einen Chip scannen.
 - [ ] `python3 db/migrate.py findus --status` zeigt nur ✓.
+- [ ] `python3 server.py --pruefen` läuft durch; Fehler (DQ01, DQ04, DQ05, DQ19) sind geklärt.
 - [ ] Die Sicherungsdatei liegt auf dem Netzlaufwerk.
 - [ ] Nach einem Neustart des Servers läuft FINDUS von selbst wieder (`sudo reboot`, danach Adresse aufrufen).
 

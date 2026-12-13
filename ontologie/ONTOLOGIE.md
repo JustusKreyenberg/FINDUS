@@ -11,7 +11,7 @@ Gemeinsames Vokabular für alle Projekte rund um Werk 2 (Henstedt-Ulzburg): Rüs
 - **Status:** bestätigt · dokumentiert · Annahme · Vorschlag · offen. Nur „bestätigt“ ist an der Maschine/im Test verifiziert.
 - **Personen:** keine Namen und keine einzelnen MA-Nummern in der Ontologie, nur Rollen und Fähigkeiten (Betriebsrat).
 
-Umfang: 128 Begriffe (Klassen), 100 Beziehungen/Merkmale, 234 konkrete Einträge (Maschinen, Parameter, Regeln …).
+Umfang: 132 Begriffe (Klassen), 103 Beziehungen/Merkmale, 259 konkrete Einträge (Maschinen, Parameter, Regeln …).
 
 ## Kernzusammenhang
 
@@ -226,6 +226,10 @@ flowchart LR
 | **Fremd-ID eines Komplettwerkzeugs** (`FremdID`) | – | Kennung desselben Komplettwerkzeugs in einem anderen System (hyperMILL, Esprit, WinTool). Zuordnung KPW-ID ↔ Fremd-ID je System, eindeutig pro System. |  | Vorschlag |
 | **Verbrauchswerkzeug (schneidende Komponente)** (`Verbrauchswerkzeug`) | Werkzeug als Prodat-Artikel | Schneidende Komponente, die verbraucht und nachgebucht wird: Bohrer, Senker, Reibahle, Fräser, Gewindewerkzeug, Wende-, Stech- und Gewindeplatte. Lager-Artikel mit Bestand, ohne Chip. ⚠ nicht verwechseln mit Komplettwerkzeug (KPW), Werkzeugexemplar (physische ID). |  | dokumentiert |
 | **Werkzeugausgabesystem (Hänel)** (`AusgabeSystem`) | – | Lagerautomat mit Tableaus und Fächern; führt den physischen Bestand der Verbrauchswerkzeuge in HU. |  | dokumentiert |
+| **Importlauf** (`Importlauf`) | – | Ein Lauf eines Imports aus einer Quelle (WinTool, Prodat-Aufträge, Verbrauchswerkzeuge) mit Zählern neu / geändert / unverändert / entfallen / wieder da / abgelehnt und Änderungsprotokoll je Datensatz. Tabelle findus.importlauf, Änderungen in findus.importaenderung. |  | dokumentiert |
+| **Importquelle** (`Importquelle`) | – | System, aus dem FINDUS Stammdaten übernimmt. Jede Quelle führt eine feste Menge von Sammlungen; ein Datensatz gehört genau einer Quelle. |  | dokumentiert |
+| **Datenqualitätsregel** (`Datenqualitaetsregel`) | Plausibilitätsprüfung | Regel des Regelkatalogs (DQ01 …) mit Schwere (Fehler, Warnung, Hinweis) und zuständiger Rolle. Läuft über die ganze FINDUS-Datenbank nach jedem Import, stündlich im Server und auf Abruf. |  | dokumentiert |
+| **Befund (Datenqualität)** (`Befund`) | – | Ergebnis einer Datenqualitätsregel für einen Datensatz, mit erstmals / zuletzt / erledigt. Tabelle findus.befund; Grafana-Sichten v_befund_offen, v_befund_je_regel. |  | dokumentiert |
 
 ## Beziehungen
 
@@ -294,6 +298,7 @@ flowchart LR
 | `belegt` | belegt Spindel – Spindel und Art der Nutzung. | NC-Arbeitsgang (Esprit-Operation) | Spindelbelegung |  |
 | `liegtIn` | liegt in – Platz im Hänel: Tableau + Fach (z. B. T7 F7/7); ein Artikel kann mehrere Plätze haben. | Verbrauchswerkzeug (schneidende Komponente) | Werkzeugausgabesystem (Hänel) |  |
 | `verbautIn` | verbaut in – Komplettwerkzeuge, deren WinTool-Stückliste die Komponente enthält. | Verbrauchswerkzeug (schneidende Komponente) | Komplettwerkzeug (KPW) |  |
+| `zustaendig` | zuständig – Rolle, die einen Befund dieser Regel behebt. | Datenqualitätsregel | Rolle |  |
 
 ## Merkmale (Datenfelder)
 
@@ -336,6 +341,8 @@ flowchart LR
 | `zollerFeld` | Zoller-XML-Feld – Feld im Zoller-Werkzeugdatensatz. | beliebig | xsd:string |
 | `werkzeugwechselzeit_s` | Werkzeugwechselzeit [s] – Dauer eines Werkzeugwechsels; Grundlage der Taktzeitschätzung. | beliebig | xsd:decimal |
 | `standardwerkzeug` | ist Standardwerkzeug – Bleibt dauerhaft montiert: nach dem Einsatz komplett einlagern, nicht zerlegen. | Komplettwerkzeug (KPW) | xsd:boolean |
+| `liefertSammlung` | liefert Sammlung – FINDUS-Sammlung, die eine Quelle führt. | Importquelle | None |
+| `schwere` | Schwere – fehler \| warnung \| hinweis | Datenqualitätsregel | xsd:string |
 
 ## Konkrete Einträge
 
@@ -596,6 +603,9 @@ flowchart LR
 | `Regel_AusnahmeEskalation` | Werkzeug-Ausnahmen in zwei Stufen | regel: Ausnahmen wie Messwert außerhalb Toleranz, Zerlegen eines Standardwerkzeugs oder Einbau ohne Messung: Stufe 1 Werkzeugraum, Stufe 2 Programmierer (wenn das Programm berührt ist). Jede Freigabe mit Begründung protokolliert. — Entscheidung Anwender 13.12.2026. Offen: welche Ausnahme Stufe 2 braucht, Vertretung in der Schicht. | dokumentiert |
 | `Regel_EineApp` | Eine App für alle Rollen | regel: Es gibt keine getrennten Apps je Rolle. Eine App zeigt nach der Anmeldung die Bereiche der eigenen Rollen; eine Person kann mehrere Rollen haben (z. B. Einrichter und Bediener). — Entscheidung Anwender 13.12.2026. | dokumentiert |
 | `Regel_KundendatenClaude` | Kundendaten nicht an Claude | regel: Kundennamen und Artikelbezeichnungen gehen nicht an Claude (Chats, Projektdateien, Repo, freigegebene Ordner). In der FINDUS-Datenbank im Haus sind sie erlaubt. Excel-Rüstblätter werden vorher mit werkzeuge/excel_sammeln.py anonymisiert. — Klarstellung Anwender 13.12.2026. | dokumentiert |
+| `Regel_Herkunft` | Jeder importierte Datensatz trägt seine Herkunft | regel: Feld _herkunft = {quelle, lauf, am, hash[, entfallen]}. Gleiche Prüfsumme → nicht schreiben (Geräte laden nichts neu). Ein Datensatz, der einer anderen Quelle gehört, wird nicht überschrieben (abgelehnt). — Umgesetzt 13.12.2026 in datenqualitaet.py; Import mit server.py --import … --quelle Q. | dokumentiert |
+| `Regel_Feldhoheit` | Feldhoheit Quelle / FINDUS | regel: Die Quelle führt alle Felder, die sie liefert; liefert sie ein Feld nicht mehr, verschwindet es. FINDUS führt: KPW.standard, Auftrag.phase / wkz / wl. Den Bestand der Verbrauchswerkzeuge führt vorerst die Quelle (Hänel/Prodat). — Umgesetzt 13.12.2026. Zu bestätigen: Bestand der Verbrauchswerkzeuge (Quelle oder FINDUS-Nachbuchen?). | Vorschlag |
+| `Regel_ImportEntfallen` | Entfallen markieren statt löschen, Schutz vor Massen-Entfallen | regel: Fehlt ein Datensatz im neuen Export einer vollständigen Quelle, wird er mit _herkunft.entfallen markiert, nicht gelöscht; taucht er wieder auf, gilt er als wieder da. Würden mehr als 20 % (mind. 20) einer Sammlung entfallen, bricht der Lauf ab und schreibt nichts (--entfallen-ok für Absicht). --probe zeigt die Änderungen ohne zu schreiben. — Umgesetzt 13.12.2026. | dokumentiert |
 
 ### Hauptprogramm (.MPF)
 
@@ -823,6 +833,38 @@ flowchart LR
 |---|---|---|---|
 | `Haenel_HU` | Hänel-Werkzeugausgabe HU | bedeutung: 26 Tableaus, ca. 1.320 Plätze; Export .amd (Semikolon-CSV); Prodat-Lagerort 'HU \| WKZ' — Inventurabgleich 09.12.2026: claude/inventur/haenel-hu-inventur.md. | dokumentiert |
 
+### Importquelle
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `Quelle_WinTool` | WinTool-Export (wintool_import.py) | liefertSammlung: kpw, werkzeuglisten, ncmaschinen, komponenten; bedeutung: vollständige Quelle; gilt nach 7 Tage ohne Lauf als veraltet (DQ18) | dokumentiert |
+| `Quelle_ProdatAuftraege` | Prodat-Aufträge (prodat_auftraege.sql → auftraege_import.py) | liefertSammlung: auftraege; bedeutung: vollständige Quelle; gilt nach 1 Tag ohne Lauf als veraltet (DQ18) | dokumentiert |
+| `Quelle_Verbrauch` | Verbrauchswerkzeuge (Hänel-Zählliste, Prodat-Bestand, WinTool) | liefertSammlung: verbrauch; bedeutung: vollständige Quelle; gilt nach 30 Tage ohne Lauf als veraltet (DQ18) | dokumentiert |
+
+### Datenqualitätsregel
+
+| ID | Bezeichnung | Angaben | Status |
+|---|---|---|---|
+| `DQ_DQ01` | DQ01 Werkzeugliste verweist auf unbekanntes KPW | schwere: fehler; zustaendig: NC-Programmierer (KS 5001) | dokumentiert |
+| `DQ_DQ02` | DQ02 Auftrag mit NC-Nummer ohne Werkzeugliste | schwere: warnung; zustaendig: NC-Programmierer (KS 5001) | dokumentiert |
+| `DQ_DQ03` | DQ03 Auftrag in Prodat nicht mehr offen, in FINDUS noch offen | schwere: warnung; zustaendig: Werkzeugraum/Voreinstellung | dokumentiert |
+| `DQ_DQ04` | DQ04 Exemplar zu unbekanntem KPW | schwere: fehler; zustaendig: Werkzeugraum/Voreinstellung | dokumentiert |
+| `DQ_DQ05` | DQ05 KPW in WinTool entfallen, Exemplar noch aufgebaut | schwere: fehler; zustaendig: Werkzeugraum/Voreinstellung | dokumentiert |
+| `DQ_DQ06` | DQ06 KPW ohne Stückliste | schwere: warnung; zustaendig: NC-Programmierer (KS 5001) | dokumentiert |
+| `DQ_DQ07` | DQ07 Benutztes KPW ohne Messvorgabe | schwere: hinweis; zustaendig: NC-Programmierer (KS 5001) | dokumentiert |
+| `DQ_DQ08` | DQ08 Messvorgabe unplausibel | schwere: warnung; zustaendig: NC-Programmierer (KS 5001) | dokumentiert |
+| `DQ_DQ09` | DQ09 T-Nummer ≠ KPW-Nummer | schwere: hinweis; zustaendig: NC-Programmierer (KS 5001) | dokumentiert |
+| `DQ_DQ10` | DQ10 Mehrere Werkzeuglisten zu einer NC-Nummer | schwere: hinweis; zustaendig: NC-Programmierer (KS 5001) | dokumentiert |
+| `DQ_DQ11` | DQ11 Verbrauchswerkzeug ohne Hänel-Nummer | schwere: warnung; zustaendig: Lager / Einkauf | dokumentiert |
+| `DQ_DQ12` | DQ12 Bestand Hänel ≠ Prodat | schwere: hinweis; zustaendig: Lager / Einkauf | dokumentiert |
+| `DQ_DQ13` | DQ13 Verbrauchswerkzeug nur über die Bezeichnung erkannt | schwere: hinweis; zustaendig: Werkzeugraum/Voreinstellung | dokumentiert |
+| `DQ_DQ14` | DQ14 Stücklistenposition ohne Komponentendaten | schwere: hinweis; zustaendig: NC-Programmierer (KS 5001) | dokumentiert |
+| `DQ_DQ15` | DQ15 Auftrag mit unplausiblen Plandaten | schwere: warnung; zustaendig: Meister / Fertigungsleitung | dokumentiert |
+| `DQ_DQ16` | DQ16 Exemplar gemessen ohne Messwert | schwere: warnung; zustaendig: Werkzeugraum/Voreinstellung | dokumentiert |
+| `DQ_DQ17` | DQ17 Stammdatensatz ohne Herkunft | schwere: hinweis; zustaendig: Administrator / IT | dokumentiert |
+| `DQ_DQ18` | DQ18 Import veraltet | schwere: warnung; zustaendig: Administrator / IT | dokumentiert |
+| `DQ_DQ19` | DQ19 Import abgebrochen | schwere: fehler; zustaendig: Administrator / IT | dokumentiert |
+
 ## Offene Punkte (Ontologie-relevant)
 
 - RG[30]–RG[35] an allen Portalmaschinen frei?
@@ -856,6 +898,9 @@ flowchart LR
 - Zeiss: Software (Calypso?), Ablage der Messprogramme, Export der Kalibrierwerte; sind QT42xxx feste Stammnummern?
 - Zoller-Pilot: öffnet ein neu eingetroffenes Einrichteblatt selbst, bzw. lässt es sich per Scanner-Eingabe suchen?
 - Initialdaten Drehen: Excel-Rüstblätter mit werkzeuge/excel_sammeln.py anonymisiert herausziehen, Claude wertet den Zielordner aus und schlägt das Import-Schema vor.
+- Datenqualität: Bestand der Verbrauchswerkzeuge – führt ihn die Quelle (Neuimport setzt ihn zurück) oder FINDUS (Nachbuchen)?
+- Datenqualität: Befunde in der App (Kachel je Rolle) und Grafana-Dashboard „Datenqualität“ auf den Sichten v_befund_offen / v_import_stand.
+- Prodat-Aufträge direkt per SQL aus dem Server lesen (statt CSV), dann stündlich als Importlauf prodat_auftraege.
 
 ## Pflege
 

@@ -76,6 +76,8 @@ flowchart LR
         V3["Einstellungen ⚙<br/>Serveradresse"]:::fertig
         V4["Anmeldung über AD"]:::wartet
         V5["Hilfe ? in jeder Ansicht<br/>Texte: docs/hilfe/texte.json"]:::fertig
+        V6["Datenqualität<br/>Importabgleich, Regelkatalog DQ01–DQ19, Befunde"]:::prototyp
+        V7["Befunde in der App je Rolle"]:::geplant
     end
 
     APP --> Werkzeug
@@ -110,7 +112,7 @@ flowchart LR
     PR -- "haenel_aktion → .job" --> HA
     FI -. "Werkzeugtabelle LSV2 (wartet auf IT-PC)" .-> MA
     MA -. "Verschleiß, Standzeit (später)" .-> FI
-    FI -. "Auswertungen (später)" .-> GR
+    FI -- "Sichten v_befund_offen, v_import_stand (lesend)" --> GR
 
     class FI fertig
     class Z,PR prototyp
@@ -129,3 +131,4 @@ flowchart LR
 | 12.12.2026 | Erste Fassung aus START.md, Server-README und Ontologie |
 | 13.12.2026 | Zoller: Messauftrag erst beim Scan am Zoller (Station je Gerät, ein Auftrag je Exemplar) |
 | 13.12.2026 | Hilfe: Knopf „?“ in jeder Ansicht, druckbare Fassung docs/HILFE.md |
+| 13.12.2026 | Datenqualität: Importe als Abgleich mit Herkunft und Feldhoheit, Regelkatalog DQ01–DQ19, Grafana-Sichten |

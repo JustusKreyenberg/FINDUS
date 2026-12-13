@@ -10,6 +10,8 @@ Ein Prozess liefert:
   /api/sync?since=N geänderte Dokumente seit Änderungsnummer N (die Oberfläche fragt alle 2 s)
   /api/write        Schreibvorgänge (set / update / add / delete), alle oder keiner
   /api/zoller       eingerichtete Zoller; POST /api/zoller/einmessen {uid, geraet[, neu]} – Messauftrag beim Scan am Zoller
+  /api/datenqualitaet   Regelkatalog, offene Befunde, letzte Importläufe; POST …/pruefen prüft sofort
+  /api/importlauf?nr=N  Änderungen eines Importlaufs
   /CM3Core.Adapters.SettingDevice.Receiver/api/v1/toolMeasurementResult
                     Messergebnisse vom Zoller (gleicher Pfad wie bei ValueFacturing)
 Zoller außerdem über Ordner: --zoller-ein ORDNER / --zoller-aus [KST=]ORDNER, je Zoller einmal
@@ -22,6 +24,8 @@ Beispiele:
   python server.py --db "postgresql://findus:***@localhost/findus" --init
   python server.py --db ... --benutzer-anlegen jukr "Name" admin
   python server.py --db ... --import daten.json
+  python server.py --db ... --import wintool.json --quelle wintool [--probe]
+  python server.py --db ... --pruefen
   python server.py --db ... --port 8080
 """
 import argparse, hashlib, hmac, http.cookies, json, os, re, secrets, sys, threading, time
@@ -29,6 +33,9 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import datenqualitaet as dq  # noqa: E402  (Importabgleich, Regelkatalog, Befunde)
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HIER, "static")
@@ -90,6 +97,20 @@ class DB:
             self.q(f"""CREATE TABLE IF NOT EXISTS {{T}}zoller_roh(
                 nr {"bigserial" if self.pg else "integer"} PRIMARY KEY, eingang text NOT NULL,
                 inhalt text NOT NULL, ergebnis text)""")
+            # Importläufe und Datenqualität (Migration 0004, Logik in datenqualitaet.py)
+            self.q(f"""CREATE TABLE IF NOT EXISTS {{T}}importlauf(
+                nr {"bigserial" if self.pg else "integer"} PRIMARY KEY, quelle text NOT NULL, datei text,
+                start text NOT NULL, ende text, status text NOT NULL,
+                neu integer NOT NULL DEFAULT 0, geaendert integer NOT NULL DEFAULT 0,
+                unveraendert integer NOT NULL DEFAULT 0, entfallen integer NOT NULL DEFAULT 0,
+                wieder_da integer NOT NULL DEFAULT 0, abgelehnt integer NOT NULL DEFAULT 0, meldung text)""")
+            self.q(f"""CREATE TABLE IF NOT EXISTS {{T}}importaenderung(
+                lauf bigint NOT NULL, sammlung text NOT NULL, id text NOT NULL, art text NOT NULL, felder {js},
+                PRIMARY KEY (lauf, sammlung, id))""")
+            self.q("""CREATE TABLE IF NOT EXISTS {T}befund(
+                regel text NOT NULL, sammlung text NOT NULL, id text NOT NULL, schwere text NOT NULL,
+                text text NOT NULL, erstmals text NOT NULL, zuletzt text NOT NULL, erledigt text,
+                PRIMARY KEY (regel, sammlung, id))""")
             if not self.q("SELECT wert FROM {T}zaehler WHERE name='nr'", one=True):
                 self.q("INSERT INTO {T}zaehler(name,wert) VALUES('nr',0)")
             self.con.commit()
@@ -592,6 +613,14 @@ class H(BaseHTTPRequestHandler):
             return self.antwort(200, self.db.werkzeugliste(ident))
         if u.path == "/api/zoller":
             return self.antwort(200, {"geraete": zoller_geraete(H.zoller_aus)})
+        if u.path == "/api/datenqualitaet":
+            return self.antwort(200, dq.uebersicht(self.db))
+        if u.path == "/api/importlauf":
+            try:
+                nr = int((parse_qs(u.query).get("nr") or ["0"])[0])
+            except ValueError:
+                return self.antwort(400, {"fehler": "nr fehlt"})
+            return self.antwort(200, {"nr": nr, "aenderungen": dq.lauf_aenderungen(self.db, nr)})
         if u.path == "/api/profiles":
             ids = [x for x in (parse_qs(u.query).get("ids") or [""])[0].split(",") if x]
             return self.antwort(200, self.db.namen(ids))
@@ -652,6 +681,10 @@ class H(BaseHTTPRequestHandler):
                 return self.antwort(409, {"fehler": str(e).strip("'\"")})
             except (ValueError, TypeError) as e:
                 return self.antwort(400, {"fehler": str(e)})
+        if u.path == "/api/datenqualitaet/pruefen":
+            if me["rolle"] not in ("admin", "werkzeugraum"):
+                return self.antwort(403, {"fehler": "nur Admin oder Werkzeugraum"})
+            return self.antwort(200, {"offen": dq.pruefen(self.db)})
         if u.path == "/api/zoller/einmessen":
             if me["rolle"] == "lesen":
                 return self.antwort(403, {"fehler": "nur Leserechte"})
@@ -667,6 +700,17 @@ class H(BaseHTTPRequestHandler):
                 self.log_message("Zoller-Messauftrag nicht geschrieben: %s", e)
                 return self.antwort(503, {"fehler": "Zoller-Ordner nicht erreichbar – Messauftrag nicht geschrieben"})
         self.antwort(404, {"fehler": "unbekannt"})
+
+
+def pruefen_regelmaessig(db, takt):
+    time.sleep(30)                                    # Start nicht verzögern
+    while True:
+        try:
+            offen = dq.pruefen(db)
+            sys.stderr.write(f"{jetzt()} Datenqualität: {sum(offen.values())} offene Befunde\n")
+        except Exception as e:
+            sys.stderr.write(f"{jetzt()} Datenqualität: Prüfung fehlgeschlagen: {e}\n")
+        time.sleep(takt)
 
 
 def main():
@@ -691,7 +735,16 @@ def main():
     ap.add_argument("--beleg-kennung", choices=["findus", "benutzer"], default="findus",
                     help="Kennung im Hänel-Auftrag: FINDUS-00001 (Standard) oder <Kürzel>-00001")
     ap.add_argument("--ergaenzen", action="store_true",
-                    help="mit --import: vorhandene Einträge ergänzen statt ersetzen (z. B. Aufträge aus Prodat)")
+                    help="mit --import ohne --quelle: vorhandene Einträge ergänzen statt ersetzen (alter Weg)")
+    ap.add_argument("--quelle", choices=sorted(dq.QUELLEN),
+                    help="mit --import: Abgleich mit Herkunft, Feldhoheit und Änderungsprotokoll (empfohlen). "
+                         "In der Quelle fehlende Datensätze werden als entfallen markiert, nicht gelöscht")
+    ap.add_argument("--probe", action="store_true", help="mit --quelle: nur anzeigen und protokollieren, nichts schreiben")
+    ap.add_argument("--entfallen-ok", action="store_true",
+                    help="mit --quelle: auch dann übernehmen, wenn mehr als 20 %% der Datensätze entfallen würden")
+    ap.add_argument("--pruefen", action="store_true", help="Regelkatalog Datenqualität jetzt ausführen und Befunde ausgeben")
+    ap.add_argument("--pruefen-takt", type=int, default=60, metavar="MIN",
+                    help="Server: Regelkatalog alle MIN Minuten prüfen (0 = aus, Standard 60)")
     a = ap.parse_args()
     db = DB(a.db)
     db.init()
@@ -704,10 +757,25 @@ def main():
         return
     if a.imp:
         daten = json.load(open(a.imp, encoding="utf-8"))
+        if a.quelle:
+            erg = dq.abgleichen(db, daten, a.quelle, datei=os.path.basename(a.imp), probe=a.probe, entfallen_ok=a.entfallen_ok)
+            print(dq.bericht(erg))
+            if erg["status"] == "abgebrochen":
+                sys.exit(2)
+            if erg["status"] == "ok":
+                print("Datenqualität:", ", ".join(f"{r} {n}" for r, n in dq.pruefen(db).items()) or "keine Befunde")
+            return
         ops = [{"op": "merge" if a.ergaenzen else "set", "c": c, "id": i, "d": d} for c, docs in daten.items() for i, d in docs.items()]
         for k in range(0, len(ops), 200):
             db.schreiben(ops[k:k + 200], wer="import")
-        print(f"{len(ops)} Dokumente importiert")
+        print(f"{len(ops)} Dokumente importiert (ohne Abgleich – für Stammdaten besser --quelle verwenden)")
+        return
+    if a.pruefen:
+        offen = dq.pruefen(db)
+        for r in dq.REGELN:
+            if offen.get(r.id):
+                print(f"{r.id}  {r.schwere:8s} {offen[r.id]:6d}  {r.titel}")
+        print(f"{sum(offen.values())} offene Befunde" if offen else "keine Befunde")
         return
     if a.init:
         print("Tabellen angelegt")
@@ -726,6 +794,9 @@ def main():
         print(f"Zoller-Ist-Daten aus {ordner}")
     for geraet, ordner in H.zoller_aus.items():
         print(f"Zoller-Messaufträge für {geraet} nach {ordner}")
+    if a.pruefen_takt > 0:
+        threading.Thread(target=pruefen_regelmaessig, args=(db, a.pruefen_takt * 60), daemon=True).start()
+        print(f"Datenqualität: Prüfung alle {a.pruefen_takt} min")
     srv = ThreadingHTTPServer((a.host, a.port), H)
     print(f"FINDUS läuft auf http://{a.host}:{a.port}  (Datenbank: {'PostgreSQL' if db.pg else 'SQLite'})")
     srv.serve_forever()
