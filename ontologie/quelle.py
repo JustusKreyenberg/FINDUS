@@ -702,7 +702,7 @@ OFFEN += ["Hänel-Bestand oder Prodat-Bestand führend für Verbrauchswerkzeuge?
 # =================================================================== 10.12.2026: Zoller-Einmessen in FINDUS
 I("Regel_ZollerEinmessen", "Plausibilitaetspruefung", "Einmessen am Zoller über Chip-UID",
   [("regel", "Zusammenbauen ohne Handwerte → Exemplar 'messen = offen', FINDUS legt Messauftrag (KPW = ToolId, Chip-UID im LongComment, Sollwerte, Stückliste) im Zoller-Auftragsordner ab. Zoller misst und legt Ist-Daten als XML in einen Share-Ordner (oder REST toolMeasurementResult); FINDUS liest alle 5 s, ordnet über die UID zu, hängt Messwert an, setzt 'messen = ok'. Ungemessene Werkzeuge werden in Werkzeugpass und Buchen markiert.")],
-  status="Vorschlag", notiz="Server: --zoller-ein / --zoller-aus (starten.bat ZOLLER_EIN/ZOLLER_AUS). Format seit 11.12.2026 nach echten Dateien (siehe Zoller_VF_Format).")
+  status="Vorschlag", notiz="Server: --zoller-ein / --zoller-aus [KST=]Ordner je Zoller (oder FINDUS_ZOLLER_EIN / FINDUS_ZOLLER_AUS). Format seit 11.12.2026 nach echten Dateien (siehe Zoller_VF_Format). Einziger Empfänger ist server.py (13.12.2026).")
 for i in I_:
     if i["id"] == "SS_ZollerAustausch":
         i["notiz"] = "Einfachster Weg für FINDUS ohne VF. Ordner je Gerät: IstDatenProduktiv (VF verschiebt nach Archive/Error), IstDatenTest, SollDaten, SollDatenTest. Echte Dateien liegen seit 11.12.2026 vor."
@@ -859,3 +859,18 @@ I("FINDUS_ServerAufbau", "Dokument", "FINDUS-Server aufbauen (Anleitung)",
   [("dateiname", "docs/SERVER-AUFBAU.md"),
    ("bedeutung", "Schritt für Schritt einen neuen FINDUS-Server aufbauen: Pakete, Datenbank, Zugangsdaten in /etc/findus/findus.env, Migrationen (db/migrate.py), Datenübernahme aus Sicherung oder Quellen, Dienst (findus.service), HTTPS (Caddyfile), tägliche Sicherung (sicherung.sh). Programm und Schema liegen im Repo, Zugangsdaten im Passwort-Manager, Daten in PostgreSQL + Sicherung.")],
   status="bestätigt", notiz="Angelegt 12.12.2026. Migrationen an PostgreSQL 16 geprüft: identisches Schema wie server.py --init.")
+
+# --- 13.12.2026: Zoller – ein Empfänger, mehrere Geräte, Einmessen per Scan
+for i in I_:
+    if i["id"] == "SS_ZollerDbService":
+        i["notiz"] = "Gehört zu Zoller, nicht zu VF – FINDUS nimmt die Rückmeldung unter demselben Pfad an (server.py, …/toolMeasurementResult). Einsatz erst nach VF-Abschaltung; im Pilot Ordnerweg."
+I("Zoller_Hyperion_7229", "ITSystem", "Zoller Hyperion 500 (KST 7229, Zoller-Hyp-1)", [("angebundenUeber", R("SS_ZollerAustausch"))], status="bestätigt")
+I("Zoller_Venturion_7202", "ITSystem", "Zoller Venturion 450 (KST 7202, Zoller-Vent-1)", [("angebundenUeber", R("SS_ZollerAustausch"))], status="bestätigt",
+  notiz="Gleiches Dateiformat wie der Hyperion (geprüft 11.12.2026).")
+I("Regel_ZollerScan", "Plausibilitaetspruefung", "Einmessen per Chip-Scan, Status bestimmt den nächsten Schritt",
+  [("regel", "Der Messauftrag entsteht nicht beim Zusammenbau, sondern wenn der Chip zum Einmessen gescannt wird. Steht das Exemplar auf 'messen = offen', schlägt FINDUS beim Scan 'Am Zoller einmessen' als ersten Schritt vor; ein Tipp legt das Einrichteblatt in den Ordner des Zollers. "
+             "Der Zoller ist am Gerät fest eingestellt (Station) oder wird gewählt; ein QR-Code am Zoller ist nicht nötig. Je Exemplar höchstens ein offener Messauftrag. Andere Schritte (Werkzeugpass, zerlegen) bleiben wählbar. "
+             "Liste je ABK nur als Übersicht in FINDUS, nicht als Sammel-Einrichteblatt (Verwechslungsgefahr bei mehreren Exemplaren desselben KPW).")],
+  status="Vorschlag", notiz="Vorschlag 13.12.2026, wartet auf Bestätigung und Test am Zoller (öffnet Pilot neue Einrichteblätter selbst?).")
+OFFEN += ["Zoller-Pilot: öffnet ein neu eingetroffenes Einrichteblatt selbst, bzw. lässt es sich per Scanner-Eingabe suchen?"]
+OFFEN[:] = [o for o in OFFEN if not o.startswith("Zoller Venturion 450 (KST 7202) anbinden")]

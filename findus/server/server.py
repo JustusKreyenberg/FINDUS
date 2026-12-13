@@ -11,6 +11,8 @@ Ein Prozess liefert:
   /api/write        Schreibvorgänge (set / update / add / delete), alle oder keiner
   /CM3Core.Adapters.SettingDevice.Receiver/api/v1/toolMeasurementResult
                     Messergebnisse vom Zoller (gleicher Pfad wie bei ValueFacturing)
+Zoller außerdem über Ordner: --zoller-ein ORDNER / --zoller-aus [KST=]ORDNER, je Zoller einmal
+(oder FINDUS_ZOLLER_EIN / FINDUS_ZOLLER_AUS, mehrere mit ; getrennt).
 
 Daten: PostgreSQL (Produktion, Paket psycopg) oder SQLite (nur zum Ausprobieren).
 Nur Standardbibliothek + psycopg.
@@ -328,7 +330,7 @@ def zoller_auswerten(db, roh):
     except ET.ParseError as e:
         return f"kein gültiges XML: {e}"
     if root.tag.split("}")[-1] != "EinstellSystemIstDaten":
-        return zoller_auswerten_alt(db, roh)
+        return f"unbekanntes Format ({root.tag.split('}')[-1]}), erwartet EinstellSystemIstDaten"
     kopf = root.find("KopfDaten")
     guid = (kopf.find("Auftrag").get("GUID") if kopf is not None and kopf.find("Auftrag") is not None else "") or ""
     host = (kopf.find("EinstellSystem").get("HostName") if kopf is not None and kopf.find("EinstellSystem") is not None else "") or ""
@@ -377,39 +379,6 @@ def zoller_auswerten(db, roh):
     return "; ".join(meldungen) or "keine Werkzeuge in der Datei"
 
 
-def zoller_auswerten_alt(db, roh):
-    """Vorläufiges Format (vor der ersten echten Zoller-Datei) – nur noch Rückfall."""
-    try:
-        root = ET.fromstring(roh)
-    except ET.ParseError as e:
-        return f"kein gültiges XML: {e}"
-    def feld(name):
-        for el in root.iter():
-            if el.tag.split("}")[-1].lower() == name.lower() and (el.text or "").strip():
-                return el.text.strip()
-        return None
-    def zahl(name):
-        v = feld(name)
-        try:
-            return float(v.replace(",", ".")) if v else 0.0
-        except ValueError:
-            return 0.0
-    m = UID_RE.search(feld("LongComment") or "") or UID_RE.search(roh)
-    if not m:
-        return "keine Chip-UID gefunden (LongComment)"
-    hexs = re.sub(r"[^0-9A-Fa-f]", "", m.group(0)).upper()
-    uid = ":".join(hexs[i:i + 2] for i in range(0, 16, 2))
-    e, v = db.hole("exemplare", uid)
-    if not e:
-        return f"Chip {uid} ist keinem Werkzeug zugeordnet"
-    mw = {"q": "Zoller", "ts": feld("MeasureEndTime") or jetzt(), "z": zahl("ZActual"), "x": zahl("XActual"),
-          "r": zahl("RadiusActual"), "vz": 0, "vx": 0}
-    db.schreiben([{"op": "update", "c": "exemplare", "id": uid, "ifVersion": v, "d": {"mw": (e.get("mw") or []) + [mw], "messen": "ok"}},
-                  {"op": "add", "c": "buchungen", "d": {"ts": jetzt(), "typ": "Messung",
-                   "text": f"KPW {e.get('kw')}: Z {mw['z']:.3f} R {mw['r']:.3f} (Zoller)"}}], wer="zoller")
-    return f"ok: KPW {e.get('kw')} Chip {uid}"
-
-
 def zoller_roh_speichern(db, txt, erg):
     with db.lock:
         db.q("INSERT INTO {T}zoller_roh(eingang,inhalt,ergebnis) VALUES(?,?,?)", (jetzt(), txt, erg))
@@ -433,8 +402,10 @@ def zoller_ordner_beobachten(db, ordner, takt=5, ab=0.0):
                     continue
                 if time.time() - mt < 2:          # Zoller schreibt evtl. noch
                     continue
+                schluessel = os.path.join(ordner, n)
                 with db.lock:
-                    r = db.q("SELECT mtime FROM {T}zoller_datei WHERE name=?", (n,), one=True)
+                    r = (db.q("SELECT mtime FROM {T}zoller_datei WHERE name=?", (schluessel,), one=True)
+                         or db.q("SELECT mtime FROM {T}zoller_datei WHERE name=?", (n,), one=True))  # Einträge vor 13.12.2026: nur Dateiname
                     db.con.commit()
                 if r and abs(r[0] - mt) < 0.001:
                     continue
@@ -443,13 +414,27 @@ def zoller_ordner_beobachten(db, ordner, takt=5, ab=0.0):
                 erg = zoller_auswerten(db, txt)
                 zoller_roh_speichern(db, txt, f"[Datei {n}] {erg}")
                 with db.lock:
-                    db.q("DELETE FROM {T}zoller_datei WHERE name=?", (n,))
-                    db.q("INSERT INTO {T}zoller_datei(name,mtime,ergebnis) VALUES(?,?,?)", (n, mt, erg))
+                    db.q("DELETE FROM {T}zoller_datei WHERE name=? OR name=?", (n, schluessel))
+                    db.q("INSERT INTO {T}zoller_datei(name,mtime,ergebnis) VALUES(?,?,?)", (schluessel, mt, erg))
                     db.con.commit()
                 sys.stderr.write(f"{jetzt()} Zoller-Datei {n}: {erg}\n")
         except Exception as e:  # Share kurz weg o. Ä. – weiter versuchen
             sys.stderr.write(f"{jetzt()} Zoller-Ordner: {e}\n")
         time.sleep(takt)
+
+
+def _liste(text):
+    return [t.strip() for t in (text or "").split(";") if t.strip()]
+
+
+def zoller_ausgaenge(angaben):
+    """['7229=/pfad/a', '/pfad/b'] → {'7229': '/pfad/a', 'Zoller2': '/pfad/b'}. Reihenfolge bleibt, der erste ist der Standard.
+    Ein Windows-Pfad wie C:\\Zoller zählt nicht als KST=, weil vor dem = nur Buchstaben, Ziffern und _ stehen dürfen."""
+    aus = {}
+    for i, t in enumerate(angaben or [], 1):
+        m = re.fullmatch(r"(\w+)=(.+)", t)
+        aus[m.group(1) if m else f"Zoller{i}"] = m.group(2) if m else t
+    return aus
 
 
 def zoller_messauftrag(db, ordner, uid):
@@ -510,7 +495,7 @@ def zoller_messauftrag(db, ordner, uid):
 # ------------------------------------------------------------------ HTTP
 class H(BaseHTTPRequestHandler):
     db: DB = None
-    zoller_aus = None
+    zoller_aus = {}      # Gerät (KST) → Ordner für Messaufträge; der erste Eintrag ist der Standard
     haenel_aus = None
     server_version = "FINDUS"
 
@@ -614,7 +599,7 @@ class H(BaseHTTPRequestHandler):
                     for op in ops:
                         if op.get("c") == "exemplare" and (op.get("d") or {}).get("messen") == "offen":
                             try:
-                                zoller_messauftrag(self.db, H.zoller_aus, op.get("id"))
+                                zoller_messauftrag(self.db, next(iter(H.zoller_aus.values())), op.get("id"))
                             except OSError as e:
                                 self.log_message("Zoller-Messauftrag nicht geschrieben: %s", e)
                 if H.haenel_aus:
@@ -642,8 +627,12 @@ def main():
     ap.add_argument("--benutzer-anlegen", nargs=3, metavar=("KUERZEL", "NAME", "ROLLE"),
                     help="ROLLE: admin | werkzeugraum | maschine | lesen; Passwort wird abgefragt")
     ap.add_argument("--import", dest="imp", metavar="DATEI", help="Testdaten (JSON) laden")
-    ap.add_argument("--zoller-ein", metavar="ORDNER", help="Ordner, in den der Zoller Ist-Daten (XML) legt – wird alle 5 s gelesen")
-    ap.add_argument("--zoller-aus", metavar="ORDNER", help="Ordner für Messaufträge (Soll-Daten) an den Zoller")
+    ap.add_argument("--zoller-ein", metavar="ORDNER", action="append",
+                    help="Ordner, in den ein Zoller Ist-Daten (XML) legt – wird alle 5 s gelesen. Mehrfach angeben für mehrere Zoller. "
+                         "Standard: Umgebungsvariable FINDUS_ZOLLER_EIN (mehrere mit ; getrennt)")
+    ap.add_argument("--zoller-aus", metavar="[KST=]ORDNER", action="append",
+                    help="Ordner für Messaufträge (Soll-Daten) an einen Zoller, z. B. 7229=/mnt/zoller7229/SollDatenTest. "
+                         "Mehrfach angeben für mehrere Zoller; der erste ist der Standard. Standard: FINDUS_ZOLLER_AUS (mit ; getrennt)")
     ap.add_argument("--zoller-ab", metavar="JJJJ-MM-TT", help="nur Ist-Dateien ab diesem Datum einlesen (Standard: heute)")
     ap.add_argument("--haenel-aus", metavar="ORDNER",
                     help="Ordner, in den der Hänel .job-Aufträge liest. OHNE diese Angabe werden Lagerbelege nur vorbereitet (Testphase). NICHT zusammen mit Lagerabgängen in Prodat verwenden: Prodat schickt den Hänel-Auftrag dann selbst (doppelte Buchung).")
@@ -672,18 +661,19 @@ def main():
         print("Tabellen angelegt")
         return
     H.db = db
-    H.zoller_aus = a.zoller_aus
+    H.zoller_aus = zoller_ausgaenge(a.zoller_aus or _liste(os.environ.get("FINDUS_ZOLLER_AUS")))
+    zoller_ein = a.zoller_ein or _liste(os.environ.get("FINDUS_ZOLLER_EIN"))
     H.haenel_aus = a.haenel_aus
     global BELEG_KENNUNG
     BELEG_KENNUNG = a.beleg_kennung
     print(f"Hänel-Aufträge: {'nach ' + a.haenel_aus if a.haenel_aus else 'nur vorbereitet (Testphase, keine Datei)'}")
-    if a.zoller_ein:
-        ab = datetime.strptime(a.zoller_ab, "%Y-%m-%d").timestamp() if a.zoller_ab else \
-            datetime.now().replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
-        threading.Thread(target=zoller_ordner_beobachten, args=(db, a.zoller_ein, 5, ab), daemon=True).start()
-        print(f"Zoller-Ist-Daten aus {a.zoller_ein}")
-    if a.zoller_aus:
-        print(f"Zoller-Messaufträge nach {a.zoller_aus}")
+    ab = datetime.strptime(a.zoller_ab, "%Y-%m-%d").timestamp() if a.zoller_ab else \
+        datetime.now().replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+    for ordner in zoller_ein:
+        threading.Thread(target=zoller_ordner_beobachten, args=(db, ordner, 5, ab), daemon=True).start()
+        print(f"Zoller-Ist-Daten aus {ordner}")
+    for geraet, ordner in H.zoller_aus.items():
+        print(f"Zoller-Messaufträge für {geraet} nach {ordner}")
     srv = ThreadingHTTPServer((a.host, a.port), H)
     print(f"FINDUS läuft auf http://{a.host}:{a.port}  (Datenbank: {'PostgreSQL' if db.pg else 'SQLite'})")
     srv.serve_forever()

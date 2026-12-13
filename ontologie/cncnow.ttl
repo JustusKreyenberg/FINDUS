@@ -2495,7 +2495,7 @@ cnc:SS_ZollerDbService a owl:NamedIndividual, cnc:Datenschnittstelle ;
     rdfs:label "Zoller DB-Service (REST am Einstellgerät)"@de ;
     cnc:bedeutung "Zoller-Produkt auf dem Einstellgerät; HTTP/HTTPS, Benutzer/Passwort; legt Werkzeugdatensätze (TransferType Tool) oder Einrichteblätter (SettingSheet) an; Rückmeldung der Messergebnisse aktiv per REST-Aufruf vom Gerät" ;
     cnc:status "dokumentiert"@de ;
-    rdfs:comment "Gehört zu Zoller, nicht zu VF – FINDUS kann dieselbe Schnittstelle nutzen."@de .
+    rdfs:comment "Gehört zu Zoller, nicht zu VF – FINDUS nimmt die Rückmeldung unter demselben Pfad an (server.py, …/toolMeasurementResult). Einsatz erst nach VF-Abschaltung; im Pilot Ordnerweg."@de .
 
 cnc:SS_ZollerAustausch a owl:NamedIndividual, cnc:Datenschnittstelle ;
     rdfs:label "Zoller Austauschverzeichnis (XML über UNC-Freigabe)"@de ;
@@ -2668,7 +2668,7 @@ cnc:Regel_ZollerEinmessen a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     rdfs:label "Einmessen am Zoller über Chip-UID"@de ;
     cnc:regel "Zusammenbauen ohne Handwerte → Exemplar 'messen = offen', FINDUS legt Messauftrag (KPW = ToolId, Chip-UID im LongComment, Sollwerte, Stückliste) im Zoller-Auftragsordner ab. Zoller misst und legt Ist-Daten als XML in einen Share-Ordner (oder REST toolMeasurementResult); FINDUS liest alle 5 s, ordnet über die UID zu, hängt Messwert an, setzt 'messen = ok'. Ungemessene Werkzeuge werden in Werkzeugpass und Buchen markiert." ;
     cnc:status "Vorschlag"@de ;
-    rdfs:comment "Server: --zoller-ein / --zoller-aus (starten.bat ZOLLER_EIN/ZOLLER_AUS). Format seit 11.12.2026 nach echten Dateien (siehe Zoller_VF_Format)."@de .
+    rdfs:comment "Server: --zoller-ein / --zoller-aus [KST=]Ordner je Zoller (oder FINDUS_ZOLLER_EIN / FINDUS_ZOLLER_AUS). Format seit 11.12.2026 nach echten Dateien (siehe Zoller_VF_Format). Einziger Empfänger ist server.py (13.12.2026)."@de .
 
 cnc:WT_Messvorgabe a owl:NamedIndividual, cnc:Datenschnittstelle ;
     rdfs:label "WinTool-Messvorgabe je Komplettwerkzeug (Tools)"@de ;
@@ -2794,3 +2794,20 @@ cnc:FINDUS_ServerAufbau a owl:NamedIndividual, cnc:Dokument ;
     cnc:bedeutung "Schritt für Schritt einen neuen FINDUS-Server aufbauen: Pakete, Datenbank, Zugangsdaten in /etc/findus/findus.env, Migrationen (db/migrate.py), Datenübernahme aus Sicherung oder Quellen, Dienst (findus.service), HTTPS (Caddyfile), tägliche Sicherung (sicherung.sh). Programm und Schema liegen im Repo, Zugangsdaten im Passwort-Manager, Daten in PostgreSQL + Sicherung." ;
     cnc:status "bestätigt"@de ;
     rdfs:comment "Angelegt 12.12.2026. Migrationen an PostgreSQL 16 geprüft: identisches Schema wie server.py --init."@de .
+
+cnc:Zoller_Hyperion_7229 a owl:NamedIndividual, cnc:ITSystem ;
+    rdfs:label "Zoller Hyperion 500 (KST 7229, Zoller-Hyp-1)"@de ;
+    cnc:angebundenUeber cnc:SS_ZollerAustausch ;
+    cnc:status "bestätigt"@de .
+
+cnc:Zoller_Venturion_7202 a owl:NamedIndividual, cnc:ITSystem ;
+    rdfs:label "Zoller Venturion 450 (KST 7202, Zoller-Vent-1)"@de ;
+    cnc:angebundenUeber cnc:SS_ZollerAustausch ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Gleiches Dateiformat wie der Hyperion (geprüft 11.12.2026)."@de .
+
+cnc:Regel_ZollerScan a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Einmessen per Chip-Scan, Status bestimmt den nächsten Schritt"@de ;
+    cnc:regel "Der Messauftrag entsteht nicht beim Zusammenbau, sondern wenn der Chip zum Einmessen gescannt wird. Steht das Exemplar auf 'messen = offen', schlägt FINDUS beim Scan 'Am Zoller einmessen' als ersten Schritt vor; ein Tipp legt das Einrichteblatt in den Ordner des Zollers. Der Zoller ist am Gerät fest eingestellt (Station) oder wird gewählt; ein QR-Code am Zoller ist nicht nötig. Je Exemplar höchstens ein offener Messauftrag. Andere Schritte (Werkzeugpass, zerlegen) bleiben wählbar. Liste je ABK nur als Übersicht in FINDUS, nicht als Sammel-Einrichteblatt (Verwechslungsgefahr bei mehreren Exemplaren desselben KPW)." ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Vorschlag 13.12.2026, wartet auf Bestätigung und Test am Zoller (öffnet Pilot neue Einrichteblätter selbst?)."@de .

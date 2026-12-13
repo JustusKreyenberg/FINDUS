@@ -153,7 +153,8 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ## 6. Zoller
 - **Stand (13.12.2026):**
   - **Echtes Format eingebaut** (VF-Schnittstelle, geprüft an Dateien des Hyperion 500, KST 7229, und des Venturion 450, KST 7202).
-  - Empfang in `server.py`: Ordner (`--zoller-ein`, alle 5 s) und REST-Pfad `…/toolMeasurementResult` wie bei VF.
+  - **Ein Empfänger:** nur `server.py`, Ordner (`--zoller-ein`, alle 5 s) und REST-Pfad `…/toolMeasurementResult` wie bei VF. Der eigenständige Empfänger ist entfernt, Migration `0003` löscht seine (leeren) Tabellen. Pilot über den Ordnerweg.
+  - **Mehrere Zoller:** `--zoller-ein` / `--zoller-aus KST=Ordner` je Gerät, oder `FINDUS_ZOLLER_EIN` / `FINDUS_ZOLLER_AUS` in der `.env`. Tests in `tests/test_zoller.py`.
   - Ist-Daten `EinstellSystemIstDaten`: Laenge1 = Z, **Quer = X als Radius**, Radius, Winkel1/2; mehrere KPW je Datei.
   - Soll-Daten `Data/SettingSheet`.
   - WinTool X1 ist der Ø, FINDUS rechnet um. CES = WinTool-Fokus.
@@ -162,10 +163,11 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Test am Zoller über `SollDatenTest`/`IstDatenTest`: Spiegelt der Zoller TFK1 zurück? Misst er ohne AdapterId?
   - Parallelbetrieb: `IstDatenProduktiv\Archive` lesend mit `--zoller-ab`
   - Etiketten (VF-Crystal-Report)
-  - Venturion 450 (KST 7202) anbinden: `server.py` kann bisher nur einen Ist-Ordner und einen Soll-Ordner
   - Bleiben die Zoller-Werkzeugdatensätze (Messschritte, AdapterId) nach VF-Abschaltung erhalten, wer pflegt neue?
   - WinTool-Fokus (Focus1 21/05/04) und AWV1 am Zoller bestätigen
-  - Zwei Empfangswege zusammenführen: eigenständiger Empfänger `findus_zoller_empfaenger.py` ist veraltet (Vorschlag 13.12.2026, wartet auf Entscheidung)
+  - Test am Zoller zusätzlich: Öffnet Pilot ein neu eingetroffenes Einrichteblatt selbst bzw. wie findet der Bediener es (Suche per Scanner-Eingabe)?
+  - **Ablauf Einmessen (Vorschlag 13.12.2026, wartet auf Bestätigung):** Messauftrag nicht mehr beim Zusammenbau, sondern beim Scan am Zoller. Der Status des Exemplars bestimmt den nächsten Schritt: Chip-Scan bei „messen = offen“ schlägt „Am Zoller einmessen“ vor (ein Tipp), ohne QR-Code. Welcher Zoller: fest eingestellt je Gerät („Station“), sonst Auswahl. Abweichen (Werkzeugpass ansehen, zerlegen …) bleibt möglich. Messauftrag je Exemplar nur einmal (erneuter Scan nutzt den offenen Auftrag).
+  - Messaufträge gehen bis dahin beim Zusammenbau an den ersten (Standard-)Zoller.
 
 ## 7. Maschinenanbindung OPC UA / LSV2
 - **Stand:**
@@ -259,6 +261,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 13.12.2026: Zoller – ein Empfänger (server.py), mehrere Zoller, Vorschlag Scan-gesteuertes Einmessen.
 - 13.12.2026: Neu gegliedert nach Bereichen (Abschnitt 1 = für jeden Thread, 2–15 = Bereiche).
 - 13.12.2026: Bereich 16 Rollen ergänzt, Brainstorming in `docs/ROLLEN.md`.
 - 12.12.2026: Server-Paket und Android-App im Repo.
