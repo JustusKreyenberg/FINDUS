@@ -151,6 +151,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 - **Wartet:** Server-VM im Werk, HTTPS, Anmeldung über AD; IT: Prodat-Benutzer `findus_lesen` + pg_hba/Firewall für den Test-PC.
 - **Offen:**
   - Windows-Testserver: Python, Git, PostgreSQL, Klon und Selbsttest erledigt (14.12.2026). Zwei Fehler behoben und auf dem PC von Hand repariert: Rechte auf `C:\FINDUS` entzogen; psycopg nur im Benutzerprofil (jetzt `windows_betrieb.py pakete` + Prüfung vor dem Einrichten). **Dienst läuft (bestätigt 14.12.2026).** Als Nächstes: Daten importieren (zuerst `--probe`), Handys anbinden
+  - **TEMPORÄR (Testphase, 14.12.2026):** Test-PC aktualisiert sich **jede Minute** von GitHub (`dienst-einrichten --takt 1`) und importiert **jede Minute** (`FINDUS_IMPORT_TAKT=1`, `FINDUS_IMPORT_RUHE=20` in der `.env`). **Vor dem Pilot zurückstellen:** `--takt 15` bzw. live täglich 03:00, `.env`-Zeilen entfernen (Standard 15 min / 60 s).
   - Sicherungsziel (UNC-Pfad auf anderem Rechner) für den Test-PC; HTTPS (Caddy) auf Windows, sobald Handys den PC erreichen
   - Selbst aktualisieren auf der Server-VM einrichten (Deploy-Key auf GitHub, Schritt 11). Zeitfenster entschieden (14.12.2026): Test alle 15 min, **bei Go-live Timer auf täglich 03:00** (`Persistent=false`) umstellen
   - App-Update automatisch: neue APK aus GitHub Actions ebenfalls vom Server holen lassen (braucht ein Token mit Leserecht auf Actions)
@@ -316,6 +317,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 14.12.2026: Test-PC vorübergehend auf 1-Minuten-Takt für Aktualisieren und Import (vor dem Pilot zurückstellen, Bereich 3).
 - 14.12.2026: NC-Programm ablegen – Werkzeugliste aus dem Programm, Prüfbericht, interner Index je Maschine, DQ20–DQ23, Konzept `docs/NC-PROGRAMM-ABLAGE.md` (Bereich 10, Zeilen in 8 und 16).
 - 14.12.2026: Controlling – Einsätze (Server öffnet/schließt beim Ein-/Ausbau), Stückzahlen und Preise aus Prodat, Migration 0005 mit Grafana-Sichten; offen: Ist-Standzeit aus der Steuerung (Bereich 7), Soll-Standzeit aus dem Rüstblatt (Bereich 11) (Bereiche 16, 10).
 - 14.12.2026: Importe über Eingangsordner auf dem Test-PC (`importe.py`, Aufgabe „FINDUS\Import“, Archiv/Fehler), neue Aufgaben legt das Aktualisieren selbst an (Bereiche 3 und 10).
