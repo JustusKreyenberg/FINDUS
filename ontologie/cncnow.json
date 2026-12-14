@@ -6748,8 +6748,8 @@
      false
     ]
    ],
-   "status": "dokumentiert",
-   "notiz": "Mit SQLite bestanden; PostgreSQL-Lauf auf dem Windows-Testserver steht aus."
+   "status": "bestätigt",
+   "notiz": "11 von 11 gegen PostgreSQL auf dem Windows-Testserver (14.12.2026)."
   },
   {
    "id": "Prodat_Lesezugang",

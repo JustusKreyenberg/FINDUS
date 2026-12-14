@@ -130,7 +130,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ## 3. Server-Struktur und Betrieb
 - **Umfang:** Python-Server, Datenbank (SQLite Test / PostgreSQL produktiv), Migrationen, Dienst, HTTPS, Anmeldung, Sicherung, Server-VM im Werk.
 - **Stand:**
-  - `server.py`: nur Standardbibliothek + psycopg. PostgreSQL-Schema über Migrationen geprüft; der laufende Server gegen PostgreSQL ist **noch ungetestet**.
+  - `server.py`: nur Standardbibliothek + psycopg. **Gegen PostgreSQL geprüft (14.12.2026):** `selbsttest.py` 11 von 11 auf dem Windows-Testserver (PostgreSQL, Python 3.14).
   - Server-Paket im Repo (12.12.2026): `static/index.html`, `requirements.txt`, `.bat`-Dateien (lesen `.env`), `findus.service` (Zugangsdaten in `/etc/findus/findus.env`), `Caddyfile`, `sicherung.sh`. Anleitung `docs/SERVER-AUFBAU.md`.
   - Testbetrieb auf dem Surface im Heim-WLAN/Hotspot (`starten.bat`).
   - **Datenqualität (13.12.2026, Teil 1):** `datenqualitaet.py` + Migration `0004`.
@@ -148,7 +148,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
     - Prodat-Lesezugang: `prodat_lesezugang.sql` für die IT, Prüfung mit `windows\prodat_test.bat`.
 - **Wartet:** Server-VM im Werk, HTTPS, Anmeldung über AD; IT: Prodat-Benutzer `findus_lesen` + pg_hba/Firewall für den Test-PC.
 - **Offen:**
-  - Windows-Testserver aufbauen und `selbsttest.bat` laufen lassen → damit ist „Server gegen PostgreSQL testen“ erledigt (Ergebnis hier eintragen)
+  - Windows-Testserver: Python, Git, PostgreSQL, Klon und Selbsttest erledigt (14.12.2026). Fehler in `3_dienst_einrichten` (Rechte auf `C:\FINDUS` entzogen) behoben; auf dem PC von Hand repariert, Dienstlauf bestätigen
   - Sicherungsziel (UNC-Pfad auf anderem Rechner) für den Test-PC; HTTPS (Caddy) auf Windows, sobald Handys den PC erreichen
   - Selbst aktualisieren auf der Server-VM einrichten (Deploy-Key auf GitHub, Schritt 11). Zeitfenster entschieden (14.12.2026): Test alle 15 min, **bei Go-live Timer auf täglich 03:00** (`Persistent=false`) umstellen
   - App-Update automatisch: neue APK aus GitHub Actions ebenfalls vom Server holen lassen (braucht ein Token mit Leserecht auf Actions)
@@ -299,6 +299,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 14.12.2026: Windows-Testserver aufgebaut, Selbsttest gegen PostgreSQL 11/11; Rechte-Fehler in `windows_betrieb.py` behoben (nie `/inheritance:r` mit `/T`).
 - 14.12.2026: Update-Zeitfenster entschieden – Test alle 15 min, live täglich 03:00.
 - 14.12.2026: Windows-Testserver (Anleitung, `windows_betrieb.py`, Starter, Selbsttest gegen PostgreSQL, Neuverbinden), Prodat-Lesezugang für die IT (Bereiche 3 und 10).
 - 13.12.2026: Server aktualisiert sich selbst von GitHub (`aktualisieren.sh`, Timer, Rückfall bei Fehler).
