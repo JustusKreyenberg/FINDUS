@@ -4,6 +4,7 @@
 FINDUS auf einem Windows-PC als Dauer-Testserver betreiben – ohne PowerShell, ohne Zusatzprogramme.
 Anleitung: docs/WINDOWS-TESTSERVER.md. Die .bat-Dateien in windows/ rufen dieses Skript auf.
 
+  python windows_betrieb.py pakete        Python-Pakete für alle Benutzer installieren und prüfen (als Administrator)
   python windows_betrieb.py postgres      FINDUS-Datenbank + Testdatenbank in der lokalen PostgreSQL anlegen,
                                           Zugangsdaten in .env, Migrationen einspielen, ersten Admin anlegen
   python windows_betrieb.py dienst-einrichten
@@ -141,6 +142,39 @@ def nur_windows_admin():
         sys.exit("Bitte als Administrator ausführen (Rechtsklick → Als Administrator ausführen).")
 
 
+# ------------------------------------------------------------------ Python und Pakete
+PAKETE_PRUEFEN = ["psycopg", "openpyxl"]
+
+
+def pakete_pruefen():
+    """Sieht der Dienst (SYSTEM, ohne Benutzerprofil) Python und die Pakete? Simuliert mit 'python -s'
+    (ohne Benutzer-site-packages). Fehler vom 14.12.2026: psycopg nur im Benutzerprofil → Dienst startet nicht."""
+    fehler = []
+    if "\\appdata\\" in PY.lower() or "\\windowsapps\\" in PY.lower():
+        fehler.append(f"Python liegt im Benutzerprofil ({PY}) – der Dienst findet es nicht. "
+                      "Klassischen Installer nehmen, 'Install for all users' (docs/WINDOWS-TESTSERVER.md, Schritt 1).")
+    r = run([PY, "-s", "-c", "import " + ", ".join(PAKETE_PRUEFEN)])
+    if r.returncode:
+        fehler.append("Pakete fehlen für alle Benutzer (nur im eigenen Profil installiert?): "
+                      + (r.stderr.strip().splitlines() or ["?"])[-1]
+                      + " – windows\\1_pakete_installieren.bat als Administrator ausführen.")
+    return fehler
+
+
+def pakete(a=None):
+    nur_windows_admin()
+    for befehl in ([PY, "-m", "pip", "install", "--upgrade", "pip"],
+                   [PY, "-m", "pip", "install", "--ignore-installed", "-r", os.path.join(HIER, "requirements.txt")]):
+        if subprocess.run(befehl).returncode:
+            sys.exit("pip ist fehlgeschlagen – Internetzugang? Meldung oben.")
+    fehler = pakete_pruefen()
+    for f in fehler:
+        print("FEHLER:", f)
+    if fehler:
+        sys.exit(1)
+    print(f"Pakete für alle Benutzer installiert ({PY}).")
+
+
 # ------------------------------------------------------------------ PostgreSQL einrichten
 def postgres_einrichten(a):
     env_lesen()
@@ -261,6 +295,9 @@ def dienst_einrichten(a):
     nur_windows_admin()
     env_lesen()
     skript = f'"{os.path.abspath(__file__)}"'
+    fehler = pakete_pruefen()
+    if fehler:
+        sys.exit("Abbruch, der Dienst würde nicht starten:\n  " + "\n  ".join(fehler))
     # 1. Programmordner: nur SYSTEM und Administratoren dürfen ändern. Die Aufgaben laufen als SYSTEM –
     #    wer den Code ändern kann, könnte sonst alles auf dem PC. (Unter C:\ dürfen sonst alle Benutzer schreiben.)
     rechte_ordner()
@@ -513,6 +550,8 @@ def status(a):
     db = os.environ.get("FINDUS_DB", "sqlite:findus.db")
     print("Datenbank     :", "PostgreSQL " + db.rsplit("@", 1)[-1] if db.startswith("postgres") else db)
     print("Server        :", f"antwortet auf Port {PORT}" if gesund() else "ANTWORTET NICHT")
+    for f in pakete_pruefen():
+        print("PROBLEM       :", f)
     if WINDOWS:
         for k, n in AUFGABEN.items():
             r = run(["schtasks", "/query", "/tn", n, "/fo", "LIST", "/v"])
@@ -564,6 +603,7 @@ FROM (VALUES {werte}) t(n)""",
 def main(argv=None):
     ap = argparse.ArgumentParser(description="FINDUS auf Windows betreiben (siehe docs/WINDOWS-TESTSERVER.md)")
     sp = ap.add_subparsers(dest="befehl", required=True)
+    sp.add_parser("pakete", help="Python-Pakete für alle Benutzer installieren und prüfen (als Administrator)")
     p = sp.add_parser("postgres", help="Datenbanken anlegen, .env, Migrationen")
     p.add_argument("--neu", action="store_true", help="auch wenn FINDUS_DB schon gesetzt ist (neues Passwort)")
     p.add_argument("--admin", nargs=2, metavar=("KUERZEL", "NAME"), help="ersten Administrator anlegen")
@@ -585,7 +625,7 @@ def main(argv=None):
     sp.add_parser("status")
     sp.add_parser("prodat-test")
     a = ap.parse_args(argv)
-    f = {"postgres": postgres_einrichten, "dienst-einrichten": dienst_einrichten, "dienst": dienst,
+    f = {"pakete": pakete, "postgres": postgres_einrichten, "dienst-einrichten": dienst_einrichten, "dienst": dienst,
          "sicherung": lambda a: sicherung(a) or sys.exit(1), "aktualisieren": lambda a: sys.exit(aktualisieren(a)),
          "neustart": lambda a: neustart(a) or sys.exit(1), "stopp": stopp, "start": start, "status": status, "prodat-test": prodat_test}[a.befehl]
     f(a)

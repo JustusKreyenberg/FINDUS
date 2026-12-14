@@ -60,7 +60,7 @@ Im Ordner `C:\FINDUS\findus\server\windows\` jeweils mit **Rechtsklick → Als A
 
 | Schritt | Datei | Was passiert |
 |---|---|---|
-| 1 | `1_pakete_installieren.bat` | Python-Pakete (psycopg, openpyxl, pyLSV2) |
+| 1 | `1_pakete_installieren.bat` | Python-Pakete (psycopg, openpyxl, pyLSV2) für alle Benutzer, mit Prüfung, ob der Dienst sie sieht |
 | 2 | `2_postgres_einrichten.bat` | fragt das `postgres`-Passwort ab und legt den Benutzer `findus` mit zufälligem Passwort an, dazu die Datenbanken `findus` und `findus_test`. Zugangsdaten → `.env`, Migrationen einspielen, ersten Administrator für FINDUS anlegen (Kürzel, Name, Passwort). **Danach den Inhalt der `.env` in den Passwort-Manager.** |
 | – | `selbsttest.bat` | prüft den Server gegen `findus_test`: muss mit **„11 von 11 Prüfungen bestanden“** enden. Zeilen mit ✗ bitte an Claude geben (sie enthalten keine Zugangsdaten). |
 | 3 | `3_dienst_einrichten.bat` | Aufgabenplanung, Firewall, Rechte. Danach startet FINDUS sofort. |
@@ -144,6 +144,7 @@ Mindestens einmal ausprobieren, solange es noch Testdaten sind.
 | Meldung | Ursache und Abhilfe |
 |---|---|
 | `python … windows_betrieb.py: [Errno 13] Permission denied`, `localhost:8080` nicht erreichbar, keine Logdateien | Fehler in `3_dienst_einrichten.bat` bis 14.12.2026: Den Dateien in `C:\FINDUS` wurden alle Rechte entzogen. Abhilfe im Admin-cmd: `icacls C:\FINDUS /reset /T /C /Q`, danach `cd /d C:\FINDUS\findus\server` und `python windows_betrieb.py dienst-einrichten`. Das setzt die Rechte jetzt richtig, nur an der Wurzel. |
+| `logs\server.log`: `No module named 'psycopg'`, Server startet nicht | Die Pakete liegen nur im eigenen Benutzerprofil, der Dienst (SYSTEM) sieht sie nicht. Im Admin-cmd in `C:\FINDUS\findus\server`: `python windows_betrieb.py pakete`. Seit 14.12.2026 prüft `3_dienst_einrichten` das vorher, `status` meldet es. |
 | `status.bat` schließt sich sofort | Im Admin-cmd `cd /d C:\FINDUS\findus\server` und `python windows_betrieb.py status` eingeben, dann bleibt die Meldung stehen. |
 | Titelleiste „Auswählen“, nichts passiert | Ins Fenster geklickt: Windows hält das Programm an. Esc drücken. |
 | `where python` zeigt `AppData\…` | Python ist nur für einen Benutzer installiert. Klassischen Installer nehmen, „for all users“ (Schritt 1). |
