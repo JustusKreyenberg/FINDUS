@@ -15,7 +15,8 @@ Alles läuft über `.bat`-Dateien und Python, **ohne PowerShell**. Die Logik ste
 | Daten | PostgreSQL, Datenbank `findus` (Testdatenbank `findus_test` für den Selbsttest) |
 | Meldungen | `C:\FINDUS\findus\server\logs\` (`server.log`, `dienst.log`, `aktualisieren.log`, `sicherung.log`) |
 | Sicherungen | `FINDUS_SICHERUNG` in der `.env`, Standard `C:\FINDUS-Sicherung`, besser ein Netzlaufwerk |
-| Dauerbetrieb | Aufgabenplanung, Ordner „FINDUS“: Server, Sicherung, Aktualisieren |
+| Importe | `C:\FINDUS-Daten\eingang\…` → `archiv\` bzw. `fehler\` (`FINDUS_DATEN`) |
+| Dauerbetrieb | Aufgabenplanung, Ordner „FINDUS“: Server, Sicherung, Aktualisieren, Import |
 
 ## 1. Programme installieren (einmal, als Administrator)
 
@@ -78,12 +79,33 @@ Prüfen: Browser auf dem PC → `http://localhost:8080`, anmelden. `status.bat` 
 
 ## 4. Daten übernehmen
 
-Wie im Testbetrieb auf dem Surface, jetzt aber in die PostgreSQL. Seit Schritt 3 dürfen nur noch Administratoren in `C:\FINDUS` schreiben, deshalb laufen die Import-`.bat` mit **Rechtsklick → Als Administrator ausführen**.
-- `wintool_laden.bat`, `auftraege_laden.bat` und `verbrauch_laden.bat` in `C:\FINDUS\findus\server` (Ordner bzw. Datei draufziehen).
-- Jeder Import läuft als Abgleich mit Protokoll, danach die Prüfung der Datenqualität (`findus/server/README.md`, „Importe und Datenqualität“).
-- Erst ansehen, was sich ändern würde: `python server.py --import wintool.json --quelle wintool --probe`.
+### Automatisch über den Eingangsordner (WinTool, Prodat-Aufträge)
 
-Testdaten aus dem Prototyp (optional): in der Prototyp-Oberfläche unter Reporting → „Daten kopieren“, dann `python server.py --import daten.json`.
+Solange es keine Live-Verbindung zu WinTool und Prodat gibt, legst du die Exporte nur in einen Ordner. Die Aufgabe „FINDUS\Import“ sieht alle 15 Minuten nach.
+
+| Ordner | Was hinein |
+|---|---|
+| `C:\FINDUS-Daten\eingang\wintool\` | alle CSV-Dateien des WinTool-Exports (Excel/Power Query): `Tools.csv`, `ToolParts.csv`, `Parts.csv`, `Machines.csv`, `Classes.csv`, `Masks.csv`, `CAMs.csv`, `CAMtools.csv`, `NCMachines.csv`, `ToolLists.csv`, `ToolList.csv` |
+| `C:\FINDUS-Daten\eingang\auftraege\` | die CSV aus Grafana (`prodat_auftraege.sql`) |
+
+Am einfachsten stellst du den Export in Excel/Power Query bzw. in Grafana direkt auf diese Ordner ein. Dann geht es so weiter:
+- Importiert wird erst, wenn die Dateien seit einer Minute nicht mehr geändert wurden. Bei WinTool müssen außerdem alle elf Dateien da sein. Ein Export, der gerade noch schreibt, wird also nicht halb übernommen.
+- Danach liegen die Dateien in `C:\FINDUS-Daten\archiv\<Datum_Uhrzeit>\…`, zusammen mit der erzeugten JSON-Datei.
+- Ging etwas schief, liegen sie in `C:\FINDUS-Daten\fehler\<Datum_Uhrzeit>\…`:
+  - Spalten fehlen
+  - der Export ist abgeschnitten (mehr als 20 % der Datensätze würden entfallen)
+- Ergebnis jedes Laufs in `logs\import.log` und in `status.bat`, zum Beispiel: „neu 12, geändert 3, entfallen 0“. Danach läuft die Prüfung der Datenqualität.
+- Sofort statt in 15 Minuten: `windows\importieren.bat`.
+- Ist kein Export da, kostet der Lauf praktisch nichts. Unveränderte Datensätze werden nicht neu geschrieben.
+- Die Aufgabe legt sich beim nächsten Aktualisieren von selbst an. Abschalten: `FINDUS_IMPORT_TAKT=0` in der `.env`. Anderer Ordner: `FINDUS_DATEN=…`.
+
+### Von Hand (Verbrauchswerkzeuge, Testdaten)
+
+Diese Dateien ändern sich selten, deshalb geht es hier weiter per Doppelklick in `C:\FINDUS\findus\server`, mit **Rechtsklick → Als Administrator**:
+- `verbrauch_laden.bat` (Findus-Ordner mit `Inventur` und `WinTool` draufziehen)
+- Testdaten aus dem Prototyp (optional): Reporting → „Daten kopieren“, dann `python server.py --import daten.json`
+
+Die alten `wintool_laden.bat` und `auftraege_laden.bat` funktionieren weiterhin. Jeder Import läuft als Abgleich mit Protokoll (`findus/server/README.md`, „Importe und Datenqualität“).
 
 ## 5. Handys
 
@@ -116,8 +138,11 @@ Damit ist der Weg frei für Datenqualität Teil 2: Aufträge direkt aus Prodat s
 | Neustart | `windows\neustart.bat` |
 | Sofort aktualisieren | `windows\aktualisieren.bat` (zeigt erst, was käme) |
 | Sicherung jetzt | `windows\sicherung.bat` |
+| Import jetzt | `windows\importieren.bat` (sonst alle 15 min aus `C:\FINDUS-Daten\eingang`) |
 | Anhalten / Starten | `windows\stopp.bat` / `windows\start.bat` |
 | Server-Meldungen | `logs\server.log` (wird ab 10 MB gewechselt, 5 Stände) |
+
+**Muss ich bei neuen Ständen etwas tun?** Normalerweise nicht. Pakete, Datenbank-Änderungen, Neustart und neue Aufgaben (z. B. „FINDUS\Import“) kommen von selbst. Von Hand nur, wenn eine Änderung es ausdrücklich sagt, etwa ein neuer Eintrag in der `.env`.
 
 **Aktualisieren** arbeitet wie auf Linux (`aktualisieren.sh`):
 1. Es kommt nur, was die Prüfung auf GitHub bestanden hat und auf `main` liegt.

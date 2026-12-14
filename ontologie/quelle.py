@@ -1056,3 +1056,8 @@ for i in I_:
     if i["id"] == "FINDUS_Selbsttest":
         i["status"] = "bestätigt"
         i["notiz"] = "11 von 11 gegen PostgreSQL auf dem Windows-Testserver (14.12.2026)."
+
+# --- 14.12.2026: Importe über Eingangsordner
+I("Regel_ImportEingang", "Plausibilitaetspruefung", "Importe über einen Eingangsordner bis zur Live-Verbindung",
+  [("regel", "WinTool-CSV und Prodat-Aufträge-CSV kommen in <FINDUS_DATEN>\\eingang\\wintool bzw. \\auftraege. Alle 15 min (Aufgabe FINDUS\\Import, importe.py) werden nur ruhende (seit 60 s unveränderte) und vollständige Lieferungen umgewandelt, mit Herkunft/Feldhoheit abgeglichen und danach nach archiv\\ bzw. bei Fehler/Abbruch nach fehler\\ verschoben; anschließend Regelprüfung der Datenqualität. Später ersetzt eine Live-Abfrage nur das Holen der Dateien.")],
+  status="dokumentiert", notiz="Umgesetzt 14.12.2026. WinTool soll langfristig ganz durch FINDUS ersetzt werden (Oberflächen für Programmierer in FINDUS).")

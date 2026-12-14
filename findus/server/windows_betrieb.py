@@ -15,6 +15,7 @@ Anleitung: docs/WINDOWS-TESTSERVER.md. Die .bat-Dateien in windows/ rufen dieses
   python windows_betrieb.py aktualisieren [--pruefen]
                                           neuen Stand von GitHub main holen und einspielen (wie aktualisieren.sh)
   python windows_betrieb.py neustart      Server neu starten lassen (über den Dienst)
+  python windows_betrieb.py importieren   Eingangsordner verarbeiten (WinTool-CSV, Prodat-Aufträge-CSV), läuft alle 15 min
   python windows_betrieb.py stopp|start   Dienst anhalten (z. B. vor einer Wiederherstellung) bzw. starten
   python windows_betrieb.py status        was läuft, welcher Stand, letzte Sicherung, letzte Meldungen
   python windows_betrieb.py prodat-test   lesenden Zugang zu Prodat prüfen (PRODAT_DSN)
@@ -42,7 +43,8 @@ ENV = os.path.join(HIER, ".env")
 PY = sys.executable
 WINDOWS = os.name == "nt"
 PORT = 8080
-AUFGABEN = {"Server": "FINDUS\\Server", "Sicherung": "FINDUS\\Sicherung", "Aktualisieren": "FINDUS\\Aktualisieren"}
+AUFGABEN = {"Server": "FINDUS\\Server", "Sicherung": "FINDUS\\Sicherung", "Aktualisieren": "FINDUS\\Aktualisieren",
+            "Import": "FINDUS\\Import"}
 SID_SYSTEM, SID_ADMINS, SID_BENUTZER = "*S-1-5-18", "*S-1-5-32-544", "*S-1-5-32-545"
 HALTEN_TAGE = 30
 
@@ -279,6 +281,33 @@ def aufgabe_xml(beschreibung, args, trigger, dauerlaeufer=False):
 """
 
 
+def aufgabe_import_xml(takt=15):
+    """Import aus dem Eingangsordner alle <takt> Minuten (versetzt zum Aktualisieren)."""
+    return aufgabe_xml("FINDUS: Importe aus dem Eingangsordner (WinTool, Prodat-Aufträge)",
+                       f'"{os.path.abspath(__file__)}" importieren',
+                       "<TimeTrigger><StartBoundary>2026-01-01T00:10:00</StartBoundary><Enabled>true</Enabled>"
+                       f"<Repetition><Interval>PT{takt}M</Interval></Repetition></TimeTrigger>")
+
+
+def aufgaben_sicherstellen():
+    """Läuft bei jedem Aktualisieren (Windows): legt neue Aufgaben an, die ein Update mitbringt, damit auf dem
+    Server nichts von Hand nachgezogen werden muss. Bestehende Aufgaben bleiben unberührt.
+    Abschalten des Imports: FINDUS_IMPORT_TAKT=0 in der .env."""
+    if not WINDOWS:
+        return
+    takt = int(os.environ.get("FINDUS_IMPORT_TAKT") or 15)
+    vorhanden = run(["schtasks", "/query", "/tn", AUFGABEN["Import"]]).returncode == 0
+    if takt > 0 and not vorhanden:
+        try:
+            aufgabe_anlegen(AUFGABEN["Import"], aufgabe_import_xml(takt))
+            log("aktualisieren.log", f"Aufgabe {AUFGABEN['Import']} angelegt (alle {takt} min)")
+        except SystemExit as e:
+            log("aktualisieren.log", f"FEHLER: {e}")
+    elif takt == 0 and vorhanden:
+        run(["schtasks", "/delete", "/f", "/tn", AUFGABEN["Import"]])
+        log("aktualisieren.log", f"Aufgabe {AUFGABEN['Import']} entfernt (FINDUS_IMPORT_TAKT=0)")
+
+
 def aufgabe_anlegen(name, xml):
     pfad = os.path.join(LOGS, "aufgabe.xml")
     os.makedirs(LOGS, exist_ok=True)
@@ -321,6 +350,9 @@ def dienst_einrichten(a):
             "FINDUS von GitHub main aktualisieren", f"{skript} aktualisieren",
             "<TimeTrigger><StartBoundary>2026-01-01T00:05:00</StartBoundary><Enabled>true</Enabled>"
             f"<Repetition><Interval>PT{a.takt}M</Interval></Repetition></TimeTrigger>"))
+    takt = int(os.environ.get("FINDUS_IMPORT_TAKT") or 15)
+    if takt > 0:
+        aufgabe_anlegen(AUFGABEN["Import"], aufgabe_import_xml(takt))
     # 4. Firewall: Port für Handys und Browser im Netz
     run(["netsh", "advfirewall", "firewall", "delete", "rule", f"name=FINDUS {PORT}"])
     r = run(["netsh", "advfirewall", "firewall", "add", "rule", f"name=FINDUS {PORT}", "dir=in", "action=allow",
@@ -481,6 +513,8 @@ def aktualisieren(a):
     fast-forward, Pakete, Migrationen, Neustart, Gesundheitsprüfung; bei Fehler alter Stand + Sperre."""
     env_lesen()
     L = lambda t: log("aktualisieren.log", t)
+    if not a.pruefen:
+        aufgaben_sicherstellen()
     try:
         git("fetch", "-q", "origin", ZWEIG)
         alt, neu = git("rev-parse", "HEAD"), git("rev-parse", f"origin/{ZWEIG}")
@@ -543,6 +577,30 @@ def aktualisieren(a):
     return 0
 
 
+# ------------------------------------------------------------------ Importe aus dem Eingangsordner
+def importieren(a):
+    """Eingangsordner ansehen und vorhandene Lieferungen importieren (importe.py). Nur ein Lauf zur Zeit."""
+    env_lesen()
+    os.makedirs(LOGS, exist_ok=True)
+    sperre = os.path.join(LOGS, "import.laeuft")
+    if os.path.exists(sperre) and time.time() - os.path.getmtime(sperre) < 2 * 3600:
+        print("Ein Import läuft gerade – später noch einmal.")
+        return 0
+    open(sperre, "w").close()
+    try:
+        sys.path.insert(0, HIER)
+        import importe
+        import server
+        db = server.DB(os.environ.get("FINDUS_DB", "sqlite:" + os.path.join(HIER, "findus.db")))
+        db.init()
+        erg = importe.eingang_verarbeiten(db, log=lambda t: log("import.log", t), nur=a.nur or None)
+        if not erg:
+            print(f"Nichts zu importieren ({importe.daten_ordner()}\\eingang).")
+        return 1 if any(isinstance(e, dict) and e.get("status") in ("fehler", "abgebrochen") for e in erg.values()) else 0
+    finally:
+        os.remove(sperre)
+
+
 # ------------------------------------------------------------------ Status
 def status(a):
     env_lesen()
@@ -563,7 +621,7 @@ def status(a):
     print("Letzte Sicherung:", f"{s[-1]} ({dt.datetime.fromtimestamp(os.path.getmtime(s[-1])):%d.%m.%Y %H:%M})" if s else "keine")
     if os.path.exists(SPERRE):
         print("Aktualisieren :", f"Stand {open(SPERRE).read().strip()[:12]} ist gescheitert und gesperrt (logs\\aktualisieren.log)")
-    for n in ("aktualisieren.log", "server.log"):
+    for n in ("aktualisieren.log", "import.log", "server.log"):
         p = os.path.join(LOGS, n)
         if os.path.exists(p):
             print(f"\n--- {n} (letzte Zeilen)")
@@ -619,6 +677,8 @@ def main(argv=None):
     p = sp.add_parser("aktualisieren")
     p.add_argument("--pruefen", action="store_true", help="nur anzeigen, was käme")
     p.add_argument("--ohne-neustart", action="store_true", help=argparse.SUPPRESS)
+    p = sp.add_parser("importieren", help="Eingangsordner (FINDUS_DATEN\\eingang) jetzt verarbeiten")
+    p.add_argument("--nur", action="append", choices=["wintool", "prodat_auftraege"], help="nur diese Quelle")
     sp.add_parser("neustart")
     sp.add_parser("stopp", help="Dienst anhalten (z. B. vor einer Wiederherstellung)")
     sp.add_parser("start", help="Dienst starten")
@@ -627,7 +687,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     f = {"pakete": pakete, "postgres": postgres_einrichten, "dienst-einrichten": dienst_einrichten, "dienst": dienst,
          "sicherung": lambda a: sicherung(a) or sys.exit(1), "aktualisieren": lambda a: sys.exit(aktualisieren(a)),
-         "neustart": lambda a: neustart(a) or sys.exit(1), "stopp": stopp, "start": start, "status": status, "prodat-test": prodat_test}[a.befehl]
+         "neustart": lambda a: neustart(a) or sys.exit(1), "stopp": stopp, "start": start,
+         "importieren": lambda a: sys.exit(importieren(a)), "status": status, "prodat-test": prodat_test}[a.befehl]
     f(a)
 
 

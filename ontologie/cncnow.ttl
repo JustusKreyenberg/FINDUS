@@ -3204,3 +3204,9 @@ cnc:Prodat_Lesezugang a owl:NamedIndividual, cnc:Datenschnittstelle ;
     cnc:bedeutung "Eigener Datenbankbenutzer auf Prodat mit default_transaction_read_only, statement_timeout 60 s, SELECT nur auf abk, ab2, ab2_wkstplan, ksv, art, lag und die trecnoparam-Maschinensichten; pg_hba nur für den FINDUS-Rechner. Keine Tabellen/Views in Prodat. Vorlage für die IT: findus/server/prodat_lesezugang.sql, Prüfung: windows_betrieb.py prodat-test." ;
     cnc:status "Vorschlag"@de ;
     rdfs:comment "14.12.2026 vorbereitet, wartet auf die IT. Voraussetzung für Aufträge direkt per SQL (Datenqualität Teil 2)."@de .
+
+cnc:Regel_ImportEingang a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Importe über einen Eingangsordner bis zur Live-Verbindung"@de ;
+    cnc:regel "WinTool-CSV und Prodat-Aufträge-CSV kommen in <FINDUS_DATEN>\\eingang\\wintool bzw. \\auftraege. Alle 15 min (Aufgabe FINDUS\\Import, importe.py) werden nur ruhende (seit 60 s unveränderte) und vollständige Lieferungen umgewandelt, mit Herkunft/Feldhoheit abgeglichen und danach nach archiv\\ bzw. bei Fehler/Abbruch nach fehler\\ verschoben; anschließend Regelprüfung der Datenqualität. Später ersetzt eine Live-Abfrage nur das Holen der Dateien." ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Umgesetzt 14.12.2026. WinTool soll langfristig ganz durch FINDUS ersetzt werden (Oberflächen für Programmierer in FINDUS)."@de .
