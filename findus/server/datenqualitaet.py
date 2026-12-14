@@ -348,7 +348,7 @@ def _zahl(v):
 
 class Kontext:
     """Alle Dokumente der geprüften Sammlungen, einmal gelesen."""
-    SAMMLUNGEN = ("kpw", "werkzeuglisten", "auftraege", "exemplare", "verbrauch", "komponenten", "ncmaschinen")
+    SAMMLUNGEN = ("kpw", "werkzeuglisten", "auftraege", "exemplare", "verbrauch", "komponenten", "ncmaschinen", "ncprogramme")
 
     def __init__(self, db):
         self.db = db
@@ -386,7 +386,8 @@ def _dq01(k):
        "Offener Arbeitsgang mit NC-Programmnummer, für die es keine Werkzeugliste gibt. Der Werkzeugraum kann nicht vorbereiten.")
 def _dq02(k):
     for i, a in k.d["auftraege"].items():
-        if a.get("nc") and _offen(a) and _aktiv(a) and not a.get("wkz") and a["nc"] not in k.wl_je_nc:
+        if (a.get("nc") and _offen(a) and _aktiv(a) and not a.get("wkz") and a["nc"] not in k.wl_je_nc
+                and not (k.d["ncprogramme"].get(a["nc"]) or {}).get("staende")):
             yield i, f"ABK {a.get('abk')} AG {a.get('ag')}: keine Werkzeugliste zu NC {a['nc']}"
 
 
@@ -574,6 +575,59 @@ def _dq19(k):
             yield quelle, f"{quelle}: letzter Lauf abgebrochen"
         elif status == "laeuft" and t and datetime.now(timezone.utc) - t > timedelta(hours=1):
             yield quelle, f"{quelle}: Lauf hängt seit {t.astimezone().strftime('%d.%m.%Y %H:%M')}"
+
+
+# ------------------------------------------------------------------ NC-Programme (ncprogramm.py, 14.12.2026)
+def _neuester(p):
+    st = p.get("staende") or []
+    return max(st, key=lambda s: s["index"]) if st else None
+
+
+@regel("DQ20", "NC-Programm ruft Werkzeug ohne gültige KPW-ID auf", "fehler", "ncprogramme", "Programmierer",
+       "Im neuesten Stand eines abgelegten NC-Programms steht ein Werkzeugaufruf, der kein (aktives) KPW ist: unbekannte Nummer, Name oder entfallenes KPW. Platznummern alter Programme meldet DQ21.")
+def _dq20(k):
+    for i, p in k.d["ncprogramme"].items():
+        s = _neuester(p)
+        f = [b for b in (s or {}).get("befunde") or [] if b.get("schwere") == "fehler"]
+        if f:
+            yield i, f"NC {i} Index {s['index']}: " + "; ".join(b["text"] for b in f[:3]) + (" …" if len(f) > 3 else "")
+
+
+@regel("DQ21", "NC-Programm ruft Werkzeuge über Platznummer oder Variable auf", "warnung", "ncprogramme", "Programmierer",
+       "Altprogramm: Werkzeugaufruf über die Platznummer (T kleiner als der KPW-Nummernkreis) oder eine Variable. FINDUS kann daraus keine Werkzeugliste bilden; beim nächsten Überarbeiten auf KPW-ID umstellen (Regel_ToolCallName).")
+def _dq21(k):
+    for i, p in k.d["ncprogramme"].items():
+        s = _neuester(p)
+        w = [b for b in (s or {}).get("befunde") or [] if b.get("schwere") == "warnung" and ("Platznummer" in b["text"] or "Variable" in b["text"])]
+        if w:
+            yield i, f"NC {i} Index {s['index']}: {len(w)} Aufruf(e), z. B. {w[0]['text']}"
+
+
+@regel("DQ22", "Maschine fährt nicht den neuesten Programmstand", "hinweis", "ncprogramme", "Programmierer",
+       "An einer Maschine läuft ein älterer interner Index als der neueste – z. B. wurde das Programm an einer anderen Maschine optimiert. Prüfen, ob die Optimierung übernommen werden soll.")
+def _dq22(k):
+    for i, p in k.d["ncprogramme"].items():
+        s = _neuester(p)
+        alt = sorted(m for m, x in (p.get("maschinen") or {}).items() if s and x != s["index"])
+        if alt:
+            wo = f" (optimiert an {s['maschine']})" if s.get("maschine") else ""
+            yield i, f"NC {i}: neuester Index {s['index']}{wo}, " + ", ".join(f"{m} auf {p['maschinen'][m]}" for m in alt)
+
+
+@regel("DQ23", "Werkzeugliste aus dem NC-Programm weicht von WinTool ab", "hinweis", "ncprogramme", "Programmierer",
+       "Parallellauf: Die von FINDUS aus dem Programm gelesene Werkzeugliste enthält andere KPW als die WinTool-Werkzeugliste derselben NC-Nummer. Zeigt, ob das Auslesen zuverlässig ist und ob WinTool gepflegt wurde.")
+def _dq23(k):
+    for i, p in k.d["ncprogramme"].items():
+        s, ids = _neuester(p), k.wl_je_nc.get(i)
+        if not s or not ids:
+            continue
+        w = max((k.d["werkzeuglisten"][x] for x in ids), key=lambda d: d.get("geaendert") or "")
+        wt = {str(x.get("kw")) for x in w.get("pos") or [] if x.get("kw")}
+        nc = {x["kw"] for x in s.get("werkzeuge") or []}
+        if wt != nc:
+            t = [f"nur im Programm: {', '.join(sorted(nc - wt)[:8])}" if nc - wt else "",
+                 f"nur in WinTool: {', '.join(sorted(wt - nc)[:8])}" if wt - nc else ""]
+            yield i, f"NC {i} Index {s['index']}: " + "; ".join(x for x in t if x)
 
 
 def pruefen(db):

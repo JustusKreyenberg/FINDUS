@@ -1094,3 +1094,51 @@ OFFEN += [
     "Ist-Standzeit aus der Steuerung: echte Schnittminuten bzw. Reststandzeit aus der Werkzeugtabelle lesen (LSV2 iTNC 530, OPC UA TNC 640/TNC7, später Siemens) und in den Einsatz schreiben; bis dahin ist die Reststandzeit beim Ausbau eine Schätzung von Hand.",
     "Soll-Standzeit aus dem Rüstblatt lesen und zurückschreiben (Drehen: Rüstblatt-Pipeline; Fräsen: gleiches Vorgehen festlegen); Ansicht 'Standzeiten anpassen' darauf umstellen (bearbeitet heute nur den ersten Auftrag).",
 ]
+
+# --- 14.12.2026: NC-Programm ablegen, Werkzeugliste aus dem Programm, interner Index je Maschine (findus/server/ncprogramm.py)
+for k in K:
+    if k["id"] == "NCProgramm":
+        k["definition"] = ("NC-Programm einer Maschine: Sinumerik (.MPF/.SPF), Heidenhain Klartext (.H) oder DIN/ISO (.I). "
+                           "In FINDUS je NC-Programmnummer (Sammlung ncprogramme) mit Programmständen (interner Index), Werkzeugliste und Prüfbericht; "
+                           "die Datei selbst speichert FINDUS (noch) nicht.")
+C("Programmstand", "Programmstand (interner Index)", None, "nc_cam",
+  "Inhaltlich eigene Fassung eines NC-Programms, erkannt an der Prüfsumme (SHA-256 über den Text, Zeilenenden und Leerzeichen am Zeilenende egal). "
+  "Bekommt einen fortlaufenden internen Index 1, 2, 3 … je NC-Nummer, mit Quelle (Programmierer oder Maschine X), Basis-Index, Werkzeugliste und Prüfbericht. "
+  "Nicht verwechseln mit dem Zeichnungs-/ABK-Index.", status="Vorschlag", verwechsle=["NCProgrammnummer"])
+P("hatProgrammstand", "hat Programmstand", "NCProgramm", "Programmstand", "obj", "Alle Fassungen eines NC-Programms; die höchste ist die neueste.")
+P("laeuftAn", "läuft an", "Programmstand", "Maschine", "obj",
+  "Welcher Index an welcher Maschine (Kostenstelle) gefahren wird (ncprogramme.maschinen). Gesetzt beim Zurücksichern von der Maschine und beim Übertragen.")
+I("Regel_ProgrammIndex", "Plausibilitaetspruefung", "Interner Programmindex je Maschine",
+  [("regel", "Legt der Programmierer eine neue Fassung ab, steigt der Index; an keiner Maschine ändert sich etwas, bis sie übertragen wird. "
+             "Kommt ein an Maschine X geändertes (optimiertes) Programm zurück, entsteht ein neuer Index mit Basis = Stand von X, und nur X steht darauf; "
+             "Maschine Y bleibt sichtbar auf dem alten Index (Befund DQ22). Gleiche Prüfsumme = kein neuer Index. "
+             "Legt der Programmierer nach einer Optimierung an der Maschine neu ab, fragt FINDUS, ob die Optimierung enthalten ist.")],
+  status="Vorschlag", notiz="Wunsch Anwender 14.12.2026. Umgesetzt in ncprogramm.py (ablegen, uebertragen), tests/test_ncprogramm.py. Wo die NC-Dateien liegen (FINDUS oder Netzordner), bleibt bewusst offen.")
+I("Regel_WerkzeuglisteAusProgramm", "Plausibilitaetspruefung", "Werkzeugliste entsteht aus dem NC-Programm",
+  [("regel", "FINDUS liest beim Ablegen die Werkzeugaufrufe (Heidenhain TOOL CALL 12345 / \"12345\", Index-Werkzeug 12345.1 → KPW 12345; Siemens und DIN/ISO T12345 / T=\"12345\") "
+             "und bildet daraus die Werkzeugliste in der Reihenfolge des ersten Aufrufs. Platznummern (T < 10000), Namen, Variablen und Unterprogramme werden gemeldet, nicht geraten. "
+             "Prüfbericht: unbekanntes/entfallenes KPW, kein Exemplar, keine Messvorgabe, Abweichung zur WinTool-Liste. "
+             "Im Parallellauf hat die WinTool-Werkzeugliste Vorrang; fehlt sie, liefert /api/werkzeugliste die FINDUS-Liste (quelle=findus).")],
+  status="dokumentiert", notiz="Umgesetzt 14.12.2026 (ncprogramm.py). Ersetzt das Auslesen durch ValueFacturing und die Werkzeugliste in WinTool. DMG-Programme rufen fast alle per KPW-ID auf; Ausnahmen sind alte Programme (Anwender 14.12.2026).")
+I("SS_NCAblage", "Datenschnittstelle", "NC-Programm ablegen (FINDUS)",
+  [("bedeutung", "POST /api/ncprogramm/ablegen?datei=…[&maschine=KST] mit der NC-Datei als Body (Programmierer; Einrichter nur mit maschine=), "
+                 "POST /api/ncprogramm/uebertragen {nr, maschine, index}, GET /api/ncprogramm?nr=…; Kommandozeile ncprogramm.py ablegen/ordner/uebertragen/zeigen/lesen. "
+                 "ordner liest einen Netzordner nur (verschiebt nichts).")],
+  status="Vorschlag", notiz="Oberfläche für die Rolle Programmierer noch offen (docs/NC-PROGRAMM-ABLAGE.md).")
+for i in I_:
+    if i["id"] == "Sys_hyperMILL":
+        i["notiz"] = ("Werkzeuglisten: FINDUS liest sie beim Ablegen des Programms selbst aus den TOOL CALL-Sätzen (ncprogramm.py, 14.12.2026). "
+                      "Wie die Listen heute nach WinTool kommen (von Hand oder über VF), ist zu bestätigen. Werkzeugdaten für hyperMILL nach WinTool: offen.")
+for rid, titel, schwere in [
+    ("DQ20", "NC-Programm ruft Werkzeug ohne gültige KPW-ID auf", "fehler"),
+    ("DQ21", "NC-Programm ruft Werkzeuge über Platznummer oder Variable auf", "warnung"),
+    ("DQ22", "Maschine fährt nicht den neuesten Programmstand", "hinweis"),
+    ("DQ23", "Werkzeugliste aus dem NC-Programm weicht von WinTool ab", "hinweis"),
+]:
+    I("DQ_" + rid, "Datenqualitaetsregel", f"{rid} {titel}", [("schwere", schwere), ("zustaendig", R("Rolle_Programmierer"))], status="dokumentiert")
+OFFEN += [
+    "NC-Programme: Wo landen sie heute nach dem Postprozessor (WinTool-NC-Mappe oder Netzordner)? Davon hängt ab, welchen Ordner FINDUS liest.",
+    "hyperMILL-Postprozessor: Kann er eine Werkzeugtabelle (Schnittzeit, Mindest-Ausspannlänge) als Begleitdatei ausgeben?",
+    "NC-Programme: Speichert FINDUS die Dateien selbst (Programmverwaltung/DNC) oder bleibt ein Netzordner der Speicherort? Bewusst offen (Anwender 14.12.2026).",
+    "Oberfläche für die Rolle Programmierer: Programmliste, Programmansicht mit Index je Maschine, Werkzeugkatalog, Magazinbelegung (Vorschlag in docs/NC-PROGRAMM-ABLAGE.md).",
+]

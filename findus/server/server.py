@@ -12,6 +12,9 @@ Ein Prozess liefert:
   /api/sync?since=N geänderte Dokumente seit Änderungsnummer N (die Oberfläche fragt alle 2 s)
   /api/write        Schreibvorgänge (set / update / add / delete), alle oder keiner
   /api/zoller       eingerichtete Zoller; POST /api/zoller/einmessen {uid, geraet[, neu]} – Messauftrag beim Scan am Zoller
+  /api/ncprogramm?nr=AJ00033   Programmstände (interner Index), Werkzeugliste, Prüfbericht, Index je Maschine
+  POST /api/ncprogramm/ablegen?datei=…[&maschine=7044][&nr=…]  NC-Datei als Body (Programmierer; Einrichter nur mit maschine=)
+  POST /api/ncprogramm/uebertragen {nr, maschine[, index]}       Programmstand an einer Maschine vermerken
   /api/datenqualitaet   Regelkatalog, offene Befunde, letzte Importläufe; POST …/pruefen prüft sofort
   /api/importlauf?nr=N  Änderungen eines Importlaufs
   /api/scan?code=   gescannten Code auflösen (Chip, Rüstkiste, Ort, Maschine, RFID-Kennung)
@@ -45,13 +48,15 @@ from urllib.parse import urlparse, parse_qs
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import datenqualitaet as dq  # noqa: E402  (Importabgleich, Regelkatalog, Befunde)
+import ncprogramm  # noqa: E402  (NC-Programme ablegen, Werkzeugliste, interner Index je Maschine)
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HIER, "static")
 SAMMLUNGEN = {"kpw", "auftraege", "exemplare", "aufnahmen", "verbrauch", "buchungen", "montagen",
               "werkzeuglisten", "ncmaschinen", "komponenten", "lagerbelege", "messauftraege",
-              "orte", "kisten", "einsaetze", "rueckmeldungen", "preise"}
-NUR_SERVER = {"einsaetze"}   # schreibt nur der Server selbst (Einsatz öffnen/schließen beim Ortswechsel)
+              "orte", "kisten", "einsaetze", "rueckmeldungen", "preise", "ncprogramme"}
+NUR_SERVER = {"einsaetze",    # schreibt nur der Server selbst (Einsatz öffnen/schließen beim Ortswechsel)
+              "ncprogramme"}  # nur über ncprogramm.py / /api/ncprogramm (interner Index darf nicht von Hand springen)
 SITZUNG_H = 12  # Stunden
 UID_RE = re.compile(r"E0(?::?[0-9A-Fa-f]{2}){7}")
 
@@ -228,8 +233,8 @@ class DB:
                     c, art = op.get("c"), op.get("op")
                     if c not in SAMMLUNGEN:
                         raise ValueError(f"unbekannte Sammlung {c!r}")
-                    if c in NUR_SERVER and not eigen:
-                        raise ValueError(f"{c} schreibt nur der Server (entstehen beim Ein- und Ausbau)")
+                    if c in NUR_SERVER and not (eigen or intern):
+                        raise ValueError(f"{c} schreibt nur der Server (Einsätze beim Ein- und Ausbau, NC-Programme beim Ablegen)")
                     i = op.get("id") or secrets.token_hex(10)
                     if not isinstance(i, str) or len(i) > 200:
                         raise ValueError("ungültige id")
@@ -257,7 +262,7 @@ class DB:
                         daten = None
                     else:
                         raise ValueError(f"unbekannte Operation {art!r}")
-                    if c == "werkzeuglisten":
+                    if c in ("werkzeuglisten", "ncprogramme"):
                         self._wl = None
                     if c == "kisten" and art in ("set", "add", "merge") and not intern:
                         raise ValueError("Rüstkisten nur über den Nummerngenerator anlegen")
@@ -388,8 +393,21 @@ class DB:
             self.con.commit()
         return [r[0] for r in rows if pred(self.lade(r[1]))]
 
-    def werkzeugliste(self, ident):
-        """Neueste WinTool-Werkzeugliste zu einer NC-Programmnummer (Index wird bei Änderungen neu gebaut)."""
+    def werkzeugliste(self, ident, nur_wintool=False):
+        """Neueste WinTool-Werkzeugliste zu einer NC-Programmnummer (Index wird bei Änderungen neu gebaut).
+        Gibt es keine, kommt die Liste aus dem zuletzt abgelegten Programmstand (ncprogramm.py) im selben Format,
+        mit quelle='findus' und dem internen Index. WinTool bleibt im Parallellauf zuerst."""
+        wl = self._wintool_liste(ident)
+        if wl or nur_wintool:
+            return wl
+        d, _ = self.hole("ncprogramme", ident)
+        if not d or not d.get("staende"):
+            return None
+        s = max(d["staende"], key=lambda x: x["index"])
+        return {"id": f"findus:{ident}", "ident": ident, "nc_maschine": d.get("nc_maschine", ""), "quelle": "findus",
+                "index": s["index"], "geaendert": s["ts"], "pos": [{"t": p["t"], "kw": p["kw"]} for p in s["werkzeuge"]]}
+
+    def _wintool_liste(self, ident):
         with self.lock:
             if self._wl is None:
                 rows = self.q("SELECT daten FROM {T}dokument WHERE sammlung='werkzeuglisten' AND NOT geloescht", all=True)
@@ -1132,6 +1150,12 @@ class H(BaseHTTPRequestHandler):
             return self.antwort(200, self.db.werkzeugliste(ident))
         if u.path == "/api/zoller":
             return self.antwort(200, {"geraete": zoller_geraete(H.zoller_aus)})
+        if u.path == "/api/ncprogramm":
+            nr = (parse_qs(u.query).get("nr") or [""])[0].strip().upper()
+            d, v = self.db.hole(ncprogramm.SAMMLUNG, nr)
+            if d is None:
+                return self.antwort(404, {"fehler": f"NC-Programm {nr} unbekannt"})
+            return self.antwort(200, d | {"v": v, "je_maschine": ncprogramm.stand_je_maschine(d)})
         if u.path == "/api/datenqualitaet":
             return self.antwort(200, dq.uebersicht(self.db))
         if u.path == "/api/importlauf":
@@ -1180,7 +1204,7 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         u = urlparse(self.path)
         try:
-            roh = self.lesen()
+            roh = self.lesen(64_000_000 if u.path == "/api/ncprogramm/ablegen" else 2_000_000)
         except ValueError:
             return self.antwort(413, {"fehler": "zu groß"})
         if u.path.endswith("/toolMeasurementResult"):
@@ -1263,6 +1287,26 @@ class H(BaseHTTPRequestHandler):
             try:
                 return self.antwort(200, aktionen[u.path](json.loads(roh or b"{}")))
             except KeyError as e:          # Versionskonflikt: inzwischen von jemand anderem geändert
+                return self.antwort(409, {"fehler": str(e).strip("'\"")})
+            except LookupError as e:
+                return self.antwort(404, {"fehler": str(e).strip("'\"")})
+            except (ValueError, TypeError) as e:
+                return self.antwort(400, {"fehler": str(e)})
+        if u.path in ("/api/ncprogramm/ablegen", "/api/ncprogramm/uebertragen"):
+            # Ablegen: Rohtext der NC-Datei im Body, ?datei=…&maschine=…&nr=… (maschine = zurück von dieser Maschine)
+            if not (me["admin"] or set(me["rollen"]) & {"programmierer", "einrichter"}):
+                return self.antwort(403, {"fehler": "nur Programmierer, Einrichter oder Admin"})
+            qs = {k: v[0] for k, v in parse_qs(u.query).items()}
+            try:
+                if u.path.endswith("/ablegen"):
+                    if not qs.get("maschine") and not (me["admin"] or "programmierer" in me["rollen"]):
+                        return self.antwort(403, {"fehler": "neue Fassungen legt der Programmierer ab; Einrichter nur mit maschine="})
+                    r = ncprogramm.ablegen(self.db, ncprogramm.text_aus_bytes(roh), qs.get("datei", ""), qs.get("maschine"), qs.get("nr"))
+                else:
+                    j = json.loads(roh or b"{}")
+                    r = ncprogramm.uebertragen(self.db, str(j.get("nr", "")), j.get("maschine"), j.get("index"))
+                return self.antwort(200, r)
+            except KeyError as e:
                 return self.antwort(409, {"fehler": str(e).strip("'\"")})
             except LookupError as e:
                 return self.antwort(404, {"fehler": str(e).strip("'\"")})

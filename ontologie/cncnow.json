@@ -622,7 +622,7 @@
    "label": "NC-Programm",
    "ober": "Datei",
    "modul": "nc_cam",
-   "definition": "Sinumerik-Programm."
+   "definition": "NC-Programm einer Maschine: Sinumerik (.MPF/.SPF), Heidenhain Klartext (.H) oder DIN/ISO (.I). In FINDUS je NC-Programmnummer (Sammlung ncprogramme) mit Programmständen (interner Index), Werkzeugliste und Prüfbericht; die Datei selbst speichert FINDUS (noch) nicht."
   },
   {
    "id": "Hauptprogramm",
@@ -1161,6 +1161,17 @@
     "Schneidecke"
    ],
    "status": "bestätigt"
+  },
+  {
+   "id": "Programmstand",
+   "label": "Programmstand (interner Index)",
+   "ober": null,
+   "modul": "nc_cam",
+   "definition": "Inhaltlich eigene Fassung eines NC-Programms, erkannt an der Prüfsumme (SHA-256 über den Text, Zeilenenden und Leerzeichen am Zeilenende egal). Bekommt einen fortlaufenden internen Index 1, 2, 3 … je NC-Nummer, mit Quelle (Programmierer oder Maschine X), Basis-Index, Werkzeugliste und Prüfbericht. Nicht verwechseln mit dem Zeichnungs-/ABK-Index.",
+   "status": "Vorschlag",
+   "verwechsle": [
+    "NCProgrammnummer"
+   ]
   }
  ],
  "eigenschaften": [
@@ -2068,6 +2079,22 @@
    "range": "xsd:decimal",
    "art": "dat",
    "definition": "Einkaufspreis der letzten Einzelbestellung (ldsdok.ld_ep, ld_code 'E') aus Prodat."
+  },
+  {
+   "id": "hatProgrammstand",
+   "label": "hat Programmstand",
+   "domain": "NCProgramm",
+   "range": "Programmstand",
+   "art": "obj",
+   "definition": "Alle Fassungen eines NC-Programms; die höchste ist die neueste."
+  },
+  {
+   "id": "laeuftAn",
+   "label": "läuft an",
+   "domain": "Programmstand",
+   "range": "Maschine",
+   "art": "obj",
+   "definition": "Welcher Index an welcher Maschine (Kostenstelle) gefahren wird (ncprogramme.maschinen). Gesetzt beim Zurücksichern von der Maschine und beim Übertragen."
   }
  ],
  "instanzen": [
@@ -5457,7 +5484,7 @@
     ]
    ],
    "status": "dokumentiert",
-   "notiz": "Übergang: Werkzeuglisten zunächst von Hand in WinTool; später extrahiert FINDUS sie beim Ablegen des Programms selbst (TOOL CALL-Sätze, Werkzeugaufruf per KPW-ID)."
+   "notiz": "Werkzeuglisten: FINDUS liest sie beim Ablegen des Programms selbst aus den TOOL CALL-Sätzen (ncprogramm.py, 14.12.2026). Wie die Listen heute nach WinTool kommen (von Hand oder über VF), ist zu bestätigen. Werkzeugdaten für hyperMILL nach WinTool: offen."
   },
   {
    "id": "Regel_KPWNummernkreis",
@@ -6844,6 +6871,124 @@
    ],
    "status": "bestätigt",
    "notiz": "Vorgabe Anwender 14.12.2026. Heute liegt die Soll-Standzeit noch in auftraege.wkz[].standzeit (Ansicht 'Standzeiten anpassen', bearbeitet nur den ersten Auftrag der Liste)."
+  },
+  {
+   "id": "Regel_ProgrammIndex",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Interner Programmindex je Maschine",
+   "props": [
+    [
+     "regel",
+     "Legt der Programmierer eine neue Fassung ab, steigt der Index; an keiner Maschine ändert sich etwas, bis sie übertragen wird. Kommt ein an Maschine X geändertes (optimiertes) Programm zurück, entsteht ein neuer Index mit Basis = Stand von X, und nur X steht darauf; Maschine Y bleibt sichtbar auf dem alten Index (Befund DQ22). Gleiche Prüfsumme = kein neuer Index. Legt der Programmierer nach einer Optimierung an der Maschine neu ab, fragt FINDUS, ob die Optimierung enthalten ist.",
+     false
+    ]
+   ],
+   "status": "Vorschlag",
+   "notiz": "Wunsch Anwender 14.12.2026. Umgesetzt in ncprogramm.py (ablegen, uebertragen), tests/test_ncprogramm.py. Wo die NC-Dateien liegen (FINDUS oder Netzordner), bleibt bewusst offen."
+  },
+  {
+   "id": "Regel_WerkzeuglisteAusProgramm",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Werkzeugliste entsteht aus dem NC-Programm",
+   "props": [
+    [
+     "regel",
+     "FINDUS liest beim Ablegen die Werkzeugaufrufe (Heidenhain TOOL CALL 12345 / \"12345\", Index-Werkzeug 12345.1 → KPW 12345; Siemens und DIN/ISO T12345 / T=\"12345\") und bildet daraus die Werkzeugliste in der Reihenfolge des ersten Aufrufs. Platznummern (T < 10000), Namen, Variablen und Unterprogramme werden gemeldet, nicht geraten. Prüfbericht: unbekanntes/entfallenes KPW, kein Exemplar, keine Messvorgabe, Abweichung zur WinTool-Liste. Im Parallellauf hat die WinTool-Werkzeugliste Vorrang; fehlt sie, liefert /api/werkzeugliste die FINDUS-Liste (quelle=findus).",
+     false
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": "Umgesetzt 14.12.2026 (ncprogramm.py). Ersetzt das Auslesen durch ValueFacturing und die Werkzeugliste in WinTool. DMG-Programme rufen fast alle per KPW-ID auf; Ausnahmen sind alte Programme (Anwender 14.12.2026)."
+  },
+  {
+   "id": "SS_NCAblage",
+   "klasse": "Datenschnittstelle",
+   "label": "NC-Programm ablegen (FINDUS)",
+   "props": [
+    [
+     "bedeutung",
+     "POST /api/ncprogramm/ablegen?datei=…[&maschine=KST] mit der NC-Datei als Body (Programmierer; Einrichter nur mit maschine=), POST /api/ncprogramm/uebertragen {nr, maschine, index}, GET /api/ncprogramm?nr=…; Kommandozeile ncprogramm.py ablegen/ordner/uebertragen/zeigen/lesen. ordner liest einen Netzordner nur (verschiebt nichts).",
+     false
+    ]
+   ],
+   "status": "Vorschlag",
+   "notiz": "Oberfläche für die Rolle Programmierer noch offen (docs/NC-PROGRAMM-ABLAGE.md)."
+  },
+  {
+   "id": "DQ_DQ20",
+   "klasse": "Datenqualitaetsregel",
+   "label": "DQ20 NC-Programm ruft Werkzeug ohne gültige KPW-ID auf",
+   "props": [
+    [
+     "schwere",
+     "fehler",
+     false
+    ],
+    [
+     "zustaendig",
+     "Rolle_Programmierer",
+     true
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": null
+  },
+  {
+   "id": "DQ_DQ21",
+   "klasse": "Datenqualitaetsregel",
+   "label": "DQ21 NC-Programm ruft Werkzeuge über Platznummer oder Variable auf",
+   "props": [
+    [
+     "schwere",
+     "warnung",
+     false
+    ],
+    [
+     "zustaendig",
+     "Rolle_Programmierer",
+     true
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": null
+  },
+  {
+   "id": "DQ_DQ22",
+   "klasse": "Datenqualitaetsregel",
+   "label": "DQ22 Maschine fährt nicht den neuesten Programmstand",
+   "props": [
+    [
+     "schwere",
+     "hinweis",
+     false
+    ],
+    [
+     "zustaendig",
+     "Rolle_Programmierer",
+     true
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": null
+  },
+  {
+   "id": "DQ_DQ23",
+   "klasse": "Datenqualitaetsregel",
+   "label": "DQ23 Werkzeugliste aus dem NC-Programm weicht von WinTool ab",
+   "props": [
+    [
+     "schwere",
+     "hinweis",
+     false
+    ],
+    [
+     "zustaendig",
+     "Rolle_Programmierer",
+     true
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": null
   }
  ],
  "begriffsfallen": [
@@ -7013,6 +7158,10 @@
   "Google-Entwicklerprüfung für die Android-App (weltweit ab Januar 2027, voll ab voraussichtlich 01.03.2027): zuerst Konto mit begrenzter Verteilung (bis 50 Geräte), langfristig Firmenkonto oder Verteilung über die Geräteverwaltung (MDM) der IT.",
   "Windows-Testserver: selbsttest.bat gegen PostgreSQL laufen lassen; Sicherungsziel (UNC) festlegen; IT richtet findus_lesen auf Prodat ein.",
   "Ist-Standzeit aus der Steuerung: echte Schnittminuten bzw. Reststandzeit aus der Werkzeugtabelle lesen (LSV2 iTNC 530, OPC UA TNC 640/TNC7, später Siemens) und in den Einsatz schreiben; bis dahin ist die Reststandzeit beim Ausbau eine Schätzung von Hand.",
-  "Soll-Standzeit aus dem Rüstblatt lesen und zurückschreiben (Drehen: Rüstblatt-Pipeline; Fräsen: gleiches Vorgehen festlegen); Ansicht 'Standzeiten anpassen' darauf umstellen (bearbeitet heute nur den ersten Auftrag)."
+  "Soll-Standzeit aus dem Rüstblatt lesen und zurückschreiben (Drehen: Rüstblatt-Pipeline; Fräsen: gleiches Vorgehen festlegen); Ansicht 'Standzeiten anpassen' darauf umstellen (bearbeitet heute nur den ersten Auftrag).",
+  "NC-Programme: Wo landen sie heute nach dem Postprozessor (WinTool-NC-Mappe oder Netzordner)? Davon hängt ab, welchen Ordner FINDUS liest.",
+  "hyperMILL-Postprozessor: Kann er eine Werkzeugtabelle (Schnittzeit, Mindest-Ausspannlänge) als Begleitdatei ausgeben?",
+  "NC-Programme: Speichert FINDUS die Dateien selbst (Programmverwaltung/DNC) oder bleibt ein Netzordner der Speicherort? Bewusst offen (Anwender 14.12.2026).",
+  "Oberfläche für die Rolle Programmierer: Programmliste, Programmansicht mit Index je Maschine, Werkzeugkatalog, Magazinbelegung (Vorschlag in docs/NC-PROGRAMM-ABLAGE.md)."
  ]
 }

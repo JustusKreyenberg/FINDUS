@@ -11,7 +11,7 @@ Gemeinsames Vokabular für alle Projekte rund um Werk 2 (Henstedt-Ulzburg): Rüs
 - **Status:** bestätigt · dokumentiert · Annahme · Vorschlag · offen. Nur „bestätigt“ ist an der Maschine/im Test verifiziert.
 - **Personen:** keine Namen und keine einzelnen MA-Nummern in der Ontologie, nur Rollen und Fähigkeiten (Betriebsrat).
 
-Umfang: 138 Begriffe (Klassen), 111 Beziehungen/Merkmale, 273 konkrete Einträge (Maschinen, Parameter, Regeln …).
+Umfang: 139 Begriffe (Klassen), 113 Beziehungen/Merkmale, 280 konkrete Einträge (Maschinen, Parameter, Regeln …).
 
 ## Kernzusammenhang
 
@@ -156,7 +156,7 @@ flowchart LR
 | **Datei** (`Datei`) | – | Datei als Informationsträger. |  | dokumentiert |
 | **Esprit-Dokument (.esprit)** (`EspritDokument`) | Datei | Binärer ESPRIT-EDGE-Container: Werkzeugtechnologie, Halterketten, Parasolid-Modell, Features. |  | dokumentiert |
 | **ARC-Archiv (.arc)** (`ARCArchiv`) | Datei | Sinumerik-Archiv aus dem EMCO-Postprozessor (latin-1, Abschnitte %_N_…). |  | dokumentiert |
-| **NC-Programm** (`NCProgramm`) | Datei | Sinumerik-Programm. |  | dokumentiert |
+| **NC-Programm** (`NCProgramm`) | Datei | NC-Programm einer Maschine: Sinumerik (.MPF/.SPF), Heidenhain Klartext (.H) oder DIN/ISO (.I). In FINDUS je NC-Programmnummer (Sammlung ncprogramme) mit Programmständen (interner Index), Werkzeugliste und Prüfbericht; die Datei selbst speichert FINDUS (noch) nicht. |  | dokumentiert |
 | **Hauptprogramm (.MPF)** (`Hauptprogramm`) | NC-Programm | z. B. 1_MAIN_MPF (K1), 2_MAIN_MPF (K2), PORTAL_DIENST.MPF (K4). |  | dokumentiert |
 | **Unterprogramm (.SPF)** (`Unterprogramm`) | NC-Programm | z. B. PARAMETER_SPF, TOOLLIST_SPF, PORTAL_AUFTRAG.SPF. |  | dokumentiert |
 | **Werkzeugliste** (`Werkzeugliste`) | Datei | TOOLLIST_SPF im ARC bzw. .prnx-Report aus Esprit. |  | dokumentiert |
@@ -173,6 +173,7 @@ flowchart LR
 | **NC-Programmnummer** (`NCProgrammnummer`) | – | Wird im Prodat-Modul „NC-Programmnummer“ fortlaufend je VF-Kostenstellengruppe vergeben (z. B. AB0001, AB0002) und in ASK und ABK geschrieben; die WinTool-NC-Mappe heißt genauso. |  | dokumentiert |
 | **NC-Lebenslauf** (`NCLebenslauf`) | Dokument | Änderungsprotokoll eines NC-Programms; Änderungen an der Maschine werden mit Namenskürzel eingetragen. |  | dokumentiert |
 | **Spindelbelegung** (`Spindelbelegung`) | – | Welche Werkstückspindel (HSP/GSP) ein NC-Arbeitsgang nutzt und wie: drehend (G96/G95, SETMS) oder positioniert (SPOS/C-Achse, TRANSMIT). |  | dokumentiert |
+| **Programmstand (interner Index)** (`Programmstand`) | – | Inhaltlich eigene Fassung eines NC-Programms, erkannt an der Prüfsumme (SHA-256 über den Text, Zeilenenden und Leerzeichen am Zeilenende egal). Bekommt einen fortlaufenden internen Index 1, 2, 3 … je NC-Nummer, mit Quelle (Programmierer oder Maschine X), Basis-Index, Werkzeugliste und Prüfbericht. Nicht verwechseln mit dem Zeichnungs-/ABK-Index. ⚠ nicht verwechseln mit NC-Programmnummer. |  | Vorschlag |
 
 ## Modul `dokumente` – Rüstblatt, Werkzeugraum, Korrekturliste, Merkmalszeichnung, Skripte
 
@@ -310,6 +311,8 @@ flowchart LR
 | `gehoertZuAuftrag` | gehört zu Auftrag – Bindung während der Bereitstellung (ABK + AG); n Kisten je Auftrag. | Rüstkiste (Ladungsträger) | Fertigungsauftrag (ABK) |  |
 | `liegtUnter` | liegt unter – Ortsbaum Bereich → Regal → Fach. | Lagerort (Werkzeugraum) | Lagerort (Werkzeugraum) |  |
 | `hatKennung` | hat Kennung – QR-Text, später RFID-UID; auch für Lagerorte. | Rüstkiste (Ladungsträger) | Kennung (QR / RFID) |  |
+| `hatProgrammstand` | hat Programmstand – Alle Fassungen eines NC-Programms; die höchste ist die neueste. | NC-Programm | Programmstand (interner Index) |  |
+| `laeuftAn` | läuft an – Welcher Index an welcher Maschine (Kostenstelle) gefahren wird (ncprogramme.maschinen). Gesetzt beim Zurücksichern von der Maschine und beim Übertragen. | Programmstand (interner Index) | Maschine |  |
 
 ## Merkmale (Datenfelder)
 
@@ -630,6 +633,8 @@ flowchart LR
 | `Regel_Einsatz` | Einsatz öffnen und schließen | regel: Ändert sich der Ort eines Exemplars (exemplare.ort) auf eine Maschine (Kostenstelle, nur Ziffern), legt der Server einen Einsatz an (Sammlung einsaetze, fortlaufende Nummer). ABK/AG kommen aus der Buchung auf den Auftrag, sonst aus dem Auftrag an dieser Maschine, der das KPW braucht. Verlässt das Exemplar die Maschine (andere Maschine, Lager, Rüstkiste, zerlegt), wird der Einsatz mit Reststandzeit, Verschleiß DL/DR und Zustand aus dem Ausbau geschlossen. Einsätze schreibt nur der Server. Grafana: findus.v_einsatz, v_einsatz_je_kpw (Migration 0005). — Umgesetzt 14.12.2026 (server.py _einsatz_folgen, tests/test_einsaetze.py); Werkzeugpass zeigt die letzten 10 Einsätze. | bestätigt |
 | `Regel_ControllingProdat` | Stückzahl und Preise kommen aus Prodat | regel: Stückzahlen: prodat_rueckmeldungen.sql (bdea, Werk 2, 90 Tage, ohne Personenfelder) → eingang\rueckmeldungen → Quelle prodat_rueckmeldungen (nicht vollständig: Älteres bleibt). Preise: prodat_preise.sql (letzter Einkaufspreis ld_ep je Werkzeugartikel am Lagerort 'HU \| WKZ') → eingang\preise → Quelle prodat_preise. Werkzeugkosten = Entnahmen (Lagerbelege) × Preis; je Teil über die Gutmenge der ABK (v_werkzeugkosten, v_werkzeugkosten_je_abk). Auswertung nur aggregiert, nie je Person. — Entscheidung Anwender 14.12.2026: beides aus Prodat. Offen: ld_ep wirklich Preis je Mengeneinheit (Preiseinheit/Rabatt)? Beim ersten Lauf prüfen. | Vorschlag |
 | `Regel_SollStandzeitRuestblatt` | Soll-Standzeit wird iterativ bestimmt und steht im Rüstblatt | regel: Die Soll-Standzeit eines Werkzeugs gehört zum Rüstblatt (Artikel/AG/Werkzeug), nicht zum KPW-Stamm. Sie wird aus der Erfahrung iterativ angepasst und dort wieder eingetragen. Drehen: kommt heute schon aus dem Rüstblatt. Fräsen: soll genauso werden. FINDUS liest sie aus dem Rüstblatt, vergleicht sie mit den Ist-Werten der Einsätze und schreibt den angepassten Wert ins Rüstblatt zurück. — Vorgabe Anwender 14.12.2026. Heute liegt die Soll-Standzeit noch in auftraege.wkz[].standzeit (Ansicht 'Standzeiten anpassen', bearbeitet nur den ersten Auftrag der Liste). | bestätigt |
+| `Regel_ProgrammIndex` | Interner Programmindex je Maschine | regel: Legt der Programmierer eine neue Fassung ab, steigt der Index; an keiner Maschine ändert sich etwas, bis sie übertragen wird. Kommt ein an Maschine X geändertes (optimiertes) Programm zurück, entsteht ein neuer Index mit Basis = Stand von X, und nur X steht darauf; Maschine Y bleibt sichtbar auf dem alten Index (Befund DQ22). Gleiche Prüfsumme = kein neuer Index. Legt der Programmierer nach einer Optimierung an der Maschine neu ab, fragt FINDUS, ob die Optimierung enthalten ist. — Wunsch Anwender 14.12.2026. Umgesetzt in ncprogramm.py (ablegen, uebertragen), tests/test_ncprogramm.py. Wo die NC-Dateien liegen (FINDUS oder Netzordner), bleibt bewusst offen. | Vorschlag |
+| `Regel_WerkzeuglisteAusProgramm` | Werkzeugliste entsteht aus dem NC-Programm | regel: FINDUS liest beim Ablegen die Werkzeugaufrufe (Heidenhain TOOL CALL 12345 / "12345", Index-Werkzeug 12345.1 → KPW 12345; Siemens und DIN/ISO T12345 / T="12345") und bildet daraus die Werkzeugliste in der Reihenfolge des ersten Aufrufs. Platznummern (T < 10000), Namen, Variablen und Unterprogramme werden gemeldet, nicht geraten. Prüfbericht: unbekanntes/entfallenes KPW, kein Exemplar, keine Messvorgabe, Abweichung zur WinTool-Liste. Im Parallellauf hat die WinTool-Werkzeugliste Vorrang; fehlt sie, liefert /api/werkzeugliste die FINDUS-Liste (quelle=findus). — Umgesetzt 14.12.2026 (ncprogramm.py). Ersetzt das Auslesen durch ValueFacturing und die Werkzeugliste in WinTool. DMG-Programme rufen fast alle per KPW-ID auf; Ausnahmen sind alte Programme (Anwender 14.12.2026). | dokumentiert |
 
 ### Hauptprogramm (.MPF)
 
@@ -810,7 +815,7 @@ flowchart LR
 | `Sys_Esprit` | Esprit (CAM) | fuehrendFuer: Halterketten je Programm, Einstellmaß L, Werkzeugliste je NC-Programm — CAM der Dreherei (EMCO). Die Fräserei (DMG) nutzt SolidCAM. | dokumentiert |
 | `Sys_Grafana` | Grafana |  | dokumentiert |
 | `Sys_SolidCAM` | SolidCAM (CAM Fräserei, läuft aus) | fuehrendFuer: CAM-Programme Fräserei, Postprozessor-Einstellungen; Komplettwerkzeuge werden aus WinTool importiert; ersetztDurch: hyperMILL (CAM Fräserei, neu) — NC-Programme gehen per IntegrationPackage (.xml) in die WinTool-NC-Mappe. Nach WinTool-Ablösung braucht der Werkzeugimport eine neue Quelle. | Vorschlag |
-| `Sys_hyperMILL` | hyperMILL (CAM Fräserei, neu) | fuehrendFuer: Fräsprogramme (DMG); Erstellung der Werkzeuglisten noch offen — Übergang: Werkzeuglisten zunächst von Hand in WinTool; später extrahiert FINDUS sie beim Ablegen des Programms selbst (TOOL CALL-Sätze, Werkzeugaufruf per KPW-ID). | dokumentiert |
+| `Sys_hyperMILL` | hyperMILL (CAM Fräserei, neu) | fuehrendFuer: Fräsprogramme (DMG); Erstellung der Werkzeuglisten noch offen — Werkzeuglisten: FINDUS liest sie beim Ablegen des Programms selbst aus den TOOL CALL-Sätzen (ncprogramm.py, 14.12.2026). Wie die Listen heute nach WinTool kommen (von Hand oder über VF), ist zu bestätigen. Werkzeugdaten für hyperMILL nach WinTool: offen. | dokumentiert |
 | `Repo_FINDUS` | GitHub-Repo JustusKreyenberg/FINDUS (privat) | fuehrendFuer: Code, Dokumente, Ontologie, Schaubild des ganzen Projekts CNCnow; Änderungen nur per Branch; nach grüner automatischer Prüfung legt GitHub Actions den Pull Request an und übernimmt ihn nach main (Branches entwurf/… nur prüfen, nicht übernehmen) — Entscheidung Anwender 12.12.2026 (vollautomatisches Zusammenführen gewählt). Lokale Kopie beim Anwender: GitHub Desktop, C:\dev\FINDUS. Projektdateien unter claude/… sind bis zur direkten Anbindung eine Kopie. | bestätigt |
 | `Zoller_Hyperion_7229` | Zoller Hyperion 500 (KST 7229, Zoller-Hyp-1) | angebundenUeber: Zoller Austauschverzeichnis (XML über UNC-Freigabe) | bestätigt |
 | `Zoller_Venturion_7202` | Zoller Venturion 450 (KST 7202, Zoller-Vent-1) | angebundenUeber: Zoller Austauschverzeichnis (XML über UNC-Freigabe) — Gleiches Dateiformat wie der Hyperion (geprüft 11.12.2026). | bestätigt |
@@ -841,6 +846,7 @@ flowchart LR
 | `Zoller_VF_Format` | Zoller-Dateiformat (ValueFacturing-Schnittstelle) | bedeutung: Ist: EinstellSystemIstDaten/KopfDaten/Auftrag@GUID; WerkzeugDaten/KomplettWerkzeug@Id (= KPW) @DuploNr; EinstellSchneide: Laenge1 = Z, Quer = X als RADIUS, Radius = Schneidenradius, Winkel1/2; ValueFacturingTFK1–5 aus dem Auftrag zurückgespiegelt; mehrere Werkzeuge je Datei. Soll: Data/SettingSheet (SettingSheetId, LongComment, ToolList/ToolInList/Tool mit ToolId/TNo = KPW, Steps mit ZNominal/XNominal/Toleranzen, CES = WinTool-Fokus). WinTool X1 = Durchmesser, Zoller X = Radius (XNominal = X1/2). Ablage KST 7229: IstDatenProduktiv (VF verschiebt nach Archive/Error), IstDatenTest, SollDaten(Test), Etikettdateien (Crystal-Report-Etikett). — Geprüft an echten Dateien KST 7229 Zoller-Hyp-1 und KST 7202 Zoller-Vent-1 (Venturion 450), 11.12.2026. FINDUS: eigener Nummernkreis 9xxxxxxx für SettingSheetId, Chip-UID in LongComment/TFK1 (Rückspiegelung noch am Zoller testen). | bestätigt |
 | `Prodat_Inventar` | Prodat-Inventar (artinventar, artinventarausgabe) | bedeutung: artinventar: Einzelstück je Artikel (ainv_nr, Seriennummer, Ort, Kategorie/Typ, Prüfzyklus, letzte/nächste Prüfung, Freigabe, ABK, Werkzeug-Verweis). artinventarausgabe: Ausgabe an Ort/Person/Auftrag mit Datum, geplanter und tatsächlicher Rückgabe, ABK. Vorbild für Aufnahmen (Einbau = Ausgabe) und Messtaster (Prüfzyklus = Kalibrierung). | dokumentiert |
 | `Prodat_Lesezugang` | Prodat-Benutzer findus_lesen (nur lesend) | bedeutung: Eigener Datenbankbenutzer auf Prodat mit default_transaction_read_only, statement_timeout 60 s, SELECT nur auf abk, ab2, ab2_wkstplan, ksv, art, lag und die trecnoparam-Maschinensichten; pg_hba nur für den FINDUS-Rechner. Keine Tabellen/Views in Prodat. Vorlage für die IT: findus/server/prodat_lesezugang.sql, Prüfung: windows_betrieb.py prodat-test. — 14.12.2026 vorbereitet, wartet auf die IT. Voraussetzung für Aufträge direkt per SQL (Datenqualität Teil 2). | Vorschlag |
+| `SS_NCAblage` | NC-Programm ablegen (FINDUS) | bedeutung: POST /api/ncprogramm/ablegen?datei=…[&maschine=KST] mit der NC-Datei als Body (Programmierer; Einrichter nur mit maschine=), POST /api/ncprogramm/uebertragen {nr, maschine, index}, GET /api/ncprogramm?nr=…; Kommandozeile ncprogramm.py ablegen/ordner/uebertragen/zeigen/lesen. ordner liest einen Netzordner nur (verschiebt nichts). — Oberfläche für die Rolle Programmierer noch offen (docs/NC-PROGRAMM-ABLAGE.md). | Vorschlag |
 
 ### VF-AG-Status
 
@@ -892,6 +898,10 @@ flowchart LR
 | `DQ_DQ17` | DQ17 Stammdatensatz ohne Herkunft | schwere: hinweis; zustaendig: Administrator / IT | dokumentiert |
 | `DQ_DQ18` | DQ18 Import veraltet | schwere: warnung; zustaendig: Administrator / IT | dokumentiert |
 | `DQ_DQ19` | DQ19 Import abgebrochen | schwere: fehler; zustaendig: Administrator / IT | dokumentiert |
+| `DQ_DQ20` | DQ20 NC-Programm ruft Werkzeug ohne gültige KPW-ID auf | schwere: fehler; zustaendig: NC-Programmierer (KS 5001) | dokumentiert |
+| `DQ_DQ21` | DQ21 NC-Programm ruft Werkzeuge über Platznummer oder Variable auf | schwere: warnung; zustaendig: NC-Programmierer (KS 5001) | dokumentiert |
+| `DQ_DQ22` | DQ22 Maschine fährt nicht den neuesten Programmstand | schwere: hinweis; zustaendig: NC-Programmierer (KS 5001) | dokumentiert |
+| `DQ_DQ23` | DQ23 Werkzeugliste aus dem NC-Programm weicht von WinTool ab | schwere: hinweis; zustaendig: NC-Programmierer (KS 5001) | dokumentiert |
 
 ## Offene Punkte (Ontologie-relevant)
 
@@ -936,6 +946,10 @@ flowchart LR
 - Windows-Testserver: selbsttest.bat gegen PostgreSQL laufen lassen; Sicherungsziel (UNC) festlegen; IT richtet findus_lesen auf Prodat ein.
 - Ist-Standzeit aus der Steuerung: echte Schnittminuten bzw. Reststandzeit aus der Werkzeugtabelle lesen (LSV2 iTNC 530, OPC UA TNC 640/TNC7, später Siemens) und in den Einsatz schreiben; bis dahin ist die Reststandzeit beim Ausbau eine Schätzung von Hand.
 - Soll-Standzeit aus dem Rüstblatt lesen und zurückschreiben (Drehen: Rüstblatt-Pipeline; Fräsen: gleiches Vorgehen festlegen); Ansicht 'Standzeiten anpassen' darauf umstellen (bearbeitet heute nur den ersten Auftrag).
+- NC-Programme: Wo landen sie heute nach dem Postprozessor (WinTool-NC-Mappe oder Netzordner)? Davon hängt ab, welchen Ordner FINDUS liest.
+- hyperMILL-Postprozessor: Kann er eine Werkzeugtabelle (Schnittzeit, Mindest-Ausspannlänge) als Begleitdatei ausgeben?
+- NC-Programme: Speichert FINDUS die Dateien selbst (Programmverwaltung/DNC) oder bleibt ein Netzordner der Speicherort? Bewusst offen (Anwender 14.12.2026).
+- Oberfläche für die Rolle Programmierer: Programmliste, Programmansicht mit Index je Maschine, Werkzeugkatalog, Magazinbelegung (Vorschlag in docs/NC-PROGRAMM-ABLAGE.md).
 
 ## Pflege
 

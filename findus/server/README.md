@@ -10,6 +10,7 @@ Dieselbe Oberfläche wie der Prototyp (`static/index.html`) – sie erkennt selb
 | `server.py` | Oberfläche ausliefern, Anmeldung, Daten lesen/schreiben (`/api/…`), Zoller-Messwerte annehmen |
 | PostgreSQL | Datenbank `findus`, Schema `findus` (Tabellen `dokument`, `benutzer`, `sitzung`, `zoller_roh`, `importlauf`, `importaenderung`, `befund`) |
 | `datenqualitaet.py` | Importabgleich mit Herkunft und Feldhoheit, Regelkatalog der Datenqualität |
+| `ncprogramm.py` | NC-Programm ablegen: Werkzeugliste aus den Werkzeugaufrufen, Prüfbericht, interner Index je Maschine (Konzept `docs/NC-PROGRAMM-ABLAGE.md`) |
 | Reverse-Proxy (Caddy, nginx oder IIS) | HTTPS mit Zertifikat, leitet an `127.0.0.1:8080` weiter |
 
 Abhängigkeiten: Python 3.10 oder neuer, Paket `psycopg` (`pip install -r requirements.txt`). Sonst nur Standardbibliothek.
@@ -114,12 +115,33 @@ Ohne `--quelle` funktioniert `--import` wie bisher (`set` bzw. `--ergaenzen`), a
 | DQ17 | Hinweis | Stammdatensätze ohne Herkunft (Testdaten, Altbestand) | Admin/IT |
 | DQ18 | Warnung | Import veraltet oder nie gelaufen | Admin/IT |
 | DQ19 | Fehler | letzter Importlauf abgebrochen oder hängt | Admin/IT |
+| DQ20 | Fehler | abgelegtes NC-Programm ruft Werkzeug ohne gültige KPW-ID auf | Programmierer |
+| DQ21 | Warnung | NC-Programm ruft über Platznummer oder Variable auf (Altprogramm) | Programmierer |
+| DQ22 | Hinweis | Maschine fährt nicht den neuesten Programmstand (an anderer Maschine optimiert) | Programmierer |
+| DQ23 | Hinweis | Werkzeugliste aus dem NC-Programm weicht von WinTool ab (Parallellauf) | Programmierer |
 
 Eine neue Regel ist eine Funktion mit `@regel(...)` in `datenqualitaet.py` und ein Test in `tests/test_datenqualitaet.py`. Die Nummern werden nicht wiederverwendet.
 
 **Abfragen:**
 - API: `GET /api/datenqualitaet` (Regeln mit Anzahl, offene Befunde, letzte 20 Läufe), `GET /api/importlauf?nr=N`, `POST /api/datenqualitaet/pruefen` (Admin, Werkzeugraum)
 - Grafana (PostgreSQL, nur lesend): `findus.v_befund_offen`, `findus.v_befund_je_regel`, `findus.v_importlauf`, `findus.v_import_stand`
+
+## NC-Programme ablegen (Rolle Programmierer)
+
+Ersetzt das Auslesen der Werkzeugliste durch VF und die Liste in WinTool. Konzept und Oberflächen-Vorschlag: `docs/NC-PROGRAMM-ABLAGE.md`.
+
+```bash
+python ncprogramm.py lesen AJ00033.H                                   # nur auslesen, ohne Datenbank
+python ncprogramm.py --db "$FINDUS_DB" ablegen AJ00033.H               # neue Fassung vom Programmierer
+python ncprogramm.py --db "$FINDUS_DB" ablegen AJ00033.H --maschine 7044   # zurück von Maschine 7044 (optimiert)
+python ncprogramm.py --db "$FINDUS_DB" uebertragen AJ00033 7137        # Stand läuft an 7137
+python ncprogramm.py --db "$FINDUS_DB" ordner "\\server\nc"            # Ordner nur lesen (verschiebt nichts)
+python ncprogramm.py --db "$FINDUS_DB" zeigen AJ00033
+```
+
+- Jede inhaltlich neue Fassung (Prüfsumme) bekommt einen internen Index; zurück von Maschine X steigt er nur für X. Die NC-Datei selbst speichert FINDUS nicht.
+- API: `POST /api/ncprogramm/ablegen?datei=…[&maschine=…][&nr=…]` (Body = Datei; Programmierer/Admin, Einrichter nur mit `maschine=`), `POST /api/ncprogramm/uebertragen`, `GET /api/ncprogramm?nr=…`.
+- Ohne WinTool-Liste liefert `/api/werkzeugliste` die Liste aus dem neuesten Programmstand (`quelle: "findus"`).
 
 ## Aufträge aus Prodat
 
