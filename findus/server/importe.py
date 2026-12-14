@@ -105,7 +105,8 @@ def eingang_verarbeiten(db, log=print, nur=None):
         archiv = os.path.join(basis, "archiv", stempel, unter)
         os.makedirs(archiv, exist_ok=True)
         ziel = os.path.join(archiv, f"{quelle}.json")
-        r = subprocess.run(umwandeln(dateien, ziel), capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=HIER)
+        r = subprocess.run(umwandeln(dateien, ziel), capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=HIER,
+                           env=dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1"))
         if r.returncode or not os.path.exists(ziel):
             fehler = (r.stderr or r.stdout).strip().splitlines()[-1:] or ["?"]
             _verschieben(dateien, os.path.join(basis, "fehler", stempel, unter))

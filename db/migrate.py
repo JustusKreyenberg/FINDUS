@@ -89,6 +89,13 @@ def lit(s):
 
 
 def main():
+    # Ausgabe immer als UTF-8: Läuft das Skript im Hintergrund (Aktualisieren auf Windows, Ausgabe in eine Pipe),
+    # nimmt Python sonst cp1252, und das Häkchen ✓ bricht das Skript ab (Fehler vom 14.12.2026, vor jeder Änderung).
+    for s in (sys.stdout, sys.stderr):
+        try:
+            s.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
     ap = argparse.ArgumentParser(description="Migrationen für FINDUS / LUNA einspielen")
     ap.add_argument("datenbank", choices=sorted(DATENBANKEN))
     ap.add_argument("--dsn", help="postgresql://… (sonst aus FINDUS_DB bzw. LUNA_DSN)")
