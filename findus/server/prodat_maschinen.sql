@@ -1,4 +1,4 @@
--- FINDUS: Maschinendaten Werk 2 aus den Prodat-Kostenstellenparametern (nur lesen)
+-- FINDUS: Maschinendaten Werk 2 und Testmaschinen Norderstedt (7246, 7247, 7248) aus den Prodat-Kostenstellenparametern (nur lesen)
 -- IP- und MAC-Adressen werden ausgeblendet (für Exporte/Chats). Der FINDUS-Server selbst
 -- liest sie später ohne diese Maske direkt aus Prodat.
 SELECT ks.ks_abt AS kst,
@@ -19,7 +19,7 @@ CROSS JOIN LATERAL (VALUES
    ('maschinenkonfiguration', (SELECT to_jsonb(v) FROM trecnoparam.pivot__by__ksv_maschinenkonfiguration__view v WHERE v.tbl_dbrid = ks.dbrid))
 ) AS g(gruppe, daten)
 CROSS JOIN LATERAL jsonb_each_text(g.daten - 'tbl_dbrid') AS e
-WHERE ks.ks_bz ILIKE 'Werk 2%'
+WHERE (ks.ks_bz ILIKE 'Werk 2%' OR ks.ks_abt::text IN ('7246', '7247', '7248'))   -- Testmaschinen Norderstedt
   AND ks.ks_sperr IS NOT TRUE
   AND ks.ks_abt::text NOT LIKE '5%'
   AND ks.ks_abt::text <> '60'

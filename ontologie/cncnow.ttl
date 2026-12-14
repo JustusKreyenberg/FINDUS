@@ -3307,3 +3307,21 @@ cnc:DQ_DQ23 a owl:NamedIndividual, cnc:Datenqualitaetsregel ;
     cnc:schwere "hinweis" ;
     cnc:zustaendig cnc:Rolle_Programmierer ;
     cnc:status "dokumentiert"@de .
+
+cnc:M7246 a owl:NamedIndividual, cnc:Maschine ;
+    rdfs:label "Maschine 7246 (Testmaschine Norderstedt)"@de ;
+    cnc:nummer "7246" ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Seit 14.12.2026 zusätzlich zu Werk 2 in prodat_auftraege.sql und prodat_maschinen.sql (Fokus des Anwenders für Tests)."@de .
+
+cnc:M7247 a owl:NamedIndividual, cnc:Maschine ;
+    rdfs:label "Maschine 7247 (Testmaschine Norderstedt)"@de ;
+    cnc:nummer "7247" ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Seit 14.12.2026 zusätzlich zu Werk 2 in prodat_auftraege.sql und prodat_maschinen.sql (Fokus des Anwenders für Tests)."@de .
+
+cnc:M7248 a owl:NamedIndividual, cnc:Maschine ;
+    rdfs:label "Maschine 7248 (Testmaschine Norderstedt)"@de ;
+    cnc:nummer "7248" ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Seit 14.12.2026 zusätzlich zu Werk 2 in prodat_auftraege.sql und prodat_maschinen.sql (Fokus des Anwenders für Tests)."@de .

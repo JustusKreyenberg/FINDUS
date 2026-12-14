@@ -11,7 +11,7 @@ Gemeinsames Vokabular für alle Projekte rund um Werk 2 (Henstedt-Ulzburg): Rüs
 - **Status:** bestätigt · dokumentiert · Annahme · Vorschlag · offen. Nur „bestätigt“ ist an der Maschine/im Test verifiziert.
 - **Personen:** keine Namen und keine einzelnen MA-Nummern in der Ontologie, nur Rollen und Fähigkeiten (Betriebsrat).
 
-Umfang: 139 Begriffe (Klassen), 113 Beziehungen/Merkmale, 280 konkrete Einträge (Maschinen, Parameter, Regeln …).
+Umfang: 139 Begriffe (Klassen), 113 Beziehungen/Merkmale, 283 konkrete Einträge (Maschinen, Parameter, Regeln …).
 
 ## Kernzusammenhang
 
@@ -381,6 +381,9 @@ flowchart LR
 | ID | Bezeichnung | Angaben | Status |
 |---|---|---|---|
 | `M7044` | Maschine 7044 – DMU 50 eVolution mit Bestücker (Werk 2 Fräsen) | nummer: 7044; maschinentyp: DMU 50 eVolution, Fräsmaschine, Baujahr 2008, Steuerung Heidenhain iTNC 530; amStandort: Henstedt-Ulzburg (HU, Werk 2) — Einzelmaschine, Rüsten nur Frühschicht, Spät nur Mitbetreuung. | dokumentiert |
+| `M7246` | Maschine 7246 (Testmaschine Norderstedt) | nummer: 7246 — Seit 14.12.2026 zusätzlich zu Werk 2 in prodat_auftraege.sql und prodat_maschinen.sql (Fokus des Anwenders für Tests). | dokumentiert |
+| `M7247` | Maschine 7247 (Testmaschine Norderstedt) | nummer: 7247 — Seit 14.12.2026 zusätzlich zu Werk 2 in prodat_auftraege.sql und prodat_maschinen.sql (Fokus des Anwenders für Tests). | dokumentiert |
+| `M7248` | Maschine 7248 (Testmaschine Norderstedt) | nummer: 7248 — Seit 14.12.2026 zusätzlich zu Werk 2 in prodat_auftraege.sql und prodat_maschinen.sql (Fokus des Anwenders für Tests). | dokumentiert |
 
 ### Rolle
 

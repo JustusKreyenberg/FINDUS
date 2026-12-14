@@ -563,6 +563,9 @@ INSERT INTO ontologie.instanz VALUES ('DQ_DQ20','Datenqualitaetsregel','DQ20 NC-
 INSERT INTO ontologie.instanz VALUES ('DQ_DQ21','Datenqualitaetsregel','DQ21 NC-Programm ruft Werkzeuge über Platznummer oder Variable auf','dokumentiert',NULL);
 INSERT INTO ontologie.instanz VALUES ('DQ_DQ22','Datenqualitaetsregel','DQ22 Maschine fährt nicht den neuesten Programmstand','dokumentiert',NULL);
 INSERT INTO ontologie.instanz VALUES ('DQ_DQ23','Datenqualitaetsregel','DQ23 Werkzeugliste aus dem NC-Programm weicht von WinTool ab','dokumentiert',NULL);
+INSERT INTO ontologie.instanz VALUES ('M7246','Maschine','Maschine 7246 (Testmaschine Norderstedt)','dokumentiert','Seit 14.12.2026 zusätzlich zu Werk 2 in prodat_auftraege.sql und prodat_maschinen.sql (Fokus des Anwenders für Tests).');
+INSERT INTO ontologie.instanz VALUES ('M7247','Maschine','Maschine 7247 (Testmaschine Norderstedt)','dokumentiert','Seit 14.12.2026 zusätzlich zu Werk 2 in prodat_auftraege.sql und prodat_maschinen.sql (Fokus des Anwenders für Tests).');
+INSERT INTO ontologie.instanz VALUES ('M7248','Maschine','Maschine 7248 (Testmaschine Norderstedt)','dokumentiert','Seit 14.12.2026 zusätzlich zu Werk 2 in prodat_auftraege.sql und prodat_maschinen.sql (Fokus des Anwenders für Tests).');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('KS_EMCO','normkapazitaet_h','334.08');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,objekt) VALUES ('KS_EMCO','amStandort','Standort_HU');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('KS_60','nummer','60');
@@ -1039,6 +1042,9 @@ INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('DQ_DQ22','schw
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,objekt) VALUES ('DQ_DQ22','zustaendig','Rolle_Programmierer');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('DQ_DQ23','schwere','hinweis');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,objekt) VALUES ('DQ_DQ23','zustaendig','Rolle_Programmierer');
+INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('M7246','nummer','7246');
+INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('M7247','nummer','7247');
+INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('M7248','nummer','7248');
 INSERT INTO ontologie.begriffsfalle VALUES ('Arbeitsgang','Prodat-AG (ab2.a2_n, Kostenstelle, Soll-Zeit) ≠ NC-Arbeitsgang (GROUP_BEGIN „NNN: Name“ in Esprit/ARC). Eine Prodat-AG „Drehen 7193“ enthält viele NC-Arbeitsgänge.',ARRAY['PlanArbeitsgang','NCArbeitsgang']::text[]);
 INSERT INTO ontologie.begriffsfalle VALUES ('Werkzeug','Esprit/NC-Werkzeug (T="ID", Einstellmaß) ≠ Inventarposition (physisches Teil, Ident-Nr.) ≠ Prodat-Artikel der Klasse WKZ…',ARRAY['Werkzeug','Inventarposition','WerkzeugArtikel']::text[]);
 INSERT INTO ontologie.begriffsfalle VALUES ('Kanal / Kostenstelle','„Kanal 2“ ist ein NC-Kanal der Steuerung, keine Kostenstelle. Maschinen-Nr. = KS-Nr.',ARRAY['Kanal','Kostenstelle']::text[]);

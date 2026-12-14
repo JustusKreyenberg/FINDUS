@@ -6989,6 +6989,48 @@
    ],
    "status": "dokumentiert",
    "notiz": null
+  },
+  {
+   "id": "M7246",
+   "klasse": "Maschine",
+   "label": "Maschine 7246 (Testmaschine Norderstedt)",
+   "props": [
+    [
+     "nummer",
+     "7246",
+     false
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": "Seit 14.12.2026 zusätzlich zu Werk 2 in prodat_auftraege.sql und prodat_maschinen.sql (Fokus des Anwenders für Tests)."
+  },
+  {
+   "id": "M7247",
+   "klasse": "Maschine",
+   "label": "Maschine 7247 (Testmaschine Norderstedt)",
+   "props": [
+    [
+     "nummer",
+     "7247",
+     false
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": "Seit 14.12.2026 zusätzlich zu Werk 2 in prodat_auftraege.sql und prodat_maschinen.sql (Fokus des Anwenders für Tests)."
+  },
+  {
+   "id": "M7248",
+   "klasse": "Maschine",
+   "label": "Maschine 7248 (Testmaschine Norderstedt)",
+   "props": [
+    [
+     "nummer",
+     "7248",
+     false
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": "Seit 14.12.2026 zusätzlich zu Werk 2 in prodat_auftraege.sql und prodat_maschinen.sql (Fokus des Anwenders für Tests)."
   }
  ],
  "begriffsfallen": [
