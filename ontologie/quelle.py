@@ -1143,3 +1143,8 @@ OFFEN += [
     "Oberfläche für die Rolle Programmierer: Programmliste, Programmansicht mit Index je Maschine, Werkzeugkatalog, Magazinbelegung (Vorschlag in docs/NC-PROGRAMM-ABLAGE.md).",
 ]
 OFFEN.append("TEMPORÄR Testphase (14.12.2026): Windows-Test-PC aktualisiert und importiert jede Minute (--takt 1, FINDUS_IMPORT_TAKT=1, FINDUS_IMPORT_RUHE=20). Vor dem Pilot auf 15 min bzw. live täglich 03:00 zurückstellen.")
+
+# --- 14.12.2026: Testmaschinen Norderstedt
+for _nr in ("7246", "7247", "7248"):
+    I("M" + _nr, "Maschine", f"Maschine {_nr} (Testmaschine Norderstedt)", [("nummer", _nr)], status="dokumentiert",
+      notiz="Seit 14.12.2026 zusätzlich zu Werk 2 in prodat_auftraege.sql und prodat_maschinen.sql (Fokus des Anwenders für Tests).")

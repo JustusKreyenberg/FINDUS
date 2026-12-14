@@ -256,6 +256,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Prodat in der Testphase nur lesend; später schreibt FINDUS direkt (Entscheidung 11.12.2026).
   - Parallellauf-Analyse: `docs/analysen/105733_parallellauf.md`.
   - Seit 13.12.2026 laufen alle `*_laden.bat` mit `--quelle` (Abgleich mit Änderungsprotokoll, siehe Bereich 3). AG, die im neuen Prodat-Export fehlen, sind „entfallen“ (Befund DQ03, falls in FINDUS nicht fertig).
+  - **Testmaschinen Norderstedt (14.12.2026):** KST 7246, 7247, 7248 zusätzlich zu Werk 2 in `prodat_auftraege.sql` und `prodat_maschinen.sql` (ausdrückliche Liste in der `WHERE`-Bedingung). In FINDUS über Bereich/KST filterbar.
   - **NC-Programm ablegen (14.12.2026, ersetzt VF-Auslesen und WinTool-Werkzeugliste):** `ncprogramm.py` liest die Werkzeugaufrufe (Heidenhain `TOOL CALL`, Siemens/DIN `T=`), bildet die Werkzeugliste und einen Prüfbericht. Jede neue Fassung bekommt einen **internen Index** (Prüfsumme); zurück von Maschine X steigt er nur für X, Maschine Y bleibt sichtbar alt (DQ22). Regeln DQ20–DQ23, DQ02 zählt die FINDUS-Liste mit. API `/api/ncprogramm…`, Kommandozeile `ablegen/ordner/uebertragen/zeigen/lesen`. Ohne WinTool-Liste liefert `/api/werkzeugliste` die FINDUS-Liste. Die NC-Datei speichert FINDUS nicht (Speicherort bewusst offen). Konzept: `docs/NC-PROGRAMM-ABLAGE.md`, Tests `tests/test_ncprogramm.py`.
 - **Offen:**
   - NC-Programme: Wo landen sie nach dem Postprozessor (WinTool-NC-Mappe oder Netzordner)? Dann `ncprogramm.py ordner` regelmäßig darüber laufen lassen (nur lesend) und mit DQ23 den Parallellauf zu WinTool prüfen. Erster Test: `ncprogramm.py lesen` mit einigen echten .H-Programmen.
@@ -317,6 +318,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 14.12.2026: Testmaschinen Norderstedt (KST 7246, 7247, 7248) in die Prodat-Abfragen für Aufträge und Maschinen aufgenommen (Bereich 10).
 - 14.12.2026: Test-PC vorübergehend auf 1-Minuten-Takt für Aktualisieren und Import (vor dem Pilot zurückstellen, Bereich 3).
 - 14.12.2026: NC-Programm ablegen – Werkzeugliste aus dem Programm, Prüfbericht, interner Index je Maschine, DQ20–DQ23, Konzept `docs/NC-PROGRAMM-ABLAGE.md` (Bereich 10, Zeilen in 8 und 16).
 - 14.12.2026: Controlling – Einsätze (Server öffnet/schließt beim Ein-/Ausbau), Stückzahlen und Preise aus Prodat, Migration 0005 mit Grafana-Sichten; offen: Ist-Standzeit aus der Steuerung (Bereich 7), Soll-Standzeit aus dem Rüstblatt (Bereich 11) (Bereiche 16, 10).

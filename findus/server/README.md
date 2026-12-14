@@ -146,7 +146,7 @@ python ncprogramm.py --db "$FINDUS_DB" zeigen AJ00033
 ## Aufträge aus Prodat
 
 1. `prodat_auftraege.sql` in Grafana, pgAdmin oder DBeaver gegen Prodat ausführen (nur lesend).
-   Liefert alle offenen AG der nächsten 6 Wochen auf Kostenstellen in Werk 2 (ohne Fremdvergabe, ohne gesperrte KS).
+   Liefert alle offenen AG der nächsten 6 Wochen auf Kostenstellen in Werk 2 und zusätzlich auf den Testmaschinen in Norderstedt (KST 7246, 7247, 7248, seit 14.12.2026). Ohne Fremdvergabe und ohne gesperrte KS. Weitere einzelne Kostenstellen kommen in die Liste in der `WHERE`-Bedingung.
 2. Ergebnis als CSV speichern (Grafana: Tabelle → Inspect → Data → Download CSV).
 3. Auf dem FINDUS-Rechner die CSV auf `auftraege_laden.bat` ziehen.
 
