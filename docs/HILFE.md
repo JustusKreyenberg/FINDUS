@@ -11,11 +11,12 @@ Von hier aus erreichst du alle Funktionen von FINDUS. Oben links führt ‹ imme
 
 1. Werkzeug in der Hand? Chip ans Handy halten – FINDUS öffnet den passenden Werkzeugpass.
 2. Kein Chip zur Hand? „Chip scannen“ antippen und die UID eingeben.
-3. Für alles andere die passende Kachel unter „Funktionen“ wählen.
+3. Werkzeug gesucht? Ins Suchfeld schreiben, was du weißt, z. B. „Fräser 12 HSK63“ – die KPW-Nummer musst du nicht kennen.
+4. Unter „Für dich“ stehen die Kacheln deiner Rolle, alles andere unter „Weitere Funktionen“.
 
 **Chip scannen:** Ein Scan auf der Startseite öffnet den Werkzeugpass. Ist der Chip noch keiner Aufnahme zugeordnet, bietet FINDUS „Chip initialisieren“ an; ist die Aufnahme leer, „Werkzeug zusammenbauen“.
 
-> Die App liest Chips, solange sie im Vordergrund ist. Ist sie geschlossen, startet Android sie beim Scan von selbst.
+> Welche Kacheln oben stehen, hängt von deinen Rollen ab (vergibt der Administrator). Admins können mit „Startseite ansehen als“ prüfen, wie die Startseite einer anderen Rolle aussieht; die Rechte bleiben dabei die eigenen.
 
 ### Chip scannen
 
@@ -30,6 +31,20 @@ Von hier aus erreichst du alle Funktionen von FINDUS. Oben links führt ‹ imme
 > Am PC funktioniert ein USB-Chipleser, der wie eine Tastatur arbeitet, ohne Einstellung: einfach Chip auflegen.
 
 ## Werkzeug: vom Chip bis zum Zerlegen
+
+### Bestand aufnehmen
+
+Für die Ersterfassung: vorhandene Komplettwerkzeuge zügig nacheinander ins System bringen, ohne KPW-Nummern zu kennen.
+
+1. Lagerort für diese Runde wählen.
+2. Chip an der Aufnahme scannen. Neuer Chip: Aufnahme wählen und initialisieren.
+3. Werkzeug erkennen: Typ antippen, Ø messen, Vorschlag mit der Skizze vergleichen und „Aufbauen“ tippen.
+4. FINDUS kehrt hierher zurück – nächsten Chip scannen.
+5. Zum Schluss „Aufnahme beenden“.
+
+**Chip scannen:** Solange die Aufnahme läuft, führt jeder Scan zum Zusammenbauen und danach wieder hierher. Schon erfasste Chips öffnen den Werkzeugpass.
+
+> Oben stehen KPW, die offene Aufträge brauchen und für die es noch kein Exemplar gibt – die zuerst aufnehmen. Werkzeug nicht im Stamm: mit Zettel ins Klärfach, der Programmierer legt das KPW an.
 
 ### Chip initialisieren
 
@@ -48,11 +63,12 @@ Verbindet einen neuen Chip einmalig und dauerhaft mit einer Aufnahme (z. B. Schr
 
 Baut ein Komplettwerkzeug (KPW) auf einer Aufnahme mit Chip auf. Danach gibt es dieses Werkzeug als Exemplar mit eigenem Werkzeugpass.
 
-1. Aufnahme wählen oder ihren Chip scannen. Angeboten werden nur freie Aufnahmen, die zum KPW passen.
-2. KPW-Nummer wählen (nur KPW, deren Stückliste diese Aufnahme enthält).
-3. Lagerort wählen.
-4. Messwerte leer lassen, wenn am Zoller gemessen wird. Von Hand nur, wenn es keinen Zoller-Weg gibt (aufklappen).
-5. „Aufbauen“ tippen.
+1. Aufnahme wählen oder ihren Chip scannen. Angeboten werden nur freie Aufnahmen.
+2. Unter „Welches Werkzeug ist das?“ den Typ antippen und den Ø der Schneide messen. FINDUS zeigt nur KPW, die zur Aufnahme passen; Länge, Eckradius, Schneidenzahl oder die Nummer auf der Schneide grenzen weiter ein.
+3. Vorschlag antippen und mit der Skizze vergleichen. KPW-Nummer und Bezeichnung werden übernommen.
+4. Lagerort wählen.
+5. Messwerte leer lassen, wenn am Zoller gemessen wird. Von Hand nur, wenn es keinen Zoller-Weg gibt (aufklappen).
+6. „Aufbauen“ tippen.
 
 **Chip scannen:** Ein Scan wählt die gescannte Aufnahme aus.
 
@@ -174,7 +190,7 @@ Holt Werkzeuge aus einer Maschine zurück ins Lager.
 
 Findet Werkzeuge und hilft beim Abrüsten: Was kann weg, was wird noch gebraucht?
 
-1. Suchbegriff eingeben (KPW, Bezeichnung).
+1. Eingeben, was du weißt: KPW, Typ, Ø (z. B. „Bohrer 8,5“), Ort, Maschine oder Chip. Jeder Begriff muss passen.
 2. Die Ampel zeigt: grün keine Nutzung geplant, gelb Nutzung an anderer Maschine, rot Nutzung an derselben Maschine.
 3. Werkzeuge markieren, Lagerort wählen, „Markierte buchen“.
 
@@ -243,12 +259,15 @@ Der Typ eines Werkzeugs: Stückliste, Sollmaße, Messvorgabe für den Zoller und
 
 > KPW = Komplettwerkzeug, die Nummer ist im Fräsprogramm zugleich die T-Nummer.
 
-### Komplettwerkzeuge
+### Werkzeug finden
 
-Alle Komplettwerkzeuge im Stamm (aus WinTool übernommen).
+Findet ein Komplettwerkzeug (KPW), auch ohne die Nummer zu kennen. Gesucht wird in Typ, Maßen, Aufnahme, Stückliste und Herstellernummern.
 
-1. Im Suchfeld KPW-Nummer oder Bezeichnung eingeben.
-2. Treffer antippen, um Stückliste und Exemplare zu sehen.
+1. Eingeben, was du weißt, z. B. „Fräser 12 HSK63“, „d8 l60“, „8x60“, „r0,5 z4“ oder die Nummer, die auf der Schneide steht.
+2. Mit den Typ-Knöpfen weiter eingrenzen.
+3. Treffer antippen: Stückliste, Messvorgabe, Skizze und Exemplare.
+
+> Eine Zahl wie 12 sucht den Ø mit ± 0,3 mm. Kürzel wie FR, BO, GB, MK und kleine Tippfehler werden verstanden. Grün markierte KPW brauchen offene Aufträge.
 
 ## Weitere Funktionen
 
@@ -281,6 +300,37 @@ Kennzahlen live aus der Datenbank: Werkzeuge in Maschinen, durchschnittliche Res
 1. „Daten kopieren“ legt alle Daten in die Zwischenablage, z. B. für den Umzug auf einen anderen Server.
 
 > Ausführliche Auswertungen gehören später nach Grafana.
+
+## Programme und Datenqualität
+
+### NC-Programme
+
+Programm ablegen: FINDUS liest die Werkzeugaufrufe, bildet die Werkzeugliste, prüft sie gegen Stamm und Exemplare und führt einen internen Index je Maschine.
+
+1. NC-Datei wählen.
+2. Kommt das Programm von einer Maschine zurück (dort optimiert), die Maschine wählen. Sonst leer lassen.
+3. „Ablegen und prüfen“ tippen und das Ergebnis ansehen.
+4. In der Liste darunter jedes Programm suchen, auch nach KPW-Nummer.
+
+> Ablegen dürfen Programmierer und Admin, zurück von einer Maschine auch Einrichter. Die Datei selbst speichert FINDUS nicht. Nur mit dem eigenen FINDUS-Server.
+
+### NC-Programm
+
+Ein Programm mit Stand je Maschine, Prüfbericht, Werkzeugliste und allen Ständen.
+
+1. Oben sehen: An welcher Maschine läuft welcher Index, wo ist er veraltet?
+2. „Läuft an dieser Maschine“ vermerkt einen Stand an einer Maschine.
+3. Werkzeugliste: KPW antippen; gelb = noch kein Exemplar, rot = unbekannt.
+
+### Datenqualität
+
+Zeigt, was die Prüfregeln (DQ01 ff.) nach Importen und stündlich gefunden haben, und die letzten Importläufe.
+
+1. Regel antippen, um die einzelnen Befunde zu sehen.
+2. Über „KPW“, „Pass“ oder „Programm“ direkt zum betroffenen Datensatz springen und dort korrigieren.
+3. „Jetzt prüfen“ (Admin, Werkzeugraum) prüft sofort neu.
+
+> Regeln, für die deine Rolle zuständig ist, stehen oben. Nur mit dem eigenen FINDUS-Server.
 
 ## Anmeldung und Verwaltung
 

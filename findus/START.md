@@ -1,4 +1,4 @@
-# CNCnow / FINDUS – Einstieg für neue Threads (Stand 14.12.2026, 3)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 14.12.2026, 4)
 
 **Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
@@ -169,13 +169,20 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Ausbau-Ablauf (andere Maschine / einlagern / zerlegen)
   - **Kopfleiste schmaler + Home-Knopf (13.12.2026):** Seitenkopf ~44 px statt ~80 px (Titel 17 px, Untertitel einzeilig), Haus-Symbol neben „?“ springt zur Startseite (ab der zweiten Ansicht). Native Leiste der Android-App ebenfalls flacher (Knöpfe 28 dp).
   - **Werkzeugraum-Bereitstellung (13.12.2026):** Konzept `docs/WERKZEUGRAUM-BEREITSTELLUNG.md`. Als Prototyp umgesetzt: Lagerorte als Baum (Bereich → Regal → Fach), Rüstkisten mit Nummerngenerator (`RK-00001`), Umlagern per Scan (Chip → Kiste/Ort, Kiste → Ort/Maschine, Inhalt wandert mit), Kiste an Auftrag/AG binden/freigeben, Kennungen (QR, später RFID), Etiketten-PDF mit QR (`etiketten.py`, Avery L4776 Kisten / L4773 Fächer). Ansicht „Rüstkisten und Lagerorte“, nur mit dem eigenen Server.
+  - **Startseite je Rolle, smarte Suche, Bestand aufnehmen (14.12.2026):**
+    - Startseite: Kacheln der eigenen Rollen unter „Für dich“, Rest unter „Weitere Funktionen“ (`RK` in `index.html`). Admins und die Claude-Vorschau: „Startseite ansehen als“. Suchfeld auf der Startseite. `Regel_StartseiteJeRolle`.
+    - **Werkzeug finden** (früher „Komplettwerkzeuge“) und **Werkzeug erkennen** beim Zusammenbauen: Typ-Knöpfe, Ø (± 0,3), Länge, R, Z, Aufnahme, Schneiden-/Herstellernummer, Tippfehler; nur KPW zur Aufnahme des Chips; KPW aus offenen Aufträgen zuerst; Skizze zum Bestätigen. Dieselbe Logik in „Abrüsten / Suche“. `Regel_WerkzeugErkennen`.
+    - **Bestand aufnehmen** (Ersterfassung): Lagerort je Runde, Scan → erkennen → aufbauen → zurück, Liste „gebraucht, noch ohne Exemplar“.
+    - Neue Ansichten **NC-Programme** (ablegen, Prüfbericht, Werkzeugliste, Index je Maschine, „läuft an Maschine“) und **Datenqualität** (Befunde je Regel, eigene Rolle oben, Importläufe, „Jetzt prüfen“). Beide nur mit dem eigenen Server.
 - **Regeln:** Einbau = Chip scannen + QR-Code der Maschine; Ausbau = nur Chip. Chip ↔ Aufnahme fest (`Regel_ChipAufnahme`). QR-Codes tragen den Typ: `FINDUS:RK:…`, `FINDUS:ORT:…`, `FINDUS:MA:…`. Neu einmessen nur nach Bruch/Schneidenwechsel (`Regel_NeuEinmessen`).
 - **Offen:**
-  - Ansichten für die Rolle Programmierer (Programm ablegen, Programme mit Index je Maschine, Werkzeugkatalog); Server-API steht (Bereich 10, `docs/NC-PROGRAMM-ABLAGE.md`).
+  - Programmierer: Ansicht NC-Programme und Werkzeug finden stehen (14.12.2026); offen Magazinbelegung je Maschine und Abgleich mit dem Vorschlag in `docs/NC-PROGRAMM-ABLAGE.md` Abschnitt 8.
   - Werkzeugraum, nächste Bausteine: Reservierung, Arbeitsliste T−1, Lagercheck T−7, Beipack, Lagereinheit Schneide mit harter Rückgabeprüfung, Eilanforderung mit Pflichtangaben, Bestandsübersicht, KPW-Kennzeichen „Schneide maßhaltig wechselbar“
   - Kollision: Messpflicht wie bei Bruch? (Anwender entscheidet später)
   - Probedruck der Etiketten auf Normalpapier gegen die echten Bögen prüfen
   - Liste der Standardwerkzeuge; Rüst-UI mit Fotos/Tags (Idee, 1.5)
+  - Rollen-Kacheln (`RK`) mit den Rollen abstimmen; Suche an echten WinTool-Daten prüfen (Synonyme `SYN` für Klassen/Kürzel aus WinTool ergänzen, Toleranz Ø ± 0,3 ok?)
+  - Bestand aufnehmen: Erfassung ohne Chip (Standardwerkzeuge ohne Aufnahme-Chip)? Fotos der KPW zum Erkennen (Idee Rüst-UI, 1.5)
 
 ## 5. Android-App und NFC-Hardware
 - **Umfang:** App (`findus/android/`), NFC-Chips (Neosid NeoTAG, ISO 15693), Geräteauswahl, QR-Codes der Maschinen, App-Build.
@@ -309,7 +316,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - **Grafana-Sichten (Migration 0005):** `v_einsatz` (Dauer, Standzeitverbrauch, Stück, Ausschuss), `v_einsatz_je_kpw`, `v_werkzeugkosten`, `v_werkzeugkosten_je_abk` (Kosten je Teil). An PostgreSQL 16 geprüft.
   - **Offen:** erster Lauf mit echten Rückmeldungen/Preisen; Grafana-Dashboard „Controlling Werkzeuge“ auf den Sichten; Ist-Standzeit aus der Steuerung (→ Bereich 7); Soll-Standzeit aus dem Rüstblatt (→ Bereich 11); Ansicht „Standzeiten anpassen“ bearbeitet nur den ersten Auftrag der Liste.
 - **Offen:**
-  - Feinere Rechte je Funktion (z. B. KPW anlegen nur Programmierer, Ausnahmen-Freigabe Stufe 1/2) und Startseite je Rolle (passende Kacheln zuerst).
+  - Feinere Rechte je Funktion (z. B. KPW anlegen nur Programmierer, Ausnahmen-Freigabe Stufe 1/2). Startseite je Rolle umgesetzt 14.12.2026 (Bereich 4), Zuordnung Kacheln ↔ Rollen noch abstimmen.
   - Wer übernimmt die Meister-Rolle je Schicht?
   - Welche Werkzeug-Ausnahme braucht Stufe 2 (Programmierer)? Wer vertritt, wenn beide nicht in der Schicht sind?
   - Programmierer: eigene Startseite und Ansichten (Programm ablegen, Programme mit Index je Maschine, Werkzeugkatalog) – Vorschlag `docs/NC-PROGRAMM-ABLAGE.md` Abschnitt 8. Rechte heute: ablegen Programmierer/Admin, zurücksichern auch Einrichter.
@@ -318,6 +325,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 14.12.2026: Oberfläche – Startseite je Rolle, Werkzeug finden/erkennen ohne KPW-Nummer, „Bestand aufnehmen“, Ansichten NC-Programme und Datenqualität (Bereich 4, Zeile in 16).
 - 14.12.2026: Testmaschinen Norderstedt (KST 7246, 7247, 7248) in die Prodat-Abfragen für Aufträge und Maschinen aufgenommen (Bereich 10).
 - 14.12.2026: Test-PC vorübergehend auf 1-Minuten-Takt für Aktualisieren und Import (vor dem Pilot zurückstellen, Bereich 3).
 - 14.12.2026: NC-Programm ablegen – Werkzeugliste aus dem Programm, Prüfbericht, interner Index je Maschine, DQ20–DQ23, Konzept `docs/NC-PROGRAMM-ABLAGE.md` (Bereich 10, Zeilen in 8 und 16).
