@@ -189,7 +189,7 @@ sudo /opt/findus/aktualisieren.sh --zurueck     # vorigen Stand wieder einspiele
 sudo systemctl disable --now findus-update.timer   # … und den Timer anhalten, bis der Fehler behoben ist
 ```
 
-Neustarts nur außerhalb der Schichten: in `findus-update.timer` `OnCalendar` z. B. auf `*-*-* 05:30` ändern, dann `sudo systemctl daemon-reload`.
+**Zeitpunkt:** Im Testbetrieb alle 15 Minuten. **Für den Live-Betrieb** (Entscheidung 14.12.2026) in `/etc/systemd/system/findus-update.timer` `OnCalendar=*-*-* 03:00` und `Persistent=false` setzen, dann `sudo systemctl daemon-reload && sudo systemctl restart findus-update.timer`. `Persistent=false` verhindert, dass ein Server, der um 03:00 aus war, das Update beim Hochfahren mitten in der Schicht nachholt. Die Sicherung um 02:30 läuft vorher. Wer ein Update sofort braucht, startet `sudo /opt/findus/aktualisieren.sh` von Hand.
 
 **Wichtig für Entwickler:** Migrationen dürfen nur ergänzen (neue Tabellen, neue Spalten). Beim Zurückrollen bleibt die Datenbank auf dem neuen Stand, der alte Programmstand muss damit weiterlaufen.
 
@@ -203,6 +203,7 @@ Neustarts nur außerhalb der Schichten: in `findus-update.timer` `OnCalendar` z.
 - [ ] Die Sicherungsdatei liegt auf dem Netzlaufwerk.
 - [ ] Nach einem Neustart des Servers läuft FINDUS von selbst wieder (`sudo reboot`, danach Adresse aufrufen).
 - [ ] `systemctl list-timers findus-update.timer` zeigt den nächsten Lauf, `aktualisieren.sh --stand` den eingespielten Stand.
+- [ ] Beim Wechsel in den Live-Betrieb: Timer auf täglich 03:00 umgestellt (Schritt 11).
 
 ## Auf eine neue Version aktualisieren
 

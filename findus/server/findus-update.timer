@@ -1,14 +1,20 @@
 # FINDUS – wie oft nach einer neuen Version geschaut wird.
-# Ein Neustart unterbricht FINDUS für wenige Sekunden. Soll das nur außerhalb der Schichten passieren,
-# OnCalendar z. B. auf "*-*-* 05:30" (täglich) oder "Mon..Fri 12:15,23:55" ändern.
+# Ein Neustart unterbricht FINDUS für wenige Sekunden.
+#
+# Testbetrieb (jetzt): alle 15 Minuten, Persistent=true (verpasste Läufe werden nachgeholt).
+# Live-Betrieb (Entscheidung Anwender 14.12.2026): einmal täglich um 03:00 – die beiden Zeilen unten tauschen:
+#   OnCalendar=*-*-* 03:00
+#   Persistent=false      # sonst holt ein Server, der um 03:00 aus war, das Update beim Hochfahren nach – evtl. mitten in der Schicht
+# Danach: sudo systemctl daemon-reload && sudo systemctl restart findus-update.timer
+# Die tägliche Sicherung (sicherung.sh, 02:30) läuft vorher.
 
 [Unit]
-Description=FINDUS alle 15 Minuten auf neue Version prüfen
+Description=FINDUS auf neue Version prüfen
 
 [Timer]
 OnCalendar=*:0/15
-RandomizedDelaySec=60
 Persistent=true
+RandomizedDelaySec=60
 
 [Install]
 WantedBy=timers.target
