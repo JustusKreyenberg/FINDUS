@@ -33,7 +33,14 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
 import datenqualitaet as dq  # noqa: E402
 
-RUHE_S = 60
+RUHE_S = 60          # Standard; FINDUS_IMPORT_RUHE in der .env (Sekunden, mind. 10)
+
+
+def _ruhe():
+    try:
+        return max(10, int(os.environ.get("FINDUS_IMPORT_RUHE") or RUHE_S))
+    except ValueError:
+        return RUHE_S
 WINTOOL_DATEIEN = ["Tools", "ToolParts", "Parts", "Machines", "Classes", "Masks", "CAMs", "CAMtools",
                    "NCMachines", "ToolLists", "ToolList"]
 
@@ -44,7 +51,7 @@ def daten_ordner():
 
 def _ruhig(pfade, jetzt=None):
     jetzt = jetzt or time.time()
-    return bool(pfade) and all(jetzt - os.path.getmtime(p) >= RUHE_S for p in pfade)
+    return bool(pfade) and all(jetzt - os.path.getmtime(p) >= _ruhe() for p in pfade)
 
 
 def lieferung_wintool(ordner):

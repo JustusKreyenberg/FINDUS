@@ -295,6 +295,13 @@ def aufgabe_import_xml(takt=15):
                        f"<Repetition><Interval>PT{takt}M</Interval></Repetition></TimeTrigger>")
 
 
+def aufgabe_takt(xml):
+    """Wiederholungsabstand einer Aufgabe in Minuten aus dem XML von 'schtasks /query /xml' (PT15M, PT1H)."""
+    import re
+    m = re.search(r"<Interval>PT(?:(\d+)H)?(?:(\d+)M)?</Interval>", xml or "")
+    return None if not m else int(m.group(1) or 0) * 60 + int(m.group(2) or 0)
+
+
 def aufgaben_sicherstellen():
     """Läuft bei jedem Aktualisieren (Windows): legt neue Aufgaben an, die ein Update mitbringt, damit auf dem
     Server nichts von Hand nachgezogen werden muss. Bestehende Aufgaben bleiben unberührt.
@@ -302,7 +309,10 @@ def aufgaben_sicherstellen():
     if not WINDOWS:
         return
     takt = int(os.environ.get("FINDUS_IMPORT_TAKT") or 15)
-    vorhanden = run(["schtasks", "/query", "/tn", AUFGABEN["Import"]]).returncode == 0
+    r = run(["schtasks", "/query", "/tn", AUFGABEN["Import"], "/xml"])
+    vorhanden = r.returncode == 0
+    if vorhanden and takt > 0 and aufgabe_takt(r.stdout) not in (None, takt):
+        vorhanden = False                       # Takt in der .env geändert → Aufgabe neu anlegen
     if takt > 0 and not vorhanden:
         try:
             aufgabe_anlegen(AUFGABEN["Import"], aufgabe_import_xml(takt))
