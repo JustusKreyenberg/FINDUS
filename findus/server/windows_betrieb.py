@@ -593,7 +593,15 @@ def importieren(a):
         import server
         db = server.DB(os.environ.get("FINDUS_DB", "sqlite:" + os.path.join(HIER, "findus.db")))
         db.init()
-        erg = importe.eingang_verarbeiten(db, log=lambda t: log("import.log", t), nur=a.nur or None)
+        try:
+            erg = importe.eingang_verarbeiten(db, log=lambda t: log("import.log", t), nur=a.nur or None)
+        except OSError as e:
+            # typisch: Netzlaufwerk (FINDUS_DATEN=\\server\\…) für den Dienst nicht erreichbar. Die Aufgabe läuft als
+            # SYSTEM und meldet sich im Netz als Computerkonto des PCs an – das braucht Rechte auf der Freigabe.
+            wer = os.environ.get("USERNAME", "?")
+            log("import.log", f"FEHLER: Datenordner {importe.daten_ordner()} nicht erreichbar als {wer}: {e}. "
+                "Läuft der Import als Dienst (SYSTEM), braucht das Computerkonto des PCs (NAME$) Ändern-Rechte auf der Freigabe.")
+            return 1
         if not erg:
             print(f"Nichts zu importieren ({importe.daten_ordner()}\\eingang).")
         return 1 if any(isinstance(e, dict) and e.get("status") in ("fehler", "abgebrochen") for e in erg.values()) else 0

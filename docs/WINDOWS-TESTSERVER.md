@@ -99,6 +99,16 @@ Am einfachsten stellst du den Export in Excel/Power Query bzw. in Grafana direkt
 - Ist kein Export da, kostet der Lauf praktisch nichts. Unveränderte Datensätze werden nicht neu geschrieben.
 - Die Aufgabe legt sich beim nächsten Aktualisieren von selbst an. Abschalten: `FINDUS_IMPORT_TAKT=0` in der `.env`. Anderer Ordner: `FINDUS_DATEN=…`.
 
+### Eingangsordner auf einem Netzlaufwerk der Firma
+
+So kann man die Exporte vom eigenen Arbeits-PC aus direkt hineinlegen, ganz ohne Kopieren:
+1. Auf der Freigabe einen Ordner anlegen, z. B. `\\server\freigabe\findus-daten`.
+2. **Rechte:** Die Aufgabe „FINDUS\Import“ läuft als SYSTEM und meldet sich im Netz als **Computerkonto des Test-PCs** an (`<PC-Name>$`). Dieses Konto braucht „Ändern“ auf dem Ordner, du selbst ebenfalls. Das richtet die IT ein. Voraussetzung: Der PC ist Mitglied der Firmendomäne (`systeminfo | findstr /i Domäne`).
+3. In der `.env` eintragen: `FINDUS_DATEN=\\server\freigabe\findus-daten`. Immer den UNC-Pfad, keinen Laufwerksbuchstaben, denn SYSTEM kennt keine verbundenen Laufwerke.
+4. Nach dem nächsten Lauf (≤ 15 min) zeigt `status.bat` → `import.log`, ob es klappt. „nicht erreichbar als SYSTEM“ heißt: Es fehlen die Rechte des Computerkontos.
+
+Dasselbe gilt für das Sicherungsziel (`FINDUS_SICHERUNG`) und später die Zoller-Ordner.
+
 ### Von Hand (Verbrauchswerkzeuge, Testdaten)
 
 Diese Dateien ändern sich selten, deshalb geht es hier weiter per Doppelklick in `C:\FINDUS\findus\server`, mit **Rechtsklick → Als Administrator**:

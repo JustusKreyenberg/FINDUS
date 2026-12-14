@@ -226,3 +226,15 @@ def test_pakete_pruefen_erkennt_benutzerprofil(monkeypatch):
     monkeypatch.setattr(wb, "run", lambda args, **kw: R(0))
     monkeypatch.setattr(wb, "PY", r"C:\Program Files\Python314\python.exe")
     assert wb.pakete_pruefen() == []
+
+
+def test_import_meldet_unerreichbaren_datenordner(tmp_path, monkeypatch):
+    umbiegen(monkeypatch, str(tmp_path))
+    datei = tmp_path / "keinordner"
+    datei.write_text("x")                                   # eine Datei statt eines Ordners → makedirs scheitert
+    monkeypatch.setenv("FINDUS_DATEN", str(datei))
+    monkeypatch.setenv("FINDUS_DB", f"sqlite:{tmp_path / 'f.db'}")
+    a = wb.main.__globals__["argparse"].Namespace(nur=None)
+    assert wb.importieren(a) == 1
+    assert "nicht erreichbar" in (tmp_path / "logs" / "import.log").read_text(encoding="utf-8")
+    assert not (tmp_path / "logs" / "import.laeuft").exists()
