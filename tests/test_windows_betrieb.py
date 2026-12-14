@@ -210,3 +210,19 @@ def test_rechte_ordner_nie_inheritance_r_mit_T(tmp_path, monkeypatch):
     assert aufrufe[0][2:4] == ["/reset", "/T"]          # erst alles auf geerbt zurück
     assert "/grant:r" in aufrufe[1] and "/T" not in aufrufe[1]
     assert aufrufe[2][2:] == ["/inheritance:r"]
+
+
+def test_pakete_pruefen_erkennt_benutzerprofil(monkeypatch):
+    """Fehler vom 14.12.2026: psycopg nur im Benutzerprofil, der Dienst (SYSTEM) startete nicht."""
+    class R:
+        def __init__(self, code):
+            self.returncode, self.stderr, self.stdout = code, "ModuleNotFoundError: No module named 'psycopg'", ""
+    aufrufe = []
+    monkeypatch.setattr(wb, "run", lambda args, **kw: aufrufe.append(args) or R(1))
+    monkeypatch.setattr(wb, "PY", r"C:\Users\x\AppData\Local\Python\bin\python.exe")
+    f = wb.pakete_pruefen()
+    assert len(f) == 2 and "Benutzerprofil" in f[0] and "psycopg" in f[1]
+    assert aufrufe[0][1] == "-s"                    # ohne Benutzer-site-packages, wie der Dienst
+    monkeypatch.setattr(wb, "run", lambda args, **kw: R(0))
+    monkeypatch.setattr(wb, "PY", r"C:\Program Files\Python314\python.exe")
+    assert wb.pakete_pruefen() == []
