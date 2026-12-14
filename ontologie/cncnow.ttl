@@ -3185,6 +3185,17 @@ cnc:Regel_KisteUmlagern a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     cnc:status "bestätigt"@de ;
     rdfs:comment "Anwender 13.12.2026; umgesetzt in server.py (/api/bewegen, /api/kiste/…) und in der Ansicht 'Rüstkisten und Lagerorte'."@de .
 
+cnc:Regel_WerkzeugErkennen a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "KPW finden ohne die Nummer zu kennen"@de ;
+    cnc:regel "Suche über Merkmale statt Nummer: Typ (Klasse, Kürzel FR/BO/GB/MK …), Ø der Schneide (± 0,3 mm), Länge (± 5 %, mind. 3 mm), Eckradius, Schneidenzahl, Aufnahme, Komponenten- und Herstellernummern der Stückliste. Jeder Begriff muss passen; kleine Tippfehler in Wörtern werden toleriert. Beim Zusammenbauen nur KPW, deren Aufnahme zum gescannten Chip passt. KPW aus Werkzeuglisten offener Aufträge stehen vorn. Auswahl wird mit der Zusammenbauskizze bestätigt." ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Umgesetzt in der Oberfläche (Werkzeug finden, Werkzeug zusammenbauen, Abrüsten/Suche, Bestand aufnehmen)."@de .
+
+cnc:Regel_StartseiteJeRolle a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Startseite zeigt zuerst die Funktionen der eigenen Rollen"@de ;
+    cnc:regel "Kacheln der eigenen Rollen stehen unter „Für dich“ in der Reihenfolge, die für die Rolle zählt; alle übrigen unter „Weitere Funktionen“. Die Startseite ersetzt keine Rechte – was eine Rolle buchen darf, prüft der Server. Admins können die Startseite einer anderen Rolle ansehen." ;
+    cnc:status "Vorschlag"@de .
+
 cnc:Regel_NeuEinmessen a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     rdfs:label "Wann ein wiederverwendetes Exemplar neu gemessen wird"@de ;
     cnc:regel "Messpflicht nach Werkzeugbruch bzw. Schneidenwechsel. Ausnahme: KPW mit Kennzeichen 'Schneide maßhaltig wechselbar' (Wendeschneidplatte in festem Sitz). Unverändertes Werkzeug wird nicht neu gemessen; Kontrollmessungen jederzeit. Kollision: offen." ;

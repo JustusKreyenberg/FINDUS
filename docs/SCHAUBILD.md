@@ -1,6 +1,6 @@
 # FINDUS – Schaubild: Funktionen und Ablauf
 
-Stand: 14.12.2026 (6)
+Stand: 14.12.2026 (7)
 
 **Pflege:** Diese Datei ist die einzige Quelle des Schaubilds. Ändert ein Thread eine Funktion der App oder einen Ablauf, passt er sie hier an. Danach `python3 docs/schaubild/build.py` ausführen und das Artifact „FINDUS Schaubild“ neu veröffentlichen. Die Prüfung auf GitHub meldet, wenn die HTML-Seite nicht neu gebaut wurde.
 
@@ -58,6 +58,8 @@ flowchart LR
         W3["Zoller – einmessen<br/>offene Messungen mit Auftrag, letzte Messungen"]:::prototyp
         W4["KPW-Ansicht<br/>Stückliste, Messvorgabe, Standardwerkzeug"]:::fertig
         W5["Ausbauen"]:::prototyp
+        W6["Werkzeug finden / erkennen<br/>Typ, Ø, Länge, Aufnahme, Schneiden-Nr., Tippfehler"]:::prototyp
+        W7["Bestand aufnehmen<br/>Ersterfassung Scan → erkennen → aufbauen"]:::prototyp
     end
 
     subgraph Fertigung["Fertigung"]
@@ -72,7 +74,8 @@ flowchart LR
     subgraph Programmierung["Programmierung"]
         P1["NC-Programm ablegen<br/>Werkzeugliste aus TOOL CALL / T=, Prüfbericht<br/>(Server-API, Kommandozeile, Ordner lesen)"]:::prototyp
         P2["Interner Index je Maschine<br/>optimiert an X → Index steigt nur für X"]:::prototyp
-        P3["Oberfläche Programmierer<br/>Programme, Werkzeugkatalog, Magazinbelegung"]:::geplant
+        P3["Ansicht NC-Programme<br/>ablegen, Prüfbericht, Index je Maschine"]:::prototyp
+        P4["Magazinbelegung je Maschine"]:::geplant
         P4["Werkzeugdaten an hyperMILL / Esprit<br/>statt WinTool"]:::geplant
     end
 
@@ -164,4 +167,5 @@ flowchart LR
 | 13.12.2026 | Benutzerverwaltung für Admins: Benutzer anlegen, mehrere Rollen je Person (Fachrollen aus ROLLEN.md), sperren, Passwort zurücksetzen; „Mein Konto“ mit eigenem Passwort |
 | 13.12.2026 | Server holt neue Versionen selbst von GitHub (main), Sicherung vor Migrationen, Rückfall auf den alten Stand bei Fehler |
 | 14.12.2026 | Einsätze: Server öffnet/schließt sie beim Ein- und Ausbau, Werkzeugpass zeigt sie; Stückzahlen und Preise aus Prodat; Controlling-Sichten in Grafana; Ist-Standzeit aus der Steuerung und Soll-Standzeit aus dem Rüstblatt offen |
+| 14.12.2026 | Startseite je Rolle (Für dich / Weitere Funktionen), Werkzeug finden ohne KPW-Nummer, „Bestand aufnehmen“ für die Ersterfassung, Ansichten NC-Programme und Datenqualität |
 | 14.12.2026 | Programmierung: NC-Programm ablegen (Werkzeugliste aus den Werkzeugaufrufen, Prüfbericht), interner Index je Maschine, Regeln DQ20–DQ23; Oberfläche Programmierer und Werkzeugdaten an hyperMILL/Esprit geplant |

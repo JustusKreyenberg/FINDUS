@@ -5,10 +5,11 @@
     "schritte": [
       "Werkzeug in der Hand? Chip ans Handy halten – FINDUS öffnet den passenden Werkzeugpass.",
       "Kein Chip zur Hand? „Chip scannen“ antippen und die UID eingeben.",
-      "Für alles andere die passende Kachel unter „Funktionen“ wählen."
+      "Werkzeug gesucht? Ins Suchfeld schreiben, was du weißt, z. B. „Fräser 12 HSK63“ – die KPW-Nummer musst du nicht kennen.",
+      "Unter „Für dich“ stehen die Kacheln deiner Rolle, alles andere unter „Weitere Funktionen“."
     ],
     "scan": "Ein Scan auf der Startseite öffnet den Werkzeugpass. Ist der Chip noch keiner Aufnahme zugeordnet, bietet FINDUS „Chip initialisieren“ an; ist die Aufnahme leer, „Werkzeug zusammenbauen“.",
-    "tipp": "Die App liest Chips, solange sie im Vordergrund ist. Ist sie geschlossen, startet Android sie beim Scan von selbst."
+    "tipp": "Welche Kacheln oben stehen, hängt von deinen Rollen ab (vergibt der Administrator). Admins können mit „Startseite ansehen als“ prüfen, wie die Startseite einer anderen Rolle aussieht; die Rechte bleiben dabei die eigenen."
   },
   "scan": {
     "titel": "Chip scannen",
@@ -37,8 +38,9 @@
     "titel": "Werkzeug zusammenbauen",
     "wozu": "Baut ein Komplettwerkzeug (KPW) auf einer Aufnahme mit Chip auf. Danach gibt es dieses Werkzeug als Exemplar mit eigenem Werkzeugpass.",
     "schritte": [
-      "Aufnahme wählen oder ihren Chip scannen. Angeboten werden nur freie Aufnahmen, die zum KPW passen.",
-      "KPW-Nummer wählen (nur KPW, deren Stückliste diese Aufnahme enthält).",
+      "Aufnahme wählen oder ihren Chip scannen. Angeboten werden nur freie Aufnahmen.",
+      "Unter „Welches Werkzeug ist das?“ den Typ antippen und den Ø der Schneide messen. FINDUS zeigt nur KPW, die zur Aufnahme passen; Länge, Eckradius, Schneidenzahl oder die Nummer auf der Schneide grenzen weiter ein.",
+      "Vorschlag antippen und mit der Skizze vergleichen. KPW-Nummer und Bezeichnung werden übernommen.",
       "Lagerort wählen.",
       "Messwerte leer lassen, wenn am Zoller gemessen wird. Von Hand nur, wenn es keinen Zoller-Weg gibt (aufklappen).",
       "„Aufbauen“ tippen."
@@ -162,7 +164,7 @@
     "titel": "Abrüsten / Werkzeugsuche",
     "wozu": "Findet Werkzeuge und hilft beim Abrüsten: Was kann weg, was wird noch gebraucht?",
     "schritte": [
-      "Suchbegriff eingeben (KPW, Bezeichnung).",
+      "Eingeben, was du weißt: KPW, Typ, Ø (z. B. „Bohrer 8,5“), Ort, Maschine oder Chip. Jeder Begriff muss passen.",
       "Die Ampel zeigt: grün keine Nutzung geplant, gelb Nutzung an anderer Maschine, rot Nutzung an derselben Maschine.",
       "Werkzeuge markieren, Lagerort wählen, „Markierte buchen“."
     ]
@@ -218,12 +220,14 @@
     "tipp": "Gleiche Werkzeuge für mehrere Aufträge erscheinen nur einmal, mit der Anzahl rechts."
   },
   "stamm": {
-    "titel": "Komplettwerkzeuge",
-    "wozu": "Alle Komplettwerkzeuge im Stamm (aus WinTool übernommen).",
+    "titel": "Werkzeug finden",
+    "wozu": "Findet ein Komplettwerkzeug (KPW), auch ohne die Nummer zu kennen. Gesucht wird in Typ, Maßen, Aufnahme, Stückliste und Herstellernummern.",
     "schritte": [
-      "Im Suchfeld KPW-Nummer oder Bezeichnung eingeben.",
-      "Treffer antippen, um Stückliste und Exemplare zu sehen."
-    ]
+      "Eingeben, was du weißt, z. B. „Fräser 12 HSK63“, „d8 l60“, „8x60“, „r0,5 z4“ oder die Nummer, die auf der Schneide steht.",
+      "Mit den Typ-Knöpfen weiter eingrenzen.",
+      "Treffer antippen: Stückliste, Messvorgabe, Skizze und Exemplare."
+    ],
+    "tipp": "Eine Zahl wie 12 sucht den Ø mit ± 0,3 mm. Kürzel wie FR, BO, GB, MK und kleine Tippfehler werden verstanden. Grün markierte KPW brauchen offene Aufträge."
   },
   "journal": {
     "titel": "Buchungsjournal",
@@ -296,5 +300,48 @@
       "„Passwort ändern“ tippen."
     ],
     "tipp": "Rollen vergibt ein Administrator unter „Benutzer und Rollen“."
+  },
+  "erfassen": {
+    "titel": "Bestand aufnehmen",
+    "wozu": "Für die Ersterfassung: vorhandene Komplettwerkzeuge zügig nacheinander ins System bringen, ohne KPW-Nummern zu kennen.",
+    "schritte": [
+      "Lagerort für diese Runde wählen.",
+      "Chip an der Aufnahme scannen. Neuer Chip: Aufnahme wählen und initialisieren.",
+      "Werkzeug erkennen: Typ antippen, Ø messen, Vorschlag mit der Skizze vergleichen und „Aufbauen“ tippen.",
+      "FINDUS kehrt hierher zurück – nächsten Chip scannen.",
+      "Zum Schluss „Aufnahme beenden“."
+    ],
+    "scan": "Solange die Aufnahme läuft, führt jeder Scan zum Zusammenbauen und danach wieder hierher. Schon erfasste Chips öffnen den Werkzeugpass.",
+    "tipp": "Oben stehen KPW, die offene Aufträge brauchen und für die es noch kein Exemplar gibt – die zuerst aufnehmen. Werkzeug nicht im Stamm: mit Zettel ins Klärfach, der Programmierer legt das KPW an."
+  },
+  "dq": {
+    "titel": "Datenqualität",
+    "wozu": "Zeigt, was die Prüfregeln (DQ01 ff.) nach Importen und stündlich gefunden haben, und die letzten Importläufe.",
+    "schritte": [
+      "Regel antippen, um die einzelnen Befunde zu sehen.",
+      "Über „KPW“, „Pass“ oder „Programm“ direkt zum betroffenen Datensatz springen und dort korrigieren.",
+      "„Jetzt prüfen“ (Admin, Werkzeugraum) prüft sofort neu."
+    ],
+    "tipp": "Regeln, für die deine Rolle zuständig ist, stehen oben. Nur mit dem eigenen FINDUS-Server."
+  },
+  "nc": {
+    "titel": "NC-Programme",
+    "wozu": "Programm ablegen: FINDUS liest die Werkzeugaufrufe, bildet die Werkzeugliste, prüft sie gegen Stamm und Exemplare und führt einen internen Index je Maschine.",
+    "schritte": [
+      "NC-Datei wählen.",
+      "Kommt das Programm von einer Maschine zurück (dort optimiert), die Maschine wählen. Sonst leer lassen.",
+      "„Ablegen und prüfen“ tippen und das Ergebnis ansehen.",
+      "In der Liste darunter jedes Programm suchen, auch nach KPW-Nummer."
+    ],
+    "tipp": "Ablegen dürfen Programmierer und Admin, zurück von einer Maschine auch Einrichter. Die Datei selbst speichert FINDUS nicht. Nur mit dem eigenen FINDUS-Server."
+  },
+  "ncp": {
+    "titel": "NC-Programm",
+    "wozu": "Ein Programm mit Stand je Maschine, Prüfbericht, Werkzeugliste und allen Ständen.",
+    "schritte": [
+      "Oben sehen: An welcher Maschine läuft welcher Index, wo ist er veraltet?",
+      "„Läuft an dieser Maschine“ vermerkt einen Stand an einer Maschine.",
+      "Werkzeugliste: KPW antippen; gelb = noch kein Exemplar, rot = unbekannt."
+    ]
   }
 }
