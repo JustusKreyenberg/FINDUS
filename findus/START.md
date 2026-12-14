@@ -71,10 +71,10 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 | Roadmap / Featureliste | Claude-Sheet „FINDUS Roadmap – Featureliste“ (Blätter Übersicht, Features, Maschinen) |
 | Rollen und Rechte (Brainstorming) | `docs/ROLLEN.md` |
 | Werkzeugraum: Bereitstellung, Rüstkisten, Lagerorte, Etiketten | `docs/WERKZEUGRAUM-BEREITSTELLUNG.md`, `findus/server/etiketten.py` |
+| Rüstfotos, Hinweise, Vorrichtungen, QR-Codes | `docs/RUESTFOTOS.md`, `findus/server/fotos.py` |
 | Zeiss-Taster (Idee) | `findus/zeiss-taster.md` |
 
 ### 1.5 Ideen (nur festhalten, nicht ungefragt bauen)
-- Rüst-UI mit Fotos und Tags
 - 3D-Viewer
 - Zeichnungen
 - Prüfplan/Prüfmittel
@@ -152,6 +152,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 - **Offen:**
   - Windows-Testserver: Python, Git, PostgreSQL, Klon und Selbsttest erledigt (14.12.2026). Zwei Fehler behoben und auf dem PC von Hand repariert: Rechte auf `C:\FINDUS` entzogen; psycopg nur im Benutzerprofil (jetzt `windows_betrieb.py pakete` + Prüfung vor dem Einrichten). **Dienst läuft (bestätigt 14.12.2026).** Als Nächstes: Daten importieren (zuerst `--probe`), Handys anbinden
   - **TEMPORÄR (Testphase, 14.12.2026):** Test-PC aktualisiert sich **jede Minute** von GitHub (`dienst-einrichten --takt 1`) und importiert **jede Minute** (`FINDUS_IMPORT_TAKT=1`, `FINDUS_IMPORT_RUHE=20` in der `.env`). **Vor dem Pilot zurückstellen:** `--takt 15` bzw. live täglich 03:00, `.env`-Zeilen entfernen (Standard 15 min / 60 s).
+  - Rüstfotos (14.12.2026): Foto-Ordner `C:\FINDUS-Daten\fotos` (`FINDUS_FOTO_DIR`) wird mit der Sicherung nach `FINDUS_SICHERUNG\fotos` kopiert; Plattenplatz beobachten (ca. 0,3 MB je Foto)
   - Sicherungsziel (UNC-Pfad auf anderem Rechner) für den Test-PC; HTTPS (Caddy) auf Windows, sobald Handys den PC erreichen
   - Selbst aktualisieren auf der Server-VM einrichten (Deploy-Key auf GitHub, Schritt 11). Zeitfenster entschieden (14.12.2026): Test alle 15 min, **bei Go-live Timer auf täglich 03:00** (`Persistent=false`) umstellen
   - App-Update automatisch: neue APK aus GitHub Actions ebenfalls vom Server holen lassen (braucht ein Token mit Leserecht auf Actions)
@@ -174,25 +175,27 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
     - **Werkzeug finden** (früher „Komplettwerkzeuge“) und **Werkzeug erkennen** beim Zusammenbauen: Typ-Knöpfe, Ø (± 0,3), Länge, R, Z, Aufnahme, Schneiden-/Herstellernummer, Tippfehler; nur KPW zur Aufnahme des Chips; KPW aus offenen Aufträgen zuerst; Skizze zum Bestätigen. Dieselbe Logik in „Abrüsten / Suche“. `Regel_WerkzeugErkennen`.
     - **Bestand aufnehmen** (Ersterfassung): Lagerort je Runde, Scan → erkennen → aufbauen → zurück, Liste „gebraucht, noch ohne Exemplar“.
     - Neue Ansichten **NC-Programme** (ablegen, Prüfbericht, Werkzeugliste, Index je Maschine, „läuft an Maschine“) und **Datenqualität** (Befunde je Regel, eigene Rolle oben, Importläufe, „Jetzt prüfen“). Beide nur mit dem eigenen Server.
-- **Regeln:** Einbau = Chip scannen + QR-Code der Maschine; Ausbau = nur Chip. Chip ↔ Aufnahme fest (`Regel_ChipAufnahme`). QR-Codes tragen den Typ: `FINDUS:RK:…`, `FINDUS:ORT:…`, `FINDUS:MA:…`. Neu einmessen nur nach Bruch/Schneidenwechsel (`Regel_NeuEinmessen`).
+  - **Rüsten: Fotos und Hinweise (14.12.2026):** Konzept `docs/RUESTFOTOS.md`. Im Auftrag „Rüsten: Fotos und Hinweise“: Fotos mit der Handykamera, feste Tag-Liste (erster Entwurf), Hinweise mit oder ohne Foto. Bezug **Artikel + AG** (Aufspannung ergibt sich aus dem AG) und Maschine; gleiche Maschine zuerst, ein Hauptfoto je Artikel + AG, nie löschen, nur „veraltet“. Pflegen darf vorerst jeder Einrichter (`fotos.PFLEGE_ROLLEN`). Kein Personenbezug, Metadaten werden entfernt. **Vorrichtungen** mit eigener Artikelnummer: anlegen, QR `FINDUS:VR:…`, Etiketten, umlagern, Verwendung ergibt sich aus den Fotos. Server `fotos.py`, Tests `tests/test_fotos.py`.
+- **Regeln:** Einbau = Chip scannen + QR-Code der Maschine; Ausbau = nur Chip. Chip ↔ Aufnahme fest (`Regel_ChipAufnahme`). QR-Codes tragen den Typ: `FINDUS:RK:…`, `FINDUS:ORT:…`, `FINDUS:MA:…`, `FINDUS:VR:…` (`Regel_QRTypen`). Neu einmessen nur nach Bruch/Schneidenwechsel (`Regel_NeuEinmessen`).
 - **Offen:**
   - Programmierer: Ansicht NC-Programme und Werkzeug finden stehen (14.12.2026); offen Magazinbelegung je Maschine und Abgleich mit dem Vorschlag in `docs/NC-PROGRAMM-ABLAGE.md` Abschnitt 8.
   - Werkzeugraum, nächste Bausteine: Reservierung, Arbeitsliste T−1, Lagercheck T−7, Beipack, Lagereinheit Schneide mit harter Rückgabeprüfung, Eilanforderung mit Pflichtangaben, Bestandsübersicht, KPW-Kennzeichen „Schneide maßhaltig wechselbar“
   - Kollision: Messpflicht wie bei Bruch? (Anwender entscheidet später)
   - Probedruck der Etiketten auf Normalpapier gegen die echten Bögen prüfen
-  - Liste der Standardwerkzeuge; Rüst-UI mit Fotos/Tags (Idee, 1.5)
+  - Liste der Standardwerkzeuge
+  - Rüstfotos: am Handy im Werk testen (Kamera, Größe, WLAN); Tag-Liste nach den ersten Wochen prüfen; Pflegerechte evtl. einschränken (→ 16); Vorrichtungen aus Prodat importieren (→ 10); Zeichnungsindex als Bezug, sobald im Auftragsexport
   - Rollen-Kacheln (`RK`) mit den Rollen abstimmen; Suche an echten WinTool-Daten prüfen (Synonyme `SYN` für Klassen/Kürzel aus WinTool ergänzen, Toleranz Ø ± 0,3 ok?)
-  - Bestand aufnehmen: Erfassung ohne Chip (Standardwerkzeuge ohne Aufnahme-Chip)? Fotos der KPW zum Erkennen (Idee Rüst-UI, 1.5)
+  - Bestand aufnehmen: Erfassung ohne Chip (Standardwerkzeuge ohne Aufnahme-Chip)? Fotos der KPW zum Erkennen (Rüstfotos-Ablage könnte das tragen)
 
 ## 5. Android-App und NFC-Hardware
 - **Umfang:** App (`findus/android/`), NFC-Chips (Neosid NeoTAG, ISO 15693), Geräteauswahl, QR-Codes der Maschinen, App-Build.
-- **Stand:** NFC-Scan und Kaltstart über den Chip funktionieren. Quellcode im Repo (12.12.2026). GitHub baut bei jeder Änderung die Release-APK (Actions → Artifacts → `findus-app`, Version 0.3.<Laufnummer+100>); Android Studio nur noch zum Entwickeln nötig.
+- **Stand:** NFC-Scan und Kaltstart über den Chip funktionieren. **Kamera und QR-Scan (14.12.2026):** Rüstfotos über die Kamera (Foto nur im Cache der App), QR-Codes (Kiste, Fach, Maschine, Vorrichtung) mit ZXing ohne Internet und Google-Dienste; neue Berechtigung Kamera. Erste Bibliotheken: ZXing, `androidx.core`. Quellcode im Repo (12.12.2026). GitHub baut bei jeder Änderung die Release-APK (Actions → Artifacts → `findus-app`, Version 0.3.<Laufnummer+100>); Android Studio nur noch zum Entwickeln nötig.
   - **App-Update (13.12.2026):** Die App fragt beim Start den Server (`/app/version.json`) und bietet eine neuere Version an; Android fragt vor der Installation. Server-Seite: `findus-app.zip` aus GitHub unverändert in `findus/server/app/` legen (`--app-ordner` / `FINDUS_APP_DIR`). Angeboten wird nur eine fest signierte App mit passender Prüfsumme. Anleitung `findus/android/README.md`.
 - **Rahmen:** USB zum Handy ist gesperrt → APK über GitHub laden.
   - **Fester Signierschlüssel eingerichtet (13.12.2026):** Secrets gesetzt, App 0.3.124 signiert installiert, Update über den Server erfolgreich getestet. Schlüssel im Passwort-Manager des Anwenders.
   - Play Protect warnt beim Installieren („unbekannte App“, App darf Apps installieren) → „Weitere Details“ → „Trotzdem installieren“. Play Protect nicht abschalten.
 - **Offen – Frist:** Google-Entwicklerprüfung: ab Januar 2027 weltweit, volle Durchsetzung voraussichtlich 01.03.2027 (fällt in den Pilot). Nicht registrierte Apps lassen sich auf zertifizierten Geräten nicht mehr normal installieren. Plan des Anwenders (13.12.2026): **zuerst** kostenloses Konto mit begrenzter Verteilung (Android Developer Console, bis 50 Geräte), App `de.findus.scan` mit dem festen Schlüssel registrieren; **langfristig** Firmenkonto (25 $, D-U-N-S-Nummer) oder Verteilung über die Geräteverwaltung der IT (verwaltete Geräte brauchen keine Registrierung). Registrierungsschritte vor Ende Dezember nach Googles Anleitung klären.
-- **Offen:** Geräteauswahl für den Pilot; Geräteverwaltung (MDM) für Updates ohne Tippen mit der IT klären; Etiketten/QR je Maschine (Inhalt `FINDUS:MA:<Nr>`, Etiketten-PDF dafür noch ergänzen); QR-Scan in der App (Rüstkisten, Fächer).
+- **Offen:** Geräteauswahl für den Pilot; Geräteverwaltung (MDM) für Updates ohne Tippen mit der IT klären; Etiketten/QR je Maschine (Inhalt `FINDUS:MA:<Nr>`, Etiketten-PDF dafür noch ergänzen); neue App (Kamera/QR) auf die Testhandys bringen und Foto + QR am Gerät testen.
 
 ## 6. Zoller
 - **Stand (13.12.2026):**
@@ -279,7 +282,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ## 11. Rüstblatt / NC-Analyse / Merkmale
 - **Umfang:** Pipeline für die EMCO-Dreh-Fräszentren: .arc + .esprit (+ .prnx, Zeichnung) → Werkzeugraum, Rüstblatt, Korrekturliste, Zeichnung mit Merkmalen nach Werkzeug.
 - **Stand (24.11.2026):** Pipeline läuft (`werkzeuge/pipeline.py`), Beispiel ZN102421 Index C (Maschine 7193). Automatische Merkmalszuordnung bewusst vorsichtig (ZN103458_c: 24 von 133 Blasen sicher). Layout über `werkzeuge/layout.json`, noch nicht final.
-- **Offen:** Fragen an den Anwender in `docs/ruestblatt-anleitung.md` (Halter, Doppelhalter, HSK63-Inventar, radial/axial an der HT65); Feedback zum Layout; Anbindung an FINDUS (Rüstblatt aus KPW-Daten).
+- **Offen:** Hauptfotos und Hinweise aus „Rüsten: Fotos und Hinweise“ (Bereich 4) ins Rüstblatt übernehmen. Fragen an den Anwender in `docs/ruestblatt-anleitung.md` (Halter, Doppelhalter, HSK63-Inventar, radial/axial an der HT65); Feedback zum Layout; Anbindung an FINDUS (Rüstblatt aus KPW-Daten).
   - **Soll-Standzeit (Vorgabe Anwender 14.12.2026):** wird iterativ bestimmt, steht im Rüstblatt und wird dort wieder eingetragen – beim Drehen schon heute, beim Fräsen soll es genauso werden. FINDUS liest sie aus dem Rüstblatt, vergleicht mit den Ist-Werten der Einsätze (`v_einsatz_je_kpw`) und schreibt den neuen Wert zurück (`Regel_SollStandzeitRuestblatt`). Bis dahin liegt sie in `auftraege.wkz[].standzeit`.
 
 ## 12. Plantafel / Grafana / Alarmierung
@@ -316,6 +319,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - **Grafana-Sichten (Migration 0005):** `v_einsatz` (Dauer, Standzeitverbrauch, Stück, Ausschuss), `v_einsatz_je_kpw`, `v_werkzeugkosten`, `v_werkzeugkosten_je_abk` (Kosten je Teil). An PostgreSQL 16 geprüft.
   - **Offen:** erster Lauf mit echten Rückmeldungen/Preisen; Grafana-Dashboard „Controlling Werkzeuge“ auf den Sichten; Ist-Standzeit aus der Steuerung (→ Bereich 7); Soll-Standzeit aus dem Rüstblatt (→ Bereich 11); Ansicht „Standzeiten anpassen“ bearbeitet nur den ersten Auftrag der Liste.
 - **Offen:**
+  - Rüstfotos pflegen (Tags, Hauptfoto, veraltet): heute jeder Einrichter + Admin – evtl. einschränken (Anwender 14.12.2026)
   - Feinere Rechte je Funktion (z. B. KPW anlegen nur Programmierer, Ausnahmen-Freigabe Stufe 1/2). Startseite je Rolle umgesetzt 14.12.2026 (Bereich 4), Zuordnung Kacheln ↔ Rollen noch abstimmen.
   - Wer übernimmt die Meister-Rolle je Schicht?
   - Welche Werkzeug-Ausnahme braucht Stufe 2 (Programmierer)? Wer vertritt, wenn beide nicht in der Schicht sind?
@@ -325,6 +329,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 14.12.2026: Rüsten: Fotos und Hinweise je Artikel + AG mit Tags, Vorrichtungen mit QR/Etikett/Platz, Kamera und QR-Scan in der Android-App, Sicherung der Fotos (Bereiche 4, 5, 3; Zeilen in 11 und 16).
 - 14.12.2026: Oberfläche – Startseite je Rolle, Werkzeug finden/erkennen ohne KPW-Nummer, „Bestand aufnehmen“, Ansichten NC-Programme und Datenqualität (Bereich 4, Zeile in 16).
 - 14.12.2026: Testmaschinen Norderstedt (KST 7246, 7247, 7248) in die Prodat-Abfragen für Aufträge und Maschinen aufgenommen (Bereich 10).
 - 14.12.2026: Test-PC vorübergehend auf 1-Minuten-Takt für Aktualisieren und Import (vor dem Pilot zurückstellen, Bereich 3).

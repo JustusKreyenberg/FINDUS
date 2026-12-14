@@ -96,6 +96,7 @@ def main():
         doc = f"{abk}-{ag}"
         d = {"doc": doc, "abk": abk, "ag": ag, "m": ganz(r["kst"]), "quelle": "prodat",
              "art": ("Art. " + r["artikelnr"]) if r.get("artikelnr") else "",
+             "artikel": (r.get("artikelnr") or "").strip(),   # Artikelnummer allein: Bezug der Rüstfotos
              "mname": r.get("kst_bez") or "", "bereich": r.get("bereich") or "",
              "nc": r.get("nc") or "", "ncdone": wahr(r.get("nc_fertig", ""))}
         if r.get("menge"):

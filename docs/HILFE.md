@@ -210,6 +210,69 @@ Zeigt Komplettwerkzeuge, die für die offenen Aufträge knapp werden – berechn
 1. Oben stehen die dringendsten Engpässe.
 2. Abhilfe: weiteres Exemplar bauen (siehe „Werkzeugbau“) oder Aufträge anders verteilen.
 
+## Rüsten: Fotos, Hinweise, Vorrichtungen
+
+### Rüsten: Fotos und Hinweise
+
+Fotos und Hinweise zur Aufspannung, Vorrichtung und Rüstsituation eines Arbeitsgangs. Was beim Rüsten abgelegt wird, steht beim nächsten Auftrag mit demselben Artikel und Arbeitsgang wieder hier.
+
+1. Oben stehen die Vorrichtungen, die für diesen Artikel und Arbeitsgang schon benutzt wurden, darunter die Hinweise.
+2. Fotos von dieser Maschine stehen zuerst, das Hauptfoto ganz vorn. Mit den Tags darüber lässt sich filtern, z. B. nur „Nullpunkt/Bezug“.
+3. Foto antippen, um es groß zu sehen.
+4. „Foto aufnehmen“ öffnet die Kamera. „Hinweis ohne Foto“ für einen kurzen Text, z. B. „Spanndruck 30 bar“.
+
+> Die Aufspannung ergibt sich aus dem Arbeitsgang. Fotos zu anderen Arbeitsgängen desselben Artikels erscheinen deshalb nicht hier. Bitte keine Personen fotografieren.
+
+### Foto oder Hinweis ablegen
+
+Legt ein oder mehrere Fotos bzw. einen Hinweis für diesen Artikel und Arbeitsgang ab, oder für eine Vorrichtung.
+
+1. Fotos prüfen. Ein Foto antippen entfernt es wieder, „Weiteres Foto“ nimmt noch eins auf.
+2. Antippen, was das Foto zeigt: Aufspannung, Vorrichtung, Nullpunkt … (mehrere möglich).
+3. Falls eine Vorrichtung benutzt wurde, sie auswählen oder ihren QR-Code scannen.
+4. Bei Bedarf einen kurzen Hinweis schreiben.
+5. „Speichern“ tippen.
+
+**Chip scannen:** Der QR-Code einer Vorrichtung (FINDUS:VR:…) wählt sie aus – mit „Vorrichtung per QR“ in der App oder mit einem Handscanner.
+
+> FINDUS verkleinert die Fotos schon auf dem Handy und entfernt Ort und Gerätedaten. Wer ein Foto aufgenommen hat, wird nicht gespeichert.
+
+### Foto
+
+Ein Foto oder Hinweis in voller Größe, mit Tags, Hinweis, Maschine und Datum.
+
+1. Foto antippen öffnet es in voller Auflösung zum Vergrößern.
+2. Einrichter können Tags und Hinweis ändern und „Tags und Hinweis speichern“ tippen.
+3. „Als Hauptfoto“: Dieses Foto steht beim Rüsten ganz vorn. Je Artikel und Arbeitsgang gibt es nur ein Hauptfoto.
+4. „Als veraltet markieren“, wenn die Aufspannung so nicht mehr gilt. Das Foto bleibt erhalten und lässt sich wieder aktivieren.
+
+> Fotos werden nie gelöscht. So bleibt nachvollziehbar, wie früher gespannt wurde.
+
+### Vorrichtungen
+
+Alle Vorrichtungen mit ihrem Platz, den Arbeitsgängen, für die sie benutzt werden, und der Zahl ihrer Fotos. Hier werden neue Vorrichtungen angelegt und Etiketten gedruckt.
+
+1. Vorrichtung antippen, um Fotos, Verwendung und Platz zu sehen.
+2. Neue Vorrichtung: Artikelnummer (aus Prodat), Bezeichnung und Platz eintragen, „Anlegen“ tippen.
+3. Etiketten auf Avery L4776 drucken und an die Vorrichtung kleben. Der QR-Code lautet FINDUS:VR:<Artikelnummer>.
+
+**Chip scannen:** Der QR-Code einer Vorrichtung öffnet sie direkt – in der App über „QR-Code scannen“, am PC mit einem Handscanner.
+
+> Die Arbeitsgänge, für die eine Vorrichtung benutzt wird, ergeben sich von selbst aus den Fotos beim Rüsten.
+
+### Vorrichtung
+
+Eine Vorrichtung: wo sie steht, für welche Artikel und Arbeitsgänge sie benutzt wird, ihre Fotos und Hinweise.
+
+1. „Verwendet für“: Gibt es dazu einen offenen Auftrag, führt ein Tipp zu dessen Rüstfotos.
+2. „Foto aufnehmen“ legt ein Foto der Vorrichtung selbst ab, z. B. Bolzen, Anschläge, Zubehör.
+3. Umlagern: Ziel (Fach, Regal oder Maschine) scannen oder eingeben, „Umlagern“ tippen.
+4. „Etikett drucken“ druckt das Etikett dieser Vorrichtung neu.
+
+**Chip scannen:** In dieser Ansicht landet der QR-Code eines Fachs oder einer Maschine im Feld „Wohin“.
+
+> Vorrichtungen werden wie Rüstkisten verfolgt. Jede Bewegung steht im Buchungsjournal.
+
 ## Lager und Stammdaten
 
 ### Werkzeuge nachbuchen

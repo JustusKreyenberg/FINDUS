@@ -517,7 +517,37 @@ def sicherung(a=None):
             os.remove(f)
             weg += 1
     log("sicherung.log", f"ok: {datei} ({os.path.getsize(datei) / 1e6:.1f} MB)" + (f", {weg} alte entfernt" if weg else ""))
+    try:
+        n = fotos_sichern(os.path.join(ziel, "fotos"))
+        if n:
+            log("sicherung.log", f"ok: {n} neue Rüstfotos nach {os.path.join(ziel, 'fotos')}")
+    except OSError as e:
+        log("sicherung.log", f"FEHLER: Rüstfotos nicht gesichert: {e}")
+        return False
     return True
+
+
+def fotos_sichern(ziel, quelle=None):
+    """Rüstfotos ändern sich nie: nur neue Dateien kopieren, im Ziel nie etwas löschen. Gibt die Anzahl zurück."""
+    import shutil
+    import fotos
+    quelle = quelle or fotos.ordner()
+    n = 0
+    if not os.path.isdir(quelle):
+        return 0
+    for wurzel, _, dateien in os.walk(quelle):
+        for d in dateien:
+            if not d.endswith(".jpg"):
+                continue
+            q = os.path.join(wurzel, d)
+            z = os.path.join(ziel, os.path.relpath(q, quelle))
+            if os.path.exists(z) and os.path.getsize(z) == os.path.getsize(q):
+                continue
+            os.makedirs(os.path.dirname(z), exist_ok=True)
+            shutil.copy2(q, z + ".tmp")
+            os.replace(z + ".tmp", z)
+            n += 1
+    return n
 
 
 # ------------------------------------------------------------------ Aktualisieren

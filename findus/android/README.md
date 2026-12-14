@@ -89,4 +89,6 @@ Kein Google-Konto, keine Gebühr, kein Play Store nötig.
 - USB zum Handy ist im Werk gesperrt: APK bauen und per Download/Teams/Mail aufs Handy bringen.
 - Release-APK baut GitHub automatisch (Artifact `findus-app`), signiert mit festem Schlüssel, sobald die Secrets eingetragen sind.
 - App-Update über den FINDUS-Server (`/app/version.json`, `/app/findus.apk`).
+- **Kamera (14.12.2026):** Rüstfotos über `<input type="file" capture>` der Seite → Kamera-App, Foto nur im Cache der App (FileProvider `de.findus.scan.dateien`, Ordner `cache/fotos`, nach einem Tag gelöscht), nicht in der Galerie. **QR-Scan** über `FindusApp.qr()` → ZXing (`com.journeyapps:zxing-android-embedded`, ohne Internet und Google-Dienste) → `window.findusQr(text)`. Neue Berechtigung **Kamera**; Android fragt beim ersten Foto bzw. QR-Scan. Dafür ist ein App-Update nötig.
+- Bibliotheken: nur ZXing und `androidx.core` (FileProvider).
 - Offen: iPhone (dort NFC-Link auf dem Chip statt App); Verteilung ohne Tippen nur mit Geräteverwaltung (IT).

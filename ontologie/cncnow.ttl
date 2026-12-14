@@ -1044,6 +1044,38 @@ cnc:Schneide a owl:Class ;
     cnc:status "bestätigt"@de ;
     cnc:modul "findus" .
 
+cnc:Ruestfoto a owl:Class ;
+    rdfs:label "Rüstfoto"@de ;
+    skos:definition "Foto einer Rüstsituation (Aufspannung, Vorrichtung, Nullpunkt …), aufgenommen mit dem Handy beim Rüsten. Hängt an Artikel + Arbeitsgang (die Aufspannung ergibt sich aus dem AG), optional an der Maschine der Aufnahme und an einer Vorrichtung. Steht beim nächsten Auftrag mit demselben Artikel und AG unter „Rüsten“. Nummer F-000001 …; nie gelöscht, nur veraltet; ein Hauptfoto je Artikel + AG. FINDUS-Sammlung fotos, Bild als Datei im Foto-Ordner."@de ;
+    skos:altLabel "Foto"@de ;
+    skos:altLabel "Spannfoto"@de ;
+    cnc:nichtVerwechselnMit cnc:Ruestblatt ;
+    cnc:status "bestätigt"@de ;
+    cnc:modul "findus" .
+
+cnc:RuestHinweis a owl:Class ;
+    rdfs:label "Rüsthinweis"@de ;
+    skos:definition "Kurzer Text zu Artikel + AG oder Vorrichtung, mit oder ohne Foto (z. B. „Spanndruck 30 bar“). Gleiche Ablage wie das Rüstfoto, nur ohne Bilddatei."@de ;
+    skos:altLabel "Hinweis vom letzten Rüsten"@de ;
+    skos:altLabel "Notiz"@de ;
+    cnc:status "bestätigt"@de ;
+    cnc:modul "findus" .
+
+cnc:FotoTag a owl:Class ;
+    rdfs:label "Foto-Tag"@de ;
+    skos:definition "Feste Schlagwortliste für Rüstfotos (erster Entwurf): Aufspannung, Vorrichtung, Spannmittel/Backen, Nullpunkt/Bezug, Anschlag/Ausrichtung, Werkzeugsituation, Achtung/Kollision, Messen/Prüfen, Fertigteil. Mehrere je Foto; dienen als Filter in der Rüstansicht."@de ;
+    cnc:status "Vorschlag"@de ;
+    cnc:modul "findus" .
+
+cnc:Vorrichtung a owl:Class ;
+    rdfs:label "Vorrichtung"@de ;
+    skos:definition "Spannvorrichtung mit eigener Prodat-Artikelnummer, von FINDUS mitverfolgt wie eine Rüstkiste: steht auf einem Lagerort oder an einer Maschine, QR-Etikett FINDUS:VR:<Artikelnummer>, weitere Kennungen (RFID) möglich. Für welche Artikel/AG sie benutzt wird, ergibt sich aus den Rüstfotos. FINDUS-Sammlung vorrichtungen."@de ;
+    skos:altLabel "Spannvorrichtung"@de ;
+    skos:altLabel "VR"@de ;
+    cnc:nichtVerwechselnMit cnc:Ruestkiste ;
+    cnc:status "bestätigt"@de ;
+    cnc:modul "findus" .
+
 
 # ==================================================================
 # Eigenschaften
@@ -1702,6 +1734,41 @@ cnc:laeuftAn a owl:ObjectProperty ;
     rdfs:domain cnc:Programmstand ;
     rdfs:range cnc:Maschine ;
     skos:definition "Welcher Index an welcher Maschine (Kostenstelle) gefahren wird (ncprogramme.maschinen). Gesetzt beim Zurücksichern von der Maschine und beim Übertragen."@de .
+
+cnc:fotoZuArbeitsgang a owl:ObjectProperty ;
+    rdfs:label "Foto zu Artikel + AG"@de ;
+    rdfs:domain cnc:Ruestfoto ;
+    rdfs:range cnc:Artikel ;
+    skos:definition "fotos.artikel + fotos.ag; Bezug für das nächste Rüsten."@de ;
+    cnc:status "bestätigt"@de .
+
+cnc:fotoZuVorrichtung a owl:ObjectProperty ;
+    rdfs:label "Foto zu Vorrichtung"@de ;
+    rdfs:domain cnc:Ruestfoto ;
+    rdfs:range cnc:Vorrichtung ;
+    skos:definition "fotos.vorrichtung (optional)."@de ;
+    cnc:status "bestätigt"@de .
+
+cnc:fotoAnMaschine a owl:ObjectProperty ;
+    rdfs:label "aufgenommen an"@de ;
+    rdfs:domain cnc:Ruestfoto ;
+    rdfs:range cnc:Maschine ;
+    skos:definition "fotos.m; Fotos derselben Maschine werden zuerst gezeigt."@de ;
+    cnc:status "bestätigt"@de .
+
+cnc:vorrichtungStehtAuf a owl:ObjectProperty ;
+    rdfs:label "steht auf"@de ;
+    rdfs:domain cnc:Vorrichtung ;
+    rdfs:range cnc:Lagerort ;
+    skos:definition "Vorrichtung.ort = Lagerort oder Maschine; Umlagern per Scan wie bei der Rüstkiste."@de ;
+    cnc:status "bestätigt"@de .
+
+cnc:vorrichtungFuer a owl:ObjectProperty ;
+    rdfs:label "verwendet für"@de ;
+    rdfs:domain cnc:Vorrichtung ;
+    rdfs:range cnc:Artikel ;
+    skos:definition "Vorrichtung.verwendung [{artikel, ag}], vom Server beim Ablegen eines Fotos mit Vorrichtung ergänzt."@de ;
+    cnc:status "bestätigt"@de .
 
 
 # ==================================================================
@@ -3336,3 +3403,26 @@ cnc:M7248 a owl:NamedIndividual, cnc:Maschine ;
     cnc:nummer "7248" ;
     cnc:status "dokumentiert"@de ;
     rdfs:comment "Seit 14.12.2026 zusätzlich zu Werk 2 in prodat_auftraege.sql und prodat_maschinen.sql (Fokus des Anwenders für Tests)."@de .
+
+cnc:Regel_RuestfotoBezug a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Rüstfotos hängen an Artikel + Arbeitsgang"@de ;
+    cnc:regel "Ein Foto oder Hinweis braucht einen Artikel (mit AG) oder eine Vorrichtung. Beim Rüsten zeigt FINDUS alle aktiven Einträge zu Artikel + AG: Hauptfoto zuerst, dann Fotos derselben Maschine, dann andere Maschinen, jeweils neueste zuerst; veraltete nur aufgeklappt. Fotos werden nie gelöscht. Pflegen (Tags, Hinweis, Hauptfoto, veraltet) darf vorerst jeder Einrichter (und Admin); Aufnehmen jede buchende Rolle." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Anwender 14.12.2026 (Pflege evtl. später restriktiver). Umgesetzt in fotos.py, server.py (/api/foto…), Ansichten ruesten/foto/fotobild; Tests tests/test_fotos.py."@de .
+
+cnc:Regel_RuestfotoDatenschutz a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Rüstfotos ohne Personenbezug"@de ;
+    cnc:regel "Es wird nicht gespeichert, wer ein Foto aufgenommen oder geändert hat. Die App verkleinert das Foto (1600 px) und zeichnet es neu, der Server entfernt zusätzlich alle Metadaten (EXIF/GPS, XMP, ICC, Kommentare). Das Foto liegt auf dem Handy nur im Cache der App, nicht in der Galerie, und wird nach einem Tag gelöscht. Hinweis im Dialog: keine Personen fotografieren. Fotos zeigen Kundenteile: Sie bleiben im Haus, Claude sieht sie nicht." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "DSGVO/BDSG; Regeln 1.3 START.md."@de .
+
+cnc:Regel_QRTypen a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "QR-Codes tragen ihren Typ"@de ;
+    cnc:regel "FINDUS:RK:<Nr> Rüstkiste, FINDUS:ORT:<Code> Lagerort, FINDUS:MA:<KST> Maschine, FINDUS:VR:<Artikelnr> Vorrichtung. Gescannt mit der Kamera der App (ZXing, ohne Internet) oder einem Handscanner im Tastaturmodus. Je Ansicht landet der Code im passenden Feld (Umlagern: Was/Wohin, Foto: Vorrichtung); sonst öffnet er das Objekt." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "14.12.2026: QR-Scan in der Android-App umgesetzt (FindusApp.qr → window.findusQr)."@de .
+
+cnc:Etikett_Vorrichtung a owl:NamedIndividual, cnc:Dokument ;
+    rdfs:label "Etikett Vorrichtung (Avery L4776, auch L4773)"@de ;
+    cnc:bedeutung "QR FINDUS:VR:<Artikelnummer>, Kopf 'FINDUS · Vorrichtung', Artikelnummer groß, Fuß = Bezeichnung. Erzeugt von etiketten.py (art=vorrichtung)." ;
+    cnc:status "Vorschlag"@de .

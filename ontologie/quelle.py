@@ -1151,3 +1151,47 @@ OFFEN.append("TEMPORÄR Testphase (14.12.2026): Windows-Test-PC aktualisiert und
 for _nr in ("7246", "7247", "7248"):
     I("M" + _nr, "Maschine", f"Maschine {_nr} (Testmaschine Norderstedt)", [("nummer", _nr)], status="dokumentiert",
       notiz="Seit 14.12.2026 zusätzlich zu Werk 2 in prodat_auftraege.sql und prodat_maschinen.sql (Fokus des Anwenders für Tests).")
+
+# --- 14.12.2026: Rüstfotos, Hinweise und Vorrichtungen (Konzept docs/RUESTFOTOS.md), Kamera und QR-Scan in der App
+C("Ruestfoto", "Rüstfoto", None, "findus",
+  "Foto einer Rüstsituation (Aufspannung, Vorrichtung, Nullpunkt …), aufgenommen mit dem Handy beim Rüsten. Hängt an Artikel + Arbeitsgang "
+  "(die Aufspannung ergibt sich aus dem AG), optional an der Maschine der Aufnahme und an einer Vorrichtung. Steht beim nächsten Auftrag mit demselben "
+  "Artikel und AG unter „Rüsten“. Nummer F-000001 …; nie gelöscht, nur veraltet; ein Hauptfoto je Artikel + AG. FINDUS-Sammlung fotos, Bild als Datei im Foto-Ordner.",
+  synonyme=["Foto", "Spannfoto"], verwechsle=["Ruestblatt"], status="bestätigt")
+C("RuestHinweis", "Rüsthinweis", None, "findus",
+  "Kurzer Text zu Artikel + AG oder Vorrichtung, mit oder ohne Foto (z. B. „Spanndruck 30 bar“). Gleiche Ablage wie das Rüstfoto, nur ohne Bilddatei.",
+  synonyme=["Hinweis vom letzten Rüsten", "Notiz"], status="bestätigt")
+C("FotoTag", "Foto-Tag", None, "findus",
+  "Feste Schlagwortliste für Rüstfotos (erster Entwurf): Aufspannung, Vorrichtung, Spannmittel/Backen, Nullpunkt/Bezug, Anschlag/Ausrichtung, "
+  "Werkzeugsituation, Achtung/Kollision, Messen/Prüfen, Fertigteil. Mehrere je Foto; dienen als Filter in der Rüstansicht.", status="Vorschlag")
+C("Vorrichtung", "Vorrichtung", None, "findus",
+  "Spannvorrichtung mit eigener Prodat-Artikelnummer, von FINDUS mitverfolgt wie eine Rüstkiste: steht auf einem Lagerort oder an einer Maschine, "
+  "QR-Etikett FINDUS:VR:<Artikelnummer>, weitere Kennungen (RFID) möglich. Für welche Artikel/AG sie benutzt wird, ergibt sich aus den Rüstfotos. FINDUS-Sammlung vorrichtungen.",
+  synonyme=["Spannvorrichtung", "VR"], verwechsle=["Ruestkiste"], status="bestätigt")
+P("fotoZuArbeitsgang", "Foto zu Artikel + AG", "Ruestfoto", "Artikel", "obj", "fotos.artikel + fotos.ag; Bezug für das nächste Rüsten.", status="bestätigt")
+P("fotoZuVorrichtung", "Foto zu Vorrichtung", "Ruestfoto", "Vorrichtung", "obj", "fotos.vorrichtung (optional).", status="bestätigt")
+P("fotoAnMaschine", "aufgenommen an", "Ruestfoto", "Maschine", "obj", "fotos.m; Fotos derselben Maschine werden zuerst gezeigt.", status="bestätigt")
+P("vorrichtungStehtAuf", "steht auf", "Vorrichtung", "Lagerort", "obj", "Vorrichtung.ort = Lagerort oder Maschine; Umlagern per Scan wie bei der Rüstkiste.", status="bestätigt")
+P("vorrichtungFuer", "verwendet für", "Vorrichtung", "Artikel", "obj", "Vorrichtung.verwendung [{artikel, ag}], vom Server beim Ablegen eines Fotos mit Vorrichtung ergänzt.", status="bestätigt")
+I("Regel_RuestfotoBezug", "Plausibilitaetspruefung", "Rüstfotos hängen an Artikel + Arbeitsgang",
+  [("regel", "Ein Foto oder Hinweis braucht einen Artikel (mit AG) oder eine Vorrichtung. Beim Rüsten zeigt FINDUS alle aktiven Einträge zu Artikel + AG: "
+             "Hauptfoto zuerst, dann Fotos derselben Maschine, dann andere Maschinen, jeweils neueste zuerst; veraltete nur aufgeklappt. "
+             "Fotos werden nie gelöscht. Pflegen (Tags, Hinweis, Hauptfoto, veraltet) darf vorerst jeder Einrichter (und Admin); Aufnehmen jede buchende Rolle.")],
+  status="bestätigt", notiz="Anwender 14.12.2026 (Pflege evtl. später restriktiver). Umgesetzt in fotos.py, server.py (/api/foto…), Ansichten ruesten/foto/fotobild; Tests tests/test_fotos.py.")
+I("Regel_RuestfotoDatenschutz", "Plausibilitaetspruefung", "Rüstfotos ohne Personenbezug",
+  [("regel", "Es wird nicht gespeichert, wer ein Foto aufgenommen oder geändert hat. Die App verkleinert das Foto (1600 px) und zeichnet es neu, der Server entfernt zusätzlich "
+             "alle Metadaten (EXIF/GPS, XMP, ICC, Kommentare). Das Foto liegt auf dem Handy nur im Cache der App, nicht in der Galerie, und wird nach einem Tag gelöscht. "
+             "Hinweis im Dialog: keine Personen fotografieren. Fotos zeigen Kundenteile: Sie bleiben im Haus, Claude sieht sie nicht.")],
+  status="bestätigt", notiz="DSGVO/BDSG; Regeln 1.3 START.md.")
+I("Regel_QRTypen", "Plausibilitaetspruefung", "QR-Codes tragen ihren Typ",
+  [("regel", "FINDUS:RK:<Nr> Rüstkiste, FINDUS:ORT:<Code> Lagerort, FINDUS:MA:<KST> Maschine, FINDUS:VR:<Artikelnr> Vorrichtung. Gescannt mit der Kamera der App (ZXing, ohne Internet) "
+             "oder einem Handscanner im Tastaturmodus. Je Ansicht landet der Code im passenden Feld (Umlagern: Was/Wohin, Foto: Vorrichtung); sonst öffnet er das Objekt.")],
+  status="bestätigt", notiz="14.12.2026: QR-Scan in der Android-App umgesetzt (FindusApp.qr → window.findusQr).")
+I("Etikett_Vorrichtung", "Dokument", "Etikett Vorrichtung (Avery L4776, auch L4773)",
+  [("bedeutung", "QR FINDUS:VR:<Artikelnummer>, Kopf 'FINDUS · Vorrichtung', Artikelnummer groß, Fuß = Bezeichnung. Erzeugt von etiketten.py (art=vorrichtung).")],
+  status="Vorschlag")
+OFFEN += [
+    "Rüstfotos: Tag-Liste nach den ersten Wochen prüfen (erster Entwurf 14.12.2026); Pflegerechte evtl. auf Meister/Programmierer einschränken.",
+    "Vorrichtungen: Stammdaten (Artikelnummer, Bezeichnung) später aus Prodat importieren statt von Hand anlegen.",
+    "Rüstfotos: Zeichnungsindex als Bezug ergänzen, sobald er im Prodat-Export der Aufträge steht.",
+]
