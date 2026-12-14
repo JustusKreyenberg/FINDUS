@@ -62,6 +62,18 @@ QUELLEN = {
         "vollstaendig": True,
         "max_alter_h": 30 * 24,
     },
+    "prodat_rueckmeldungen": {
+        "titel": "Prodat-Rückmeldungen (prodat_rueckmeldungen.sql → kennzahlen_import.py)",
+        "sammlungen": {"rueckmeldungen"},
+        "vollstaendig": False,         # gleitendes Zeitfenster: ältere Rückmeldungen bleiben stehen
+        "max_alter_h": 24,
+    },
+    "prodat_preise": {
+        "titel": "Prodat-Preise Werkzeugartikel (prodat_preise.sql → kennzahlen_import.py)",
+        "sammlungen": {"preise"},
+        "vollstaendig": False,         # letzter bekannter Preis bleibt, auch wenn der Artikel nicht mehr bestellt wird
+        "max_alter_h": 30 * 24,
+    },
 }
 
 # Felder, die FINDUS führt. Ein Import lässt sie stehen, auch wenn die Quelle sie liefern sollte.
@@ -70,13 +82,15 @@ FINDUS_FELDER = {
     "auftraege": {"phase", "wkz", "wl"},    # Fortschritt, Werkzeugliste des Auftrags inkl. Standzeiten
     "verbrauch": set(),                     # Bestand führt (noch) die Quelle: Hänel/Prodat, siehe README
     "werkzeuglisten": set(), "ncmaschinen": set(), "komponenten": set(),
+    "rueckmeldungen": set(), "preise": set(),
 }
 
 # Schlüsselfeld je Sammlung (muss zur ID passen) und Pflichtfelder der Eingangsprüfung
 SCHLUESSEL = {"kpw": "id", "werkzeuglisten": "id", "ncmaschinen": "code", "komponenten": "nr",
-              "auftraege": "doc", "verbrauch": "art"}
+              "auftraege": "doc", "verbrauch": "art", "rueckmeldungen": "id", "preise": "art"}
 PFLICHT = {"kpw": ("id",), "werkzeuglisten": ("ident",), "ncmaschinen": ("code",), "komponenten": ("nr",),
-           "auftraege": ("abk", "ag", "m"), "verbrauch": ("art",)}
+           "auftraege": ("abk", "ag", "m"), "verbrauch": ("art",),
+           "rueckmeldungen": ("id", "abk", "ag", "kst"), "preise": ("art", "preis")}
 
 ENTFALLEN_ANTEIL = 0.20
 ENTFALLEN_MIN = 20

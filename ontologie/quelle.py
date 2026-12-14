@@ -1061,3 +1061,36 @@ for i in I_:
 I("Regel_ImportEingang", "Plausibilitaetspruefung", "Importe über einen Eingangsordner bis zur Live-Verbindung",
   [("regel", "WinTool-CSV und Prodat-Aufträge-CSV kommen in <FINDUS_DATEN>\\eingang\\wintool bzw. \\auftraege. Alle 15 min (Aufgabe FINDUS\\Import, importe.py) werden nur ruhende (seit 60 s unveränderte) und vollständige Lieferungen umgewandelt, mit Herkunft/Feldhoheit abgeglichen und danach nach archiv\\ bzw. bei Fehler/Abbruch nach fehler\\ verschoben; anschließend Regelprüfung der Datenqualität. Später ersetzt eine Live-Abfrage nur das Holen der Dateien.")],
   status="dokumentiert", notiz="Umgesetzt 14.12.2026. WinTool soll langfristig ganz durch FINDUS ersetzt werden (Oberflächen für Programmierer in FINDUS).")
+
+# --- 14.12.2026: Einsätze und Controlling (Standzeit, Stückzahl, Preise)
+for k in K:
+    if k["id"] == "Einsatz":
+        k["definition"] = ("Aufenthalt eines Werkzeugexemplars auf einer Maschine von–bis, mit T-Nummer, ABK/AG, Reststandzeit vorher/nachher, "
+                           "Verschleiß und Zustand beim Ausbau sowie der geplanten Standzeit (min) aus dem Auftrag. "
+                           "Der Server öffnet ihn, sobald das Exemplar auf eine Maschine kommt, und schließt ihn, sobald es sie verlässt. Ohne Personenbezug. "
+                           "Ersetzt die WinTool-/VF-Sicht 'Werkzeug in Maschine'.")
+        k["status"] = "bestätigt"
+P("standzeit_soll_min", "Soll-Standzeit [min]", "Einsatz", "xsd:decimal", "dat",
+  "Geplante Standzeit des KPW im Arbeitsgang; heute aus der Werkzeugliste des Auftrags, Ziel: aus dem Rüstblatt (iterativ, siehe Regel_SollStandzeitRuestblatt).")
+P("stueck_je_einsatz", "Stück je Einsatz", "Einsatz", "xsd:decimal", "dat",
+  "Gutmenge der Prodat-Rückmeldungen (bdea.ba_stk) auf dieselbe ABK/AG – ohne Auftragsbezug auf dieselbe Kostenstelle –, die während des Einsatzes enden. Sicht findus.v_einsatz.")
+P("preis_eur", "Preis [EUR]", "Verbrauchswerkzeug", "xsd:decimal", "dat",
+  "Einkaufspreis der letzten Einzelbestellung (ldsdok.ld_ep, ld_code 'E') aus Prodat.")
+I("Regel_Einsatz", "Plausibilitaetspruefung", "Einsatz öffnen und schließen",
+  [("regel", "Ändert sich der Ort eines Exemplars (exemplare.ort) auf eine Maschine (Kostenstelle, nur Ziffern), legt der Server einen Einsatz an (Sammlung einsaetze, fortlaufende Nummer). "
+             "ABK/AG kommen aus der Buchung auf den Auftrag, sonst aus dem Auftrag an dieser Maschine, der das KPW braucht. Verlässt das Exemplar die Maschine (andere Maschine, Lager, Rüstkiste, zerlegt), "
+             "wird der Einsatz mit Reststandzeit, Verschleiß DL/DR und Zustand aus dem Ausbau geschlossen. Einsätze schreibt nur der Server. Grafana: findus.v_einsatz, v_einsatz_je_kpw (Migration 0005).")],
+  status="bestätigt", notiz="Umgesetzt 14.12.2026 (server.py _einsatz_folgen, tests/test_einsaetze.py); Werkzeugpass zeigt die letzten 10 Einsätze.")
+I("Regel_ControllingProdat", "Plausibilitaetspruefung", "Stückzahl und Preise kommen aus Prodat",
+  [("regel", "Stückzahlen: prodat_rueckmeldungen.sql (bdea, Werk 2, 90 Tage, ohne Personenfelder) → eingang\\rueckmeldungen → Quelle prodat_rueckmeldungen (nicht vollständig: Älteres bleibt). "
+             "Preise: prodat_preise.sql (letzter Einkaufspreis ld_ep je Werkzeugartikel am Lagerort 'HU | WKZ') → eingang\\preise → Quelle prodat_preise. "
+             "Werkzeugkosten = Entnahmen (Lagerbelege) × Preis; je Teil über die Gutmenge der ABK (v_werkzeugkosten, v_werkzeugkosten_je_abk). Auswertung nur aggregiert, nie je Person.")],
+  status="Vorschlag", notiz="Entscheidung Anwender 14.12.2026: beides aus Prodat. Offen: ld_ep wirklich Preis je Mengeneinheit (Preiseinheit/Rabatt)? Beim ersten Lauf prüfen.")
+I("Regel_SollStandzeitRuestblatt", "Plausibilitaetspruefung", "Soll-Standzeit wird iterativ bestimmt und steht im Rüstblatt",
+  [("regel", "Die Soll-Standzeit eines Werkzeugs gehört zum Rüstblatt (Artikel/AG/Werkzeug), nicht zum KPW-Stamm. Sie wird aus der Erfahrung iterativ angepasst und dort wieder eingetragen. "
+             "Drehen: kommt heute schon aus dem Rüstblatt. Fräsen: soll genauso werden. FINDUS liest sie aus dem Rüstblatt, vergleicht sie mit den Ist-Werten der Einsätze und schreibt den angepassten Wert ins Rüstblatt zurück.")],
+  status="bestätigt", notiz="Vorgabe Anwender 14.12.2026. Heute liegt die Soll-Standzeit noch in auftraege.wkz[].standzeit (Ansicht 'Standzeiten anpassen', bearbeitet nur den ersten Auftrag der Liste).")
+OFFEN += [
+    "Ist-Standzeit aus der Steuerung: echte Schnittminuten bzw. Reststandzeit aus der Werkzeugtabelle lesen (LSV2 iTNC 530, OPC UA TNC 640/TNC7, später Siemens) und in den Einsatz schreiben; bis dahin ist die Reststandzeit beim Ausbau eine Schätzung von Hand.",
+    "Soll-Standzeit aus dem Rüstblatt lesen und zurückschreiben (Drehen: Rüstblatt-Pipeline; Fräsen: gleiches Vorgehen festlegen); Ansicht 'Standzeiten anpassen' darauf umstellen (bearbeitet heute nur den ersten Auftrag).",
+]

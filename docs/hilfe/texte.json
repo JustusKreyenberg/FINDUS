@@ -48,9 +48,10 @@
   },
   "pass": {
     "titel": "Werkzeugpass",
-    "wozu": "Alles zu einem gebauten Werkzeug: KPW, Chip und Aufnahme, wo es gerade ist, aktuelle Messwerte mit Soll/Ist-Vergleich und die ganze Messhistorie.",
+    "wozu": "Alles zu einem gebauten Werkzeug: KPW, Chip und Aufnahme, wo es gerade ist, aktuelle Messwerte mit Soll/Ist-Vergleich, die letzten Einsätze auf Maschinen und die ganze Messhistorie.",
     "schritte": [
       "Oben stehen Ort (Regal oder Maschine mit T-Nummer) und Messstand.",
+      "„Einsätze“ zeigt, auf welcher Maschine das Werkzeug für welchen Auftrag wie lange war und wie sich die Reststandzeit dabei verändert hat. FINDUS legt sie beim Ein- und Ausbau selbst an.",
       "„Am Zoller nachmessen“ schickt einen neuen Messauftrag an den Zoller.",
       "„Messwert erfassen“ nur, wenn ohne Zoller gemessen wurde.",
       "„Ausbauen“, wenn das Werkzeug aus der Maschine kommt."
@@ -68,7 +69,7 @@
       "„Ausbau buchen“ tippen."
     ],
     "scan": "Zum Ausbauen reicht der Scan des Chips – die Maschine kennt FINDUS aus der letzten Buchung.",
-    "tipp": "Standardwerkzeuge werden normalerweise nicht zerlegt, sondern komplett eingelagert."
+    "tipp": "Standardwerkzeuge werden normalerweise nicht zerlegt, sondern komplett eingelagert. Der Ausbau schließt den Einsatz auf der Maschine ab – Reststandzeit, Verschleiß und Zustand landen dort fürs Controlling."
   },
   "zerlegen": {
     "titel": "Zerlegen",

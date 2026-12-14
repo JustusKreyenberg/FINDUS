@@ -1,4 +1,4 @@
-# CNCnow / FINDUS – Einstieg für neue Threads (Stand 14.12.2026, 1)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 14.12.2026, 2)
 
 **Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
@@ -214,7 +214,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Bestätigung T-Nummer = KPW-Nummer mit einem Heidenhain-.H-Programm
   - Verhalten des Bestückers/Roboters (ergibt sich aus dem LSV2-Test)
   - Steuerung fehlt in Prodat für 7087, 7093, 7173, 7207, 7223, 7158, 7159, 7221
-  - Standzeit/Verschleiß zurück an FINDUS (später)
+  - **Ist-Standzeit aus der Steuerung (Controlling, 14.12.2026):** echte Schnittminuten bzw. Reststandzeit und Verschleiß aus der Werkzeugtabelle lesen (LSV2 iTNC 530, OPC UA, später Siemens) und beim Ausbau in den Einsatz schreiben. Bis dahin ist die Reststandzeit beim Ausbau eine Schätzung von Hand (Bereich 16).
 
 ## 8. Werkzeugdatenbank / Esprit / hyperMILL
 - **Umfang:** Datenmodell der Werkzeuge (Komponente, KPW, Stückliste, Exemplar, Messvorgabe), KPW-Nummernkreis, Fremd-IDs in hyperMILL/Esprit/WinTool, Werkzeugbedarf aus NC-Programmen.
@@ -258,11 +258,13 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Feldhoheit Bestand Verbrauchswerkzeuge: Quelle (heute, Neuimport setzt zurück) oder FINDUS-Nachbuchen?
   - Plan für Übernahme der VF-Daten und Abschalttermin VF/WinTool
   - Welche Prodat-Tabellen FINDUS später beschreibt (Lagerabgang, Rückmeldungen …)
+  - Controlling (14.12.2026, Bereich 16): `prodat_rueckmeldungen.sql` und `prodat_preise.sql` erstmals ausführen und in den Eingangsordner legen; prüfen, ob `ld_ep` der Preis je Mengeneinheit ist (Preiseinheit, Rabatt). Später beide direkt per SQL über `findus_lesen` (dann `bdea`, `ldsdok`, `lifsch` im Lesezugang ergänzen).
 
 ## 11. Rüstblatt / NC-Analyse / Merkmale
 - **Umfang:** Pipeline für die EMCO-Dreh-Fräszentren: .arc + .esprit (+ .prnx, Zeichnung) → Werkzeugraum, Rüstblatt, Korrekturliste, Zeichnung mit Merkmalen nach Werkzeug.
 - **Stand (24.11.2026):** Pipeline läuft (`werkzeuge/pipeline.py`), Beispiel ZN102421 Index C (Maschine 7193). Automatische Merkmalszuordnung bewusst vorsichtig (ZN103458_c: 24 von 133 Blasen sicher). Layout über `werkzeuge/layout.json`, noch nicht final.
 - **Offen:** Fragen an den Anwender in `docs/ruestblatt-anleitung.md` (Halter, Doppelhalter, HSK63-Inventar, radial/axial an der HT65); Feedback zum Layout; Anbindung an FINDUS (Rüstblatt aus KPW-Daten).
+  - **Soll-Standzeit (Vorgabe Anwender 14.12.2026):** wird iterativ bestimmt, steht im Rüstblatt und wird dort wieder eingetragen – beim Drehen schon heute, beim Fräsen soll es genauso werden. FINDUS liest sie aus dem Rüstblatt, vergleicht mit den Ist-Werten der Einsätze (`v_einsatz_je_kpw`) und schreibt den neuen Wert zurück (`Regel_SollStandzeitRuestblatt`). Bis dahin liegt sie in `auftraege.wkz[].standzeit`.
 
 ## 12. Plantafel / Grafana / Alarmierung
 - **Umfang:** eigene Plantafel als Ersatz der Prodat-Plantafel (Grafana, später eigene Web-App), Materialzuteilung, Push-Alarme (Teams).
@@ -292,6 +294,11 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 - **Stand (13.12.2026):** Brainstorming in `docs/ROLLEN.md` mit Aufgaben, Anforderungen an FINDUS, erstem Rechte-Entwurf. Ontologie: `Rolle_Werkzeugraum`, `Rolle_Programmierer`, `Rolle_Einrichter`, `Rolle_Bediener`, neu `Rolle_Controller`, `Rolle_LagerEinkauf`, `Rolle_QS`, `Rolle_Meister`, `Rolle_Instandhaltung`, `Rolle_Admin` (Vorschlag).
 - **In der App (13.12.2026):** Benutzerverwaltung für Admins (Kachel „Benutzer und Rollen“): anlegen, mehrere Rollen je Person, sperren, Passwort zurücksetzen; „Mein Konto“ mit eigenem Passwort. Server kennt die 11 Rollen (`ROLLEN` in `server.py`: admin, werkzeugraum, programmierer, einrichter, bediener, meister, lager, qs, instandhaltung, controller, lesen); Rechte bisher grob: Controlling und Nur lesen buchen nicht, alle anderen dürfen buchen. Alte Rolle `maschine` = Einrichter + Bediener. Tests in `tests/test_server.py`.
 - **Regel:** Auswertungen über Personen nur aggregiert (DSGVO/BDSG), keine Leistungskontrolle Einzelner.
+- **Controlling (14.12.2026):**
+  - **Einsätze umgesetzt:** Der Server öffnet beim Einbau auf eine Maschine einen Einsatz (Maschine, T, ABK/AG, Beginn, Reststandzeit, Soll-Standzeit aus dem Auftrag) und schließt ihn, sobald das Exemplar die Maschine verlässt (Reststandzeit, Verschleiß DL/DR, Zustand, Ziel). Ohne Personenbezug, nur der Server schreibt sie. Werkzeugpass zeigt die letzten 10. Tests `tests/test_einsaetze.py`.
+  - **Stückzahl und Preise aus Prodat** (Entscheidung Anwender): `prodat_rueckmeldungen.sql` (bdea, ohne Personenfelder) und `prodat_preise.sql` (letzter Einkaufspreis) → Eingangsordner `rueckmeldungen` / `preise` → `kennzahlen_import.py`, Quellen `prodat_rueckmeldungen` / `prodat_preise` (nicht vollständig, Älteres bleibt).
+  - **Grafana-Sichten (Migration 0005):** `v_einsatz` (Dauer, Standzeitverbrauch, Stück, Ausschuss), `v_einsatz_je_kpw`, `v_werkzeugkosten`, `v_werkzeugkosten_je_abk` (Kosten je Teil). An PostgreSQL 16 geprüft.
+  - **Offen:** erster Lauf mit echten Rückmeldungen/Preisen; Grafana-Dashboard „Controlling Werkzeuge“ auf den Sichten; Ist-Standzeit aus der Steuerung (→ Bereich 7); Soll-Standzeit aus dem Rüstblatt (→ Bereich 11); Ansicht „Standzeiten anpassen“ bearbeitet nur den ersten Auftrag der Liste.
 - **Offen:**
   - Feinere Rechte je Funktion (z. B. KPW anlegen nur Programmierer, Ausnahmen-Freigabe Stufe 1/2) und Startseite je Rolle (passende Kacheln zuerst).
   - Wer übernimmt die Meister-Rolle je Schicht?
@@ -301,6 +308,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 14.12.2026: Controlling – Einsätze (Server öffnet/schließt beim Ein-/Ausbau), Stückzahlen und Preise aus Prodat, Migration 0005 mit Grafana-Sichten; offen: Ist-Standzeit aus der Steuerung (Bereich 7), Soll-Standzeit aus dem Rüstblatt (Bereich 11) (Bereiche 16, 10).
 - 14.12.2026: Importe über Eingangsordner auf dem Test-PC (`importe.py`, Aufgabe „FINDUS\Import“, Archiv/Fehler), neue Aufgaben legt das Aktualisieren selbst an (Bereiche 3 und 10).
 - 14.12.2026: Windows-Testserver aufgebaut, Selbsttest gegen PostgreSQL 11/11; Rechte-Fehler in `windows_betrieb.py` behoben (nie `/inheritance:r` mit `/T`).
 - 14.12.2026: Update-Zeitfenster entschieden – Test alle 15 min, live täglich 03:00.

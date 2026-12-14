@@ -50,7 +50,8 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HIER, "static")
 SAMMLUNGEN = {"kpw", "auftraege", "exemplare", "aufnahmen", "verbrauch", "buchungen", "montagen",
               "werkzeuglisten", "ncmaschinen", "komponenten", "lagerbelege", "messauftraege",
-              "orte", "kisten"}
+              "orte", "kisten", "einsaetze", "rueckmeldungen", "preise"}
+NUR_SERVER = {"einsaetze"}   # schreibt nur der Server selbst (Einsatz öffnen/schließen beim Ortswechsel)
 SITZUNG_H = 12  # Stunden
 UID_RE = re.compile(r"E0(?::?[0-9A-Fa-f]{2}){7}")
 
@@ -217,12 +218,18 @@ class DB:
         """Alle Operationen in einer Transaktion. Fehler → nichts geschrieben.
         intern=True: Aufruf aus dem Server selbst (z. B. Nummerngenerator), nicht vom Browser."""
         res = []
+        warte, aussen = list(ops), len(ops)   # hinten angehängt: Folge-Operationen des Servers (Einsätze)
         with self.lock:
             try:
-                for op in ops:
+                pos = 0
+                while pos < len(warte):
+                    op, eigen = warte[pos], pos >= aussen
+                    pos += 1
                     c, art = op.get("c"), op.get("op")
                     if c not in SAMMLUNGEN:
                         raise ValueError(f"unbekannte Sammlung {c!r}")
+                    if c in NUR_SERVER and not eigen:
+                        raise ValueError(f"{c} schreibt nur der Server (entstehen beim Ein- und Ausbau)")
                     i = op.get("id") or secrets.token_hex(10)
                     if not isinstance(i, str) or len(i) > 200:
                         raise ValueError("ungültige id")
@@ -267,6 +274,8 @@ class DB:
                         daten["status"] = "vorbereitet"
                         daten["job"] = haenel_job(daten)
                         daten["prodat"] = prodat_lagerabgang(daten)
+                    if c == "exemplare":
+                        warte += self._einsatz_folgen(i, self.lade(row[0]) if vorh else None, daten)
                     nr = self.naechste_nr()
                     ver = (row[1] + 1) if row else 1
                     js = self.dump(daten if daten is not None else {})
@@ -276,12 +285,71 @@ class DB:
                     else:
                         self.q("INSERT INTO {T}dokument(sammlung,id,daten,version,nr,geloescht,geaendert) VALUES(?,?,CAST(? AS {J}),?,?,?,?)",
                                (c, i, js, ver, nr, daten is None, jetzt()))
-                    res.append({"id": i, "v": ver})
+                    if not eigen:
+                        res.append({"id": i, "v": ver})
                 self.con.commit()
             except Exception:
                 self.con.rollback()
                 raise
         return res
+
+    # --- Einsätze (Ontologie: Einsatz). Läuft innerhalb von schreiben() (Sperre gehalten).
+    def _einsatz_folgen(self, uid, alt, neu):
+        """Ortswechsel eines Exemplars → Einsatz schließen und/oder öffnen. Ändert neu (Exemplar) mit.
+        Ein Einsatz beginnt, wenn das Exemplar auf eine Maschine kommt, und endet, sobald es sie verlässt
+        (andere Maschine, Lager, Rüstkiste, zerlegt, gelöscht). Personen werden nicht gespeichert."""
+        ops, ts = [], jetzt()
+        a_ort = str((alt or {}).get("ort") or "")
+        aktiv = neu is not None and neu.get("aktiv", True) is not False
+        n_ort = str(neu.get("ort") or "") if aktiv else ""
+        abk = ag = None
+        if neu is not None:                       # Auftragsbezug ist nur ein Hinweis für den Einsatz, kein Exemplarfeld
+            abk, ag = neu.pop("abk", None), neu.pop("ag", None)
+        offen = (alt or {}).get("einsatz")
+        if offen and (n_ort != a_ort or not aktiv):
+            letzte = ((neu or alt).get("mw") or [{}])[-1]
+            schluss = {"bis": ts, "st_bis": (neu or alt).get("st"), "ziel": n_ort or ("zerlegt" if neu is not None else "gelöscht")}
+            if str(letzte.get("q", "")).startswith("Ausbau"):
+                schluss.update(vz=letzte.get("vz"), vx=letzte.get("vx"), zustand=letzte.get("zustand"))
+            ops.append({"op": "update", "c": "einsaetze", "id": offen, "d": schluss})
+            if neu is not None:
+                neu["einsatz"] = None
+            offen = None
+        if offen and neu is not None and "einsatz" not in neu:   # "set" ohne das Feld: Verweis behalten
+            neu["einsatz"] = offen
+        if neu is not None and ist_maschine(n_ort) and (n_ort != a_ort or not offen):
+            if abk in (None, ""):
+                abk, ag, soll = self._auftrag_fuer(n_ort, neu.get("kw"))
+            else:
+                soll = self._auftrag_fuer(n_ort, neu.get("kw"), abk, ag)[2]
+            i = f"{self.naechster_zaehler('einsatz'):07d}"
+            ops.append({"op": "set", "c": "einsaetze", "id": i, "d": {
+                "id": i, "uid": uid, "kw": str(neu.get("kw") or ""), "m": n_ort, "t": neu.get("t"),
+                "abk": str(abk) if abk not in (None, "") else None, "ag": str(ag) if ag not in (None, "") else None,
+                "von": ts, "bis": None, "st_von": neu.get("st"), "standzeit_soll_min": soll}})
+            neu["einsatz"] = i
+        return ops
+
+    def _auftrag_fuer(self, m, kw, abk=None, ag=None):
+        """(ABK, AG, Soll-Standzeit min) des Auftrags an Maschine m, der dieses KPW braucht.
+        Mit abk/ag nur die Soll-Standzeit dazu. Ohne Treffer (None, None, None)."""
+        treffer = []
+        for (d,) in self.q("SELECT daten FROM {T}dokument WHERE sammlung='auftraege' AND NOT geloescht", all=True):
+            d = self.lade(d)
+            if abk not in (None, ""):
+                if str(d.get("abk")) != str(abk) or (ag not in (None, "") and str(d.get("ag")) != str(ag)):
+                    continue
+            elif str(d.get("m")) != str(m) or (d.get("phase") or "offen") == "fertig":
+                continue
+            w = next((w for w in d.get("wkz") or [] if str(w.get("kw")) == str(kw)), None)
+            if w is None and abk in (None, ""):
+                continue
+            rang = {"maschine": 0, "teil": 1, "vorbereitet": 2}.get(d.get("phase") or "offen", 3)
+            treffer.append((rang, str(d.get("start") or ""), d, w or {}))
+        if not treffer:
+            return (abk, ag, None) if abk not in (None, "") else (None, None, None)
+        _, _, d, w = min(treffer, key=lambda x: x[:2])
+        return d.get("abk"), d.get("ag"), w.get("standzeit")
 
     def _ort_pruefen(self, i, daten):
         """Orte bilden einen Baum (Bereich → Regal → Fach). Läuft innerhalb von schreiben() (Sperre gehalten)."""
@@ -715,6 +783,13 @@ def zoller_einmessen(db, ausgaenge, uid, geraet="", neu=False, wer=""):
 # oder in einer Maschine (ort = "7044"). Eine Kiste steht auf einem Ort oder an einer Maschine;
 # wird sie bewegt, wandert ihr Inhalt mit, weil die Exemplare nur auf die Kiste zeigen.
 ORT_RE = re.compile(r"[A-Z0-9][A-Z0-9-]{0,39}")
+
+
+def ist_maschine(ort):
+    """Maschinen sind Kostenstellen (nur Ziffern, z. B. 7044); Lagerorte dürfen nicht nur aus Ziffern bestehen."""
+    return bool(re.fullmatch(r"\d{3,6}", str(ort or "")))
+
+
 ORT_ARTEN = ("bereich", "regal", "fach")
 KISTE_RE = re.compile(r"RK-\d{5}")
 NUMMERNKREISE = {
