@@ -66,6 +66,14 @@ python server.py --pruefen                                           # Regelkata
 | `prodat_auftraege` | auftraege | 1 Tag |
 | `verbrauch` | verbrauch | 30 Tagen |
 
+**Eingangsordner (seit 14.12.2026, `importe.py`):** Solange es keine Live-Verbindung gibt, kommen WinTool-CSV und Prodat-Aufträge-CSV in `<FINDUS_DATEN>\eingang\wintool` bzw. `…\auftraege`. `windows_betrieb.py importieren` erledigt alles:
+- holt nur ruhende, vollständige Lieferungen
+- wandelt um und gleicht mit `--quelle` ab
+- legt die Dateien nach `archiv\` oder `fehler\`
+- prüft danach die Datenqualität
+
+Unter Windows läuft das alle 15 min (Aufgabe „FINDUS\Import“). Später ersetzt eine Live-Abfrage nur das Holen der Dateien.
+
 **Regeln des Abgleichs** (`datenqualitaet.py`):
 - **Herkunft:** Jeder Datensatz trägt `_herkunft` mit Quelle, Lauf-Nr., Zeit und Prüfsumme.
 - **Feldhoheit:** Die Quelle führt alle Felder, die sie liefert. Liefert sie ein Feld nicht mehr, verschwindet es auch in FINDUS. Ausnahme sind die Felder, die FINDUS führt; kein Import überschreibt sie:

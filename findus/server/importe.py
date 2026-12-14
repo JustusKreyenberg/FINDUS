@@ -1,0 +1,128 @@
+# -*- coding: utf-8 -*-
+"""
+FINDUS – Importe über einen Eingangsordner, solange es keine Live-Verbindung zu WinTool und Prodat gibt.
+
+    <Daten>\\eingang\\wintool\\     Tools.csv, ToolParts.csv, … (Export aus WinTool, Excel/Power Query)
+    <Daten>\\eingang\\auftraege\\   *.csv aus Grafana (prodat_auftraege.sql)
+    <Daten>\\archiv\\JJJJ-MM-TT_HHMM\\<quelle>\\   verarbeitete Dateien + erzeugte JSON
+    <Daten>\\fehler\\JJJJ-MM-TT_HHMM\\<quelle>\\   Dateien eines gescheiterten Laufs (zum Nachsehen)
+
+<Daten> = FINDUS_DATEN aus der .env, sonst C:\\FINDUS-Daten (Windows) bzw. daten/ neben server.py.
+
+Ein Lauf (python windows_betrieb.py importieren, unter Windows alle 15 min über die Aufgabenplanung):
+  1. Je Quelle prüfen, ob eine vollständige, ruhende Lieferung da ist (Dateien seit 60 s unverändert,
+     bei WinTool alle nötigen CSV-Dateien). Sonst nichts tun – das kostet praktisch nichts.
+  2. Umwandeln mit dem bekannten Skript (wintool_import.py / auftraege_import.py).
+  3. Abgleich mit Herkunft, Feldhoheit, Schutz gegen halbe Exporte (datenqualitaet.abgleichen).
+  4. Dateien ins Archiv (bzw. bei Fehler nach fehler\\), danach Regelprüfung der Datenqualität.
+Später ersetzt eine Live-Abfrage nur Schritt 1+2; Abgleich, Protokoll und Prüfung bleiben.
+Nur Standardbibliothek.
+"""
+import datetime as dt
+import glob
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HIER)
+import datenqualitaet as dq  # noqa: E402
+
+RUHE_S = 60
+WINTOOL_DATEIEN = ["Tools", "ToolParts", "Parts", "Machines", "Classes", "Masks", "CAMs", "CAMtools",
+                   "NCMachines", "ToolLists", "ToolList"]
+
+
+def daten_ordner():
+    return os.environ.get("FINDUS_DATEN") or (r"C:\FINDUS-Daten" if os.name == "nt" else os.path.join(HIER, "daten"))
+
+
+def _ruhig(pfade, jetzt=None):
+    jetzt = jetzt or time.time()
+    return bool(pfade) and all(jetzt - os.path.getmtime(p) >= RUHE_S for p in pfade)
+
+
+def lieferung_wintool(ordner):
+    """Vollständige WinTool-Lieferung? → Liste der Dateien, sonst (None, Grund)."""
+    vorh = {os.path.splitext(n)[0].lower(): os.path.join(ordner, n) for n in os.listdir(ordner) if n.lower().endswith(".csv")}
+    fehlt = [n for n in WINTOOL_DATEIEN if n.lower() not in vorh]
+    if not vorh:
+        return None, None
+    if fehlt:
+        return None, f"unvollständig, es fehlen {', '.join(n + '.csv' for n in fehlt)}"
+    dateien = list(vorh.values())
+    return (dateien, None) if _ruhig(dateien) else (None, "wird noch geschrieben")
+
+
+def lieferung_auftraege(ordner):
+    dateien = sorted(glob.glob(os.path.join(ordner, "*.csv")), key=os.path.getmtime)
+    if not dateien:
+        return None, None
+    return (dateien, None) if _ruhig(dateien) else (None, "wird noch geschrieben")
+
+
+QUELLEN = {
+    # Quelle: (Unterordner, Lieferung prüfen, Umwandeln: (dateien, ziel_json) → Befehl)
+    "wintool": ("wintool", lieferung_wintool,
+                lambda d, z: [sys.executable, os.path.join(HIER, "wintool_import.py"), os.path.dirname(d[0]), z]),
+    "prodat_auftraege": ("auftraege", lieferung_auftraege,
+                         lambda d, z: [sys.executable, os.path.join(HIER, "auftraege_import.py"), d[-1], z]),
+}
+
+
+def _verschieben(dateien, ziel):
+    os.makedirs(ziel, exist_ok=True)
+    for p in dateien:
+        if os.path.exists(p):
+            shutil.move(p, os.path.join(ziel, os.path.basename(p)))
+
+
+def eingang_verarbeiten(db, log=print, nur=None):
+    """Alle Quellen einmal ansehen und vorhandene Lieferungen importieren. Gibt {quelle: ergebnis} zurück."""
+    basis = daten_ordner()
+    stempel = dt.datetime.now().strftime("%Y-%m-%d_%H%M%S")
+    ergebnisse = {}
+    for quelle, (unter, pruefen, umwandeln) in QUELLEN.items():
+        if nur and quelle not in nur:
+            continue
+        ordner = os.path.join(basis, "eingang", unter)
+        os.makedirs(ordner, exist_ok=True)
+        dateien, grund = pruefen(ordner)
+        if not dateien:
+            if grund:
+                log(f"{quelle}: {grund} – später")
+            continue
+        archiv = os.path.join(basis, "archiv", stempel, unter)
+        os.makedirs(archiv, exist_ok=True)
+        ziel = os.path.join(archiv, f"{quelle}.json")
+        r = subprocess.run(umwandeln(dateien, ziel), capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=HIER)
+        if r.returncode or not os.path.exists(ziel):
+            fehler = (r.stderr or r.stdout).strip().splitlines()[-1:] or ["?"]
+            _verschieben(dateien, os.path.join(basis, "fehler", stempel, unter))
+            log(f"{quelle}: FEHLER beim Umwandeln ({fehler[0]}) – Dateien nach fehler\\{stempel}\\{unter}")
+            ergebnisse[quelle] = {"status": "fehler", "meldung": fehler[0]}
+            continue
+        try:
+            erg = dq.abgleichen(db, json.load(open(ziel, encoding="utf-8")), quelle, datei=os.path.basename(dateien[-1]))
+        except Exception as e:
+            _verschieben(dateien, os.path.join(basis, "fehler", stempel, unter))
+            log(f"{quelle}: FEHLER beim Abgleich ({e}) – Dateien nach fehler\\{stempel}\\{unter}")
+            ergebnisse[quelle] = {"status": "fehler", "meldung": str(e)}
+            continue
+        if erg["status"] == "abgebrochen":
+            _verschieben(dateien, os.path.join(basis, "fehler", stempel, unter))
+            log(f"{quelle}: ABGEBROCHEN – {erg['meldung']} Dateien nach fehler\\{stempel}\\{unter}. "
+                f"Ist es Absicht: Dateien zurück in eingang\\{unter} und  python server.py --import … --quelle {quelle} --entfallen-ok")
+        else:
+            _verschieben(dateien, archiv)
+            z = erg["zaehler"]
+            log(f"{quelle}: Lauf {erg['lauf']} ok – neu {z['neu']}, geändert {z['geaendert']}, entfallen {z['entfallen']}, "
+                f"wieder da {z['wieder_da']}, abgelehnt {z['abgelehnt']}, unverändert {z['unveraendert']}")
+        ergebnisse[quelle] = erg
+    if any(isinstance(e, dict) and e.get("status") == "ok" for e in ergebnisse.values()):
+        offen = dq.pruefen(db)
+        log("Datenqualität: " + (", ".join(f"{r} {n}" for r, n in offen.items()) or "keine Befunde"))
+    return ergebnisse

@@ -146,6 +146,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
     - Rechte auf `C:\FINDUS` und `.env` eingeschränkt.
     - `selbsttest.py` (11 Prüfungen) prüft den Server gegen PostgreSQL. `server.py` verbindet sich nach einem Abbruch neu.
     - Prodat-Lesezugang: `prodat_lesezugang.sql` für die IT, Prüfung mit `windows\prodat_test.bat`.
+    - **Importe über Eingangsordner (14.12.2026):** `importe.py`, Aufgabe „FINDUS\Import“ alle 15 min. Exporte aus WinTool (Excel/Power Query) und Prodat (Grafana-CSV) nach `C:\FINDUS-Daten\eingang\wintool` / `…\auftraege`; danach `archiv\` bzw. `fehler\`. Neue Aufgaben legt das Aktualisieren selbst an (`aufgaben_sicherstellen`). Verbrauch weiter per `verbrauch_laden.bat`.
 - **Wartet:** Server-VM im Werk, HTTPS, Anmeldung über AD; IT: Prodat-Benutzer `findus_lesen` + pg_hba/Firewall für den Test-PC.
 - **Offen:**
   - Windows-Testserver: Python, Git, PostgreSQL, Klon und Selbsttest erledigt (14.12.2026). Zwei Fehler behoben und auf dem PC von Hand repariert: Rechte auf `C:\FINDUS` entzogen; psycopg nur im Benutzerprofil (jetzt `windows_betrieb.py pakete` + Prüfung vor dem Einrichten). **Dienst läuft (bestätigt 14.12.2026).** Als Nächstes: Daten importieren (zuerst `--probe`), Handys anbinden
@@ -252,6 +253,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Parallellauf-Analyse: `docs/analysen/105733_parallellauf.md`.
   - Seit 13.12.2026 laufen alle `*_laden.bat` mit `--quelle` (Abgleich mit Änderungsprotokoll, siehe Bereich 3). AG, die im neuen Prodat-Export fehlen, sind „entfallen“ (Befund DQ03, falls in FINDUS nicht fertig).
 - **Offen:**
+  - Bis dahin: WinTool- und Aufträge-Export in den Eingangsordner des Test-PCs (`importe.py`, alle 15 min). WinTool bleibt Übergangsquelle, bis FINDUS die Oberflächen für die Programmierer selbst hat (Ziel Anwender 14.12.2026).
   - lesender Abgleich Prodat → FINDUS (statt CSV direkt per SQL) – als Importlauf `prodat_auftraege`, Teil 2 der Datenqualität. Voraussetzung: Prodat-Benutzer `findus_lesen` (`findus/server/prodat_lesezugang.sql`, 14.12.2026 vorbereitet)
   - Feldhoheit Bestand Verbrauchswerkzeuge: Quelle (heute, Neuimport setzt zurück) oder FINDUS-Nachbuchen?
   - Plan für Übernahme der VF-Daten und Abschalttermin VF/WinTool
@@ -299,6 +301,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 14.12.2026: Importe über Eingangsordner auf dem Test-PC (`importe.py`, Aufgabe „FINDUS\Import“, Archiv/Fehler), neue Aufgaben legt das Aktualisieren selbst an (Bereiche 3 und 10).
 - 14.12.2026: Windows-Testserver aufgebaut, Selbsttest gegen PostgreSQL 11/11; Rechte-Fehler in `windows_betrieb.py` behoben (nie `/inheritance:r` mit `/T`).
 - 14.12.2026: Update-Zeitfenster entschieden – Test alle 15 min, live täglich 03:00.
 - 14.12.2026: Windows-Testserver (Anleitung, `windows_betrieb.py`, Starter, Selbsttest gegen PostgreSQL, Neuverbinden), Prodat-Lesezugang für die IT (Bereiche 3 und 10).
