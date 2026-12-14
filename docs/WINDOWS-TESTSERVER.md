@@ -98,6 +98,7 @@ Am einfachsten stellst du den Export in Excel/Power Query bzw. in Grafana direkt
 - Sofort statt in 15 Minuten: `windows\importieren.bat`.
 - Ist kein Export da, kostet der Lauf praktisch nichts. Unveränderte Datensätze werden nicht neu geschrieben.
 - Die Aufgabe legt sich beim nächsten Aktualisieren von selbst an. Abschalten: `FINDUS_IMPORT_TAKT=0` in der `.env`. Anderer Ordner: `FINDUS_DATEN=…`.
+- **Schneller für die Testphase:** In der `.env` `FINDUS_IMPORT_TAKT=1` (jede Minute, kürzer erlaubt die Aufgabenplanung nicht) und `FINDUS_IMPORT_RUHE=20` (Datei nach 20 s statt 60 s übernehmen). Das Aktualisieren übernimmt den neuen Takt bei seinem nächsten Lauf selbst. Ein Export ist dann nach spätestens 1–2 Minuten in FINDUS.
 
 ### Eingangsordner auf einem Netzlaufwerk der Firma
 

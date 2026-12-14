@@ -251,3 +251,18 @@ def test_kindprozesse_schreiben_utf8(tmp_path):
     mig = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "db", "migrate.py"),
                encoding="utf-8").read()
     assert 'reconfigure(encoding="utf-8"' in mig
+
+
+def test_aufgabe_takt_aus_xml():
+    assert wb.aufgabe_takt("<Repetition><Interval>PT15M</Interval></Repetition>") == 15
+    assert wb.aufgabe_takt("<Interval>PT1M</Interval>") == 1
+    assert wb.aufgabe_takt("<Interval>PT1H</Interval>") == 60
+    assert wb.aufgabe_takt("nichts") is None
+
+
+def test_import_ruhezeit_einstellbar(monkeypatch):
+    import importe
+    monkeypatch.setenv("FINDUS_IMPORT_RUHE", "20")
+    assert importe._ruhe() == 20
+    monkeypatch.setenv("FINDUS_IMPORT_RUHE", "1")
+    assert importe._ruhe() == 10                             # nie kürzer als 10 s
