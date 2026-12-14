@@ -90,7 +90,13 @@ def log(name, text):
         f.write(zeile + "\n")
 
 
+# Kind-Prozesse (migrate.py, server.py, Import-Skripte) schreiben UTF-8 – auch in Pipes und Logdateien.
+# Ohne das nimmt Python auf Windows im Hintergrund cp1252, und Zeichen wie ✓ oder – brechen ab (14.12.2026).
+KIND_UMGEBUNG = {"PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"}
+
+
 def run(args, **kw):
+    kw.setdefault("env", dict(os.environ, **KIND_UMGEBUNG))
     return subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", **kw)
 
 
@@ -416,7 +422,8 @@ def dienst(a, runden=None):
         _log_drehen(serverlog)
         log("dienst.log", f"server.py startet ({' '.join(befehl[2:])})")
         with open(serverlog, "a", encoding="utf-8") as out:
-            p = subprocess.Popen(befehl, cwd=HIER, stdout=out, stderr=subprocess.STDOUT)
+            p = subprocess.Popen(befehl, cwd=HIER, stdout=out, stderr=subprocess.STDOUT,
+                                 env=dict(os.environ, **KIND_UMGEBUNG))
             with open(PIDDATEI, "w") as f:
                 f.write(str(p.pid))
             starts += 1

@@ -238,3 +238,16 @@ def test_import_meldet_unerreichbaren_datenordner(tmp_path, monkeypatch):
     assert wb.importieren(a) == 1
     assert "nicht erreichbar" in (tmp_path / "logs" / "import.log").read_text(encoding="utf-8")
     assert not (tmp_path / "logs" / "import.laeuft").exists()
+
+
+def test_kindprozesse_schreiben_utf8(tmp_path):
+    """Fehler vom 14.12.2026: migrate.py brach im Hintergrund (cp1252) am Häkchen ✓ ab, jedes Update wurde zurückgerollt."""
+    skript = tmp_path / "k.py"
+    skript.write_text("print('\\u2713 \\u2013 \\u2026 Ä')\n", encoding="utf-8")
+    r = wb.run([sys.executable, str(skript)], env=dict(os.environ, PYTHONIOENCODING="cp1252"))
+    assert r.returncode != 0                                   # so sah es vorher aus
+    r = wb.run([sys.executable, str(skript)])                  # Standard: UTF-8 für Kind-Prozesse
+    assert r.returncode == 0 and "✓" in r.stdout
+    mig = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "db", "migrate.py"),
+               encoding="utf-8").read()
+    assert 'reconfigure(encoding="utf-8"' in mig
