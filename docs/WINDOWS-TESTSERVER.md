@@ -188,6 +188,12 @@ Mindestens einmal ausprobieren, solange es noch Testdaten sind.
 
 ## Noch offen
 
+- **TEMPORÄR – vor dem Pilot zurückstellen** (Stand 14.12.2026): Der Test-PC läuft in der Testphase im 1-Minuten-Takt:
+  - Aktualisieren: `dienst-einrichten --takt 1`
+  - Import: `FINDUS_IMPORT_TAKT=1` und `FINDUS_IMPORT_RUHE=20` in der `.env`
+
+  Zurück: `python windows_betrieb.py dienst-einrichten --takt 15` (Live-Betrieb: täglich 03:00, siehe `docs/SERVER-AUFBAU.md`) und die beiden `.env`-Zeilen löschen.
+
 - **Sicherungsziel:** Ein Netzlaufwerk auf einem anderen Rechner als `FINDUS_SICHERUNG` eintragen. Die Aufgabe läuft als SYSTEM. Deshalb einen UNC-Pfad (`\\server\freigabe\findus`) nehmen, kein Laufwerksbuchstabe. Das Computerkonto des PCs braucht dort Schreibrecht.
 - **HTTPS (Caddy)**, sobald die Handys den PC erreichen.
 - **Zoller-Ordner:** `FINDUS_ZOLLER_EIN` / `FINDUS_ZOLLER_AUS` in der `.env`, ebenfalls als UNC-Pfade. Das Computerkonto braucht Lesezugriff auf die Zoller-Freigaben.
