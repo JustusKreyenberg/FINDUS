@@ -46,7 +46,7 @@ sudo systemctl enable --now findus
 ```
 
 Danach HTTPS über den Reverse-Proxy einrichten (Beispiel: `Caddyfile`) und die tägliche Sicherung (`sicherung.sh`).
-Windows Server geht genauso: Python + PostgreSQL für Windows installieren, `server.py` als Dienst (z. B. mit NSSM), HTTPS über IIS (URL Rewrite / ARR).
+Windows (Testserver oder Windows Server): eigene Anleitung `docs/WINDOWS-TESTSERVER.md`. Die Starter liegen in `windows/`, die Logik in `windows_betrieb.py` (Dienst über die Aufgabenplanung, Sicherung, Aktualisieren von GitHub). `selbsttest.py` prüft den Server gegen eine Testdatenbank.
 
 ## Importe und Datenqualität
 

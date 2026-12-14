@@ -6712,6 +6712,58 @@
    ],
    "status": "bestätigt",
    "notiz": "Wunsch Anwender 13.12.2026 (kein Pull/Kopieren von Hand). findus/server/aktualisieren.sh, findus-update.service/.timer, docs/SERVER-AUFBAU.md Schritt 11, tests/test_aktualisieren.py. Auf der Server-VM noch nicht eingerichtet. Zeitfenster (Anwender 14.12.2026): Testbetrieb alle 15 min, Live-Betrieb täglich 03:00 ohne Nachholen verpasster Läufe."
+  },
+  {
+   "id": "FINDUS_WindowsTestserver",
+   "klasse": "Dokument",
+   "label": "FINDUS auf einem Windows-PC als Testserver (Anleitung)",
+   "props": [
+    [
+     "dateiname",
+     "docs/WINDOWS-TESTSERVER.md; findus/server/windows_betrieb.py; findus/server/windows/*.bat",
+     false
+    ],
+    [
+     "bedeutung",
+     "Leerer Windows-PC mit Admin-Rechten wird Dauer-Testserver bis zur Server-VM: Python, PostgreSQL, Git; Repo-Klon C:\\FINDUS mit Deploy-Key (nur lesen); Aufgabenplanung als SYSTEM für Server (Wächter, ohne Zeitgrenze), tägliche Sicherung (pg_dump, 30 Tage) und Aktualisieren von GitHub main (Sicherung vor Migration, Rückfall und Sperre bei Fehler); Rechte auf Programmordner und .env auf SYSTEM/Administratoren beschränkt. Ohne PowerShell (IT-Rahmen).",
+     false
+    ]
+   ],
+   "status": "Vorschlag",
+   "notiz": "Angelegt 14.12.2026, noch nicht auf dem echten PC erprobt."
+  },
+  {
+   "id": "FINDUS_Selbsttest",
+   "klasse": "Dokument",
+   "label": "FINDUS-Selbsttest gegen eine Testdatenbank",
+   "props": [
+    [
+     "dateiname",
+     "findus/server/selbsttest.py",
+     false
+    ],
+    [
+     "bedeutung",
+     "11 Prüfungen gegen FINDUS_TEST_DB (Name muss 'test' enthalten, wird geleert): Dokumente, Versionskonflikt, SQL-Fehler in der Transaktion, Verbindungsabbruch, zwei Prozesse gleichzeitig, Benutzer, Lagerbeleg, Nummerngenerator, Zoller, Importabgleich/Datenqualität, HTTP-API.",
+     false
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": "Mit SQLite bestanden; PostgreSQL-Lauf auf dem Windows-Testserver steht aus."
+  },
+  {
+   "id": "Prodat_Lesezugang",
+   "klasse": "Datenschnittstelle",
+   "label": "Prodat-Benutzer findus_lesen (nur lesend)",
+   "props": [
+    [
+     "bedeutung",
+     "Eigener Datenbankbenutzer auf Prodat mit default_transaction_read_only, statement_timeout 60 s, SELECT nur auf abk, ab2, ab2_wkstplan, ksv, art, lag und die trecnoparam-Maschinensichten; pg_hba nur für den FINDUS-Rechner. Keine Tabellen/Views in Prodat. Vorlage für die IT: findus/server/prodat_lesezugang.sql, Prüfung: windows_betrieb.py prodat-test.",
+     false
+    ]
+   ],
+   "status": "Vorschlag",
+   "notiz": "14.12.2026 vorbereitet, wartet auf die IT. Voraussetzung für Aufträge direkt per SQL (Datenqualität Teil 2)."
   }
  ],
  "begriffsfallen": [
@@ -6878,6 +6930,7 @@
   "Werkzeugraum: Reservierung, Arbeitsliste (T−1), Lagercheck (T−7), Beipack und Lagereinheit Schneide umsetzen (Konzept docs/WERKZEUGRAUM-BEREITSTELLUNG.md).",
   "Kollision: Messpflicht wie bei Bruch? (Anwender entscheidet später.)",
   "Offene Bestellungen für die Bestandsübersicht: aus welcher Prodat-Tabelle?",
-  "Google-Entwicklerprüfung für die Android-App (weltweit ab Januar 2027, voll ab voraussichtlich 01.03.2027): zuerst Konto mit begrenzter Verteilung (bis 50 Geräte), langfristig Firmenkonto oder Verteilung über die Geräteverwaltung (MDM) der IT."
+  "Google-Entwicklerprüfung für die Android-App (weltweit ab Januar 2027, voll ab voraussichtlich 01.03.2027): zuerst Konto mit begrenzter Verteilung (bis 50 Geräte), langfristig Firmenkonto oder Verteilung über die Geräteverwaltung (MDM) der IT.",
+  "Windows-Testserver: selbsttest.bat gegen PostgreSQL laufen lassen; Sicherungsziel (UNC) festlegen; IT richtet findus_lesen auf Prodat ein."
  ]
 }

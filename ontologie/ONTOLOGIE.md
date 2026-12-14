@@ -11,7 +11,7 @@ Gemeinsames Vokabular für alle Projekte rund um Werk 2 (Henstedt-Ulzburg): Rüs
 - **Status:** bestätigt · dokumentiert · Annahme · Vorschlag · offen. Nur „bestätigt“ ist an der Maschine/im Test verifiziert.
 - **Personen:** keine Namen und keine einzelnen MA-Nummern in der Ontologie, nur Rollen und Fähigkeiten (Betriebsrat).
 
-Umfang: 138 Begriffe (Klassen), 108 Beziehungen/Merkmale, 266 konkrete Einträge (Maschinen, Parameter, Regeln …).
+Umfang: 138 Begriffe (Klassen), 108 Beziehungen/Merkmale, 269 konkrete Einträge (Maschinen, Parameter, Regeln …).
 
 ## Kernzusammenhang
 
@@ -677,6 +677,8 @@ flowchart LR
 | `FINDUS_ServerAufbau` | FINDUS-Server aufbauen (Anleitung) | dateiname: docs/SERVER-AUFBAU.md; bedeutung: Schritt für Schritt einen neuen FINDUS-Server aufbauen: Pakete, Datenbank, Zugangsdaten in /etc/findus/findus.env, Migrationen (db/migrate.py), Datenübernahme aus Sicherung oder Quellen, Dienst (findus.service), HTTPS (Caddyfile), tägliche Sicherung (sicherung.sh). Programm und Schema liegen im Repo, Zugangsdaten im Passwort-Manager, Daten in PostgreSQL + Sicherung. — Angelegt 12.12.2026. Migrationen an PostgreSQL 16 geprüft: identisches Schema wie server.py --init. | bestätigt |
 | `FINDUS_Hilfe` | FINDUS-Hilfe (Knopf „?“ je Ansicht) | dateiname: docs/hilfe/texte.json → findus/server/static/index.html + docs/HILFE.md; bedeutung: Hilfe für Anwender: je Ansicht der App Titel, Wozu, Schritte, Wirkung eines Chip-Scans, Tipp. Eine Quelle, angezeigt in der App unter „?“ und als druckbare Fassung. Die Prüfung auf GitHub verlangt einen Text für jede Ansicht. — Angelegt 13.12.2026 (24 Ansichten). Weitere Hilfen geplant: Kurzanleitungen zum Aushängen, Videos, Störungsliste, Schulungsplan Pilot. | bestätigt |
 | `Etikett_L4776` | Etikett Rüstkiste (Avery Zweckform L4776, 99,1 × 42,3 mm, Folie) | bedeutung: QR links (FINDUS:RK:00017), rechts 'FINDUS · Rüstkiste', Nummer groß mit größeren letzten drei Ziffern, Fuß 'Werk 2 · bei Rückgabe Kiste scannen'. Kein Auftrag auf dem Etikett. Erzeugt von findus/server/etiketten.py. — Layout vom Anwender 13.12.2026 vorläufig übernommen. Fächer: L4773 (63,5 × 33,9 mm). Später Einzeletiketten über Brother, langfristig RFID. | bestätigt |
+| `FINDUS_WindowsTestserver` | FINDUS auf einem Windows-PC als Testserver (Anleitung) | dateiname: docs/WINDOWS-TESTSERVER.md; findus/server/windows_betrieb.py; findus/server/windows/*.bat; bedeutung: Leerer Windows-PC mit Admin-Rechten wird Dauer-Testserver bis zur Server-VM: Python, PostgreSQL, Git; Repo-Klon C:\FINDUS mit Deploy-Key (nur lesen); Aufgabenplanung als SYSTEM für Server (Wächter, ohne Zeitgrenze), tägliche Sicherung (pg_dump, 30 Tage) und Aktualisieren von GitHub main (Sicherung vor Migration, Rückfall und Sperre bei Fehler); Rechte auf Programmordner und .env auf SYSTEM/Administratoren beschränkt. Ohne PowerShell (IT-Rahmen). — Angelegt 14.12.2026, noch nicht auf dem echten PC erprobt. | Vorschlag |
+| `FINDUS_Selbsttest` | FINDUS-Selbsttest gegen eine Testdatenbank | dateiname: findus/server/selbsttest.py; bedeutung: 11 Prüfungen gegen FINDUS_TEST_DB (Name muss 'test' enthalten, wird geleert): Dokumente, Versionskonflikt, SQL-Fehler in der Transaktion, Verbindungsabbruch, zwei Prozesse gleichzeitig, Benutzer, Lagerbeleg, Nummerngenerator, Zoller, Importabgleich/Datenqualität, HTTP-API. — Mit SQLite bestanden; PostgreSQL-Lauf auf dem Windows-Testserver steht aus. | dokumentiert |
 
 ### Zuordnungssicherheit
 
@@ -831,6 +833,7 @@ flowchart LR
 | `Prodat_KSParameter` | Prodat-Kostenstellenparameter (Maske Kostenstelle → Maschinendaten) | bedeutung: Views trecnoparam.pivot__by__ksv_spezifikationen__view (ks.steuerung, ks.baujahr, ks.seriennummer, ksv.maschinnentyp …), _maschineneigenschaften__view (ks.werkzeugaufnahme, ks.wzkapa, ks.achsen, Verfahrwege …), _maschinenkonfiguration__view (ks.best, ks.3dtaster, ks.werkzeugbruch, ks.gegenspindel …), _netzwerkeigenschaften__view (ks.ip, ks.mac, ks.schnittstelle LAN/Seriell); Join tbl_dbrid = ksv.dbrid. — IP/MAC nicht in Chats/Projektdokumente übernehmen – FINDUS liest sie auf dem eigenen Server direkt aus Prodat. | bestätigt |
 | `Zoller_VF_Format` | Zoller-Dateiformat (ValueFacturing-Schnittstelle) | bedeutung: Ist: EinstellSystemIstDaten/KopfDaten/Auftrag@GUID; WerkzeugDaten/KomplettWerkzeug@Id (= KPW) @DuploNr; EinstellSchneide: Laenge1 = Z, Quer = X als RADIUS, Radius = Schneidenradius, Winkel1/2; ValueFacturingTFK1–5 aus dem Auftrag zurückgespiegelt; mehrere Werkzeuge je Datei. Soll: Data/SettingSheet (SettingSheetId, LongComment, ToolList/ToolInList/Tool mit ToolId/TNo = KPW, Steps mit ZNominal/XNominal/Toleranzen, CES = WinTool-Fokus). WinTool X1 = Durchmesser, Zoller X = Radius (XNominal = X1/2). Ablage KST 7229: IstDatenProduktiv (VF verschiebt nach Archive/Error), IstDatenTest, SollDaten(Test), Etikettdateien (Crystal-Report-Etikett). — Geprüft an echten Dateien KST 7229 Zoller-Hyp-1 und KST 7202 Zoller-Vent-1 (Venturion 450), 11.12.2026. FINDUS: eigener Nummernkreis 9xxxxxxx für SettingSheetId, Chip-UID in LongComment/TFK1 (Rückspiegelung noch am Zoller testen). | bestätigt |
 | `Prodat_Inventar` | Prodat-Inventar (artinventar, artinventarausgabe) | bedeutung: artinventar: Einzelstück je Artikel (ainv_nr, Seriennummer, Ort, Kategorie/Typ, Prüfzyklus, letzte/nächste Prüfung, Freigabe, ABK, Werkzeug-Verweis). artinventarausgabe: Ausgabe an Ort/Person/Auftrag mit Datum, geplanter und tatsächlicher Rückgabe, ABK. Vorbild für Aufnahmen (Einbau = Ausgabe) und Messtaster (Prüfzyklus = Kalibrierung). | dokumentiert |
+| `Prodat_Lesezugang` | Prodat-Benutzer findus_lesen (nur lesend) | bedeutung: Eigener Datenbankbenutzer auf Prodat mit default_transaction_read_only, statement_timeout 60 s, SELECT nur auf abk, ab2, ab2_wkstplan, ksv, art, lag und die trecnoparam-Maschinensichten; pg_hba nur für den FINDUS-Rechner. Keine Tabellen/Views in Prodat. Vorlage für die IT: findus/server/prodat_lesezugang.sql, Prüfung: windows_betrieb.py prodat-test. — 14.12.2026 vorbereitet, wartet auf die IT. Voraussetzung für Aufträge direkt per SQL (Datenqualität Teil 2). | Vorschlag |
 
 ### VF-AG-Status
 
@@ -923,6 +926,7 @@ flowchart LR
 - Kollision: Messpflicht wie bei Bruch? (Anwender entscheidet später.)
 - Offene Bestellungen für die Bestandsübersicht: aus welcher Prodat-Tabelle?
 - Google-Entwicklerprüfung für die Android-App (weltweit ab Januar 2027, voll ab voraussichtlich 01.03.2027): zuerst Konto mit begrenzter Verteilung (bis 50 Geräte), langfristig Firmenkonto oder Verteilung über die Geräteverwaltung (MDM) der IT.
+- Windows-Testserver: selbsttest.bat gegen PostgreSQL laufen lassen; Sicherungsziel (UNC) festlegen; IT richtet findus_lesen auf Prodat ein.
 
 ## Pflege
 

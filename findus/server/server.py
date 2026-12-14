@@ -106,6 +106,7 @@ class DB:
         self.lock = threading.Lock()      # ein Schreiber zur Zeit – reicht für < 100 Nutzer
         self._wl = None                   # Index NC-Programm -> Werkzeugliste
         self.pg = url.startswith("postgres")
+        self.url = url
         if self.pg:
             import psycopg
             self.con = psycopg.connect(url, autocommit=False)
@@ -117,8 +118,21 @@ class DB:
             self.ph = "?"
             self.T = ""
 
+    def _pg_bereit(self):
+        """Dauerbetrieb: PostgreSQL kann neu starten (Windows-Update, Wartung) oder eine Abfrage kann scheitern.
+        Abgebrochene Verbindung → neu verbinden; Transaktion im Fehlerzustand → zurücksetzen.
+        Läuft nur zu Beginn einer Abfrage; eine laufende Transaktion, deren Verbindung abreißt, scheitert vorher selbst."""
+        import psycopg
+        if self.con.closed or self.con.broken:
+            sys.stderr.write(f"{jetzt()} PostgreSQL-Verbindung verloren – verbinde neu\n")
+            self.con = psycopg.connect(self.url, autocommit=False)
+        elif self.con.info.transaction_status == psycopg.pq.TransactionStatus.INERROR:
+            self.con.rollback()
+
     def q(self, sql, args=(), one=False, all=False):
         sql = sql.replace("{T}", self.T).replace("{J}", "jsonb" if self.pg else "text").replace("?", self.ph)
+        if self.pg:
+            self._pg_bereit()
         cur = self.con.cursor()
         cur.execute(sql, args)
         if one:

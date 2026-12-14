@@ -1034,3 +1034,19 @@ for i in I_:
     if i["id"] == "Regel_AppUpdate":
         i["status"] = "bestätigt"
         i["notiz"] = "Umgesetzt und am Handy getestet 13.12.2026 (App 0.3.124 mit festem Schlüssel, Update über den Testserver). Play Protect warnt bei der Installation; Installation ganz ohne Tippen nur mit Geräteverwaltung (MDM, IT)."
+
+# --- 14.12.2026: Windows-Testserver, Selbsttest, Prodat-Lesezugang
+I("FINDUS_WindowsTestserver", "Dokument", "FINDUS auf einem Windows-PC als Testserver (Anleitung)",
+  [("dateiname", "docs/WINDOWS-TESTSERVER.md; findus/server/windows_betrieb.py; findus/server/windows/*.bat"),
+   ("bedeutung", "Leerer Windows-PC mit Admin-Rechten wird Dauer-Testserver bis zur Server-VM: Python, PostgreSQL, Git; Repo-Klon C:\\FINDUS mit Deploy-Key (nur lesen); "
+                 "Aufgabenplanung als SYSTEM für Server (Wächter, ohne Zeitgrenze), tägliche Sicherung (pg_dump, 30 Tage) und Aktualisieren von GitHub main (Sicherung vor Migration, Rückfall und Sperre bei Fehler); "
+                 "Rechte auf Programmordner und .env auf SYSTEM/Administratoren beschränkt. Ohne PowerShell (IT-Rahmen).")],
+  status="Vorschlag", notiz="Angelegt 14.12.2026, noch nicht auf dem echten PC erprobt.")
+I("FINDUS_Selbsttest", "Dokument", "FINDUS-Selbsttest gegen eine Testdatenbank",
+  [("dateiname", "findus/server/selbsttest.py"),
+   ("bedeutung", "11 Prüfungen gegen FINDUS_TEST_DB (Name muss 'test' enthalten, wird geleert): Dokumente, Versionskonflikt, SQL-Fehler in der Transaktion, Verbindungsabbruch, zwei Prozesse gleichzeitig, Benutzer, Lagerbeleg, Nummerngenerator, Zoller, Importabgleich/Datenqualität, HTTP-API.")],
+  status="dokumentiert", notiz="Mit SQLite bestanden; PostgreSQL-Lauf auf dem Windows-Testserver steht aus.")
+I("Prodat_Lesezugang", "Datenschnittstelle", "Prodat-Benutzer findus_lesen (nur lesend)",
+  [("bedeutung", "Eigener Datenbankbenutzer auf Prodat mit default_transaction_read_only, statement_timeout 60 s, SELECT nur auf abk, ab2, ab2_wkstplan, ksv, art, lag und die trecnoparam-Maschinensichten; pg_hba nur für den FINDUS-Rechner. Keine Tabellen/Views in Prodat. Vorlage für die IT: findus/server/prodat_lesezugang.sql, Prüfung: windows_betrieb.py prodat-test.")],
+  status="Vorschlag", notiz="14.12.2026 vorbereitet, wartet auf die IT. Voraussetzung für Aufträge direkt per SQL (Datenqualität Teil 2).")
+OFFEN.append("Windows-Testserver: selbsttest.bat gegen PostgreSQL laufen lassen; Sicherungsziel (UNC) festlegen; IT richtet findus_lesen auf Prodat ein.")
