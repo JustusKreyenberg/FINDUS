@@ -6711,7 +6711,7 @@
     ]
    ],
    "status": "bestätigt",
-   "notiz": "Wunsch Anwender 13.12.2026 (kein Pull/Kopieren von Hand). findus/server/aktualisieren.sh, findus-update.service/.timer, docs/SERVER-AUFBAU.md Schritt 11, tests/test_aktualisieren.py. Auf der Server-VM noch nicht eingerichtet."
+   "notiz": "Wunsch Anwender 13.12.2026 (kein Pull/Kopieren von Hand). findus/server/aktualisieren.sh, findus-update.service/.timer, docs/SERVER-AUFBAU.md Schritt 11, tests/test_aktualisieren.py. Auf der Server-VM noch nicht eingerichtet. Zeitfenster (Anwender 14.12.2026): Testbetrieb alle 15 min, Live-Betrieb täglich 03:00 ohne Nachholen verpasster Läufe."
   }
  ],
  "begriffsfallen": [
