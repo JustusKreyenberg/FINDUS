@@ -306,11 +306,11 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - **Stückzahl und Preise aus Prodat** (Entscheidung Anwender): `prodat_rueckmeldungen.sql` (bdea, ohne Personenfelder) und `prodat_preise.sql` (letzter Einkaufspreis) → Eingangsordner `rueckmeldungen` / `preise` → `kennzahlen_import.py`, Quellen `prodat_rueckmeldungen` / `prodat_preise` (nicht vollständig, Älteres bleibt).
   - **Grafana-Sichten (Migration 0005):** `v_einsatz` (Dauer, Standzeitverbrauch, Stück, Ausschuss), `v_einsatz_je_kpw`, `v_werkzeugkosten`, `v_werkzeugkosten_je_abk` (Kosten je Teil). An PostgreSQL 16 geprüft.
   - **Offen:** erster Lauf mit echten Rückmeldungen/Preisen; Grafana-Dashboard „Controlling Werkzeuge“ auf den Sichten; Ist-Standzeit aus der Steuerung (→ Bereich 7); Soll-Standzeit aus dem Rüstblatt (→ Bereich 11); Ansicht „Standzeiten anpassen“ bearbeitet nur den ersten Auftrag der Liste.
-  - Programmierer: eigene Startseite und Ansichten (Programm ablegen, Programme mit Index je Maschine, Werkzeugkatalog) – Vorschlag `docs/NC-PROGRAMM-ABLAGE.md` Abschnitt 8. Rechte heute: ablegen Programmierer/Admin, zurücksichern auch Einrichter.
 - **Offen:**
   - Feinere Rechte je Funktion (z. B. KPW anlegen nur Programmierer, Ausnahmen-Freigabe Stufe 1/2) und Startseite je Rolle (passende Kacheln zuerst).
   - Wer übernimmt die Meister-Rolle je Schicht?
   - Welche Werkzeug-Ausnahme braucht Stufe 2 (Programmierer)? Wer vertritt, wenn beide nicht in der Schicht sind?
+  - Programmierer: eigene Startseite und Ansichten (Programm ablegen, Programme mit Index je Maschine, Werkzeugkatalog) – Vorschlag `docs/NC-PROGRAMM-ABLAGE.md` Abschnitt 8. Rechte heute: ablegen Programmierer/Admin, zurücksichern auch Einrichter.
 - **Entschieden (13.12.2026):** Controller = Controlling. KPW legt nur der Programmierer an (Kollisionskontrolle nur im CAM). Eine App für alle Rollen mit Bereichen je Rolle. Werkzeug-Ausnahmen: Stufe 1 Werkzeugraum, Stufe 2 Programmierer.
 
 ---
