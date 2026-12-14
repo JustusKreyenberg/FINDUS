@@ -3184,3 +3184,23 @@ cnc:Regel_SelbstAktualisieren a owl:NamedIndividual, cnc:Plausibilitaetspruefung
     cnc:regel "Ein Timer (alle 15 min) holt main in einen schreibgeschützten Spiegel (Deploy-Key ohne Schreibrecht). Nur Vorwärts-Änderungen werden eingespielt. Vor geänderten Migrationen läuft die Sicherung. Programmdateien werden kopiert, nichts gelöscht; danach Migration, Neustart, Prüfung der Startseite. Antwortet der Server nicht, wird der vorige Stand wieder eingespielt. Migrationen dürfen deshalb nur ergänzen. Ändern sich nur Dokumente, gibt es keinen Neustart." ;
     cnc:status "bestätigt"@de ;
     rdfs:comment "Wunsch Anwender 13.12.2026 (kein Pull/Kopieren von Hand). findus/server/aktualisieren.sh, findus-update.service/.timer, docs/SERVER-AUFBAU.md Schritt 11, tests/test_aktualisieren.py. Auf der Server-VM noch nicht eingerichtet. Zeitfenster (Anwender 14.12.2026): Testbetrieb alle 15 min, Live-Betrieb täglich 03:00 ohne Nachholen verpasster Läufe."@de .
+
+cnc:FINDUS_WindowsTestserver a owl:NamedIndividual, cnc:Dokument ;
+    rdfs:label "FINDUS auf einem Windows-PC als Testserver (Anleitung)"@de ;
+    cnc:dateiname "docs/WINDOWS-TESTSERVER.md; findus/server/windows_betrieb.py; findus/server/windows/*.bat" ;
+    cnc:bedeutung "Leerer Windows-PC mit Admin-Rechten wird Dauer-Testserver bis zur Server-VM: Python, PostgreSQL, Git; Repo-Klon C:\\FINDUS mit Deploy-Key (nur lesen); Aufgabenplanung als SYSTEM für Server (Wächter, ohne Zeitgrenze), tägliche Sicherung (pg_dump, 30 Tage) und Aktualisieren von GitHub main (Sicherung vor Migration, Rückfall und Sperre bei Fehler); Rechte auf Programmordner und .env auf SYSTEM/Administratoren beschränkt. Ohne PowerShell (IT-Rahmen)." ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Angelegt 14.12.2026, noch nicht auf dem echten PC erprobt."@de .
+
+cnc:FINDUS_Selbsttest a owl:NamedIndividual, cnc:Dokument ;
+    rdfs:label "FINDUS-Selbsttest gegen eine Testdatenbank"@de ;
+    cnc:dateiname "findus/server/selbsttest.py" ;
+    cnc:bedeutung "11 Prüfungen gegen FINDUS_TEST_DB (Name muss 'test' enthalten, wird geleert): Dokumente, Versionskonflikt, SQL-Fehler in der Transaktion, Verbindungsabbruch, zwei Prozesse gleichzeitig, Benutzer, Lagerbeleg, Nummerngenerator, Zoller, Importabgleich/Datenqualität, HTTP-API." ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Mit SQLite bestanden; PostgreSQL-Lauf auf dem Windows-Testserver steht aus."@de .
+
+cnc:Prodat_Lesezugang a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "Prodat-Benutzer findus_lesen (nur lesend)"@de ;
+    cnc:bedeutung "Eigener Datenbankbenutzer auf Prodat mit default_transaction_read_only, statement_timeout 60 s, SELECT nur auf abk, ab2, ab2_wkstplan, ksv, art, lag und die trecnoparam-Maschinensichten; pg_hba nur für den FINDUS-Rechner. Keine Tabellen/Views in Prodat. Vorlage für die IT: findus/server/prodat_lesezugang.sql, Prüfung: windows_betrieb.py prodat-test." ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "14.12.2026 vorbereitet, wartet auf die IT. Voraussetzung für Aufträge direkt per SQL (Datenqualität Teil 2)."@de .

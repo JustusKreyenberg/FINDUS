@@ -218,12 +218,13 @@ sudo sh -c 'set -a; . /etc/findus/findus.env; python3 db/migrate.py findus'
 sudo systemctl restart findus
 ```
 
-## Windows Server
+## Windows (Testserver oder Windows Server)
 
-- Python und PostgreSQL für Windows installieren, Schritte 2, 5 und 7 wie oben, `psql` liegt in `C:\Program Files\PostgreSQL\16\bin`.
-- Die Zugangsdaten stehen in `.env` neben `server.py`. Die `.bat`-Dateien lesen sie selbst ein.
-- Als Dienst mit NSSM: `nssm install FINDUS python C:\FINDUS\server.py`. HTTPS über IIS (URL Rewrite + ARR) auf `127.0.0.1:8080`.
-- Sicherung per Aufgabenplanung mit `pg_dump --format=custom`. PowerShell ist gesperrt, deshalb als `.bat`.
+Eigene Anleitung: **`docs/WINDOWS-TESTSERVER.md`**. Kurz:
+- Python, PostgreSQL und Git installieren, dann das Repo nach `C:\FINDUS` klonen (Deploy-Key).
+- Drei Doppelklicks in `findus\server\windows\`: Pakete, PostgreSQL (Datenbank, `.env`, Migrationen, erster Admin), Dienst.
+- Dienst, tägliche Sicherung und Aktualisieren von GitHub laufen über die Aufgabenplanung. Die Logik steckt in `windows_betrieb.py`, ohne PowerShell und ohne Zusatzprogramme.
+- `selbsttest.bat` prüft den Server gegen eine Testdatenbank in PostgreSQL.
 
 ## Testbetrieb auf einem Windows-Laptop (ohne Server)
 

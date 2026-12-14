@@ -55,7 +55,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 |---|---|
 | Repo, Arbeitsweise, Prüfung | `README.md`, `.github/workflows/pruefen.yml` |
 | Server, Start, Importe, Zoller, LSV2, Lagerbelege | `findus/server/README.md`, `server.py` |
-| Neuen Server aufbauen, Sicherung, Wiederherstellung | `docs/SERVER-AUFBAU.md`, `db/migrations/` + `db/migrate.py` |
+| Neuen Server aufbauen, Sicherung, Wiederherstellung | `docs/SERVER-AUFBAU.md`, `db/migrations/` + `db/migrate.py`; Windows: `docs/WINDOWS-TESTSERVER.md` |
 | Prodat-Lager, Hänel, Inventar (Befund) | `findus/server/prodat_lager_befund.md` |
 | Inventur Hänel | `docs/inventur/haenel-hu-inventur.md` |
 | Android-App | `findus/android/`, `findus/android/README.md` |
@@ -140,9 +140,16 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
     - Regelkatalog DQ01–DQ19 → Tabelle `befund`. Läuft nach jedem Import, stündlich und mit `--pruefen`. API `/api/datenqualitaet`, Grafana-Sichten `v_befund_offen`, `v_befund_je_regel`, `v_importlauf`, `v_import_stand`.
     - Migration an PostgreSQL geprüft, Server-Code nur mit SQLite.
   - **Selbst aktualisieren (13.12.2026):** `aktualisieren.sh` + `findus-update.timer` holen alle 15 min den Stand von `main` (Spiegel `/opt/findus-repo` mit Deploy-Key, nur lesen), sichern vor Migrationen, kopieren, migrieren, starten neu und spielen bei Fehler den alten Stand wieder ein. Anleitung `docs/SERVER-AUFBAU.md` Schritt 11, Tests `tests/test_aktualisieren.py`. Folge: Migrationen dürfen nur ergänzen.
-- **Wartet:** Server-VM im Werk, HTTPS, Anmeldung über AD.
+  - **Windows-Testserver (14.12.2026):** neuer PC (Admin-Rechte, Internet) als Dauer-Testserver bis zur Server-VM. Anleitung `docs/WINDOWS-TESTSERVER.md`.
+    - Repo-Klon `C:\FINDUS` mit Deploy-Key; Starter in `findus/server/windows/`, Logik `windows_betrieb.py`, nur Python und `.bat`, keine PowerShell.
+    - Eigene PostgreSQL mit `findus` + `findus_test`. Dienst, Sicherung (02:30) und Aktualisieren (15 min) laufen über die Aufgabenplanung als SYSTEM, mit Wächter, Rückfall und Sperre.
+    - Rechte auf `C:\FINDUS` und `.env` eingeschränkt.
+    - `selbsttest.py` (11 Prüfungen) prüft den Server gegen PostgreSQL. `server.py` verbindet sich nach einem Abbruch neu.
+    - Prodat-Lesezugang: `prodat_lesezugang.sql` für die IT, Prüfung mit `windows\prodat_test.bat`.
+- **Wartet:** Server-VM im Werk, HTTPS, Anmeldung über AD; IT: Prodat-Benutzer `findus_lesen` + pg_hba/Firewall für den Test-PC.
 - **Offen:**
-  - Server gegen PostgreSQL testen (jetzt inkl. Datenqualität)
+  - Windows-Testserver aufbauen und `selbsttest.bat` laufen lassen → damit ist „Server gegen PostgreSQL testen“ erledigt (Ergebnis hier eintragen)
+  - Sicherungsziel (UNC-Pfad auf anderem Rechner) für den Test-PC; HTTPS (Caddy) auf Windows, sobald Handys den PC erreichen
   - Selbst aktualisieren auf der Server-VM einrichten (Deploy-Key auf GitHub, Schritt 11). Zeitfenster entschieden (14.12.2026): Test alle 15 min, **bei Go-live Timer auf täglich 03:00** (`Persistent=false`) umstellen
   - App-Update automatisch: neue APK aus GitHub Actions ebenfalls vom Server holen lassen (braucht ein Token mit Leserecht auf Actions)
   - Rollen/Rechte (DB-Benutzer, später Gruppe SYS.Lager-Haenel für Prodat-Schreibzugriff)
@@ -245,7 +252,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Parallellauf-Analyse: `docs/analysen/105733_parallellauf.md`.
   - Seit 13.12.2026 laufen alle `*_laden.bat` mit `--quelle` (Abgleich mit Änderungsprotokoll, siehe Bereich 3). AG, die im neuen Prodat-Export fehlen, sind „entfallen“ (Befund DQ03, falls in FINDUS nicht fertig).
 - **Offen:**
-  - lesender Abgleich Prodat → FINDUS (statt CSV direkt per SQL) – als Importlauf `prodat_auftraege`, Teil 2 der Datenqualität
+  - lesender Abgleich Prodat → FINDUS (statt CSV direkt per SQL) – als Importlauf `prodat_auftraege`, Teil 2 der Datenqualität. Voraussetzung: Prodat-Benutzer `findus_lesen` (`findus/server/prodat_lesezugang.sql`, 14.12.2026 vorbereitet)
   - Feldhoheit Bestand Verbrauchswerkzeuge: Quelle (heute, Neuimport setzt zurück) oder FINDUS-Nachbuchen?
   - Plan für Übernahme der VF-Daten und Abschalttermin VF/WinTool
   - Welche Prodat-Tabellen FINDUS später beschreibt (Lagerabgang, Rückmeldungen …)
@@ -293,6 +300,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 
 ## Änderungen
 - 14.12.2026: Update-Zeitfenster entschieden – Test alle 15 min, live täglich 03:00.
+- 14.12.2026: Windows-Testserver (Anleitung, `windows_betrieb.py`, Starter, Selbsttest gegen PostgreSQL, Neuverbinden), Prodat-Lesezugang für die IT (Bereiche 3 und 10).
 - 13.12.2026: Server aktualisiert sich selbst von GitHub (`aktualisieren.sh`, Timer, Rückfall bei Fehler).
 - 13.12.2026: App-Update über den Server mit festem Schlüssel in Betrieb; Frist Google-Entwicklerprüfung (Januar/März 2027) als offener Punkt in Bereich 5.
 - 13.12.2026: Benutzerverwaltung für Admins und „Mein Konto“; 11 Fachrollen im Server, mehrere Rollen je Person (Bereich 16).
