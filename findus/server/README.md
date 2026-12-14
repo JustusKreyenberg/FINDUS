@@ -146,6 +146,26 @@ Bestand (Hänel; Prodat zum Vergleich), WinTool-Komponente und den Komplettwerkz
 - `verbrauch_laden.bat` liest `verbrauch.json` ein. Erneutes Einlesen setzt die Bestände auf den Stand der Datei.
 - In der App: „Werkzeuge nachbuchen“ – Suche (z. B. `bo 6,8 ik`, `dcgt`, Artikelnr.), Filter nach Art, Menge wählen, buchen.
 
+## Einsätze und Controlling
+
+Kommt ein Exemplar auf eine Maschine (Ort = Kostenstelle, nur Ziffern), legt der Server selbst einen **Einsatz** an (Sammlung `einsaetze`, Nummer `0000001` …): Maschine, T-Nummer, ABK/AG (aus der Buchung auf den Auftrag, sonst aus dem Auftrag an dieser Maschine, der das KPW braucht), Beginn, Reststandzeit vorher und die geplante Standzeit aus der Werkzeugliste des Auftrags. Verlässt das Exemplar die Maschine (andere Maschine, Lager, Rüstkiste, zerlegt), wird der Einsatz geschlossen: Ende, Reststandzeit nachher, Verschleiß DL/DR und Zustand aus dem Ausbau, Ziel. Einsätze schreibt nur der Server, sie enthalten keine Personen. Der Werkzeugpass zeigt die letzten zehn.
+
+Stückzahlen und Preise kommen aus Prodat, wie die Aufträge über den Eingangsordner:
+
+| Datei | Abfrage | Eingangsordner | Quelle |
+|---|---|---|---|
+| Rückmeldungen (Gutmenge, Ausschuss) | `prodat_rueckmeldungen.sql` – bdea Werk 2, 90 Tage, ohne Personenfelder | `eingang\rueckmeldungen\` | `prodat_rueckmeldungen` |
+| Preise der Werkzeugartikel | `prodat_preise.sql` – letzter Einkaufspreis `ld_ep` je Artikel am Lagerort `HU \| WKZ` | `eingang\preise\` | `prodat_preise` |
+
+Beide Quellen sind **nicht vollständig**: Was im nächsten Export fehlt, bleibt stehen (gleitendes Zeitfenster bzw. letzter bekannter Preis). Von Hand: `python kennzahlen_import.py rueckmeldungen r.csv r.json` und `python server.py --import r.json --quelle prodat_rueckmeldungen`.
+
+Grafana-Sichten (Migration 0005):
+- `findus.v_einsatz` – je Einsatz Dauer, Standzeitverbrauch in %, Stück und Ausschuss (Rückmeldungen auf dieselbe ABK/AG, ohne Auftragsbezug auf dieselbe Kostenstelle, die während des Einsatzes enden)
+- `findus.v_einsatz_je_kpw` – je KPW Anzahl Einsätze, Ø Minuten, Ø Stück, Ø Standzeitverbrauch, Soll-Standzeit
+- `findus.v_werkzeugkosten` / `v_werkzeugkosten_je_abk` – Entnahmen × Preis, je ABK und je Teil
+
+Grenzen: Die Reststandzeit beim Ausbau ist bis zur Maschinenanbindung eine Schätzung von Hand. Die Soll-Standzeit liegt noch am Auftrag; Ziel ist das Rüstblatt (iterativ angepasst, siehe `ontologie` Regel_SollStandzeitRuestblatt).
+
 ## Maschinenanbindung Heidenhain iTNC 530 (LSV2) – Lesetest
 
 `lsv2_test.bat` (bzw. `python lsv2_test.py <IP> <KST>`) verbindet sich per LSV2 (TCP-Port 19000, wie TNCremo)

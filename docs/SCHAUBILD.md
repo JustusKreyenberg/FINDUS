@@ -1,6 +1,6 @@
 # FINDUS – Schaubild: Funktionen und Ablauf
 
-Stand: 13.12.2026 (4)
+Stand: 14.12.2026 (5)
 
 **Pflege:** Diese Datei ist die einzige Quelle des Schaubilds. Ändert ein Thread eine Funktion der App oder einen Ablauf, passt er sie hier an. Danach `python3 docs/schaubild/build.py` ausführen und das Artifact „FINDUS Schaubild“ neu veröffentlichen. Die Prüfung auf GitHub meldet, wenn die HTML-Seite nicht neu gebaut wurde.
 
@@ -22,9 +22,9 @@ flowchart TD
     F["Auf Auftrag buchen / bereitstellen<br/>Aufträge aus Prodat, Filter Bereich/KST"]:::fertig
     F2["In Rüstkiste legen<br/>Chip + Kisten-QR, Kiste an Auftrag/AG gebunden"]:::prototyp
     F3["Reservierung, Arbeitsliste T−1, Lagercheck T−7, Beipack"]:::geplant
-    G["Einbau an der Maschine<br/>Chip + QR-Code der Maschine scannen"]:::prototyp
+    G["Einbau an der Maschine<br/>Chip + QR-Code der Maschine scannen<br/>Server öffnet Einsatz (ABK/AG, Soll-Standzeit)"]:::prototyp
     H["FINDUS schreibt Werkzeugtabelle<br/>LSV2 (iTNC 530) / OPC UA"]:::wartet
-    I["Ausbau: nur Chip scannen<br/>Verschleiß, Reststandzeit, Zustand"]:::prototyp
+    I["Ausbau: nur Chip scannen<br/>Verschleiß, Reststandzeit, Zustand<br/>Einsatz wird geschlossen"]:::prototyp
     J{"Wohin?"}
     K["Andere Maschine<br/>Messwerte gehen mit"]:::prototyp
     L["Komplett einlagern<br/>(Standardwerkzeug)"]:::fertig
@@ -54,7 +54,7 @@ flowchart LR
 
     subgraph Werkzeug["Werkzeuge"]
         W1["Zusammenbauen"]:::fertig
-        W2["Werkzeugpass<br/>Messwerte, Ort, Historie, Soll/Ist"]:::fertig
+        W2["Werkzeugpass<br/>Messwerte, Ort, Historie, Soll/Ist, Einsätze"]:::fertig
         W3["Zoller – einmessen<br/>offene Messungen mit Auftrag, letzte Messungen"]:::prototyp
         W4["KPW-Ansicht<br/>Stückliste, Messvorgabe, Standardwerkzeug"]:::fertig
         W5["Ausbauen"]:::prototyp
@@ -88,6 +88,8 @@ flowchart LR
         V6["App-Update vom Server<br/>fester Schlüssel, Nachfrage beim Start"]:::prototyp
         V6["Datenqualität<br/>Importabgleich, Regelkatalog DQ01–DQ19, Befunde"]:::prototyp
         V7["Befunde in der App je Rolle"]:::geplant
+        V9["Controlling (Grafana)<br/>Einsätze, Stück je Einsatz, Werkzeugkosten je ABK/Teil"]:::prototyp
+        V10["Soll-Standzeit aus dem Rüstblatt<br/>iterativ anpassen und zurückschreiben"]:::geplant
     end
 
     APP --> Werkzeug
@@ -116,15 +118,16 @@ flowchart LR
 
     PR -- "Aufträge (CSV, lesend)" --> FI
     PR -- "Bestand, Hänel-Nr. ak_nrhl (lesend)" --> FI
+    PR -- "Rückmeldungen (Stück), Preise (CSV, lesend)" --> FI
     WT -- "Export: KPW, Werkzeuglisten, Messvorgabe" --> FI
     FI -- "Messauftrag SettingSheet" --> Z
     Z -- "Ist-Daten EinstellSystemIstDaten" --> FI
     FI -. "Lagerabgang lifsch (später)" .-> PR
     PR -- "haenel_aktion → .job" --> HA
     FI -. "Werkzeugtabelle LSV2 (wartet auf IT-PC)" .-> MA
-    MA -. "Verschleiß, Standzeit (später)" .-> FI
+    MA -. "Ist-Standzeit, Verschleiß (offen, LSV2/OPC UA)" .-> FI
     GH -- "neue Version alle 15 min<br/>(aktualisieren.sh, Rückfall bei Fehler)" --> FI
-    FI -- "Sichten v_befund_offen, v_import_stand (lesend)" --> GR
+    FI -- "Sichten v_befund_offen, v_import_stand,<br/>v_einsatz, v_werkzeugkosten_je_abk (lesend)" --> GR
 
     class FI fertig
     class Z,PR prototyp
@@ -149,3 +152,4 @@ flowchart LR
 | 13.12.2026 | Android: App-Update über den FINDUS-Server, App mit festem Schlüssel signiert |
 | 13.12.2026 | Benutzerverwaltung für Admins: Benutzer anlegen, mehrere Rollen je Person (Fachrollen aus ROLLEN.md), sperren, Passwort zurücksetzen; „Mein Konto“ mit eigenem Passwort |
 | 13.12.2026 | Server holt neue Versionen selbst von GitHub (main), Sicherung vor Migrationen, Rückfall auf den alten Stand bei Fehler |
+| 14.12.2026 | Einsätze: Server öffnet/schließt sie beim Ein- und Ausbau, Werkzeugpass zeigt sie; Stückzahlen und Preise aus Prodat; Controlling-Sichten in Grafana; Ist-Standzeit aus der Steuerung und Soll-Standzeit aus dem Rüstblatt offen |

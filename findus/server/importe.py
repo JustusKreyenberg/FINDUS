@@ -4,6 +4,8 @@ FINDUS – Importe über einen Eingangsordner, solange es keine Live-Verbindung 
 
     <Daten>\\eingang\\wintool\\     Tools.csv, ToolParts.csv, … (Export aus WinTool, Excel/Power Query)
     <Daten>\\eingang\\auftraege\\   *.csv aus Grafana (prodat_auftraege.sql)
+    <Daten>\\eingang\\rueckmeldungen\\  *.csv aus prodat_rueckmeldungen.sql (Stückzahlen für die Einsätze)
+    <Daten>\\eingang\\preise\\   *.csv aus prodat_preise.sql (Preise der Werkzeugartikel)
     <Daten>\\archiv\\JJJJ-MM-TT_HHMM\\<quelle>\\   verarbeitete Dateien + erzeugte JSON
     <Daten>\\fehler\\JJJJ-MM-TT_HHMM\\<quelle>\\   Dateien eines gescheiterten Laufs (zum Nachsehen)
 
@@ -70,6 +72,11 @@ QUELLEN = {
                 lambda d, z: [sys.executable, os.path.join(HIER, "wintool_import.py"), os.path.dirname(d[0]), z]),
     "prodat_auftraege": ("auftraege", lieferung_auftraege,
                          lambda d, z: [sys.executable, os.path.join(HIER, "auftraege_import.py"), d[-1], z]),
+    # Controlling: Stückzahlen je Einsatz und Preise der Werkzeugartikel (prodat_rueckmeldungen.sql / prodat_preise.sql)
+    "prodat_rueckmeldungen": ("rueckmeldungen", lieferung_auftraege,
+                              lambda d, z: [sys.executable, os.path.join(HIER, "kennzahlen_import.py"), "rueckmeldungen", d[-1], z]),
+    "prodat_preise": ("preise", lieferung_auftraege,
+                      lambda d, z: [sys.executable, os.path.join(HIER, "kennzahlen_import.py"), "preise", d[-1], z]),
 }
 
 

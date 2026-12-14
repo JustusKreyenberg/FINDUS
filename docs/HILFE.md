@@ -73,12 +73,13 @@ Schickt Werkzeuge zum Einmessen an den Zoller. Die Ist-Werte kommen automatisch 
 
 ### Werkzeugpass
 
-Alles zu einem gebauten Werkzeug: KPW, Chip und Aufnahme, wo es gerade ist, aktuelle Messwerte mit Soll/Ist-Vergleich und die ganze Messhistorie.
+Alles zu einem gebauten Werkzeug: KPW, Chip und Aufnahme, wo es gerade ist, aktuelle Messwerte mit Soll/Ist-Vergleich, die letzten Einsätze auf Maschinen und die ganze Messhistorie.
 
 1. Oben stehen Ort (Regal oder Maschine mit T-Nummer) und Messstand.
-2. „Am Zoller nachmessen“ schickt einen neuen Messauftrag an den Zoller.
-3. „Messwert erfassen“ nur, wenn ohne Zoller gemessen wurde.
-4. „Ausbauen“, wenn das Werkzeug aus der Maschine kommt.
+2. „Einsätze“ zeigt, auf welcher Maschine das Werkzeug für welchen Auftrag wie lange war und wie sich die Reststandzeit dabei verändert hat. FINDUS legt sie beim Ein- und Ausbau selbst an.
+3. „Am Zoller nachmessen“ schickt einen neuen Messauftrag an den Zoller.
+4. „Messwert erfassen“ nur, wenn ohne Zoller gemessen wurde.
+5. „Ausbauen“, wenn das Werkzeug aus der Maschine kommt.
 
 **Chip scannen:** Ein Scan öffnet den Pass des gescannten Werkzeugs.
 
@@ -105,7 +106,7 @@ Bucht ein Werkzeug aus der Maschine aus und entscheidet, wohin es geht. Verschle
 
 **Chip scannen:** Zum Ausbauen reicht der Scan des Chips – die Maschine kennt FINDUS aus der letzten Buchung.
 
-> Standardwerkzeuge werden normalerweise nicht zerlegt, sondern komplett eingelagert.
+> Standardwerkzeuge werden normalerweise nicht zerlegt, sondern komplett eingelagert. Der Ausbau schließt den Einsatz auf der Maschine ab – Reststandzeit, Verschleiß und Zustand landen dort fürs Controlling.
 
 ### Zerlegen
 

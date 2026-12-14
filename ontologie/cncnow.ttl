@@ -908,8 +908,8 @@ cnc:Messwert a owl:Class ;
 
 cnc:Einsatz a owl:Class ;
     rdfs:label "Einsatz"@de ;
-    skos:definition "Aufenthalt eines Exemplars an einem Ort (Maschine mit T-Nummer/Platz oder Lagerort) von–bis, optional für eine ABK. Ersetzt die WinTool-/VF-Sicht 'Werkzeug in Maschine'."@de ;
-    cnc:status "Vorschlag"@de ;
+    skos:definition "Aufenthalt eines Werkzeugexemplars auf einer Maschine von–bis, mit T-Nummer, ABK/AG, Reststandzeit vorher/nachher, Verschleiß und Zustand beim Ausbau sowie der geplanten Standzeit (min) aus dem Auftrag. Der Server öffnet ihn, sobald das Exemplar auf eine Maschine kommt, und schließt ihn, sobald es sie verlässt. Ohne Personenbezug. Ersetzt die WinTool-/VF-Sicht 'Werkzeug in Maschine'."@de ;
+    cnc:status "bestätigt"@de ;
     cnc:modul "findus" .
 
 cnc:Werkzeugpass a owl:Class ;
@@ -1665,6 +1665,24 @@ cnc:hatKennung a owl:ObjectProperty ;
     rdfs:range cnc:Kennung ;
     skos:definition "QR-Text, später RFID-UID; auch für Lagerorte."@de ;
     cnc:status "Vorschlag"@de .
+
+cnc:standzeit_soll_min a owl:DatatypeProperty ;
+    rdfs:label "Soll-Standzeit [min]"@de ;
+    rdfs:domain cnc:Einsatz ;
+    rdfs:range xsd:decimal ;
+    skos:definition "Geplante Standzeit des KPW im Arbeitsgang; heute aus der Werkzeugliste des Auftrags, Ziel: aus dem Rüstblatt (iterativ, siehe Regel_SollStandzeitRuestblatt)."@de .
+
+cnc:stueck_je_einsatz a owl:DatatypeProperty ;
+    rdfs:label "Stück je Einsatz"@de ;
+    rdfs:domain cnc:Einsatz ;
+    rdfs:range xsd:decimal ;
+    skos:definition "Gutmenge der Prodat-Rückmeldungen (bdea.ba_stk) auf dieselbe ABK/AG – ohne Auftragsbezug auf dieselbe Kostenstelle –, die während des Einsatzes enden. Sicht findus.v_einsatz."@de .
+
+cnc:preis_eur a owl:DatatypeProperty ;
+    rdfs:label "Preis [EUR]"@de ;
+    rdfs:domain cnc:Verbrauchswerkzeug ;
+    rdfs:range xsd:decimal ;
+    skos:definition "Einkaufspreis der letzten Einzelbestellung (ldsdok.ld_ep, ld_code 'E') aus Prodat."@de .
 
 
 # ==================================================================
@@ -3210,3 +3228,21 @@ cnc:Regel_ImportEingang a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     cnc:regel "WinTool-CSV und Prodat-Aufträge-CSV kommen in <FINDUS_DATEN>\\eingang\\wintool bzw. \\auftraege. Alle 15 min (Aufgabe FINDUS\\Import, importe.py) werden nur ruhende (seit 60 s unveränderte) und vollständige Lieferungen umgewandelt, mit Herkunft/Feldhoheit abgeglichen und danach nach archiv\\ bzw. bei Fehler/Abbruch nach fehler\\ verschoben; anschließend Regelprüfung der Datenqualität. Später ersetzt eine Live-Abfrage nur das Holen der Dateien." ;
     cnc:status "dokumentiert"@de ;
     rdfs:comment "Umgesetzt 14.12.2026. WinTool soll langfristig ganz durch FINDUS ersetzt werden (Oberflächen für Programmierer in FINDUS)."@de .
+
+cnc:Regel_Einsatz a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Einsatz öffnen und schließen"@de ;
+    cnc:regel "Ändert sich der Ort eines Exemplars (exemplare.ort) auf eine Maschine (Kostenstelle, nur Ziffern), legt der Server einen Einsatz an (Sammlung einsaetze, fortlaufende Nummer). ABK/AG kommen aus der Buchung auf den Auftrag, sonst aus dem Auftrag an dieser Maschine, der das KPW braucht. Verlässt das Exemplar die Maschine (andere Maschine, Lager, Rüstkiste, zerlegt), wird der Einsatz mit Reststandzeit, Verschleiß DL/DR und Zustand aus dem Ausbau geschlossen. Einsätze schreibt nur der Server. Grafana: findus.v_einsatz, v_einsatz_je_kpw (Migration 0005)." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Umgesetzt 14.12.2026 (server.py _einsatz_folgen, tests/test_einsaetze.py); Werkzeugpass zeigt die letzten 10 Einsätze."@de .
+
+cnc:Regel_ControllingProdat a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Stückzahl und Preise kommen aus Prodat"@de ;
+    cnc:regel "Stückzahlen: prodat_rueckmeldungen.sql (bdea, Werk 2, 90 Tage, ohne Personenfelder) → eingang\\rueckmeldungen → Quelle prodat_rueckmeldungen (nicht vollständig: Älteres bleibt). Preise: prodat_preise.sql (letzter Einkaufspreis ld_ep je Werkzeugartikel am Lagerort 'HU | WKZ') → eingang\\preise → Quelle prodat_preise. Werkzeugkosten = Entnahmen (Lagerbelege) × Preis; je Teil über die Gutmenge der ABK (v_werkzeugkosten, v_werkzeugkosten_je_abk). Auswertung nur aggregiert, nie je Person." ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Entscheidung Anwender 14.12.2026: beides aus Prodat. Offen: ld_ep wirklich Preis je Mengeneinheit (Preiseinheit/Rabatt)? Beim ersten Lauf prüfen."@de .
+
+cnc:Regel_SollStandzeitRuestblatt a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Soll-Standzeit wird iterativ bestimmt und steht im Rüstblatt"@de ;
+    cnc:regel "Die Soll-Standzeit eines Werkzeugs gehört zum Rüstblatt (Artikel/AG/Werkzeug), nicht zum KPW-Stamm. Sie wird aus der Erfahrung iterativ angepasst und dort wieder eingetragen. Drehen: kommt heute schon aus dem Rüstblatt. Fräsen: soll genauso werden. FINDUS liest sie aus dem Rüstblatt, vergleicht sie mit den Ist-Werten der Einsätze und schreibt den angepassten Wert ins Rüstblatt zurück." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Vorgabe Anwender 14.12.2026. Heute liegt die Soll-Standzeit noch in auftraege.wkz[].standzeit (Ansicht 'Standzeiten anpassen', bearbeitet nur den ersten Auftrag der Liste)."@de .
