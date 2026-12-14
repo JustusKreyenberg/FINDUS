@@ -53,7 +53,7 @@ Controller: liest alles aggregiert (Kosten, Zeiten, Bestände), schreibt nichts 
 - **Werkzeuge im CAM verwenden:** In hyperMILL (Fräsen) und Esprit (Drehen/EMCO) werden nur KPW verwendet, die FINDUS kennt. FINDUS vergibt die KPW-Nummer, die CAM-Systeme führen Fremd-IDs (`Regel_KPWNummernkreis`).
 - **Standardwerkzeuge bevorzugen:** Der Programmierer sieht, was schon in welcher Maschine liegt (Magazinbelegung), und plant so, dass möglichst wenig umgerüstet werden muss.
 - **Neues KPW anlegen oder beantragen:** Dazu gehören Stückliste, Messvorgabe (Sollmaße, Toleranzen, Ausspannlänge) und Schnittdaten.
-- **Programm ablegen:** FINDUS liest die TOOL CALL-Sätze aus. Daraus entsteht die Werkzeugliste. FINDUS meldet unbekannte Werkzeug-IDs und KPW, für die es kein Exemplar gibt.
+- **Programm ablegen:** FINDUS liest die TOOL CALL-Sätze aus. Daraus entsteht die Werkzeugliste. FINDUS meldet unbekannte Werkzeug-IDs und KPW, für die es kein Exemplar gibt. *Server-Seite umgesetzt 14.12.2026 (`ncprogramm.py`), mit internem Index je Maschine: Optimierung an Maschine X → Index steigt nur für X. Konzept und Oberflächen-Vorschlag: `docs/NC-PROGRAMM-ABLAGE.md`.*
 - **Begleitunterlagen erzeugen:** Rüstblatt, Werkzeugraum-Unterlage und Korrekturliste (Pipeline aus Bereich 11).
 - **Rückmeldungen annehmen:** Korrekturen und Änderungswünsche des Einrichters gehen in die nächste Programmversion ein.
 - **Programm freigeben:** Versionierung. Klar ist, welche Version an welcher Maschine läuft.
@@ -68,7 +68,7 @@ Controller: liest alles aggregiert (Kosten, Zeiten, Bestände), schreibt nichts 
 
 **Offene Fragen:**
 - Woher kommen die Werkzeugdaten für hyperMILL und Esprit, wenn WinTool abgelöst ist?
-- Übernimmt FINDUS auch die Programmverwaltung (DNC), oder bleibt sie woanders?
+- Übernimmt FINDUS auch die Programmverwaltung (DNC), oder bleibt sie woanders? *Bewusst offen (14.12.2026); FINDUS führt bis dahin nur Prüfsumme und internen Index je Maschine.*
 
 ---
 

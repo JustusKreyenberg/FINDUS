@@ -1,6 +1,6 @@
 # FINDUS – Schaubild: Funktionen und Ablauf
 
-Stand: 14.12.2026 (5)
+Stand: 14.12.2026 (6)
 
 **Pflege:** Diese Datei ist die einzige Quelle des Schaubilds. Ändert ein Thread eine Funktion der App oder einen Ablauf, passt er sie hier an. Danach `python3 docs/schaubild/build.py` ausführen und das Artifact „FINDUS Schaubild“ neu veröffentlichen. Die Prüfung auf GitHub meldet, wenn die HTML-Seite nicht neu gebaut wurde.
 
@@ -69,6 +69,13 @@ flowchart LR
         F6["Eilanforderung mit Pflichtangaben"]:::geplant
     end
 
+    subgraph Programmierung["Programmierung"]
+        P1["NC-Programm ablegen<br/>Werkzeugliste aus TOOL CALL / T=, Prüfbericht<br/>(Server-API, Kommandozeile, Ordner lesen)"]:::prototyp
+        P2["Interner Index je Maschine<br/>optimiert an X → Index steigt nur für X"]:::prototyp
+        P3["Oberfläche Programmierer<br/>Programme, Werkzeugkatalog, Magazinbelegung"]:::geplant
+        P4["Werkzeugdaten an hyperMILL / Esprit<br/>statt WinTool"]:::geplant
+    end
+
     subgraph Lager["Lager"]
         L1["Werkzeuge nachbuchen<br/>1.201 Verbrauchswerkzeuge, Suche, Filter"]:::fertig
         L2["Lagerbelege FINDUS-00001<br/>Hänel-Auftrag + Prodat-Abgang, vorbereitet"]:::prototyp
@@ -86,7 +93,7 @@ flowchart LR
         V4["Anmeldung über AD"]:::wartet
         V5["Hilfe ? in jeder Ansicht<br/>Texte: docs/hilfe/texte.json"]:::fertig
         V6["App-Update vom Server<br/>fester Schlüssel, Nachfrage beim Start"]:::prototyp
-        V6["Datenqualität<br/>Importabgleich, Regelkatalog DQ01–DQ19, Befunde"]:::prototyp
+        V6["Datenqualität<br/>Importabgleich, Regelkatalog DQ01–DQ23, Befunde"]:::prototyp
         V7["Befunde in der App je Rolle"]:::geplant
         V9["Controlling (Grafana)<br/>Einsätze, Stück je Einsatz, Werkzeugkosten je ABK/Teil"]:::prototyp
         V10["Soll-Standzeit aus dem Rüstblatt<br/>iterativ anpassen und zurückschreiben"]:::geplant
@@ -94,6 +101,7 @@ flowchart LR
 
     APP --> Werkzeug
     APP --> Fertigung
+    APP --> Programmierung
     APP --> Lager
     APP --> Verwaltung
 
@@ -115,11 +123,13 @@ flowchart LR
     FI[["FINDUS-Server<br/>Python + SQLite / PostgreSQL"]]
     GR["Grafana"]
     GH[("GitHub<br/>main, geprüft")]
+    NC["NC-Programme<br/>hyperMILL / Esprit, Ablage offen"]
 
     PR -- "Aufträge (CSV, lesend)" --> FI
     PR -- "Bestand, Hänel-Nr. ak_nrhl (lesend)" --> FI
     PR -- "Rückmeldungen (Stück), Preise (CSV, lesend)" --> FI
     WT -- "Export: KPW, Werkzeuglisten, Messvorgabe" --> FI
+    NC -- "Programm ablegen / zurück von Maschine X<br/>(Werkzeugliste, Prüfsumme, interner Index)" --> FI
     FI -- "Messauftrag SettingSheet" --> Z
     Z -- "Ist-Daten EinstellSystemIstDaten" --> FI
     FI -. "Lagerabgang lifsch (später)" .-> PR
@@ -134,6 +144,7 @@ flowchart LR
     class MA wartet
     class GH prototyp
     class GR,WT geplant
+    class NC prototyp
     classDef fertig fill:#d3f0dc,stroke:#2f8a4c,color:#10331c
     classDef prototyp fill:#dbe8fb,stroke:#3567b5,color:#0f2747
     classDef wartet fill:#fde5cc,stroke:#c56a12,color:#4a2600
@@ -153,3 +164,4 @@ flowchart LR
 | 13.12.2026 | Benutzerverwaltung für Admins: Benutzer anlegen, mehrere Rollen je Person (Fachrollen aus ROLLEN.md), sperren, Passwort zurücksetzen; „Mein Konto“ mit eigenem Passwort |
 | 13.12.2026 | Server holt neue Versionen selbst von GitHub (main), Sicherung vor Migrationen, Rückfall auf den alten Stand bei Fehler |
 | 14.12.2026 | Einsätze: Server öffnet/schließt sie beim Ein- und Ausbau, Werkzeugpass zeigt sie; Stückzahlen und Preise aus Prodat; Controlling-Sichten in Grafana; Ist-Standzeit aus der Steuerung und Soll-Standzeit aus dem Rüstblatt offen |
+| 14.12.2026 | Programmierung: NC-Programm ablegen (Werkzeugliste aus den Werkzeugaufrufen, Prüfbericht), interner Index je Maschine, Regeln DQ20–DQ23; Oberfläche Programmierer und Werkzeugdaten an hyperMILL/Esprit geplant |

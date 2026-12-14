@@ -589,7 +589,7 @@ cnc:ARCArchiv a owl:Class ;
 cnc:NCProgramm a owl:Class ;
     rdfs:label "NC-Programm"@de ;
     rdfs:subClassOf cnc:Datei ;
-    skos:definition "Sinumerik-Programm."@de ;
+    skos:definition "NC-Programm einer Maschine: Sinumerik (.MPF/.SPF), Heidenhain Klartext (.H) oder DIN/ISO (.I). In FINDUS je NC-Programmnummer (Sammlung ncprogramme) mit Programmständen (interner Index), Werkzeugliste und Prüfbericht; die Datei selbst speichert FINDUS (noch) nicht."@de ;
     cnc:status "dokumentiert"@de ;
     cnc:modul "nc_cam" .
 
@@ -697,6 +697,13 @@ cnc:Spindelbelegung a owl:Class ;
     rdfs:label "Spindelbelegung"@de ;
     skos:definition "Welche Werkstückspindel (HSP/GSP) ein NC-Arbeitsgang nutzt und wie: drehend (G96/G95, SETMS) oder positioniert (SPOS/C-Achse, TRANSMIT)."@de ;
     cnc:status "dokumentiert"@de ;
+    cnc:modul "nc_cam" .
+
+cnc:Programmstand a owl:Class ;
+    rdfs:label "Programmstand (interner Index)"@de ;
+    skos:definition "Inhaltlich eigene Fassung eines NC-Programms, erkannt an der Prüfsumme (SHA-256 über den Text, Zeilenenden und Leerzeichen am Zeilenende egal). Bekommt einen fortlaufenden internen Index 1, 2, 3 … je NC-Nummer, mit Quelle (Programmierer oder Maschine X), Basis-Index, Werkzeugliste und Prüfbericht. Nicht verwechseln mit dem Zeichnungs-/ABK-Index."@de ;
+    cnc:nichtVerwechselnMit cnc:NCProgrammnummer ;
+    cnc:status "Vorschlag"@de ;
     cnc:modul "nc_cam" .
 
 
@@ -1683,6 +1690,18 @@ cnc:preis_eur a owl:DatatypeProperty ;
     rdfs:domain cnc:Verbrauchswerkzeug ;
     rdfs:range xsd:decimal ;
     skos:definition "Einkaufspreis der letzten Einzelbestellung (ldsdok.ld_ep, ld_code 'E') aus Prodat."@de .
+
+cnc:hatProgrammstand a owl:ObjectProperty ;
+    rdfs:label "hat Programmstand"@de ;
+    rdfs:domain cnc:NCProgramm ;
+    rdfs:range cnc:Programmstand ;
+    skos:definition "Alle Fassungen eines NC-Programms; die höchste ist die neueste."@de .
+
+cnc:laeuftAn a owl:ObjectProperty ;
+    rdfs:label "läuft an"@de ;
+    rdfs:domain cnc:Programmstand ;
+    rdfs:range cnc:Maschine ;
+    skos:definition "Welcher Index an welcher Maschine (Kostenstelle) gefahren wird (ncprogramme.maschinen). Gesetzt beim Zurücksichern von der Maschine und beim Übertragen."@de .
 
 
 # ==================================================================
@@ -2719,7 +2738,7 @@ cnc:Sys_hyperMILL a owl:NamedIndividual, cnc:ITSystem ;
     rdfs:label "hyperMILL (CAM Fräserei, neu)"@de ;
     cnc:fuehrendFuer "Fräsprogramme (DMG); Erstellung der Werkzeuglisten noch offen" ;
     cnc:status "dokumentiert"@de ;
-    rdfs:comment "Übergang: Werkzeuglisten zunächst von Hand in WinTool; später extrahiert FINDUS sie beim Ablegen des Programms selbst (TOOL CALL-Sätze, Werkzeugaufruf per KPW-ID)."@de .
+    rdfs:comment "Werkzeuglisten: FINDUS liest sie beim Ablegen des Programms selbst aus den TOOL CALL-Sätzen (ncprogramm.py, 14.12.2026). Wie die Listen heute nach WinTool kommen (von Hand oder über VF), ist zu bestätigen. Werkzeugdaten für hyperMILL nach WinTool: offen."@de .
 
 cnc:Regel_KPWNummernkreis a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     rdfs:label "FINDUS vergibt die KPW-ID"@de ;
@@ -3246,3 +3265,45 @@ cnc:Regel_SollStandzeitRuestblatt a owl:NamedIndividual, cnc:Plausibilitaetsprue
     cnc:regel "Die Soll-Standzeit eines Werkzeugs gehört zum Rüstblatt (Artikel/AG/Werkzeug), nicht zum KPW-Stamm. Sie wird aus der Erfahrung iterativ angepasst und dort wieder eingetragen. Drehen: kommt heute schon aus dem Rüstblatt. Fräsen: soll genauso werden. FINDUS liest sie aus dem Rüstblatt, vergleicht sie mit den Ist-Werten der Einsätze und schreibt den angepassten Wert ins Rüstblatt zurück." ;
     cnc:status "bestätigt"@de ;
     rdfs:comment "Vorgabe Anwender 14.12.2026. Heute liegt die Soll-Standzeit noch in auftraege.wkz[].standzeit (Ansicht 'Standzeiten anpassen', bearbeitet nur den ersten Auftrag der Liste)."@de .
+
+cnc:Regel_ProgrammIndex a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Interner Programmindex je Maschine"@de ;
+    cnc:regel "Legt der Programmierer eine neue Fassung ab, steigt der Index; an keiner Maschine ändert sich etwas, bis sie übertragen wird. Kommt ein an Maschine X geändertes (optimiertes) Programm zurück, entsteht ein neuer Index mit Basis = Stand von X, und nur X steht darauf; Maschine Y bleibt sichtbar auf dem alten Index (Befund DQ22). Gleiche Prüfsumme = kein neuer Index. Legt der Programmierer nach einer Optimierung an der Maschine neu ab, fragt FINDUS, ob die Optimierung enthalten ist." ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Wunsch Anwender 14.12.2026. Umgesetzt in ncprogramm.py (ablegen, uebertragen), tests/test_ncprogramm.py. Wo die NC-Dateien liegen (FINDUS oder Netzordner), bleibt bewusst offen."@de .
+
+cnc:Regel_WerkzeuglisteAusProgramm a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Werkzeugliste entsteht aus dem NC-Programm"@de ;
+    cnc:regel "FINDUS liest beim Ablegen die Werkzeugaufrufe (Heidenhain TOOL CALL 12345 / \"12345\", Index-Werkzeug 12345.1 → KPW 12345; Siemens und DIN/ISO T12345 / T=\"12345\") und bildet daraus die Werkzeugliste in der Reihenfolge des ersten Aufrufs. Platznummern (T < 10000), Namen, Variablen und Unterprogramme werden gemeldet, nicht geraten. Prüfbericht: unbekanntes/entfallenes KPW, kein Exemplar, keine Messvorgabe, Abweichung zur WinTool-Liste. Im Parallellauf hat die WinTool-Werkzeugliste Vorrang; fehlt sie, liefert /api/werkzeugliste die FINDUS-Liste (quelle=findus)." ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Umgesetzt 14.12.2026 (ncprogramm.py). Ersetzt das Auslesen durch ValueFacturing und die Werkzeugliste in WinTool. DMG-Programme rufen fast alle per KPW-ID auf; Ausnahmen sind alte Programme (Anwender 14.12.2026)."@de .
+
+cnc:SS_NCAblage a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "NC-Programm ablegen (FINDUS)"@de ;
+    cnc:bedeutung "POST /api/ncprogramm/ablegen?datei=…[&maschine=KST] mit der NC-Datei als Body (Programmierer; Einrichter nur mit maschine=), POST /api/ncprogramm/uebertragen {nr, maschine, index}, GET /api/ncprogramm?nr=…; Kommandozeile ncprogramm.py ablegen/ordner/uebertragen/zeigen/lesen. ordner liest einen Netzordner nur (verschiebt nichts)." ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Oberfläche für die Rolle Programmierer noch offen (docs/NC-PROGRAMM-ABLAGE.md)."@de .
+
+cnc:DQ_DQ20 a owl:NamedIndividual, cnc:Datenqualitaetsregel ;
+    rdfs:label "DQ20 NC-Programm ruft Werkzeug ohne gültige KPW-ID auf"@de ;
+    cnc:schwere "fehler" ;
+    cnc:zustaendig cnc:Rolle_Programmierer ;
+    cnc:status "dokumentiert"@de .
+
+cnc:DQ_DQ21 a owl:NamedIndividual, cnc:Datenqualitaetsregel ;
+    rdfs:label "DQ21 NC-Programm ruft Werkzeuge über Platznummer oder Variable auf"@de ;
+    cnc:schwere "warnung" ;
+    cnc:zustaendig cnc:Rolle_Programmierer ;
+    cnc:status "dokumentiert"@de .
+
+cnc:DQ_DQ22 a owl:NamedIndividual, cnc:Datenqualitaetsregel ;
+    rdfs:label "DQ22 Maschine fährt nicht den neuesten Programmstand"@de ;
+    cnc:schwere "hinweis" ;
+    cnc:zustaendig cnc:Rolle_Programmierer ;
+    cnc:status "dokumentiert"@de .
+
+cnc:DQ_DQ23 a owl:NamedIndividual, cnc:Datenqualitaetsregel ;
+    rdfs:label "DQ23 Werkzeugliste aus dem NC-Programm weicht von WinTool ab"@de ;
+    cnc:schwere "hinweis" ;
+    cnc:zustaendig cnc:Rolle_Programmierer ;
+    cnc:status "dokumentiert"@de .

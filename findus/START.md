@@ -1,4 +1,4 @@
-# CNCnow / FINDUS – Einstieg für neue Threads (Stand 14.12.2026, 2)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 14.12.2026, 3)
 
 **Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
@@ -60,6 +60,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 | Inventur Hänel | `docs/inventur/haenel-hu-inventur.md` |
 | Android-App | `findus/android/`, `findus/android/README.md` |
 | Prototyp-Oberfläche | Artifact „FINDUS Prototyp“ = `findus/server/static/index.html` |
+| NC-Programm ablegen, Werkzeugliste, interner Index je Maschine (Programmierer) | `docs/NC-PROGRAMM-ABLAGE.md`, `findus/server/ncprogramm.py` |
 | Rüstblatt-Pipeline, Dateiformate Esprit | `werkzeuge/`, `docs/ruestblatt-anleitung.md`, `docs/esprit-dateiformat-notizen.md`, `merkmale/` |
 | Plantafel, Alarmierung | `plantafel/`, `docs/Handout_Prodat_Grafana.md` |
 | Portallader | `portal/`, `portal/portal-konzept.md` |
@@ -169,6 +170,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - **Werkzeugraum-Bereitstellung (13.12.2026):** Konzept `docs/WERKZEUGRAUM-BEREITSTELLUNG.md`. Als Prototyp umgesetzt: Lagerorte als Baum (Bereich → Regal → Fach), Rüstkisten mit Nummerngenerator (`RK-00001`), Umlagern per Scan (Chip → Kiste/Ort, Kiste → Ort/Maschine, Inhalt wandert mit), Kiste an Auftrag/AG binden/freigeben, Kennungen (QR, später RFID), Etiketten-PDF mit QR (`etiketten.py`, Avery L4776 Kisten / L4773 Fächer). Ansicht „Rüstkisten und Lagerorte“, nur mit dem eigenen Server.
 - **Regeln:** Einbau = Chip scannen + QR-Code der Maschine; Ausbau = nur Chip. Chip ↔ Aufnahme fest (`Regel_ChipAufnahme`). QR-Codes tragen den Typ: `FINDUS:RK:…`, `FINDUS:ORT:…`, `FINDUS:MA:…`. Neu einmessen nur nach Bruch/Schneidenwechsel (`Regel_NeuEinmessen`).
 - **Offen:**
+  - Ansichten für die Rolle Programmierer (Programm ablegen, Programme mit Index je Maschine, Werkzeugkatalog); Server-API steht (Bereich 10, `docs/NC-PROGRAMM-ABLAGE.md`).
   - Werkzeugraum, nächste Bausteine: Reservierung, Arbeitsliste T−1, Lagercheck T−7, Beipack, Lagereinheit Schneide mit harter Rückgabeprüfung, Eilanforderung mit Pflichtangaben, Bestandsübersicht, KPW-Kennzeichen „Schneide maßhaltig wechselbar“
   - Kollision: Messpflicht wie bei Bruch? (Anwender entscheidet später)
   - Probedruck der Etiketten auf Normalpapier gegen die echten Bögen prüfen
@@ -223,6 +225,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Ontologie: `Regel_KPWNummernkreis` (FINDUS führend, Fremd-IDs je System, Vorschlag), `Sys_hyperMILL` (Werkzeuglisten zunächst von Hand in WinTool, später extrahiert FINDUS die TOOL CALL-Sätze selbst), SolidCAM läuft aus.
   - Esprit-Dateiformate entschlüsselt (siehe Abschnitt 11).
 - **Offen:**
+  - Werkzeugliste je NC-Programm kommt jetzt aus `ncprogramm.py` (Bereich 10); Werkzeugdaten für hyperMILL/Esprit nach WinTool weiter offen.
   - KPW-Nummernkreis (ab 14082?)
   - Bedeutung WinTool `Locked`
   - **Initialdaten Drehen:** Für das Fräsen ist WinTool die Datenbasis, für das Drehen gibt es nur Excel-Rüstblätter in einer verschachtelten Ordnerstruktur (teils mit Kundendaten), zu unstrukturiert für ein festes Zellschema. Weg (13.12.2026): `werkzeuge/excel_sammeln.py` zieht alle Excel-Dateien im Haus anonymisiert heraus (neutrale Namen RB_00001…, nur Zellwerte, Schwärzliste für Kundennamen, Duplikate einmal, `index.csv`; Zuordnung zum Originalpfad bleibt im Haus). Claude wertet danach nur den Zielordner aus und schlägt das Schema für den Import vor.
@@ -252,7 +255,11 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Prodat in der Testphase nur lesend; später schreibt FINDUS direkt (Entscheidung 11.12.2026).
   - Parallellauf-Analyse: `docs/analysen/105733_parallellauf.md`.
   - Seit 13.12.2026 laufen alle `*_laden.bat` mit `--quelle` (Abgleich mit Änderungsprotokoll, siehe Bereich 3). AG, die im neuen Prodat-Export fehlen, sind „entfallen“ (Befund DQ03, falls in FINDUS nicht fertig).
+  - **NC-Programm ablegen (14.12.2026, ersetzt VF-Auslesen und WinTool-Werkzeugliste):** `ncprogramm.py` liest die Werkzeugaufrufe (Heidenhain `TOOL CALL`, Siemens/DIN `T=`), bildet die Werkzeugliste und einen Prüfbericht. Jede neue Fassung bekommt einen **internen Index** (Prüfsumme); zurück von Maschine X steigt er nur für X, Maschine Y bleibt sichtbar alt (DQ22). Regeln DQ20–DQ23, DQ02 zählt die FINDUS-Liste mit. API `/api/ncprogramm…`, Kommandozeile `ablegen/ordner/uebertragen/zeigen/lesen`. Ohne WinTool-Liste liefert `/api/werkzeugliste` die FINDUS-Liste. Die NC-Datei speichert FINDUS nicht (Speicherort bewusst offen). Konzept: `docs/NC-PROGRAMM-ABLAGE.md`, Tests `tests/test_ncprogramm.py`.
 - **Offen:**
+  - NC-Programme: Wo landen sie nach dem Postprozessor (WinTool-NC-Mappe oder Netzordner)? Dann `ncprogramm.py ordner` regelmäßig darüber laufen lassen (nur lesend) und mit DQ23 den Parallellauf zu WinTool prüfen. Erster Test: `ncprogramm.py lesen` mit einigen echten .H-Programmen.
+  - hyperMILL-Postprozessor: Werkzeugtabelle als Begleitdatei möglich? Wie kommen die hyperMILL-Listen heute nach WinTool (von Hand oder über VF)?
+  - Oberfläche für den Programmierer (Vorschlag in `docs/NC-PROGRAMM-ABLAGE.md` Abschnitt 8) abstimmen und bauen (→ Bereich 4).
   - Bis dahin: WinTool- und Aufträge-Export in den Eingangsordner des Test-PCs (`importe.py`, alle 15 min). WinTool bleibt Übergangsquelle, bis FINDUS die Oberflächen für die Programmierer selbst hat (Ziel Anwender 14.12.2026).
   - lesender Abgleich Prodat → FINDUS (statt CSV direkt per SQL) – als Importlauf `prodat_auftraege`, Teil 2 der Datenqualität. Voraussetzung: Prodat-Benutzer `findus_lesen` (`findus/server/prodat_lesezugang.sql`, 14.12.2026 vorbereitet)
   - Feldhoheit Bestand Verbrauchswerkzeuge: Quelle (heute, Neuimport setzt zurück) oder FINDUS-Nachbuchen?
@@ -299,6 +306,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - **Stückzahl und Preise aus Prodat** (Entscheidung Anwender): `prodat_rueckmeldungen.sql` (bdea, ohne Personenfelder) und `prodat_preise.sql` (letzter Einkaufspreis) → Eingangsordner `rueckmeldungen` / `preise` → `kennzahlen_import.py`, Quellen `prodat_rueckmeldungen` / `prodat_preise` (nicht vollständig, Älteres bleibt).
   - **Grafana-Sichten (Migration 0005):** `v_einsatz` (Dauer, Standzeitverbrauch, Stück, Ausschuss), `v_einsatz_je_kpw`, `v_werkzeugkosten`, `v_werkzeugkosten_je_abk` (Kosten je Teil). An PostgreSQL 16 geprüft.
   - **Offen:** erster Lauf mit echten Rückmeldungen/Preisen; Grafana-Dashboard „Controlling Werkzeuge“ auf den Sichten; Ist-Standzeit aus der Steuerung (→ Bereich 7); Soll-Standzeit aus dem Rüstblatt (→ Bereich 11); Ansicht „Standzeiten anpassen“ bearbeitet nur den ersten Auftrag der Liste.
+  - Programmierer: eigene Startseite und Ansichten (Programm ablegen, Programme mit Index je Maschine, Werkzeugkatalog) – Vorschlag `docs/NC-PROGRAMM-ABLAGE.md` Abschnitt 8. Rechte heute: ablegen Programmierer/Admin, zurücksichern auch Einrichter.
 - **Offen:**
   - Feinere Rechte je Funktion (z. B. KPW anlegen nur Programmierer, Ausnahmen-Freigabe Stufe 1/2) und Startseite je Rolle (passende Kacheln zuerst).
   - Wer übernimmt die Meister-Rolle je Schicht?
@@ -308,6 +316,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 14.12.2026: NC-Programm ablegen – Werkzeugliste aus dem Programm, Prüfbericht, interner Index je Maschine, DQ20–DQ23, Konzept `docs/NC-PROGRAMM-ABLAGE.md` (Bereich 10, Zeilen in 8 und 16).
 - 14.12.2026: Controlling – Einsätze (Server öffnet/schließt beim Ein-/Ausbau), Stückzahlen und Preise aus Prodat, Migration 0005 mit Grafana-Sichten; offen: Ist-Standzeit aus der Steuerung (Bereich 7), Soll-Standzeit aus dem Rüstblatt (Bereich 11) (Bereiche 16, 10).
 - 14.12.2026: Importe über Eingangsordner auf dem Test-PC (`importe.py`, Aufgabe „FINDUS\Import“, Archiv/Fehler), neue Aufgaben legt das Aktualisieren selbst an (Bereiche 3 und 10).
 - 14.12.2026: Windows-Testserver aufgebaut, Selbsttest gegen PostgreSQL 11/11; Rechte-Fehler in `windows_betrieb.py` behoben (nie `/inheritance:r` mit `/T`).
