@@ -1,0 +1,139 @@
+# FINDUS auf einem Windows-PC als Testserver
+
+Stand 14.12.2026. Für einen leeren Windows-PC (Windows 10/11 oder Windows Server) mit Admin-Rechten und Internetzugang.
+Danach läuft FINDUS mit eigener PostgreSQL dauerhaft, startet mit Windows, sichert sich täglich und holt neue Stände selbst von GitHub, bis die Server-VM im Werk kommt.
+
+Alles läuft über `.bat`-Dateien und Python, **ohne PowerShell**. Die Logik steckt in `findus/server/windows_betrieb.py`.
+
+## Überblick
+
+| Was | Wo auf dem PC |
+|---|---|
+| Programm (Klon des GitHub-Repos) | `C:\FINDUS` – der Server läuft aus `C:\FINDUS\findus\server` |
+| Doppelklick-Starter | `C:\FINDUS\findus\server\windows\` |
+| Zugangsdaten | `C:\FINDUS\findus\server\.env` (nicht im Repo, nur Admins dürfen sie lesen) |
+| Daten | PostgreSQL, Datenbank `findus` (Testdatenbank `findus_test` für den Selbsttest) |
+| Meldungen | `C:\FINDUS\findus\server\logs\` (`server.log`, `dienst.log`, `aktualisieren.log`, `sicherung.log`) |
+| Sicherungen | `FINDUS_SICHERUNG` in der `.env`, Standard `C:\FINDUS-Sicherung`, besser ein Netzlaufwerk |
+| Dauerbetrieb | Aufgabenplanung, Ordner „FINDUS“: Server, Sicherung, Aktualisieren |
+
+## 1. Programme installieren (einmal, als Administrator)
+
+Nur von den offiziellen Seiten laden:
+
+1. **Python** (3.10 oder neuer) von python.org.
+   - Im Installer „Use admin privileges when installing py.exe“ und **„Add python.exe to PATH“** anhaken.
+   - Dann „Customize installation“ wählen und **„Install Python for all users“** anhaken. Das ist nötig, weil FINDUS später als Systemdienst läuft.
+2. **PostgreSQL** (16 oder neuer) von postgresql.org → Download → Windows (Installer von EDB).
+   - Das Passwort für den Benutzer `postgres` sofort im Passwort-Manager ablegen. Port 5432 lassen. Stack Builder wird nicht gebraucht.
+3. **Git für Windows** von git-scm.com, alle Voreinstellungen lassen.
+
+Danach ein **neues** Eingabeaufforderungs-Fenster öffnen (cmd, „Als Administrator ausführen“). Erst dann kennt es Python und Git.
+
+## 2. Programm von GitHub holen
+
+Das Repo ist privat. Der PC bekommt einen eigenen Schlüssel, der nur dieses Repo **lesen** darf (Deploy-Key):
+
+```bat
+mkdir C:\ProgramData\FINDUS
+ssh-keygen -t ed25519 -N "" -C "findus-testserver lesen" -f C:\ProgramData\FINDUS\findus_deploy
+icacls C:\ProgramData\FINDUS\findus_deploy /inheritance:r /grant:r *S-1-5-18:F *S-1-5-32-544:F
+type C:\ProgramData\FINDUS\findus_deploy.pub
+```
+
+Die angezeigte Zeile auf GitHub eintragen: Repo → Settings → Deploy keys → Add deploy key, Titel „FINDUS-Testserver Windows“. **„Allow write access“ nicht anhaken.** Danach klonen:
+
+```bat
+git clone -c core.sshCommand="ssh -i C:/ProgramData/FINDUS/findus_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" git@github.com:JustusKreyenberg/FINDUS.git C:\FINDUS
+```
+
+## 3. Einrichten: drei Doppelklicks
+
+Im Ordner `C:\FINDUS\findus\server\windows\` jeweils mit **Rechtsklick → Als Administrator ausführen**:
+
+| Schritt | Datei | Was passiert |
+|---|---|---|
+| 1 | `1_pakete_installieren.bat` | Python-Pakete (psycopg, openpyxl, pyLSV2) |
+| 2 | `2_postgres_einrichten.bat` | fragt das `postgres`-Passwort ab und legt den Benutzer `findus` mit zufälligem Passwort an, dazu die Datenbanken `findus` und `findus_test`. Zugangsdaten → `.env`, Migrationen einspielen, ersten Administrator für FINDUS anlegen (Kürzel, Name, Passwort). **Danach den Inhalt der `.env` in den Passwort-Manager.** |
+| – | `selbsttest.bat` | prüft den Server gegen `findus_test`: muss mit **„11 von 11 Prüfungen bestanden“** enden. Zeilen mit ✗ bitte an Claude geben (sie enthalten keine Zugangsdaten). |
+| 3 | `3_dienst_einrichten.bat` | Aufgabenplanung, Firewall, Rechte. Danach startet FINDUS sofort. |
+
+Was Schritt 3 im Einzelnen einrichtet:
+- **Aufgabe „FINDUS\Server“:** startet bei jedem Hochfahren als SYSTEM, ohne Anmeldung und ohne Zeitgrenze. Ein Wächter startet `server.py` neu, wenn er abstürzt.
+- **Aufgabe „FINDUS\Sicherung“:** täglich um 02:30 ein `pg_dump`. Aufbewahrt werden 30 Tage.
+- **Aufgabe „FINDUS\Aktualisieren“:** alle 15 Minuten den Stand von GitHub `main` prüfen. Wer das nicht will: `python windows_betrieb.py dienst-einrichten --ohne-aktualisieren`.
+- **Firewall:** Port 8080 eingehend, nur Domäne und privates Netz.
+- **Rechte:**
+  - `C:\FINDUS` dürfen nur noch SYSTEM und Administratoren ändern. Sonst könnte jeder Benutzer des PCs Code einschleusen, der als SYSTEM läuft.
+  - Die `.env` können nur noch SYSTEM und Administratoren lesen.
+
+Prüfen: Browser auf dem PC → `http://localhost:8080`, anmelden. `status.bat` zeigt alles auf einen Blick.
+
+## 4. Daten übernehmen
+
+Wie im Testbetrieb auf dem Surface, jetzt aber in die PostgreSQL. Seit Schritt 3 dürfen nur noch Administratoren in `C:\FINDUS` schreiben, deshalb laufen die Import-`.bat` mit **Rechtsklick → Als Administrator ausführen**.
+- `wintool_laden.bat`, `auftraege_laden.bat` und `verbrauch_laden.bat` in `C:\FINDUS\findus\server` (Ordner bzw. Datei draufziehen).
+- Jeder Import läuft als Abgleich mit Protokoll, danach die Prüfung der Datenqualität (`findus/server/README.md`, „Importe und Datenqualität“).
+- Erst ansehen, was sich ändern würde: `python server.py --import wintool.json --quelle wintool --probe`.
+
+Testdaten aus dem Prototyp (optional): in der Prototyp-Oberfläche unter Reporting → „Daten kopieren“, dann `python server.py --import daten.json`.
+
+## 5. Handys
+
+- Der PC muss im selben Netz erreichbar sein wie die Handys (Firmen-WLAN). In der App unter ⚙ `http://<IP-des-PCs>:8080` eintragen. `ipconfig` zeigt die IP. Die App erlaubt `http://` nur für private Adressen.
+- Mit `http://` läuft die App wie im Testbetrieb auf dem Surface. NFC und Kamera **im Browser** brauchen `https://`. Für den Pilot kommt dafür Caddy dazu (siehe `docs/SERVER-AUFBAU.md`, HTTPS). Auf Windows: `caddy.exe` mit dem `Caddyfile` als weitere Aufgabe. Wird eingerichtet, sobald die Handys den PC erreichen.
+
+## 6. Lesender Zugang zu Prodat
+
+FINDUS braucht für die Aufträge (heute per CSV, bald direkt) einen **eigenen Datenbankbenutzer auf Prodat, nur lesend**. Das richtet die IT ein:
+
+1. Der IT `findus/server/prodat_lesezugang.sql` geben. Darin stehen:
+   - der Benutzer `findus_lesen`, nur lesend, mit Zeitgrenze je Abfrage
+   - Leserechte auf genau die Tabellen, die FINDUS braucht, nicht auf ganz Prodat (Datenschutz)
+   - die Zeile für `pg_hba.conf`, die nur diesen PC zulässt
+   - die Freigabe von Port 5432 in der Firewall
+2. In `C:\FINDUS\findus\server\.env` eintragen:
+   `PRODAT_DSN=postgresql://findus_lesen:PASSWORT@<Prodat-Server>/<Datenbank>`
+3. `windows\prodat_test.bat` muss zeigen:
+   - „nur lesend: on“
+   - bei jeder Tabelle „lesen ok“, nirgends „SCHREIBRECHT“
+   - die Anzahl offener Arbeitsgänge
+
+Damit ist der Weg frei für Datenqualität Teil 2: Aufträge direkt aus Prodat statt über eine CSV.
+
+## Betrieb
+
+| Aufgabe | So geht's |
+|---|---|
+| Läuft alles? | `windows\status.bat` |
+| Neustart | `windows\neustart.bat` |
+| Sofort aktualisieren | `windows\aktualisieren.bat` (zeigt erst, was käme) |
+| Sicherung jetzt | `windows\sicherung.bat` |
+| Anhalten / Starten | `windows\stopp.bat` / `windows\start.bat` |
+| Server-Meldungen | `logs\server.log` (wird ab 10 MB gewechselt, 5 Stände) |
+
+**Aktualisieren** arbeitet wie auf Linux (`aktualisieren.sh`):
+1. Es kommt nur, was die Prüfung auf GitHub bestanden hat und auf `main` liegt.
+2. Ändern sich Migrationen, wird vorher gesichert. Scheitert die Sicherung, wird nichts eingespielt.
+3. Danach werden Pakete installiert (falls nötig), migriert und der Server neu gestartet. Dabei ist FINDUS wenige Sekunden weg.
+4. Antwortet der Server danach nicht, wird der alte Stand wieder eingespielt und der neue gesperrt, bis ein neuerer auf `main` kommt.
+5. Haben sich nur Dokumente geändert, gibt es keinen Neustart.
+
+`.env`, `logs`, App-Stände und Daten bleiben bei jedem Update unberührt.
+
+**Wiederherstellen aus einer Sicherung:**
+
+```bat
+cd C:\FINDUS\findus\server
+windows\stopp.bat
+"C:\Program Files\PostgreSQL\<Version>\bin\pg_restore" --no-owner --clean --if-exists -d "<FINDUS_DB aus der .env>" C:\FINDUS-Sicherung\findus_JJJJ-MM-TT_HHMM.dump
+windows\start.bat
+```
+
+Mindestens einmal ausprobieren, solange es noch Testdaten sind.
+
+## Noch offen
+
+- **Sicherungsziel:** Ein Netzlaufwerk auf einem anderen Rechner als `FINDUS_SICHERUNG` eintragen. Die Aufgabe läuft als SYSTEM. Deshalb einen UNC-Pfad (`\\server\freigabe\findus`) nehmen, kein Laufwerksbuchstabe. Das Computerkonto des PCs braucht dort Schreibrecht.
+- **HTTPS (Caddy)**, sobald die Handys den PC erreichen.
+- **Zoller-Ordner:** `FINDUS_ZOLLER_EIN` / `FINDUS_ZOLLER_AUS` in der `.env`, ebenfalls als UNC-Pfade. Das Computerkonto braucht Lesezugriff auf die Zoller-Freigaben.
