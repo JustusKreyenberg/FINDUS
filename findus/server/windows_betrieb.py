@@ -186,6 +186,34 @@ def postgres_einrichten(a):
                         "--benutzer-anlegen", k, n, "admin"])
 
 
+def rechte_ordner():
+    """Rechte auf den Programmordner setzen – nur an der Wurzel, die Unterordner und Dateien erben.
+    NICHT /inheritance:r zusammen mit /T: Das entzieht jeder Datei die geerbten Rechte, die Vererbungs-Kennzeichen
+    (OI)(CI) gelten für Dateien nicht, und übrig bleibt eine Datei ohne jedes Recht (Fehler vom 14.12.2026).
+    Ablauf: 1) alles auf „geerbt“ zurücksetzen (repariert auch einen kaputten Stand), 2) Wurzel: SYSTEM und
+    Administratoren Vollzugriff, Benutzer lesen/ausführen, 3) Wurzel: Vererbung von C:\\ abschneiden, 4) prüfen."""
+    schritte = [
+        ["icacls", REPO, "/reset", "/T", "/C", "/Q"],
+        ["icacls", REPO, "/grant:r", f"{SID_SYSTEM}:(OI)(CI)F", f"{SID_ADMINS}:(OI)(CI)F", f"{SID_BENUTZER}:(OI)(CI)RX"],
+        ["icacls", REPO, "/inheritance:r"],
+    ]
+    for s in schritte:
+        r = run(s)
+        if r.returncode:
+            print(f"Rechte auf {REPO}: FEHLER bei {' '.join(s[2:])}: {(r.stderr or r.stdout).strip()}")
+            return False
+    probe = os.path.abspath(__file__)
+    acl = run(["icacls", probe]).stdout
+    ok = "S-1-5-18" in acl or "SYSTEM" in acl.upper()
+    try:
+        open(probe, "rb").close()
+    except OSError:
+        ok = False
+    print(f"Rechte auf {REPO}:", "eingeschränkt (SYSTEM/Administratoren ändern, Benutzer lesen)" if ok else
+          f"PRÜFUNG FEHLGESCHLAGEN – bitte melden:\n{acl}")
+    return ok
+
+
 def rechte_env():
     """.env enthält Passwörter: nur SYSTEM und Administratoren dürfen sie lesen."""
     if WINDOWS and os.path.exists(ENV):
@@ -235,9 +263,7 @@ def dienst_einrichten(a):
     skript = f'"{os.path.abspath(__file__)}"'
     # 1. Programmordner: nur SYSTEM und Administratoren dürfen ändern. Die Aufgaben laufen als SYSTEM –
     #    wer den Code ändern kann, könnte sonst alles auf dem PC. (Unter C:\ dürfen sonst alle Benutzer schreiben.)
-    r = run(["icacls", REPO, "/inheritance:r", "/grant:r", f"{SID_SYSTEM}:(OI)(CI)F", f"{SID_ADMINS}:(OI)(CI)F",
-             f"{SID_BENUTZER}:(OI)(CI)RX", "/T", "/C", "/Q"])
-    print("Rechte auf", REPO, "eingeschränkt" if r.returncode == 0 else f"NICHT geändert: {r.stderr.strip()}")
+    rechte_ordner()
     rechte_env()
     # 2. Git: der Klon gehört dem Admin, die Aufgabe läuft als SYSTEM → Ordner als sicher eintragen
     run(["git", "config", "--system", "--add", "safe.directory", REPO.replace("\\", "/")])

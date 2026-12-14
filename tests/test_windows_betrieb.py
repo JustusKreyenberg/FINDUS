@@ -192,3 +192,21 @@ def test_aktualisieren_umgeschriebenes_main(klon):
     git(quelle, "commit", "-q", "--amend", "-m", "umgeschrieben")
     alt = kopf(ziel)
     assert wb.aktualisieren(args()) == 1 and kopf(ziel) == alt
+
+
+def test_rechte_ordner_nie_inheritance_r_mit_T(tmp_path, monkeypatch):
+    """Fehler vom 14.12.2026: /inheritance:r zusammen mit /T ließ Dateien ohne jedes Recht zurück."""
+    umbiegen(monkeypatch, str(tmp_path))
+    aufrufe = []
+
+    class R:
+        returncode, stderr = 0, ""
+        stdout = "C:\\FINDUS NT-AUTORITÄT\\SYSTEM:(I)(F)"
+
+    monkeypatch.setattr(wb, "run", lambda args, **kw: aufrufe.append(args) or R())
+    assert wb.rechte_ordner()
+    for a in aufrufe:
+        assert not ("/inheritance:r" in a and "/T" in a), a
+    assert aufrufe[0][2:4] == ["/reset", "/T"]          # erst alles auf geerbt zurück
+    assert "/grant:r" in aufrufe[1] and "/T" not in aufrufe[1]
+    assert aufrufe[2][2:] == ["/inheritance:r"]

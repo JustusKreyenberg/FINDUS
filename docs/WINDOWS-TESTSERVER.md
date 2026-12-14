@@ -22,11 +22,18 @@ Alles läuft über `.bat`-Dateien und Python, **ohne PowerShell**. Die Logik ste
 Nur von den offiziellen Seiten laden:
 
 1. **Python** (3.10 oder neuer) von python.org.
+   - Den klassischen **„Windows installer (64-bit)“** nehmen, nicht den „Python install manager“, denn der installiert nur für den eigenen Benutzer.
    - Im Installer „Use admin privileges when installing py.exe“ und **„Add python.exe to PATH“** anhaken.
    - Dann „Customize installation“ wählen und **„Install Python for all users“** anhaken. Das ist nötig, weil FINDUS später als Systemdienst läuft.
 2. **PostgreSQL** (16 oder neuer) von postgresql.org → Download → Windows (Installer von EDB).
    - Das Passwort für den Benutzer `postgres` sofort im Passwort-Manager ablegen. Port 5432 lassen. Stack Builder wird nicht gebraucht.
-3. **Git für Windows** von git-scm.com, alle Voreinstellungen lassen.
+3. **Git für Windows** von git-scm.com. Abweichend von den Voreinstellungen (Erfahrung 14.12.2026):
+   - Editor: Notepad
+   - `git pull`: „Fast-forward only“
+   - Zeilenenden: „Checkout as-is, commit Unix-style“, damit die Prüfsummen der Migrationen gleich bleiben
+   - Credential helper: „None“, weil der Server nur über SSH holt
+   - Alles andere lassen.
+4. Danach `where python` in einem neuen cmd-Fenster: Es muss `C:\Program Files\Python3xx\python.exe` erscheinen. Steht dort `…\WindowsApps\python.exe`: Einstellungen → Apps → Erweiterte App-Einstellungen → App-Ausführungsaliase → `python.exe` und `python3.exe` aus.
 
 Danach ein **neues** Eingabeaufforderungs-Fenster öffnen (cmd, „Als Administrator ausführen“). Erst dann kennt es Python und Git.
 
@@ -131,6 +138,15 @@ windows\start.bat
 ```
 
 Mindestens einmal ausprobieren, solange es noch Testdaten sind.
+
+## Störungen
+
+| Meldung | Ursache und Abhilfe |
+|---|---|
+| `python … windows_betrieb.py: [Errno 13] Permission denied`, `localhost:8080` nicht erreichbar, keine Logdateien | Fehler in `3_dienst_einrichten.bat` bis 14.12.2026: Den Dateien in `C:\FINDUS` wurden alle Rechte entzogen. Abhilfe im Admin-cmd: `icacls C:\FINDUS /reset /T /C /Q`, danach `cd /d C:\FINDUS\findus\server` und `python windows_betrieb.py dienst-einrichten`. Das setzt die Rechte jetzt richtig, nur an der Wurzel. |
+| `status.bat` schließt sich sofort | Im Admin-cmd `cd /d C:\FINDUS\findus\server` und `python windows_betrieb.py status` eingeben, dann bleibt die Meldung stehen. |
+| Titelleiste „Auswählen“, nichts passiert | Ins Fenster geklickt: Windows hält das Programm an. Esc drücken. |
+| `where python` zeigt `AppData\…` | Python ist nur für einen Benutzer installiert. Klassischen Installer nehmen, „for all users“ (Schritt 1). |
 
 ## Noch offen
 

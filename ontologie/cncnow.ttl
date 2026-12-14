@@ -3196,8 +3196,8 @@ cnc:FINDUS_Selbsttest a owl:NamedIndividual, cnc:Dokument ;
     rdfs:label "FINDUS-Selbsttest gegen eine Testdatenbank"@de ;
     cnc:dateiname "findus/server/selbsttest.py" ;
     cnc:bedeutung "11 Prüfungen gegen FINDUS_TEST_DB (Name muss 'test' enthalten, wird geleert): Dokumente, Versionskonflikt, SQL-Fehler in der Transaktion, Verbindungsabbruch, zwei Prozesse gleichzeitig, Benutzer, Lagerbeleg, Nummerngenerator, Zoller, Importabgleich/Datenqualität, HTTP-API." ;
-    cnc:status "dokumentiert"@de ;
-    rdfs:comment "Mit SQLite bestanden; PostgreSQL-Lauf auf dem Windows-Testserver steht aus."@de .
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "11 von 11 gegen PostgreSQL auf dem Windows-Testserver (14.12.2026)."@de .
 
 cnc:Prodat_Lesezugang a owl:NamedIndividual, cnc:Datenschnittstelle ;
     rdfs:label "Prodat-Benutzer findus_lesen (nur lesend)"@de ;

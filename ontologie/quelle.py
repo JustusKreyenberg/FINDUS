@@ -1050,3 +1050,9 @@ I("Prodat_Lesezugang", "Datenschnittstelle", "Prodat-Benutzer findus_lesen (nur 
   [("bedeutung", "Eigener Datenbankbenutzer auf Prodat mit default_transaction_read_only, statement_timeout 60 s, SELECT nur auf abk, ab2, ab2_wkstplan, ksv, art, lag und die trecnoparam-Maschinensichten; pg_hba nur für den FINDUS-Rechner. Keine Tabellen/Views in Prodat. Vorlage für die IT: findus/server/prodat_lesezugang.sql, Prüfung: windows_betrieb.py prodat-test.")],
   status="Vorschlag", notiz="14.12.2026 vorbereitet, wartet auf die IT. Voraussetzung für Aufträge direkt per SQL (Datenqualität Teil 2).")
 OFFEN.append("Windows-Testserver: selbsttest.bat gegen PostgreSQL laufen lassen; Sicherungsziel (UNC) festlegen; IT richtet findus_lesen auf Prodat ein.")
+
+# --- 14.12.2026: Selbsttest auf dem Windows-Testserver bestanden
+for i in I_:
+    if i["id"] == "FINDUS_Selbsttest":
+        i["status"] = "bestätigt"
+        i["notiz"] = "11 von 11 gegen PostgreSQL auf dem Windows-Testserver (14.12.2026)."
