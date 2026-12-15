@@ -7277,16 +7277,16 @@
   {
    "id": "Regel_MagazinTwin",
    "klasse": "Plausibilitaetspruefung",
-   "label": "Zwei Revolver an den EMCO Twin",
+   "label": "Zwei Revolver an EMCO Twin und Duoturn",
    "props": [
     [
      "regel",
-     "An Maschinen mit zwei Revolvern wählt der Einrichter beim Einbau den Revolver (magazin 1/2). Platz-Belegung und Schwesterwerkzeug werden je Revolver geprüft; dieselbe KPW in beiden Revolvern ist kein Schwesterwerkzeug.",
+     "An Maschinen mit zwei Revolvern (EMCO Twin 7072, EMCO Duoturn 7158 und 7159) wählt der Einrichter beim Einbau den Revolver (magazin 1/2). Platz-Belegung und Schwesterwerkzeug werden je Revolver geprüft; dieselbe KPW in beiden Revolvern ist kein Schwesterwerkzeug.",
      false
     ]
    ],
    "status": "bestätigt",
-   "notiz": "Anwender 15.12.2026: zwei EMCO sind Twin. Bekannt: #7072; Nummer der zweiten offen (index.html MAGAZINE). Bedarf je Kanal aus dem NC-Programm noch offen."
+   "notiz": "Anwender 15.12.2026: Zwei-Revolver-Maschinen sind 7072 (Twin) sowie 7158 und 7159 (Duoturn) (index.html MAGAZINE). Bedarf je Kanal aus dem NC-Programm noch offen."
   },
   {
    "id": "Regel_WerkzeugraumFlow",
