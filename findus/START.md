@@ -1,4 +1,4 @@
-# CNCnow / FINDUS – Einstieg für neue Threads (Stand 15.12.2026, 3)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 15.12.2026, 4)
 
 **Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
@@ -261,9 +261,11 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 - .job-Format: 1. Zeile Kennung in Anführungszeichen; je Position `"Nr";"+/-";Menge`.
 - FINDUS-Lagerbelege (`FINDUS-00001`): bisher nur **vorbereitet** (Hänel-Auftrag und Prodat-Lagerabgang mit KST/ABK/Belegnr.).
 - Verbrauchswerkzeuge (1.201) mit Nachbuchen im Prototyp.
+- **Spannzyklen je Aufnahme (15.12.2026):** Der Server zählt Auf- und Abbauten an jeder Aufnahme mit Chip (Lebensdauer, Wartungsintervalle; bei Schrumpffuttern = Erwärmungszyklen), Altbestand aus `montagen` nachgezählt. Wartungsintervall in Aufbauten, „Wartung erfasst“ setzt den Zähler zurück, Hinweise „Wartung bald/fällig“. Ansicht „Aufnahme“ (aus dem Werkzeugpass), Grafana-Sichten `v_aufnahme_zyklen`, `v_aufnahme_zyklen_je_typ` (Migration 0006). Tests `tests/test_aufnahme_zyklen.py`.
 - **Offen:**
   - `prodat_haenel_nummern.sql` ausführen → `Haenel_Artikelnummern.xlsx` → Inventur über ak_nrhl neu abgleichen
-  - Inventar für Aufnahmen bauen
+  - Inventar für Aufnahmen bauen (Inventar-Nr., Anschaffung, Ausmusterung; Prodat `artinventar`). Die Zyklen je Aufnahme laufen schon (siehe Stand).
+  - **Spannzyklen (15.12.2026):** Wartungsintervalle je Art der Aufnahme festlegen (z. B. Schrumpffutter: nach wie vielen Aufbauten Rundlauf/Spannkraft prüfen?) und was bei „Wartung fällig“ passieren soll (nur Hinweis oder Sperre beim Zusammenbauen). Klären, ob Rundlauf/Spannkraft als Messwerte der Wartung erfasst werden sollen.
   - Offene Bestellungen für die Bestandsübersicht des Werkzeugraums (Bereich 4): aus welcher Prodat-Tabelle?
 
 ## 10. Prodat-Anbindung und Ablösung VF/WinTool
@@ -336,6 +338,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 15.12.2026: Spannzyklen je Aufnahme – Auf-/Abbauten zählt der Server, Wartungsintervall und Wartung erfassen, Ansicht „Aufnahme“, Migration 0006 (Bereich 9).
 - 15.12.2026 (3): Werkzeugraum-Flow: Bereitstellen mit Rüstkiste, Zusammenbauen aus dem Auftrag, Auftragszeilen öffnen den Werkzeugpass (Bereich 4).
 - 15.12.2026 (2): Einbau mit Platz (T) vom Einrichter, Rückfrage Schwesterwerkzeug, Revolverwahl EMCO Twin; Zusammenbauen ohne vorgewählte Aufnahme (Bereich 4, 7).
 - 15.12.2026: Bereitstellen statt „Auf Maschine“; Einbau, Einsatz und Zeile für die Werkzeugtabelle erst beim Scan an der Maschine (Bereiche 4 und 7).

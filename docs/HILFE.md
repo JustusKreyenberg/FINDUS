@@ -72,7 +72,7 @@ Baut ein Komplettwerkzeug (KPW) auf einer Aufnahme mit Chip auf. Danach gibt es 
 
 **Chip scannen:** Ein Scan wählt die gescannte Aufnahme aus. Ohne Scan oder Wahl baut FINDUS nicht auf.
 
-> Ohne Messwerte steht das Werkzeug als „nicht gemessen“ und erscheint beim Zoller unter „Warten auf Messung“. Kommst du aus einem Auftrag, wird das neue Werkzeug gleich für dessen Maschine bereitgestellt und in die Rüstkiste des Auftrags gelegt (sonst Vorbereitungsregal 1).
+> Ohne Messwerte steht das Werkzeug als „nicht gemessen“ und erscheint beim Zoller unter „Warten auf Messung“. Kommst du aus einem Auftrag, wird das neue Werkzeug gleich für dessen Maschine bereitgestellt und in die Rüstkiste des Auftrags gelegt (sonst Vorbereitungsregal 1). Hinter jeder Aufnahme steht, wie oft sie schon aufgebaut wurde; ist ihre Wartung fällig, steht es dabei.
 
 ### Zoller – einmessen
 
@@ -100,6 +100,18 @@ Alles zu einem gebauten Werkzeug: KPW, Chip und Aufnahme, wo es gerade ist, aktu
 **Chip scannen:** Ein Scan öffnet den Pass des gescannten Werkzeugs.
 
 > „nicht gemessen“ heißt: Das Werkzeug darf so nicht auf die Maschine. Erst einmessen.
+
+### Aufnahme
+
+Lebenslauf einer Aufnahme mit Chip (z. B. Schrumpffutter): wie oft darauf ein Werkzeug aufgebaut und wieder abgebaut wurde, wie viele Aufbauten seit der letzten Wartung, Wartungsintervall und erfasste Wartungen.
+
+1. Die Zähler führt FINDUS selbst: jedes Zusammenbauen zählt als Aufbau, jedes Zerlegen als Abbau. Von Hand lässt sich daran nichts ändern.
+2. Wartungsintervall in Aufbauten eintragen und für diese Aufnahme oder gleich für alle Aufnahmen derselben Art speichern.
+3. Nach Prüfung oder Wartung (Rundlauf, Spannkraft) „Wartung erfasst“ tippen, kurz notieren, was gemacht wurde. Der Zähler „seit Wartung“ beginnt wieder bei 0.
+
+**Chip scannen:** Im Werkzeugpass führt „Aufnahme“ hierher.
+
+> Bei Schrumpffuttern ist jeder Auf- und jeder Abbau ein Erwärmungszyklus; angezeigt werden beide zusammen als Schrumpfzyklen. Ab 90 % des Intervalls zeigt FINDUS „Wartung bald“, ab 100 % „Wartung fällig“ – auch beim Zusammenbauen.
 
 ### Messwert erfassen
 
