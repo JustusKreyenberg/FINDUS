@@ -351,8 +351,11 @@ class DB:
     def _uebertragung(self, m, uid, e, art, ts):
         """Zeile für die Werkzeugtabelle der Steuerung (Name = KPW, Länge/Radius aus der letzten Messung).
         Status 'vorbereitet': geschrieben wird erst mit der Maschinenanbindung (LSV2/OPC UA, Bereich 7)."""
-        letzte = (e.get("mw") or [{}])[-1] if e else {}
-        zeile = {"T": e.get("t") if e else None, "NAME": str((e or {}).get("kw") or "")}
+        letzte = ((e or {}).get("mw") or [{}])[-1]
+        e = e or {}
+        zeile = {"T": e.get("t"), "NAME": str(e.get("kw") or ""), "MAGAZIN": str(e.get("magazin") or "1")}
+        if e.get("duplo"):                    # Schwesterwerkzeug: gleicher Name, Ersatz für den Platz ersatz_fuer (Heidenhain RT, Siemens Duplo)
+            zeile.update(DUPLO=e.get("duplo"), ERSATZ_FUER=e.get("ersatz_fuer"))
         if art == "einbau":
             zeile.update(L=letzte.get("z"), R=letzte.get("r"), DL=letzte.get("vz") or 0, DR=letzte.get("vx") or 0)
         i = f"{self.naechster_zaehler('uebertragung'):07d}"
@@ -969,10 +972,23 @@ def bewegen(db, was, nach, wer=""):
     raise ValueError("Zuerst den Chip, die Rüstkiste oder die Vorrichtung scannen")
 
 
-def einbau(db, chip, maschine, trotzdem=False, wer=""):
+def naechster_platz(db, m, magazin="1", start=1):
+    """Vorschlag für den Platz (T) an Maschine m: kleinster freier Platz ab start im Magazin."""
+    belegt = {str(d.get("t")) for d in (db.hole("exemplare", i)[0] for i in db.finde(
+        "exemplare", lambda d: str(d.get("ort")) == str(m) and str(d.get("magazin") or "1") == str(magazin) and d.get("aktiv") is not False))}
+    t = start
+    while str(t) in belegt:
+        t += 1
+    return str(t)
+
+
+def einbau(db, chip, maschine, trotzdem=False, platz=None, magazin=None, wer=""):
     """Einbau an der Maschine: Chip + Maschinen-QR (Reihenfolge egal). Erst hier kommt das Exemplar auf die Maschine,
     der Einsatz beginnt und die Zeile für die Werkzeugtabelle wird vorbereitet. Das Buchen am Auftrag stellt nur bereit (ziel).
-    Hinweise (andere Maschine vorgesehen, kein Auftrag, nicht gemessen) brauchen trotzdem=True und werden protokolliert."""
+    Name in der Tabelle = KPW (so ruft das NC-Programm auf), T = Platz: vergibt der Einrichter, Vorschlag = nächster freier.
+    Magazin: bei Maschinen mit zwei Revolvern (EMCO Twin) 1 oder 2; Platz und Schwesterwerkzeug gelten je Magazin.
+    Hinweise (andere Maschine vorgesehen, kein Auftrag, nicht gemessen, Schwesterwerkzeug) brauchen trotzdem=True
+    und werden protokolliert. Ein belegter Platz sperrt."""
     a, b = scan_aufloesen(db, chip), scan_aufloesen(db, maschine)
     if a["typ"] == "maschine" and b["typ"] == "chip":
         a, b = b, a
@@ -984,6 +1000,7 @@ def einbau(db, chip, maschine, trotzdem=False, wer=""):
     if not e or e.get("aktiv") is False:
         raise LookupError(f"Chip {a['id']} hat kein aufgebautes Werkzeug")
     m, kw = b["id"], str(e.get("kw") or "")
+    mag = str(magazin or (e.get("ziel") or {}).get("magazin") or "1")
     if str(e.get("ort")) == m:
         return {"ok": True, "schon": True, "text": f"KPW {kw} ist schon an #{m} (T{e.get('t')})"}
     z = e.get("ziel") or {}
@@ -998,15 +1015,28 @@ def einbau(db, chip, maschine, trotzdem=False, wer=""):
             hinweise.append(f"kein offener Auftrag an #{m} braucht KPW {kw}")
     if not (e.get("mw") or []):
         hinweise.append("nicht gemessen")
-    t = z.get("t") or kw                      # Werkzeugname = KPW (Regel_TNummerKPW)
-    for i in db.finde("exemplare", lambda d: str(d.get("ort")) == m and str(d.get("t")) == str(t) and d.get("aktiv") is not False):
-        if i != a["id"]:
-            raise ValueError(f"T{t} an #{m} ist schon belegt (Chip …{i[-5:]}) – erst ausbauen")
+    dort = [db.hole("exemplare", i)[0] for i in db.finde("exemplare", lambda d: str(d.get("ort")) == m and d.get("aktiv") is not False
+                                                       and str(d.get("magazin") or "1") == mag)]
+    gleich = sorted((d for d in dort if str(d.get("kw")) == kw), key=lambda d: int(d.get("duplo") or 1))
+    if gleich:
+        hinweise.append(f"KPW {kw} ist schon an #{m} (T{gleich[0].get('t')}) – als Schwesterwerkzeug einbauen "
+                        f"(Ersatz bei Standzeitende oder Bruchkontrolle)?")
+    t = str(platz).strip() if platz not in (None, "") else naechster_platz(db, m, mag)
+    if not re.fullmatch(r"\d{1,4}", t):
+        raise ValueError("Platz (T) als Zahl angeben")
+    for d in dort:
+        if str(d.get("t")) == t and d.get("uid") != a["id"]:
+            raise ValueError(f"Platz T{t} an #{m}{' Magazin ' + mag if mag != '1' else ''} ist schon belegt "
+                             f"(KPW {d.get('kw')}, Chip …{str(d.get('uid'))[-5:]}) – anderen Platz wählen oder erst ausbauen")
     if hinweise and not trotzdem:
-        return {"ok": False, "frage": "; ".join(hinweise), "hinweise": hinweise}
-    text = f"KPW {kw} (Chip …{a['id'][-5:]}) an #{m} eingebaut, T{t}" + (f" – Ausnahme: {'; '.join(hinweise)}" if hinweise else "")
-    db.schreiben([{"op": "update", "c": "exemplare", "id": a["id"], "ifVersion": v,
-                   "d": {"ort": m, "t": t, "ziel": None, "abk": abk, "ag": ag}},
+        return {"ok": False, "frage": "; ".join(hinweise), "hinweise": hinweise, "platz": t}
+    d_neu = {"ort": m, "t": t, "magazin": mag, "ziel": None, "abk": abk, "ag": ag, "duplo": None, "ersatz_fuer": None}
+    if gleich:
+        d_neu.update(duplo=max(int(g.get("duplo") or 1) for g in gleich) + 1, ersatz_fuer=gleich[-1].get("t"))
+    text = (f"KPW {kw} (Chip …{a['id'][-5:]}) an #{m}{' Magazin ' + mag if mag != '1' else ''} eingebaut, T{t}"
+            + (f", Schwesterwerkzeug {d_neu['duplo']} (Ersatz für T{d_neu['ersatz_fuer']})" if gleich else "")
+            + (f" – Ausnahme: {'; '.join(h for h in hinweise if not h.startswith('KPW '))}" if [h for h in hinweise if not h.startswith('KPW ')] else ""))
+    db.schreiben([{"op": "update", "c": "exemplare", "id": a["id"], "ifVersion": v, "d": d_neu},
                   {"op": "add", "c": "buchungen", "d": {"ts": jetzt(), "typ": "Einbau", "text": text}}], wer=wer)
     phase = None
     if abk not in (None, ""):                 # Auftrag erst „an Maschine“, wenn alle Werkzeuge eingebaut sind
@@ -1016,7 +1046,7 @@ def einbau(db, chip, maschine, trotzdem=False, wer=""):
             phase = "maschine" if all(str(w.get("kw")) in da for w in o.get("wkz") or []) else "teil"
             if (o.get("phase") or "offen") not in ("fertig", phase):
                 db.schreiben([{"op": "update", "c": "auftraege", "id": oid, "ifVersion": ov, "d": {"phase": phase}}], wer=wer)
-    return {"ok": True, "text": text, "t": t, "phase": phase}
+    return {"ok": True, "text": text, "t": t, "magazin": mag, "duplo": d_neu["duplo"], "phase": phase}
 
 
 def ortname(o):
@@ -1402,7 +1432,8 @@ class H(BaseHTTPRequestHandler):
             return self.antwort(200, {"offen": dq.pruefen(self.db)})
         aktionen = {
             "/api/nummern": lambda j: {"ids": nummern_vergeben(self.db, str(j.get("kreis", "")), j.get("anzahl", 1), wer=me["id"])},
-            "/api/einbau": lambda j: einbau(self.db, j.get("chip"), j.get("maschine"), bool(j.get("trotzdem")), wer=me["id"]),
+            "/api/einbau": lambda j: einbau(self.db, j.get("chip"), j.get("maschine"), bool(j.get("trotzdem")), j.get("platz"), j.get("magazin"), wer=me["id"]),
+            "/api/platz": lambda j: {"platz": naechster_platz(self.db, str(j.get("maschine", "")), str(j.get("magazin") or "1"))},
             "/api/bewegen": lambda j: bewegen(self.db, j.get("was"), j.get("nach"), wer=me["id"]),
             "/api/kiste/binden": lambda j: kiste_binden(self.db, str(j.get("kiste", "")), j.get("abk"), j.get("ag"), j.get("m"), wer=me["id"]),
             "/api/kiste/freigeben": lambda j: kiste_freigeben(self.db, str(j.get("kiste", "")), wer=me["id"]),

@@ -1,6 +1,6 @@
 # FINDUS – Schaubild: Funktionen und Ablauf
 
-Stand: 15.12.2026 (1)
+Stand: 15.12.2026 (2)
 
 **Pflege:** Diese Datei ist die einzige Quelle des Schaubilds. Ändert ein Thread eine Funktion der App oder einen Ablauf, passt er sie hier an. Danach `python3 docs/schaubild/build.py` ausführen und das Artifact „FINDUS Schaubild“ neu veröffentlichen. Die Prüfung auf GitHub meldet, wenn die HTML-Seite nicht neu gebaut wurde.
 
@@ -175,3 +175,4 @@ flowchart LR
 | 14.12.2026 | Programmierung: NC-Programm ablegen (Werkzeugliste aus den Werkzeugaufrufen, Prüfbericht), interner Index je Maschine, Regeln DQ20–DQ23; Oberfläche Programmierer und Werkzeugdaten an hyperMILL/Esprit geplant |
 | 14.12.2026 | Rüsten: Fotos und Hinweise je Artikel + AG mit Tags (Kamera der App), Vorrichtungen mit QR und Platz, QR-Scan mit der Kamera |
 | 15.12.2026 | Buchen am Auftrag stellt nur noch bereit; Einbau, Einsatzbeginn und Zeile für die Werkzeugtabelle (vorbereitet) erst beim Scan an der Maschine |
+| 15.12.2026 | Einbau: Platz (T) vergibt der Einrichter, Rückfrage bei Schwesterwerkzeug, Revolverwahl an den EMCO Twin |

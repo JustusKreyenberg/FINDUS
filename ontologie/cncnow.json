@@ -6026,11 +6026,11 @@
   {
    "id": "Regel_TNummerKPW",
    "klasse": "Plausibilitaetspruefung",
-   "label": "T-Nummer = KPW-Nummer (Fräserei)",
+   "label": "Name = KPW, T = Platz (Fräserei)",
    "props": [
     [
      "regel",
-     "In den Fräsprogrammen ist die Werkzeugnummer gleich der KPW-Nummer (TOOL CALL 10067). FINDUS schreibt die Zeile T = KPW in die Werkzeugtabelle.",
+     "Die NC-Programme rufen das Werkzeug über den Namen = KPW-Nummer auf (TOOL CALL \"10067\"). In der Werkzeugtabelle steht NAME = KPW und T = Platz; den Platz vergibt der Einrichter beim Einbau, FINDUS schlägt den nächsten freien vor (VF-Befund).",
      false
     ]
    ],
@@ -7226,12 +7226,40 @@
    "props": [
     [
      "regel",
-     "Am Auftrag wird ein Werkzeug nur für eine Maschine bereitgestellt (Feld ziel: Maschine, T, ABK/AG); Ort, Einsatz und Werkzeugtabelle ändern sich dabei nicht. Eingebaut wird an der Maschine mit Chip + Maschinen-QR (Reihenfolge egal). FINDUS prüft: vorgesehene Maschine, offener Auftrag, Messung, T-Nummer frei. Hinweise brauchen eine Bestätigung und werden als Ausnahme im Journal festgehalten; belegte T-Nummer sperrt. Erst dann beginnt der Einsatz und die Werkzeugtabellenzeile wird vorbereitet; beim Ausbau wird die Freigabe der Zeile vorbereitet.",
+     "Am Auftrag wird ein Werkzeug nur für eine Maschine bereitgestellt (Feld ziel: Maschine, T, ABK/AG); Ort, Einsatz und Werkzeugtabelle ändern sich dabei nicht. Eingebaut wird an der Maschine mit Chip + Maschinen-QR (Reihenfolge egal). FINDUS prüft: vorgesehene Maschine, offener Auftrag, Messung, Platz frei, gleiche KPW schon drin. Hinweise brauchen eine Bestätigung und werden im Journal festgehalten; ein belegter Platz sperrt. Erst dann beginnt der Einsatz und die Werkzeugtabellenzeile wird vorbereitet; beim Ausbau wird die Freigabe der Zeile vorbereitet.",
      false
     ]
    ],
    "status": "bestätigt",
    "notiz": "Anwender 15.12.2026 (Lücke: Einsatz begann schon beim Buchen im Werkzeugraum). server.py einbau(), /api/einbau, Ansicht 'Einbau an der Maschine', Tests tests/test_einbau.py."
+  },
+  {
+   "id": "Regel_Schwesterwerkzeug",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Schwesterwerkzeug nur nach Rückfrage",
+   "props": [
+    [
+     "regel",
+     "Ist dieselbe KPW an derselben Maschine im selben Magazin schon eingebaut, fragt FINDUS beim Einbau „Als Schwesterwerkzeug einbauen?“. Zweck: Ersatz bei Standzeitende oder angesprungener Bruchkontrolle. Bestätigt bekommt das Exemplar duplo (2, 3 …) und ersatz_fuer (Platz des ersten); die Zeile trägt DUPLO/ERSATZ_FUER (Heidenhain RT, Siemens Duplo).",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "Anwender 15.12.2026. server.py einbau(), tests/test_einbau.py."
+  },
+  {
+   "id": "Regel_MagazinTwin",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Zwei Revolver an den EMCO Twin",
+   "props": [
+    [
+     "regel",
+     "An Maschinen mit zwei Revolvern wählt der Einrichter beim Einbau den Revolver (magazin 1/2). Platz-Belegung und Schwesterwerkzeug werden je Revolver geprüft; dieselbe KPW in beiden Revolvern ist kein Schwesterwerkzeug.",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "Anwender 15.12.2026: zwei EMCO sind Twin. Bekannt: #7072; Nummer der zweiten offen (index.html MAGAZINE). Bedarf je Kanal aus dem NC-Programm noch offen."
   }
  ],
  "begriffsfallen": [
