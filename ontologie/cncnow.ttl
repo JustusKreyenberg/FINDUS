@@ -3467,10 +3467,10 @@ cnc:Regel_Schwesterwerkzeug a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     rdfs:comment "Anwender 15.12.2026. server.py einbau(), tests/test_einbau.py."@de .
 
 cnc:Regel_MagazinTwin a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
-    rdfs:label "Zwei Revolver an den EMCO Twin"@de ;
-    cnc:regel "An Maschinen mit zwei Revolvern wählt der Einrichter beim Einbau den Revolver (magazin 1/2). Platz-Belegung und Schwesterwerkzeug werden je Revolver geprüft; dieselbe KPW in beiden Revolvern ist kein Schwesterwerkzeug." ;
+    rdfs:label "Zwei Revolver an EMCO Twin und Duoturn"@de ;
+    cnc:regel "An Maschinen mit zwei Revolvern (EMCO Twin 7072, EMCO Duoturn 7158 und 7159) wählt der Einrichter beim Einbau den Revolver (magazin 1/2). Platz-Belegung und Schwesterwerkzeug werden je Revolver geprüft; dieselbe KPW in beiden Revolvern ist kein Schwesterwerkzeug." ;
     cnc:status "bestätigt"@de ;
-    rdfs:comment "Anwender 15.12.2026: zwei EMCO sind Twin. Bekannt: #7072; Nummer der zweiten offen (index.html MAGAZINE). Bedarf je Kanal aus dem NC-Programm noch offen."@de .
+    rdfs:comment "Anwender 15.12.2026: Zwei-Revolver-Maschinen sind 7072 (Twin) sowie 7158 und 7159 (Duoturn) (index.html MAGAZINE). Bedarf je Kanal aus dem NC-Programm noch offen."@de .
 
 cnc:Regel_WerkzeugraumFlow a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     rdfs:label "Werkzeugraum-Flow am Auftrag"@de ;

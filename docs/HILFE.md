@@ -188,7 +188,7 @@ Stellt die Werkzeuge eines Auftrags für die Maschine bereit oder bucht sie ins 
 Hier kommt ein Werkzeug wirklich auf die Maschine. FINDUS prüft Maschine, Auftrag, Messung und Platz, bucht den Einbau, beginnt den Einsatz und bereitet die Zeile für die Werkzeugtabelle der Steuerung vor.
 
 1. Den QR-Code an der Maschine scannen oder die Maschine wählen – das Gerät merkt sie sich.
-2. Bei den EMCO Twin den Revolver wählen (1 oder 2). Platz und Schwesterwerkzeug gelten je Revolver.
+2. An den Zwei-Revolver-Maschinen (EMCO Twin 7072, Duoturn 7158 und 7159) den Revolver wählen (1 oder 2). Platz und Schwesterwerkzeug gelten je Revolver.
 3. Platz (T) prüfen: FINDUS schlägt den nächsten freien vor, du kannst ihn ändern. Ein belegter Platz wird abgelehnt.
 4. Den Chip am Werkzeug scannen.
 5. Meldet FINDUS etwas (andere Maschine vorgesehen, kein Auftrag, nicht gemessen, gleiches Werkzeug schon drin): prüfen und „Nicht einbauen“ oder „Trotzdem einbauen“ – das wird festgehalten.
