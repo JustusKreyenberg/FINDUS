@@ -3483,3 +3483,21 @@ cnc:Regel_Spannzyklen a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     cnc:regel "Wird das Exemplar auf einer Aufnahme aktiv (Zusammenbau), zählt der Server einen Aufbau; wird es zerlegt oder gelöscht, einen Abbau. Änderungen am aufgebauten Werkzeug (Ort, Standzeit, Messwerte) zählen nicht. Zähler schreibt nur der Server; Altbestand wird beim ersten Ereignis aus den archivierten Montagen nachgezählt. 'Wartung erfasst' setzt 'seit Wartung' auf 0 und protokolliert Stand und Notiz. Grafana: findus.v_aufnahme_zyklen (Migration 0006)." ;
     cnc:status "bestätigt"@de ;
     rdfs:comment "Anforderung Anwender 15.12.2026: Schrumpfaufnahmen verlieren mit jedem Schrumpfzyklus Spannkraft und ggf. Rundheit. Umgesetzt server.py _zyklus_folgen, aufnahme_wartung; tests/test_aufnahme_zyklen.py."@de .
+
+cnc:Regel_NCFuehrendFINDUS a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "NC fertig = Programm in FINDUS abgelegt"@de ;
+    cnc:regel "Ob das NC-Programm eines Auftrags fertig ist, zeigt FINDUS am abgelegten Programmstand (Sammlung ncprogramme), weil nur dann sicher eine Werkzeugliste vorhanden ist. Der Prodat-Haken a2w_ncdone steht nur als Zusatz dabei (z. B. „in Prodat noch nicht als fertig gemeldet“)." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Entscheidung Anwender 15.12.2026. index.html ncText/ncDoc."@de .
+
+cnc:Regel_AuftragsstandZaehlen a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Auftragsstand aus den Werkzeugen gezählt"@de ;
+    cnc:regel "Der Stand eines Auftrags wird aus seinen Werkzeugen gezählt: eingebaut, bereitgestellt, im Lager, zu bauen, dazu nicht gemessen. Anzeige: zu rüsten → in Vorbereitung (bereitgestellt/alle) → bereit zum Einbau → Einbau läuft (eingebaut/alle) → an Maschine; abgeschlossen setzt der Anwender." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Regressionstest 15.12.2026, Punkt 8."@de .
+
+cnc:Regel_ZollerNachBedarf a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Zoller-Liste nach Bedarf"@de ;
+    cnc:regel "„Warten auf Messung“ steht nach Dringlichkeit: zuerst bereitgestellte, aber ungemessene Exemplare (blockieren den Einbau), dann nach dem frühesten Termin eines offenen Auftrags, der das KPW braucht, zuletzt ohne Auftrag. Offene Messaufträge lassen sich zurückziehen (/api/zoller/zurueckziehen, Datei im Zoller-Ordner bleibt liegen); älter als ein Tag wird markiert." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Regressionstest 15.12.2026, Punkte 6 und 9. Punkt 9 (Hinweis bleibt stehen) ließ sich nicht nachstellen: der Server löscht den Messauftrag am Exemplar bei der Messung, die Anzeige verschwindet sofort."@de .

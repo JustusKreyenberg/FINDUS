@@ -860,6 +860,24 @@ def zoller_einmessen(db, ausgaenge, uid, geraet="", neu=False, wer=""):
     return {"sid": sid, "geraet": geraet, "neu": True, "ersetzt": alt.get("sid")}
 
 
+def zoller_zurueckziehen(db, uid, wer=""):
+    """Offenen Messauftrag zurückziehen (z. B. am falschen Zoller gescannt). Die Datei im Zoller-Ordner bleibt liegen
+    (FINDUS löscht dort nichts); eine Messung darauf wird trotzdem noch über die Chip-UID zugeordnet."""
+    e, v = db.hole("exemplare", uid)
+    if not e:
+        raise LookupError(f"Chip {uid} hat kein aufgebautes Werkzeug")
+    alt = e.get("zoller") or {}
+    if not alt.get("sid"):
+        return {"ok": True, "text": "kein offener Messauftrag"}
+    ops = [{"op": "update", "c": "exemplare", "id": uid, "ifVersion": v, "d": {"zoller": {"__delete__": True}}},
+           {"op": "add", "c": "buchungen", "d": {"ts": jetzt(), "typ": "Messauftrag",
+            "text": f"KPW {e.get('kw')} (Chip …{uid[-5:]}): Messauftrag {alt['sid']} zurückgezogen"}}]
+    if db.hole("messauftraege", str(int(alt["sid"])))[0]:
+        ops.insert(1, {"op": "update", "c": "messauftraege", "id": str(int(alt["sid"])), "d": {"status": "zurückgezogen"}})
+    db.schreiben(ops, wer=wer or "server")
+    return {"ok": True, "text": f"Messauftrag {alt['sid']} zurückgezogen"}
+
+
 # ------------------------------------------------------------------ Orte, Rüstkisten, Nummernkreise
 # Ein Exemplar (Chip) liegt in einer Rüstkiste (ort = "RK-00017"), auf einem Ort (ort = "A-03-02")
 # oder in einer Maschine (ort = "7044"). Eine Kiste steht auf einem Ort oder an einer Maschine;
@@ -1542,6 +1560,16 @@ class H(BaseHTTPRequestHandler):
                 return self.antwort(200, r)
             except KeyError as e:
                 return self.antwort(409, {"fehler": str(e).strip("'\"")})
+            except LookupError as e:
+                return self.antwort(404, {"fehler": str(e).strip("'\"")})
+            except (ValueError, TypeError) as e:
+                return self.antwort(400, {"fehler": str(e)})
+        if u.path == "/api/zoller/zurueckziehen":
+            if not me["schreiben"]:
+                return self.antwort(403, {"fehler": "nur Leserechte"})
+            try:
+                j = json.loads(roh or b"{}")
+                return self.antwort(200, zoller_zurueckziehen(self.db, str(j.get("uid", "")), wer=me["id"]))
             except LookupError as e:
                 return self.antwort(404, {"fehler": str(e).strip("'\"")})
             except (ValueError, TypeError) as e:
