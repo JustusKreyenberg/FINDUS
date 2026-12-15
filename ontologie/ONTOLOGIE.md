@@ -11,7 +11,7 @@ Gemeinsames Vokabular für alle Projekte rund um Werk 2 (Henstedt-Ulzburg): Rüs
 - **Status:** bestätigt · dokumentiert · Annahme · Vorschlag · offen. Nur „bestätigt“ ist an der Maschine/im Test verifiziert.
 - **Personen:** keine Namen und keine einzelnen MA-Nummern in der Ontologie, nur Rollen und Fähigkeiten (Betriebsrat).
 
-Umfang: 144 Begriffe (Klassen), 118 Beziehungen/Merkmale, 292 konkrete Einträge (Maschinen, Parameter, Regeln …).
+Umfang: 144 Begriffe (Klassen), 118 Beziehungen/Merkmale, 293 konkrete Einträge (Maschinen, Parameter, Regeln …).
 
 ## Kernzusammenhang
 
@@ -656,6 +656,7 @@ flowchart LR
 | `Regel_EinbauScan` | Bereitstellen ist kein Einbau | regel: Am Auftrag wird ein Werkzeug nur für eine Maschine bereitgestellt (Feld ziel: Maschine, T, ABK/AG); Ort, Einsatz und Werkzeugtabelle ändern sich dabei nicht. Eingebaut wird an der Maschine mit Chip + Maschinen-QR (Reihenfolge egal). FINDUS prüft: vorgesehene Maschine, offener Auftrag, Messung, Platz frei, gleiche KPW schon drin. Hinweise brauchen eine Bestätigung und werden im Journal festgehalten; ein belegter Platz sperrt. Erst dann beginnt der Einsatz und die Werkzeugtabellenzeile wird vorbereitet; beim Ausbau wird die Freigabe der Zeile vorbereitet. — Anwender 15.12.2026 (Lücke: Einsatz begann schon beim Buchen im Werkzeugraum). server.py einbau(), /api/einbau, Ansicht 'Einbau an der Maschine', Tests tests/test_einbau.py. | bestätigt |
 | `Regel_Schwesterwerkzeug` | Schwesterwerkzeug nur nach Rückfrage | regel: Ist dieselbe KPW an derselben Maschine im selben Magazin schon eingebaut, fragt FINDUS beim Einbau „Als Schwesterwerkzeug einbauen?“. Zweck: Ersatz bei Standzeitende oder angesprungener Bruchkontrolle. Bestätigt bekommt das Exemplar duplo (2, 3 …) und ersatz_fuer (Platz des ersten); die Zeile trägt DUPLO/ERSATZ_FUER (Heidenhain RT, Siemens Duplo). — Anwender 15.12.2026. server.py einbau(), tests/test_einbau.py. | bestätigt |
 | `Regel_MagazinTwin` | Zwei Revolver an den EMCO Twin | regel: An Maschinen mit zwei Revolvern wählt der Einrichter beim Einbau den Revolver (magazin 1/2). Platz-Belegung und Schwesterwerkzeug werden je Revolver geprüft; dieselbe KPW in beiden Revolvern ist kein Schwesterwerkzeug. — Anwender 15.12.2026: zwei EMCO sind Twin. Bekannt: #7072; Nummer der zweiten offen (index.html MAGAZINE). Bedarf je Kanal aus dem NC-Programm noch offen. | bestätigt |
+| `Regel_WerkzeugraumFlow` | Werkzeugraum-Flow am Auftrag | regel: Beim Bereitstellen wählt ein Kisten-QR die Rüstkiste; eine freie Kiste wird an Auftrag/AG gebunden und die ausgewählten Exemplare werden hineingebucht. Aus dem Auftrag heraus gebaute Exemplare bekommen sofort ziel (Maschine, ABK/AG) und als Lagerort die Rüstkiste des Auftrags, sonst Vorbereitungsregal 1. Auftragszeilen öffnen bei gebautem Exemplar den Werkzeugpass und markieren ungemessene. — Regressionstest Werkzeugraum 15.12.2026, Punkte 3–5; Anwender: ja bitte. index.html buchen/book, neu/anlegen, auftrag. | bestätigt |
 
 ### Hauptprogramm (.MPF)
 

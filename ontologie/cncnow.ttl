@@ -3450,3 +3450,9 @@ cnc:Regel_MagazinTwin a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     cnc:regel "An Maschinen mit zwei Revolvern wählt der Einrichter beim Einbau den Revolver (magazin 1/2). Platz-Belegung und Schwesterwerkzeug werden je Revolver geprüft; dieselbe KPW in beiden Revolvern ist kein Schwesterwerkzeug." ;
     cnc:status "bestätigt"@de ;
     rdfs:comment "Anwender 15.12.2026: zwei EMCO sind Twin. Bekannt: #7072; Nummer der zweiten offen (index.html MAGAZINE). Bedarf je Kanal aus dem NC-Programm noch offen."@de .
+
+cnc:Regel_WerkzeugraumFlow a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Werkzeugraum-Flow am Auftrag"@de ;
+    cnc:regel "Beim Bereitstellen wählt ein Kisten-QR die Rüstkiste; eine freie Kiste wird an Auftrag/AG gebunden und die ausgewählten Exemplare werden hineingebucht. Aus dem Auftrag heraus gebaute Exemplare bekommen sofort ziel (Maschine, ABK/AG) und als Lagerort die Rüstkiste des Auftrags, sonst Vorbereitungsregal 1. Auftragszeilen öffnen bei gebautem Exemplar den Werkzeugpass und markieren ungemessene." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Regressionstest Werkzeugraum 15.12.2026, Punkte 3–5; Anwender: ja bitte. index.html buchen/book, neu/anlegen, auftrag."@de .

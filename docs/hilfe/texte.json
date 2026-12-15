@@ -46,7 +46,7 @@
    "„Aufbauen“ tippen."
   ],
   "scan": "Ein Scan wählt die gescannte Aufnahme aus. Ohne Scan oder Wahl baut FINDUS nicht auf.",
-  "tipp": "Ohne Messwerte steht das Werkzeug als „nicht gemessen“ und erscheint beim Zoller unter „Warten auf Messung“."
+  "tipp": "Ohne Messwerte steht das Werkzeug als „nicht gemessen“ und erscheint beim Zoller unter „Warten auf Messung“. Kommst du aus einem Auftrag, wird das neue Werkzeug gleich für dessen Maschine bereitgestellt und in die Rüstkiste des Auftrags gelegt (sonst Vorbereitungsregal 1)."
  },
  "pass": {
   "titel": "Werkzeugpass",
@@ -107,7 +107,8 @@
   "titel": "Auftrag",
   "wozu": "Ein Arbeitsgang mit seinen Komplettwerkzeugen: was schon im Magazin ist, was im Regal liegt und was noch gebaut werden muss.",
   "schritte": [
-   "Werkzeugliste prüfen (kommt aus dem NC-Programm bzw. WinTool).",
+   "Werkzeugliste prüfen (kommt aus dem NC-Programm bzw. WinTool). „nicht gemessen“ und „bauen“ sind markiert.",
+   "Gebautes Werkzeug antippen öffnet den Werkzeugpass – dort einmessen. Fehlendes antippen führt direkt zum Zusammenbauen für diesen Auftrag.",
    "„Für Maschine bereitstellen“ oder „Auf Vorbereitungslager“ tippen. Bereitstellen bucht noch nicht in die Maschine – eingebaut wird per Scan an der Maschine.",
    "Wenn alles erledigt ist: „Auftrag abschließen“."
   ],
@@ -117,12 +118,13 @@
   "titel": "Bereitstellen / Lagerbuchung",
   "wozu": "Stellt die Werkzeuge eines Auftrags für die Maschine bereit oder bucht sie ins Vorbereitungslager. Bereitstellen ist noch kein Einbau: Ort, Einsatz und Werkzeugtabelle ändern sich erst beim Scan an der Maschine.",
   "schritte": [
+   "Rüstkiste: QR der Kiste scannen oder wählen. Eine freie Kiste wird an den Auftrag gebunden, die bereitgestellten Werkzeuge landen darin. Ohne Kiste bleiben sie, wo sie sind.",
    "Die Werkzeuge auf dem Wagen nacheinander scannen – jedes gescannte wird abgehakt, eine Meldung zählt mit.",
    "Alternativ Haken von Hand setzen oder entfernen.",
    "„Auswahl bereitstellen“ bzw. „Auswahl buchen“ tippen. Nur die ausgewählten Werkzeuge zählen.",
    "An der Maschine: „Einbau an der Maschine“, Maschinen-QR und Chip scannen."
   ],
-  "scan": "Ein Scan hakt das Werkzeug ab. Gehört es nicht zum Auftrag, meldet FINDUS das – nichts wird gebucht.",
+  "scan": "Ein Chip-Scan hakt das Werkzeug ab, ein Kisten-QR wählt die Rüstkiste. Gehört ein Werkzeug nicht zum Auftrag, meldet FINDUS das – nichts wird gebucht.",
   "tipp": "Nicht gemessene Werkzeuge sind markiert. Sie sollten vor dem Einbau eingemessen werden."
  },
  "ruest": {
