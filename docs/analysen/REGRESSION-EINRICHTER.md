@@ -10,7 +10,7 @@ Bereich 4 (UI und Workflow), berührt 3, 7 und 16. Stand `main` 6f05bc5.
 
 | Nr. | Schwere | Befund | Vorschlag |
 |---|---|---|---|
-| 1 | Fehler | **Meldungen des Servers gehen verloren.** Belegter Platz beim Einbau zeigt nur „Speichern fehlgeschlagen (Fehler)“ statt „Platz T1 ist schon belegt“. Gleich bei „Am Zoller einmessen“ und beim Bereitstellen am Auftrag. Ursache: `einbauDo`, `einmessen`, `book` laufen über `run` statt `runA`. | auf `runA` umstellen |
+| 1 | **behoben 15.12.2026** | **Meldungen des Servers gehen verloren.** Belegter Platz beim Einbau zeigt nur „Speichern fehlgeschlagen (Fehler)“ statt „Platz T1 ist schon belegt“. Gleich bei „Am Zoller einmessen“ und beim Bereitstellen am Auftrag. Ursache: `einbauDo`, `einmessen`, `book` laufen über `run` statt `runA`. | auf `runA` umstellen |
 | 2 | Fehler | **Ausbau „Direkt auf andere Maschine“ umgeht die Einbau-Prüfung.** Test: KPW 12283 von #7044 auf #7158 T1 gebucht, obwohl T1 belegt ist. Jetzt stehen zwei Werkzeuge auf T1, und die Übertragungszeile ist trotzdem vorbereitet. Es gibt keine Revolverwahl (Duoturn) und keine Prüfung von Auftrag und Messung. Widerspricht `Regel_EinbauScan`. | Ausbau setzt nur „bereitgestellt für #…“ (`ziel`). Eingebaut wird per Scan an der Zielmaschine, oder der Ausbau ruft `/api/einbau` auf. |
 | 3 | Fehler | **Ausbau wählt „Zerlegen“ vor**, wenn kein Folgebedarf besteht und es kein Standardwerkzeug ist. Ein Tipp auf „Ausbau buchen“ zerlegt dann das gemessene Werkzeug und archiviert die Montage. Das widerspricht dem Werkzeugraum-Konzept (wiederverwenden statt neu aufbauen). | Vorauswahl „Komplett einlagern“ (Rückgaberegal). Zerlegen nur bewusst wählbar. |
 | 4 | Lücke | **Einbau eines Werkzeugs, das noch in einer anderen Maschine steckt** (Test: 10079 aus #7066 nach #7044). Die Rückfrage nennt nur das Schwesterwerkzeug, nicht dass es aus #7066 ausgebaut wird. Der Einsatz an #7066 wird ohne Reststandzeit und Verschleiß geschlossen. | Hinweis „steckt noch in #7066 – dort ausbauen?“ und Ausbauwerte abfragen |
@@ -25,7 +25,7 @@ Bereich 4 (UI und Workflow), berührt 3, 7 und 16. Stand `main` 6f05bc5.
 | 13 | klein | Die Maschinenauswahl beim Einbau ist eine feste Liste plus die Maschinen aus den Aufträgen. Die Testmaschinen 7246–7248 fehlen, solange sie keinen Auftrag haben. Ein QR-Scan von #7247 funktioniert, das Auswahlfeld bleibt dann aber leer. | Maschinenliste aus `prodat_maschinen` |
 
 **Fehlt noch ganz** (laut `docs/ROLLEN.md`, geplant):
-- Ersatz anfordern bei Bruch (Eilanforderung)
+- ~~Ersatz anfordern bei Bruch (Eilanforderung)~~ – umgesetzt 15.12.2026 (`ersatz.py`)
 - Rüstbeginn und Rüstende
 - „Hinweise vom letzten Rüsten“ direkt in der Einbau-Ansicht (heute nur im Auftrag unter „Rüsten: Fotos und Hinweise“)
 

@@ -243,6 +243,48 @@ Zeigt Komplettwerkzeuge, die für die offenen Aufträge knapp werden – berechn
 1. Oben stehen die dringendsten Engpässe.
 2. Abhilfe: weiteres Exemplar bauen (siehe „Werkzeugbau“) oder Aufträge anders verteilen.
 
+## Ersatz bei Bruch und Verschleiß
+
+### Ersatz anfordern
+
+Bei Werkzeugbruch oder vorzeitigem Verschleiß forderst du hier Ersatz an. Der Werkzeugraum sieht die Anforderung sofort und arbeitet sie nach Priorität ab – eine stehende Maschine zuerst.
+
+1. Den Chip am betroffenen Werkzeug scannen – oder die Maschine wählen und das Werkzeug im Magazin antippen.
+2. Antippen, was passiert ist: Bruch, Schneidenausbruch, normaler Verschleiß, Kollision, Maßabweichung, Aufbauschneide oder Sonstiges (dann kurz beschreiben).
+3. Antippen, ob die Maschine steht. Das bestimmt die Reihenfolge beim Werkzeugraum.
+4. Wenn bekannt: Standmenge (Stück seit dem letzten Wechsel). Eine Notiz ist freiwillig.
+5. „Ersatz anfordern“ – FINDUS zeigt sofort, ob ein gemessenes Exemplar desselben Werkzeugs im Lager liegt.
+6. Nach Bruch, Schneidenausbruch oder Kollision das beschädigte Werkzeug ausbauen (Zustand „beschädigt“). Es muss neu eingemessen werden.
+
+**Chip scannen:** Chip am Werkzeug wählt das Werkzeug, der QR-Code an der Maschine wählt die Maschine.
+
+> Zweimal angefordert ist nicht schlimm: FINDUS legt für dieselbe Maschine und dasselbe KPW keine zweite Anforderung an. „Maschine steht“ lässt sich auch nachträglich setzen. In der Spätschicht ohne Werkzeugraum kannst du das vorgeschlagene Exemplar selbst holen und bereitstellen.
+
+### Ersatzanforderungen
+
+Arbeitsliste des Werkzeugraums für Ersatz bei Bruch und Verschleiß. Oben steht, was zuerst dran ist.
+
+1. Die Liste ist sortiert: Maschine steht → zuerst, dann nach Bedarfszeit (Beginn des Auftrags), dann nach Eingang. Die Nummer links ist die Reihenfolge.
+2. Eine Anforderung antippen, um sie zu übernehmen, ein Ersatzwerkzeug bereitzustellen oder neu zu bauen.
+3. Unter „Bereitgestellt“ stehen Anforderungen, deren Ersatz schon bereitliegt. Sie sind erledigt, sobald das Werkzeug an der Maschine eingebaut ist.
+4. Neue Anforderungen erscheinen sofort als rotes Banner oben, mit Vibration und Ton.
+
+> Auf der Startseite steht, wie viele Anforderungen offen sind und wie alt die älteste ist. Die Zeiten von der Anforderung bis zum Einbau werden ohne Personenbezug gespeichert und zeigen später, wie schnell Ersatz an der Maschine ist.
+
+### Ersatzanforderung
+
+Eine einzelne Anforderung: was gebraucht wird, warum, und wie der Ersatz an die Maschine kommt.
+
+1. „Übernehmen“ zeigt allen, dass sich jemand kümmert.
+2. Liegt ein gemessenes Exemplar desselben KPW im Lager, steht es oben – „Bereitstellen“ antippen oder den Chip des Ersatzwerkzeugs scannen. Es ist dann für die Maschine und den Auftrag vorgesehen.
+3. Gibt es keins: „Neu bauen“ führt direkt zum Zusammenbauen für diesen Auftrag. Danach am Zoller einmessen und bereitstellen.
+4. Eingebaut wird an der Maschine per Scan (Chip + Maschinen-QR). Damit ist die Anforderung erledigt.
+5. Wird der Ersatz doch nicht gebraucht: „Stornieren“ mit kurzem Grund.
+
+**Chip scannen:** Hier scannt der Werkzeugraum den Chip des Ersatzwerkzeugs – das stellt es bereit.
+
+> Ein ungemessenes Exemplar bereitzustellen fragt FINDUS nach. Der Verlauf unten zeigt alle Schritte mit Uhrzeit.
+
 ## Rüsten: Fotos, Hinweise, Vorrichtungen
 
 ### Rüsten: Fotos und Hinweise

@@ -54,17 +54,19 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import datenqualitaet as dq  # noqa: E402  (Importabgleich, Regelkatalog, Befunde)
 import ncprogramm  # noqa: E402  (NC-Programme ablegen, Werkzeugliste, interner Index je Maschine)
 import fotos  # noqa: E402  (Rüstfotos und Hinweise zu Artikel/AG, Maschine, Vorrichtung)
+import ersatz  # noqa: E402  (Ersatzanforderung bei Bruch/Verschleiß, Arbeitsliste Werkzeugraum, Push)
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HIER, "static")
 SAMMLUNGEN = {"kpw", "auftraege", "exemplare", "aufnahmen", "verbrauch", "buchungen", "montagen",
               "werkzeuglisten", "ncmaschinen", "komponenten", "lagerbelege", "messauftraege",
               "orte", "kisten", "einsaetze", "rueckmeldungen", "preise", "ncprogramme",
-              "fotos", "vorrichtungen", "uebertragungen"}
+              "fotos", "vorrichtungen", "uebertragungen", "anforderungen"}
 NUR_SERVER = {"einsaetze",    # schreibt nur der Server selbst (Einsatz öffnen/schließen beim Ortswechsel)
               "ncprogramme",  # nur über ncprogramm.py / /api/ncprogramm (interner Index darf nicht von Hand springen)
               "fotos",        # nur über fotos.py / /api/foto (Bilddatei und Angaben gehören zusammen)
-              "uebertragungen"}  # Zeilen für die Werkzeugtabelle der Steuerung, entstehen beim Ein-/Ausbau
+              "uebertragungen",  # Zeilen für die Werkzeugtabelle der Steuerung, entstehen beim Ein-/Ausbau
+              "anforderungen"}   # Ersatzanforderungen nur über ersatz.py / /api/ersatz (Status mit Zeitstempeln)
 SITZUNG_H = 12  # Stunden
 UID_RE = re.compile(r"E0(?::?[0-9A-Fa-f]{2}){7}")
 
@@ -885,6 +887,16 @@ def zoller_zurueckziehen(db, uid, wer=""):
 ORT_RE = re.compile(r"[A-Z0-9][A-Z0-9-]{0,39}")
 
 
+def chip_aus(db, code):
+    """Gescannten Chip (oder leer) → UID eines Exemplars bzw. None. Anderes als ein Chip → Fehler."""
+    if code in (None, ""):
+        return None
+    a = scan_aufloesen(db, code)
+    if a["typ"] != "chip":
+        raise ValueError("Chip des Werkzeugs scannen")
+    return a["id"]
+
+
 def ist_maschine(ort):
     """Maschinen sind Kostenstellen (nur Ziffern, z. B. 7044); Lagerorte dürfen nicht nur aus Ziffern bestehen."""
     return bool(re.fullmatch(r"\d{3,6}", str(ort or "")))
@@ -1101,7 +1113,10 @@ def einbau(db, chip, maschine, trotzdem=False, platz=None, magazin=None, wer="")
             phase = "maschine" if all(str(w.get("kw")) in da for w in o.get("wkz") or []) else "teil"
             if (o.get("phase") or "offen") not in ("fertig", phase):
                 db.schreiben([{"op": "update", "c": "auftraege", "id": oid, "ifVersion": ov, "d": {"phase": phase}}], wer=wer)
-    return {"ok": True, "text": text, "t": t, "magazin": mag, "duplo": d_neu["duplo"], "phase": phase}
+    erl = ersatz.nach_einbau(db, m, kw, a["id"], wer=wer)   # Ersatzanforderung für Maschine + KPW ist damit erledigt
+    if erl:
+        text += f" – Ersatzanforderung {erl} erledigt"
+    return {"ok": True, "text": text, "t": t, "magazin": mag, "duplo": d_neu["duplo"], "phase": phase, "anforderung": erl}
 
 
 def ortname(o):
@@ -1527,6 +1542,9 @@ class H(BaseHTTPRequestHandler):
             "/api/vorrichtung": lambda j: vorrichtung_anlegen(self.db, j.get("artnr"), j.get("bez"), j.get("ort"), wer=me["id"]),
             "/api/foto": lambda j: fotos.ablegen(self.db, j, H.foto_ordner),
             "/api/foto/aendern": lambda j: fotos.aendern(self.db, j.get("id"), j, me),
+            "/api/ersatz": lambda j: ersatz.anfordern(self.db, j, chip=chip_aus(self.db, j.get("chip")), wer=me["id"]),
+            "/api/ersatz/bearbeiten": lambda j: ersatz.bearbeiten(self.db, j, chip=chip_aus(self.db, j.get("chip")),
+                                                                  rollen=me["rollen"], admin=me["admin"], wer=me["id"]),
         }
         if u.path in aktionen:
             if not me["schreiben"]:

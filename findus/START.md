@@ -1,4 +1,4 @@
-# CNCnow / FINDUS – Einstieg für neue Threads (Stand 15.12.2026, 6)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 15.12.2026, 7)
 
 **Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
@@ -182,11 +182,13 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - **Werkzeugraum-Flow (15.12.2026, 3):** Bereitstellen mit Rüstkiste (Kisten-QR oder Auswahl; freie Kiste wird an den Auftrag gebunden, Werkzeuge per `/api/bewegen` hinein). Fehlendes Werkzeug im Auftrag antippen → Zusammenbauen für diesen Auftrag: `ziel` gesetzt, Lagerort = Kiste des Auftrags, sonst Vorbereitungsregal 1. Auftragszeilen mit Exemplar öffnen den Werkzeugpass, „nicht gemessen“/„bauen“ markiert. `Regel_WerkzeugraumFlow`.
   - **Regressionstest Punkte 6–9 (15.12.2026, 5):** Zoller-Liste nach Dringlichkeit (bereitgestellt + ungemessen zuerst, dann Auftragstermin); NC-Stand führend aus der FINDUS-Ablage (Entscheidung Anwender: nur so gibt es sicher eine Werkzeugliste), Prodat-Haken nur Zusatz, NC-Zeile im Auftrag öffnet Prüfbericht; Auftragsstand gezählt (eingebaut/bereitgestellt/im Lager/zu bauen, nicht gemessen) mit Balken; Messauftrag zurückziehen (`/api/zoller/zurueckziehen`) und Hinweis bei > 1 Tag. Punkt 9 „Hinweis bleibt stehen“ ließ sich nicht nachstellen (Server löscht den Auftrag bei der Messung). `Regel_NCFuehrendFINDUS`, `Regel_AuftragsstandZaehlen`, `Regel_ZollerNachBedarf`.
   - **Offen:** Bereits bereitgestellte Werkzeuge wandern nicht nachträglich in eine später gewählte Kiste. Gespeicherte Auftragsphase (`phase`) und gezählter Stand laufen nebeneinander; Listenaufteilung „Zu rüsten / Auf Maschine“ nutzt noch die Phase.
-  - **Regressionstest Einrichter (15.12.2026, 6):** 13 Befunde in `docs/analysen/REGRESSION-EINRICHTER.md`. Vorrangig: Server-Meldungen gehen bei Einbau/Einmessen/Bereitstellen verloren (`run` statt `runA`); Ausbau „direkt auf andere Maschine“ umgeht die Einbau-Prüfung (belegter Platz, kein Revolver); Ausbau wählt „Zerlegen“ vor; Import legt Übertragungszeilen für Altbestand an (→ 3/7). Rechte des Einrichters (Messwert, Zerlegen, Kisten/Orte anlegen) → 16.
+  - **Ersatzanforderung (15.12.2026, 7):** `ersatz.py`, Sammlung `anforderungen` (nur Server), `EA-00001`. Einrichter/Bediener: Kachel „Ersatz anfordern“ bzw. Knopf im Werkzeugpass; Pflicht Grund (Liste aus dem Werkzeugraum-Konzept) und „Maschine steht“, optional Standmenge/Notiz; je Maschine + KPW nur eine aktive. Werkzeugraum/Meister: Kachel „Ersatzanforderungen“ nach Priorität (steht → Bedarfszeit → Eingang), Detail mit Vorschlag (freies Exemplar, gemessene zuerst), Übernehmen, Bereitstellen (Scan, setzt `ziel`), Neu bauen (→ Zusammenbauen für den Auftrag), Storno mit Grund. Einbau per Scan erledigt sie; Platzvorschlag = Platz des defekten Werkzeugs. Push: Banner mit Vibration/Ton beim Werkzeugraum, Hinweis auf der Startseite, Webhook `FINDUS_PUSH_URL`. Grafana `v_ersatzanforderung`, `v_ersatzanforderung_je_kpw` (Migration 0007). `Regel_Ersatzanforderung`, `Regel_PushErsatz`, Tests `tests/test_ersatz.py`.
+  - **Regressionstest Einrichter (15.12.2026, 6):** 13 Befunde in `docs/analysen/REGRESSION-EINRICHTER.md`. Befund 1 (Server-Meldungen gingen verloren) am 15.12.2026 behoben. Weiter offen: Ausbau „direkt auf andere Maschine“ umgeht die Einbau-Prüfung (belegter Platz, kein Revolver); Ausbau wählt „Zerlegen“ vor; Import legt Übertragungszeilen für Altbestand an (→ 3/7). Rechte des Einrichters (Messwert, Zerlegen, Kisten/Orte anlegen) → 16.
 - **Regeln:** Einbau = Chip scannen + QR-Code der Maschine; Ausbau = nur Chip. Chip ↔ Aufnahme fest (`Regel_ChipAufnahme`). QR-Codes tragen den Typ: `FINDUS:RK:…`, `FINDUS:ORT:…`, `FINDUS:MA:…`, `FINDUS:VR:…` (`Regel_QRTypen`). Neu einmessen nur nach Bruch/Schneidenwechsel (`Regel_NeuEinmessen`).
 - **Offen:**
   - Programmierer: Ansicht NC-Programme und Werkzeug finden stehen (14.12.2026); offen Magazinbelegung je Maschine und Abgleich mit dem Vorschlag in `docs/NC-PROGRAMM-ABLAGE.md` Abschnitt 8.
-  - Werkzeugraum, nächste Bausteine: Reservierung, Arbeitsliste T−1, Lagercheck T−7, Beipack, Lagereinheit Schneide mit harter Rückgabeprüfung, Eilanforderung mit Pflichtangaben, Bestandsübersicht, KPW-Kennzeichen „Schneide maßhaltig wechselbar“
+  - Ersatzanforderung: Foto zur Anforderung; Standmenge aus BDE; Gründe-Liste und Priorität im Betrieb prüfen; Webhook-Ziel (Teams-Kanal Werkzeugraum?) festlegen
+  - Werkzeugraum, nächste Bausteine: Reservierung, Arbeitsliste T−1, Lagercheck T−7, Beipack, Lagereinheit Schneide mit harter Rückgabeprüfung, Bestandsübersicht, KPW-Kennzeichen „Schneide maßhaltig wechselbar“
   - Kollision: Messpflicht wie bei Bruch? (Anwender entscheidet später)
   - Probedruck der Etiketten auf Normalpapier gegen die echten Bögen prüfen
   - Liste der Standardwerkzeuge
@@ -202,7 +204,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - **Fester Signierschlüssel eingerichtet (13.12.2026):** Secrets gesetzt, App 0.3.124 signiert installiert, Update über den Server erfolgreich getestet. Schlüssel im Passwort-Manager des Anwenders.
   - Play Protect warnt beim Installieren („unbekannte App“, App darf Apps installieren) → „Weitere Details“ → „Trotzdem installieren“. Play Protect nicht abschalten.
 - **Offen – Frist:** Google-Entwicklerprüfung: ab Januar 2027 weltweit, volle Durchsetzung voraussichtlich 01.03.2027 (fällt in den Pilot). Nicht registrierte Apps lassen sich auf zertifizierten Geräten nicht mehr normal installieren. Plan des Anwenders (13.12.2026): **zuerst** kostenloses Konto mit begrenzter Verteilung (Android Developer Console, bis 50 Geräte), App `de.findus.scan` mit dem festen Schlüssel registrieren; **langfristig** Firmenkonto (25 $, D-U-N-S-Nummer) oder Verteilung über die Geräteverwaltung der IT (verwaltete Geräte brauchen keine Registrierung). Registrierungsschritte vor Ende Dezember nach Googles Anleitung klären.
-- **Offen:** Geräteauswahl für den Pilot; Geräteverwaltung (MDM) für Updates ohne Tippen mit der IT klären; Etiketten/QR je Maschine (Inhalt `FINDUS:MA:<Nr>`, Etiketten-PDF dafür noch ergänzen); neue App (Kamera/QR) auf die Testhandys bringen und Foto + QR am Gerät testen.
+- **Offen:** Push der Ersatzanforderung aufs Handy auch bei geschlossener App (Hintergrund-Abfrage oder Push-Dienst; Oberfläche ruft schon `window.FindusApp.melden(titel, text)` auf, die App muss es noch umsetzen). Geräteauswahl für den Pilot; Geräteverwaltung (MDM) für Updates ohne Tippen mit der IT klären; Etiketten/QR je Maschine (Inhalt `FINDUS:MA:<Nr>`, Etiketten-PDF dafür noch ergänzen); neue App (Kamera/QR) auf die Testhandys bringen und Foto + QR am Gerät testen.
 
 ## 6. Zoller
 - **Stand (13.12.2026):**
@@ -342,6 +344,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 15.12.2026 (7): Ersatzanforderung bei Bruch/Verschleiß mit Arbeitsliste Werkzeugraum nach Priorität, Banner und Webhook, Migration 0007; Server-Meldungen bei Einbau/Einmessen/Bereitstellen werden wieder angezeigt (Bereich 4, Zeile in 5).
 - 15.12.2026 (6): Regressionstest Rolle Einrichter, Befunde in `docs/analysen/REGRESSION-EINRICHTER.md` (Bereich 4, Zeilen in 3/7/16).
 - 15.12.2026 (5): Regressionstest 6–9: Zoller-Liste nach Bedarf, NC-Stand aus der FINDUS-Ablage, Auftragsstand gezählt, Messauftrag zurückziehen (Bereiche 4 und 6).
 - 15.12.2026 (4): Revolverwahl auch an den Duoturn 7158/7159 (Zwei-Revolver-Maschinen wie die Twin 7072).
