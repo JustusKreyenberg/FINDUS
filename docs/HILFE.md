@@ -82,6 +82,7 @@ Schickt Werkzeuge zum Einmessen an den Zoller. Die Ist-Werte kommen automatisch 
 2. Chip am Zoller scannen und „Am Zoller einmessen“ tippen – der Messauftrag geht an diesen Zoller.
 3. Am Zoller messen wie gewohnt.
 4. Nach dem Messen verschwindet das Werkzeug aus „Warten auf Messung“ und steht unter „Zuletzt gemessen“.
+5. Die Liste „Warten auf Messung“ steht nach Dringlichkeit: rot = schon bereitgestellt, aber nicht gemessen (blockiert den Einbau), dann nach Auftragstermin, zuletzt Werkzeuge ohne Auftrag.
 
 **Chip scannen:** Ein Scan wählt das Werkzeug zum Einmessen aus.
 
@@ -94,8 +95,9 @@ Alles zu einem gebauten Werkzeug: KPW, Chip und Aufnahme, wo es gerade ist, aktu
 1. Oben stehen Ort (Regal oder Maschine mit T-Nummer) und Messstand.
 2. „Einsätze“ zeigt, auf welcher Maschine das Werkzeug für welchen Auftrag wie lange war und wie sich die Reststandzeit dabei verändert hat. FINDUS legt sie beim Ein- und Ausbau selbst an.
 3. „Am Zoller nachmessen“ schickt einen neuen Messauftrag an den Zoller.
-4. „Messwert erfassen“ nur, wenn ohne Zoller gemessen wurde.
-5. „Ausbauen“, wenn das Werkzeug aus der Maschine kommt.
+4. Offener Messauftrag am falschen Zoller? „Zurückziehen“ oder an den richtigen Zoller „neu senden“. Ist er älter als einen Tag, weist FINDUS darauf hin.
+5. „Messwert erfassen“ nur, wenn ohne Zoller gemessen wurde.
+6. „Ausbauen“, wenn das Werkzeug aus der Maschine kommt.
 
 **Chip scannen:** Ein Scan öffnet den Pass des gescannten Werkzeugs.
 
@@ -154,18 +156,19 @@ Zeigt die offenen Arbeitsgänge aus Prodat nach Termin. Von hier aus werden die 
 
 1. Oben Bereich und Kostenstelle wählen – FINDUS merkt sich die Auswahl auf diesem Gerät.
 2. Auftrag antippen.
-3. Die Farbe zeigt den Stand: was fehlt, was bereit ist, was schon an der Maschine ist.
+3. Rechts steht der Stand: zu rüsten, in Vorbereitung, bereit zum Einbau, Einbau läuft (eingebaut/alle) oder an Maschine. Der Balken zeigt die Werkzeuge: dunkel eingebaut, grün bereitgestellt, gelb im Lager, rot zu bauen.
 
-> Die Aufträge kommen aus Prodat. Fehlt einer, wurde die Auftragsliste noch nicht neu eingelesen.
+> Die Aufträge kommen aus Prodat. Fehlt einer, wurde die Auftragsliste noch nicht neu eingelesen. Die NC-Zeile zeigt, ob das Programm in FINDUS abgelegt ist – nur dann gibt es sicher eine Werkzeugliste. Der Haken „fertig“ in Prodat steht nur als Zusatz dabei.
 
 ### Auftrag
 
 Ein Arbeitsgang mit seinen Komplettwerkzeugen: was schon im Magazin ist, was im Regal liegt und was noch gebaut werden muss.
 
-1. Werkzeugliste prüfen (kommt aus dem NC-Programm bzw. WinTool). „nicht gemessen“ und „bauen“ sind markiert.
-2. Gebautes Werkzeug antippen öffnet den Werkzeugpass – dort einmessen. Fehlendes antippen führt direkt zum Zusammenbauen für diesen Auftrag.
-3. „Für Maschine bereitstellen“ oder „Auf Vorbereitungslager“ tippen. Bereitstellen bucht noch nicht in die Maschine – eingebaut wird per Scan an der Maschine.
-4. Wenn alles erledigt ist: „Auftrag abschließen“.
+1. Oben das NC-Programm: „Index … abgelegt“ heißt, die Werkzeugliste kommt aus dem abgelegten Programm. Antippen öffnet Prüfbericht und Werkzeugliste.
+2. Darunter der Stand aller Werkzeuge: eingebaut, bereitgestellt, im Lager, zu bauen, und wie viele noch nicht gemessen sind.
+3. Gebautes Werkzeug antippen öffnet den Werkzeugpass – dort einmessen. Fehlendes antippen führt direkt zum Zusammenbauen für diesen Auftrag.
+4. „Für Maschine bereitstellen“ oder „Auf Vorbereitungslager“ tippen. Bereitstellen bucht noch nicht in die Maschine – eingebaut wird per Scan an der Maschine.
+5. Wenn alles erledigt ist: „Auftrag abschließen“.
 
 > Ohne NC-Programm gibt es noch keine Werkzeugliste.
 

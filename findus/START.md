@@ -1,4 +1,4 @@
-# CNCnow / FINDUS – Einstieg für neue Threads (Stand 15.12.2026, 4)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 15.12.2026, 5)
 
 **Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
@@ -179,7 +179,8 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - **Einbau per Scan an der Maschine (15.12.2026):** „Für Maschine bereitstellen“ am Auftrag setzt nur `ziel` (Maschine, T, ABK/AG), Ort und Einsatz bleiben. Neue Ansicht „Einbau an der Maschine“ (Kachel für Einrichter, Bediener, Werkzeugraum): Maschinen-QR + Chip → `/api/einbau` prüft vorgesehene Maschine, Auftrag, Messung, T-Nummer; Hinweise mit „Trotzdem einbauen“ als Ausnahme im Journal. Erst dann Ort = Maschine, Einsatz, Auftragsphase, und eine Zeile in `uebertragungen` (Status vorbereitet). Im Werkzeugpass reicht nach dem Chip der Maschinen-QR. `Regel_EinbauScan`, Tests `tests/test_einbau.py`.
   - **Platz und Schwesterwerkzeug (15.12.2026, 2):** T = Platz, vergibt der Einrichter beim Einbau (auch an Bestücker-/Robotermaschinen), FINDUS schlägt den nächsten freien vor (`/api/platz`), belegter Platz sperrt; Name = KPW. Gleiche KPW schon an der Maschine → Rückfrage „Schwesterwerkzeug?“ (Ersatz bei Standzeitende/Bruchkontrolle), dann `duplo`/`ersatz_fuer` am Exemplar und in der Zeile. EMCO Twin/Duoturn: Revolverwahl (`magazin` 1/2), Platz und Schwester je Revolver; Zwei-Revolver-Maschinen in `index.html` `MAGAZINE`: 7072 (Twin), 7158 und 7159 (Duoturn). Zusammenbauen wählt keine Aufnahme mehr vor (Scan oder bewusste Wahl). `Regel_Schwesterwerkzeug`, `Regel_MagazinTwin`.
   - **Werkzeugraum-Flow (15.12.2026, 3):** Bereitstellen mit Rüstkiste (Kisten-QR oder Auswahl; freie Kiste wird an den Auftrag gebunden, Werkzeuge per `/api/bewegen` hinein). Fehlendes Werkzeug im Auftrag antippen → Zusammenbauen für diesen Auftrag: `ziel` gesetzt, Lagerort = Kiste des Auftrags, sonst Vorbereitungsregal 1. Auftragszeilen mit Exemplar öffnen den Werkzeugpass, „nicht gemessen“/„bauen“ markiert. `Regel_WerkzeugraumFlow`.
-  - **Offen aus dem Regressionstest 15.12.2026 (Punkte 6–9):** Zoller-Liste nach Bedarfstermin sortieren; Auftrag zeigt „NC … in Arbeit“, obwohl abgelegt, Prüfbericht nicht verlinkt; Status „teilweise auf Maschine (1/6)“ irreführend (bereitgestellt vs. eingebaut trennen); Messauftrag-Banner bleibt stehen. Bereits bereitgestellte Werkzeuge wandern nicht nachträglich in eine später gewählte Kiste.
+  - **Regressionstest Punkte 6–9 (15.12.2026, 5):** Zoller-Liste nach Dringlichkeit (bereitgestellt + ungemessen zuerst, dann Auftragstermin); NC-Stand führend aus der FINDUS-Ablage (Entscheidung Anwender: nur so gibt es sicher eine Werkzeugliste), Prodat-Haken nur Zusatz, NC-Zeile im Auftrag öffnet Prüfbericht; Auftragsstand gezählt (eingebaut/bereitgestellt/im Lager/zu bauen, nicht gemessen) mit Balken; Messauftrag zurückziehen (`/api/zoller/zurueckziehen`) und Hinweis bei > 1 Tag. Punkt 9 „Hinweis bleibt stehen“ ließ sich nicht nachstellen (Server löscht den Auftrag bei der Messung). `Regel_NCFuehrendFINDUS`, `Regel_AuftragsstandZaehlen`, `Regel_ZollerNachBedarf`.
+  - **Offen:** Bereits bereitgestellte Werkzeuge wandern nicht nachträglich in eine später gewählte Kiste. Gespeicherte Auftragsphase (`phase`) und gezählter Stand laufen nebeneinander; Listenaufteilung „Zu rüsten / Auf Maschine“ nutzt noch die Phase.
 - **Regeln:** Einbau = Chip scannen + QR-Code der Maschine; Ausbau = nur Chip. Chip ↔ Aufnahme fest (`Regel_ChipAufnahme`). QR-Codes tragen den Typ: `FINDUS:RK:…`, `FINDUS:ORT:…`, `FINDUS:MA:…`, `FINDUS:VR:…` (`Regel_QRTypen`). Neu einmessen nur nach Bruch/Schneidenwechsel (`Regel_NeuEinmessen`).
 - **Offen:**
   - Programmierer: Ansicht NC-Programme und Werkzeug finden stehen (14.12.2026); offen Magazinbelegung je Maschine und Abgleich mit dem Vorschlag in `docs/NC-PROGRAMM-ABLAGE.md` Abschnitt 8.
@@ -338,6 +339,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 15.12.2026 (5): Regressionstest 6–9: Zoller-Liste nach Bedarf, NC-Stand aus der FINDUS-Ablage, Auftragsstand gezählt, Messauftrag zurückziehen (Bereiche 4 und 6).
 - 15.12.2026 (4): Revolverwahl auch an den Duoturn 7158/7159 (Zwei-Revolver-Maschinen wie die Twin 7072).
 - 15.12.2026: Spannzyklen je Aufnahme – Auf-/Abbauten zählt der Server, Wartungsintervall und Wartung erfassen, Ansicht „Aufnahme“, Migration 0006 (Bereich 9).
 - 15.12.2026 (3): Werkzeugraum-Flow: Bereitstellen mit Rüstkiste, Zusammenbauen aus dem Auftrag, Auftragszeilen öffnen den Werkzeugpass (Bereich 4).

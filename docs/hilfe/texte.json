@@ -55,6 +55,7 @@
    "Oben stehen Ort (Regal oder Maschine mit T-Nummer) und Messstand.",
    "„Einsätze“ zeigt, auf welcher Maschine das Werkzeug für welchen Auftrag wie lange war und wie sich die Reststandzeit dabei verändert hat. FINDUS legt sie beim Ein- und Ausbau selbst an.",
    "„Am Zoller nachmessen“ schickt einen neuen Messauftrag an den Zoller.",
+   "Offener Messauftrag am falschen Zoller? „Zurückziehen“ oder an den richtigen Zoller „neu senden“. Ist er älter als einen Tag, weist FINDUS darauf hin.",
    "„Messwert erfassen“ nur, wenn ohne Zoller gemessen wurde.",
    "„Ausbauen“, wenn das Werkzeug aus der Maschine kommt."
   ],
@@ -110,15 +111,16 @@
   "schritte": [
    "Oben Bereich und Kostenstelle wählen – FINDUS merkt sich die Auswahl auf diesem Gerät.",
    "Auftrag antippen.",
-   "Die Farbe zeigt den Stand: was fehlt, was bereit ist, was schon an der Maschine ist."
+   "Rechts steht der Stand: zu rüsten, in Vorbereitung, bereit zum Einbau, Einbau läuft (eingebaut/alle) oder an Maschine. Der Balken zeigt die Werkzeuge: dunkel eingebaut, grün bereitgestellt, gelb im Lager, rot zu bauen."
   ],
-  "tipp": "Die Aufträge kommen aus Prodat. Fehlt einer, wurde die Auftragsliste noch nicht neu eingelesen."
+  "tipp": "Die Aufträge kommen aus Prodat. Fehlt einer, wurde die Auftragsliste noch nicht neu eingelesen. Die NC-Zeile zeigt, ob das Programm in FINDUS abgelegt ist – nur dann gibt es sicher eine Werkzeugliste. Der Haken „fertig“ in Prodat steht nur als Zusatz dabei."
  },
  "auftrag": {
   "titel": "Auftrag",
   "wozu": "Ein Arbeitsgang mit seinen Komplettwerkzeugen: was schon im Magazin ist, was im Regal liegt und was noch gebaut werden muss.",
   "schritte": [
-   "Werkzeugliste prüfen (kommt aus dem NC-Programm bzw. WinTool). „nicht gemessen“ und „bauen“ sind markiert.",
+   "Oben das NC-Programm: „Index … abgelegt“ heißt, die Werkzeugliste kommt aus dem abgelegten Programm. Antippen öffnet Prüfbericht und Werkzeugliste.",
+   "Darunter der Stand aller Werkzeuge: eingebaut, bereitgestellt, im Lager, zu bauen, und wie viele noch nicht gemessen sind.",
    "Gebautes Werkzeug antippen öffnet den Werkzeugpass – dort einmessen. Fehlendes antippen führt direkt zum Zusammenbauen für diesen Auftrag.",
    "„Für Maschine bereitstellen“ oder „Auf Vorbereitungslager“ tippen. Bereitstellen bucht noch nicht in die Maschine – eingebaut wird per Scan an der Maschine.",
    "Wenn alles erledigt ist: „Auftrag abschließen“."
@@ -198,7 +200,8 @@
    "Gibt es mehrere Zoller: oben den Zoller wählen, an dem du stehst.",
    "Chip am Zoller scannen und „Am Zoller einmessen“ tippen – der Messauftrag geht an diesen Zoller.",
    "Am Zoller messen wie gewohnt.",
-   "Nach dem Messen verschwindet das Werkzeug aus „Warten auf Messung“ und steht unter „Zuletzt gemessen“."
+   "Nach dem Messen verschwindet das Werkzeug aus „Warten auf Messung“ und steht unter „Zuletzt gemessen“.",
+   "Die Liste „Warten auf Messung“ steht nach Dringlichkeit: rot = schon bereitgestellt, aber nicht gemessen (blockiert den Einbau), dann nach Auftragstermin, zuletzt Werkzeuge ohne Auftrag."
   ],
   "scan": "Ein Scan wählt das Werkzeug zum Einmessen aus.",
   "tipp": "Kommt nach dem Messen nichts zurück, ist meist der Austauschordner des Zollers nicht erreichbar. Dann bitte Bescheid geben."
