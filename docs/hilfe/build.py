@@ -24,7 +24,7 @@ FELDER = {"titel", "wozu", "schritte", "scan", "tipp"}
 # Reihenfolge und Gruppen für die gedruckte Hilfe
 GRUPPEN = [
     ("Grundlagen", ["home", "scan"]),
-    ("Werkzeug: vom Chip bis zum Zerlegen", ["erfassen", "init", "neu", "zoller", "pass", "messen", "ausbau", "zerlegen"]),
+    ("Werkzeug: vom Chip bis zum Zerlegen", ["erfassen", "init", "neu", "zoller", "pass", "aufnahme", "messen", "ausbau", "zerlegen"]),
     ("Aufträge und Maschinen", ["auftraege", "auftrag", "buchen", "einbau", "masch", "lager", "suche", "bau", "engpass"]),
     ("Rüsten: Fotos, Hinweise, Vorrichtungen", ["ruesten", "foto", "fotobild", "vorrichtungen", "vorrichtung"]),
     ("Lager und Stammdaten", ["nach", "kisten", "kiste", "kpw", "stamm"]),
