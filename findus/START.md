@@ -176,6 +176,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
     - **Bestand aufnehmen** (Ersterfassung): Lagerort je Runde, Scan → erkennen → aufbauen → zurück, Liste „gebraucht, noch ohne Exemplar“.
     - Neue Ansichten **NC-Programme** (ablegen, Prüfbericht, Werkzeugliste, Index je Maschine, „läuft an Maschine“) und **Datenqualität** (Befunde je Regel, eigene Rolle oben, Importläufe, „Jetzt prüfen“). Beide nur mit dem eigenen Server.
   - **Rüsten: Fotos und Hinweise (14.12.2026):** Konzept `docs/RUESTFOTOS.md`. Im Auftrag „Rüsten: Fotos und Hinweise“: Fotos mit der Handykamera, feste Tag-Liste (erster Entwurf), Hinweise mit oder ohne Foto. Bezug **Artikel + AG** (Aufspannung ergibt sich aus dem AG) und Maschine; gleiche Maschine zuerst, ein Hauptfoto je Artikel + AG, nie löschen, nur „veraltet“. Pflegen darf vorerst jeder Einrichter (`fotos.PFLEGE_ROLLEN`). Kein Personenbezug, Metadaten werden entfernt. **Vorrichtungen** mit eigener Artikelnummer: anlegen, QR `FINDUS:VR:…`, Etiketten, umlagern, Verwendung ergibt sich aus den Fotos. Server `fotos.py`, Tests `tests/test_fotos.py`.
+  - **Einbau per Scan an der Maschine (15.12.2026):** „Für Maschine bereitstellen“ am Auftrag setzt nur `ziel` (Maschine, T, ABK/AG), Ort und Einsatz bleiben. Neue Ansicht „Einbau an der Maschine“ (Kachel für Einrichter, Bediener, Werkzeugraum): Maschinen-QR + Chip → `/api/einbau` prüft vorgesehene Maschine, Auftrag, Messung, T-Nummer; Hinweise mit „Trotzdem einbauen“ als Ausnahme im Journal. Erst dann Ort = Maschine, Einsatz, Auftragsphase, und eine Zeile in `uebertragungen` (Status vorbereitet). Im Werkzeugpass reicht nach dem Chip der Maschinen-QR. `Regel_EinbauScan`, Tests `tests/test_einbau.py`.
 - **Regeln:** Einbau = Chip scannen + QR-Code der Maschine; Ausbau = nur Chip. Chip ↔ Aufnahme fest (`Regel_ChipAufnahme`). QR-Codes tragen den Typ: `FINDUS:RK:…`, `FINDUS:ORT:…`, `FINDUS:MA:…`, `FINDUS:VR:…` (`Regel_QRTypen`). Neu einmessen nur nach Bruch/Schneidenwechsel (`Regel_NeuEinmessen`).
 - **Offen:**
   - Programmierer: Ansicht NC-Programme und Werkzeug finden stehen (14.12.2026); offen Magazinbelegung je Maschine und Abgleich mit dem Vorschlag in `docs/NC-PROGRAMM-ABLAGE.md` Abschnitt 8.
@@ -221,7 +222,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - **iTNC 530 (7035, 7044, 7137): kein OPC UA → LSV2** (Port 19000, ohne Lizenz). `findus/server/lsv2_test.py` liest TOOL.T und TOOL_P.TCH, nur lesend.
   - OPC UA nur für TNC 640/620/TNC7; Siemens 840D sl (7193, 7194, 7232 …) später.
   - **T-Nummer = KPW-Nummer** (WinTool-Daten: nahezu 100 % bei Fräsprogrammen). Genauer laut VF (15.12.2026): **Werkzeugname = KPW-ID** (`TOOL CALL "12345"`, `T="12345"`); VF schreibt T = Platz, NAME = KPW. Befund `docs/analysen/VF-DROP-BEFUND.md`.
-  - **Übertragung:** FINDUS schreibt, die Maschine holt nicht.
+  - **Übertragung:** FINDUS schreibt, die Maschine holt nicht. Seit 15.12.2026 legt der Einbau-Scan die Zeile an (`uebertragungen`, Name = KPW, T, L, R, DL/DR; Ausbau: Freigabe), Status „vorbereitet“. Offen: ein Dienst, der vorbereitete Zeilen per LSV2/OPC UA schreibt und auf „geschrieben“ setzt.
 - **Wartet:** IT-PC mit Netzzugang zur Maschine für den LSV2-Test.
 - **Offen:**
   - Bestätigung T-Nummer = KPW-Nummer mit einem Heidenhain-.H-Programm
@@ -332,6 +333,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 15.12.2026: Bereitstellen statt „Auf Maschine“; Einbau, Einsatz und Zeile für die Werkzeugtabelle erst beim Scan an der Maschine (Bereiche 4 und 7).
 - 15.12.2026: Ordner „VF Drop“ (VF-Konfiguration, Skripte, Vorlagen) ausgewertet → `docs/analysen/VF-DROP-BEFUND.md`; Zeilen in Bereichen 7, 8, 10. Maschinen-IPs später per Skript auf dem Server (Bereich 7).
 - 14.12.2026: Rüsten: Fotos und Hinweise je Artikel + AG mit Tags, Vorrichtungen mit QR/Etikett/Platz, Kamera und QR-Scan in der Android-App, Sicherung der Fotos (Bereiche 4, 5, 3; Zeilen in 11 und 16).
 - 14.12.2026: Oberfläche – Startseite je Rolle, Werkzeug finden/erkennen ohne KPW-Nummer, „Bestand aufnehmen“, Ansichten NC-Programme und Datenqualität (Bereich 4, Zeile in 16).

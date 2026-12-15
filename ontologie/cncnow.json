@@ -1222,6 +1222,14 @@
     "Ruestkiste"
    ],
    "status": "bestätigt"
+  },
+  {
+   "id": "Werkzeugtabellenzeile",
+   "label": "Werkzeugtabellenzeile (Übertragung)",
+   "ober": null,
+   "modul": "findus",
+   "definition": "Zeile für die Werkzeugtabelle einer Steuerung, die FINDUS beim Ein- oder Ausbau anlegt: Name = KPW, T, Länge, Radius, Verschleiß DL/DR bzw. Freigabe beim Ausbau. Status vorbereitet → geschrieben (sobald LSV2/OPC UA angebunden sind). Sammlung uebertragungen, schreibt nur der Server.",
+   "status": "Vorschlag"
   }
  ],
  "eigenschaften": [
@@ -6013,7 +6021,7 @@
     ]
    ],
    "status": "Vorschlag",
-   "notiz": "Stand 10.12.2026: QR-Code je Maschine (nicht je Beladeplatz – Platzinfo kommt über Werkzeugliste/Tabelle). Ausbau nur per Chip-Scan, die Maschine ist aus der Buchung bekannt. T-Nummer = KPW-Nummer (z. B. T10067): in den WinTool-Werkzeuglisten ist bei 44.414 von 53.675 Positionen T = KPW, bei den Fräs-NC-Kürzeln (AB, AL, AA, AI …) fast 100 %; Abweichungen fast nur in Listen ohne NC-Maschinenkürzel. Noch offen: Bestücker/Roboter und Schreiben während der Bearbeitung (LSV2-Test)."
+   "notiz": "Stand 10.12.2026: QR-Code je Maschine (nicht je Beladeplatz – Platzinfo kommt über Werkzeugliste/Tabelle). Ausbau nur per Chip-Scan, die Maschine ist aus der Buchung bekannt. T-Nummer = KPW-Nummer (z. B. T10067): in den WinTool-Werkzeuglisten ist bei 44.414 von 53.675 Positionen T = KPW, bei den Fräs-NC-Kürzeln (AB, AL, AA, AI …) fast 100 %; Abweichungen fast nur in Listen ohne NC-Maschinenkürzel. Noch offen: Bestücker/Roboter und Schreiben während der Bearbeitung (LSV2-Test). 15.12.2026: Variante B umgesetzt bis einschließlich vorbereiteter Zeile (Regel_EinbauScan); das Schreiben selbst wartet auf LSV2/OPC UA."
   },
   {
    "id": "Regel_TNummerKPW",
@@ -7210,6 +7218,20 @@
    ],
    "status": "Vorschlag",
    "notiz": null
+  },
+  {
+   "id": "Regel_EinbauScan",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Bereitstellen ist kein Einbau",
+   "props": [
+    [
+     "regel",
+     "Am Auftrag wird ein Werkzeug nur für eine Maschine bereitgestellt (Feld ziel: Maschine, T, ABK/AG); Ort, Einsatz und Werkzeugtabelle ändern sich dabei nicht. Eingebaut wird an der Maschine mit Chip + Maschinen-QR (Reihenfolge egal). FINDUS prüft: vorgesehene Maschine, offener Auftrag, Messung, T-Nummer frei. Hinweise brauchen eine Bestätigung und werden als Ausnahme im Journal festgehalten; belegte T-Nummer sperrt. Erst dann beginnt der Einsatz und die Werkzeugtabellenzeile wird vorbereitet; beim Ausbau wird die Freigabe der Zeile vorbereitet.",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "Anwender 15.12.2026 (Lücke: Einsatz begann schon beim Buchen im Werkzeugraum). server.py einbau(), /api/einbau, Ansicht 'Einbau an der Maschine', Tests tests/test_einbau.py."
   }
  ],
  "begriffsfallen": [

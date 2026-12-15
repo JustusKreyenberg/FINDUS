@@ -60,10 +60,11 @@ STATIC = os.path.join(HIER, "static")
 SAMMLUNGEN = {"kpw", "auftraege", "exemplare", "aufnahmen", "verbrauch", "buchungen", "montagen",
               "werkzeuglisten", "ncmaschinen", "komponenten", "lagerbelege", "messauftraege",
               "orte", "kisten", "einsaetze", "rueckmeldungen", "preise", "ncprogramme",
-              "fotos", "vorrichtungen"}
+              "fotos", "vorrichtungen", "uebertragungen"}
 NUR_SERVER = {"einsaetze",    # schreibt nur der Server selbst (Einsatz öffnen/schließen beim Ortswechsel)
               "ncprogramme",  # nur über ncprogramm.py / /api/ncprogramm (interner Index darf nicht von Hand springen)
-              "fotos"}        # nur über fotos.py / /api/foto (Bilddatei und Angaben gehören zusammen)
+              "fotos",        # nur über fotos.py / /api/foto (Bilddatei und Angaben gehören zusammen)
+              "uebertragungen"}  # Zeilen für die Werkzeugtabelle der Steuerung, entstehen beim Ein-/Ausbau
 SITZUNG_H = 12  # Stunden
 UID_RE = re.compile(r"E0(?::?[0-9A-Fa-f]{2}){7}")
 
@@ -326,6 +327,8 @@ class DB:
             if str(letzte.get("q", "")).startswith("Ausbau"):
                 schluss.update(vz=letzte.get("vz"), vx=letzte.get("vx"), zustand=letzte.get("zustand"))
             ops.append({"op": "update", "c": "einsaetze", "id": offen, "d": schluss})
+            if ist_maschine(a_ort):
+                ops.append(self._uebertragung(a_ort, uid, alt, "ausbau", ts))
             if neu is not None:
                 neu["einsatz"] = None
             offen = None
@@ -342,7 +345,19 @@ class DB:
                 "abk": str(abk) if abk not in (None, "") else None, "ag": str(ag) if ag not in (None, "") else None,
                 "von": ts, "bis": None, "st_von": neu.get("st"), "standzeit_soll_min": soll}})
             neu["einsatz"] = i
+            ops.append(self._uebertragung(n_ort, uid, neu, "einbau", ts))
         return ops
+
+    def _uebertragung(self, m, uid, e, art, ts):
+        """Zeile für die Werkzeugtabelle der Steuerung (Name = KPW, Länge/Radius aus der letzten Messung).
+        Status 'vorbereitet': geschrieben wird erst mit der Maschinenanbindung (LSV2/OPC UA, Bereich 7)."""
+        letzte = (e.get("mw") or [{}])[-1] if e else {}
+        zeile = {"T": e.get("t") if e else None, "NAME": str((e or {}).get("kw") or "")}
+        if art == "einbau":
+            zeile.update(L=letzte.get("z"), R=letzte.get("r"), DL=letzte.get("vz") or 0, DR=letzte.get("vx") or 0)
+        i = f"{self.naechster_zaehler('uebertragung'):07d}"
+        return {"op": "set", "c": "uebertragungen", "id": i, "d": {
+            "id": i, "ts": ts, "m": m, "uid": uid, "kw": zeile["NAME"], "art": art, "status": "vorbereitet", "zeile": zeile}}
 
     def _auftrag_fuer(self, m, kw, abk=None, ag=None):
         """(ABK, AG, Soll-Standzeit min) des Auftrags an Maschine m, der dieses KPW braucht.
@@ -923,7 +938,7 @@ def bewegen(db, was, nach, wer=""):
         if not e or e.get("aktiv") is False:
             raise LookupError(f"Chip {a['id']} hat kein aufgebautes Werkzeug")
         if b["typ"] == "maschine":
-            raise ValueError("Einbau in die Maschine über „Auf Maschine buchen“ (Chip + Maschinen-QR beim Auftrag)")
+            raise ValueError("Einbau in die Maschine an der Maschine: Ansicht „Einbau an der Maschine“, Chip + Maschinen-QR")
         if b["typ"] not in ("kiste", "ort"):
             raise ValueError("Ein Werkzeug kann nur in eine Rüstkiste oder auf einen Ort")
         if e.get("ort") == b["id"]:
@@ -952,6 +967,56 @@ def bewegen(db, was, nach, wer=""):
                       {"op": "add", "c": "buchungen", "d": {"ts": jetzt(), "typ": "Vorrichtung", "text": text}}], wer=wer)
         return {"ok": True, "text": text}
     raise ValueError("Zuerst den Chip, die Rüstkiste oder die Vorrichtung scannen")
+
+
+def einbau(db, chip, maschine, trotzdem=False, wer=""):
+    """Einbau an der Maschine: Chip + Maschinen-QR (Reihenfolge egal). Erst hier kommt das Exemplar auf die Maschine,
+    der Einsatz beginnt und die Zeile für die Werkzeugtabelle wird vorbereitet. Das Buchen am Auftrag stellt nur bereit (ziel).
+    Hinweise (andere Maschine vorgesehen, kein Auftrag, nicht gemessen) brauchen trotzdem=True und werden protokolliert."""
+    a, b = scan_aufloesen(db, chip), scan_aufloesen(db, maschine)
+    if a["typ"] == "maschine" and b["typ"] == "chip":
+        a, b = b, a
+    if b["typ"] != "maschine":
+        raise ValueError("Maschinen-QR scannen (FINDUS:MA:…)")
+    if a["typ"] != "chip":
+        raise ValueError("Chip des Werkzeugs scannen")
+    e, v = db.hole("exemplare", a["id"])
+    if not e or e.get("aktiv") is False:
+        raise LookupError(f"Chip {a['id']} hat kein aufgebautes Werkzeug")
+    m, kw = b["id"], str(e.get("kw") or "")
+    if str(e.get("ort")) == m:
+        return {"ok": True, "schon": True, "text": f"KPW {kw} ist schon an #{m} (T{e.get('t')})"}
+    z = e.get("ziel") or {}
+    hinweise = []
+    if z.get("m") and str(z["m"]) != m:
+        hinweise.append(f"vorgesehen für #{z['m']}, nicht für #{m}")
+        z = {}
+    abk, ag = z.get("abk"), z.get("ag")
+    if not z:
+        abk, ag, _ = db._auftrag_fuer(m, kw)
+        if abk is None:
+            hinweise.append(f"kein offener Auftrag an #{m} braucht KPW {kw}")
+    if not (e.get("mw") or []):
+        hinweise.append("nicht gemessen")
+    t = z.get("t") or kw                      # Werkzeugname = KPW (Regel_TNummerKPW)
+    for i in db.finde("exemplare", lambda d: str(d.get("ort")) == m and str(d.get("t")) == str(t) and d.get("aktiv") is not False):
+        if i != a["id"]:
+            raise ValueError(f"T{t} an #{m} ist schon belegt (Chip …{i[-5:]}) – erst ausbauen")
+    if hinweise and not trotzdem:
+        return {"ok": False, "frage": "; ".join(hinweise), "hinweise": hinweise}
+    text = f"KPW {kw} (Chip …{a['id'][-5:]}) an #{m} eingebaut, T{t}" + (f" – Ausnahme: {'; '.join(hinweise)}" if hinweise else "")
+    db.schreiben([{"op": "update", "c": "exemplare", "id": a["id"], "ifVersion": v,
+                   "d": {"ort": m, "t": t, "ziel": None, "abk": abk, "ag": ag}},
+                  {"op": "add", "c": "buchungen", "d": {"ts": jetzt(), "typ": "Einbau", "text": text}}], wer=wer)
+    phase = None
+    if abk not in (None, ""):                 # Auftrag erst „an Maschine“, wenn alle Werkzeuge eingebaut sind
+        for oid in db.finde("auftraege", lambda d: str(d.get("abk")) == str(abk) and str(d.get("ag")) == str(ag)):
+            o, ov = db.hole("auftraege", oid)
+            da = {str(d.get("kw")) for d in (db.hole("exemplare", x)[0] for x in db.finde("exemplare", lambda d: str(d.get("ort")) == m))}
+            phase = "maschine" if all(str(w.get("kw")) in da for w in o.get("wkz") or []) else "teil"
+            if (o.get("phase") or "offen") not in ("fertig", phase):
+                db.schreiben([{"op": "update", "c": "auftraege", "id": oid, "ifVersion": ov, "d": {"phase": phase}}], wer=wer)
+    return {"ok": True, "text": text, "t": t, "phase": phase}
 
 
 def ortname(o):
@@ -1337,6 +1402,7 @@ class H(BaseHTTPRequestHandler):
             return self.antwort(200, {"offen": dq.pruefen(self.db)})
         aktionen = {
             "/api/nummern": lambda j: {"ids": nummern_vergeben(self.db, str(j.get("kreis", "")), j.get("anzahl", 1), wer=me["id"])},
+            "/api/einbau": lambda j: einbau(self.db, j.get("chip"), j.get("maschine"), bool(j.get("trotzdem")), wer=me["id"]),
             "/api/bewegen": lambda j: bewegen(self.db, j.get("was"), j.get("nach"), wer=me["id"]),
             "/api/kiste/binden": lambda j: kiste_binden(self.db, str(j.get("kiste", "")), j.get("abk"), j.get("ag"), j.get("m"), wer=me["id"]),
             "/api/kiste/freigeben": lambda j: kiste_freigeben(self.db, str(j.get("kiste", "")), wer=me["id"]),

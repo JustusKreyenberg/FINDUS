@@ -1076,6 +1076,12 @@ cnc:Vorrichtung a owl:Class ;
     cnc:status "bestätigt"@de ;
     cnc:modul "findus" .
 
+cnc:Werkzeugtabellenzeile a owl:Class ;
+    rdfs:label "Werkzeugtabellenzeile (Übertragung)"@de ;
+    skos:definition "Zeile für die Werkzeugtabelle einer Steuerung, die FINDUS beim Ein- oder Ausbau anlegt: Name = KPW, T, Länge, Radius, Verschleiß DL/DR bzw. Freigabe beim Ausbau. Status vorbereitet → geschrieben (sobald LSV2/OPC UA angebunden sind). Sammlung uebertragungen, schreibt nur der Server."@de ;
+    cnc:status "Vorschlag"@de ;
+    cnc:modul "findus" .
+
 
 # ==================================================================
 # Eigenschaften
@@ -2980,7 +2986,7 @@ cnc:Entscheidung_Uebertragung a owl:NamedIndividual, cnc:Plausibilitaetspruefung
     rdfs:label "Auslöser für das Schreiben in die Werkzeugtabelle (offen)"@de ;
     cnc:regel "Die Steuerung holt nichts selbst; FINDUS schreibt (LSV2/OPC UA). Variante A: FINDUS-gesteuert nach Einmessen/Buchung. Variante B (Empfehlung): Scan-gesteuert – an der Maschine Chip + QR-Code der Maschine/des Beladeplatzes scannen; FINDUS prüft Zielmaschine, Messwert/Toleranz, freien Platz und schreibt erst dann. Ausbau ebenso per Doppel-Scan: Werte lesen, Zeile freigeben. Umbuchen A→B ohne Regal: Ausbau-Scan an A, Einbau-Scan an B. Fehlerbild B = fehlende Daten (sicher) statt falsche Daten an falscher Maschine." ;
     cnc:status "Vorschlag"@de ;
-    rdfs:comment "Stand 10.12.2026: QR-Code je Maschine (nicht je Beladeplatz – Platzinfo kommt über Werkzeugliste/Tabelle). Ausbau nur per Chip-Scan, die Maschine ist aus der Buchung bekannt. T-Nummer = KPW-Nummer (z. B. T10067): in den WinTool-Werkzeuglisten ist bei 44.414 von 53.675 Positionen T = KPW, bei den Fräs-NC-Kürzeln (AB, AL, AA, AI …) fast 100 %; Abweichungen fast nur in Listen ohne NC-Maschinenkürzel. Noch offen: Bestücker/Roboter und Schreiben während der Bearbeitung (LSV2-Test)."@de .
+    rdfs:comment "Stand 10.12.2026: QR-Code je Maschine (nicht je Beladeplatz – Platzinfo kommt über Werkzeugliste/Tabelle). Ausbau nur per Chip-Scan, die Maschine ist aus der Buchung bekannt. T-Nummer = KPW-Nummer (z. B. T10067): in den WinTool-Werkzeuglisten ist bei 44.414 von 53.675 Positionen T = KPW, bei den Fräs-NC-Kürzeln (AB, AL, AA, AI …) fast 100 %; Abweichungen fast nur in Listen ohne NC-Maschinenkürzel. Noch offen: Bestücker/Roboter und Schreiben während der Bearbeitung (LSV2-Test). 15.12.2026: Variante B umgesetzt bis einschließlich vorbereiteter Zeile (Regel_EinbauScan); das Schreiben selbst wartet auf LSV2/OPC UA."@de .
 
 cnc:Regel_TNummerKPW a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     rdfs:label "T-Nummer = KPW-Nummer (Fräserei)"@de ;
@@ -3426,3 +3432,9 @@ cnc:Etikett_Vorrichtung a owl:NamedIndividual, cnc:Dokument ;
     rdfs:label "Etikett Vorrichtung (Avery L4776, auch L4773)"@de ;
     cnc:bedeutung "QR FINDUS:VR:<Artikelnummer>, Kopf 'FINDUS · Vorrichtung', Artikelnummer groß, Fuß = Bezeichnung. Erzeugt von etiketten.py (art=vorrichtung)." ;
     cnc:status "Vorschlag"@de .
+
+cnc:Regel_EinbauScan a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Bereitstellen ist kein Einbau"@de ;
+    cnc:regel "Am Auftrag wird ein Werkzeug nur für eine Maschine bereitgestellt (Feld ziel: Maschine, T, ABK/AG); Ort, Einsatz und Werkzeugtabelle ändern sich dabei nicht. Eingebaut wird an der Maschine mit Chip + Maschinen-QR (Reihenfolge egal). FINDUS prüft: vorgesehene Maschine, offener Auftrag, Messung, T-Nummer frei. Hinweise brauchen eine Bestätigung und werden als Ausnahme im Journal festgehalten; belegte T-Nummer sperrt. Erst dann beginnt der Einsatz und die Werkzeugtabellenzeile wird vorbereitet; beim Ausbau wird die Freigabe der Zeile vorbereitet." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Anwender 15.12.2026 (Lücke: Einsatz begann schon beim Buchen im Werkzeugraum). server.py einbau(), /api/einbau, Ansicht 'Einbau an der Maschine', Tests tests/test_einbau.py."@de .

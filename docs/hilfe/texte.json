@@ -108,21 +108,22 @@
     "wozu": "Ein Arbeitsgang mit seinen Komplettwerkzeugen: was schon im Magazin ist, was im Regal liegt und was noch gebaut werden muss.",
     "schritte": [
       "Werkzeugliste prüfen (kommt aus dem NC-Programm bzw. WinTool).",
-      "„Auf Maschine“ oder „Auf Vorbereitungslager“ tippen, um die Werkzeuge zu buchen.",
+      "„Für Maschine bereitstellen“ oder „Auf Vorbereitungslager“ tippen. Bereitstellen bucht noch nicht in die Maschine – eingebaut wird per Scan an der Maschine.",
       "Wenn alles erledigt ist: „Auftrag abschließen“."
     ],
     "tipp": "Ohne NC-Programm gibt es noch keine Werkzeugliste."
   },
   "buchen": {
-    "titel": "Lagerbuchung",
-    "wozu": "Bucht die Werkzeuge eines Auftrags auf die Maschine oder ins Vorbereitungslager.",
+    "titel": "Bereitstellen / Lagerbuchung",
+    "wozu": "Stellt die Werkzeuge eines Auftrags für die Maschine bereit oder bucht sie ins Vorbereitungslager. Bereitstellen ist noch kein Einbau: Ort, Einsatz und Werkzeugtabelle ändern sich erst beim Scan an der Maschine.",
     "schritte": [
       "Die Werkzeuge auf dem Wagen nacheinander scannen – jedes gescannte wird abgehakt, eine Meldung zählt mit.",
       "Alternativ Haken von Hand setzen oder entfernen.",
-      "„Auswahl buchen“ tippen. Gebucht werden nur die ausgewählten Werkzeuge."
+      "„Auswahl bereitstellen“ bzw. „Auswahl buchen“ tippen. Nur die ausgewählten Werkzeuge zählen.",
+      "An der Maschine: „Einbau an der Maschine“, Maschinen-QR und Chip scannen."
     ],
     "scan": "Ein Scan hakt das Werkzeug ab. Gehört es nicht zum Auftrag, meldet FINDUS das – nichts wird gebucht.",
-    "tipp": "Nicht gemessene Werkzeuge sind markiert. Sie sollten vor dem Buchen auf die Maschine eingemessen werden."
+    "tipp": "Nicht gemessene Werkzeuge sind markiert. Sie sollten vor dem Einbau eingemessen werden."
   },
   "ruest": {
     "titel": "Rüstblatt erzeugen",
@@ -401,5 +402,17 @@
     ],
     "scan": "In dieser Ansicht landet der QR-Code eines Fachs oder einer Maschine im Feld „Wohin“.",
     "tipp": "Vorrichtungen werden wie Rüstkisten verfolgt. Jede Bewegung steht im Buchungsjournal."
+  },
+  "einbau": {
+    "titel": "Einbau an der Maschine",
+    "wozu": "Hier kommt ein Werkzeug wirklich auf die Maschine. FINDUS prüft Maschine, Auftrag, Messung und T-Nummer, bucht den Einbau, beginnt den Einsatz und bereitet die Zeile für die Werkzeugtabelle der Steuerung vor.",
+    "schritte": [
+      "Den QR-Code an der Maschine scannen oder die Maschine wählen – das Gerät merkt sie sich.",
+      "Den Chip am Werkzeug scannen.",
+      "Meldet FINDUS etwas (andere Maschine vorgesehen, kein Auftrag, nicht gemessen): prüfen und „Nicht einbauen“ oder „Trotzdem einbauen“ – das wird als Ausnahme festgehalten.",
+      "Unten stehen die bereitgestellten Werkzeuge, das Magazin und die vorbereiteten Zeilen für die Steuerung."
+    ],
+    "scan": "Maschinen-QR wählt die Maschine, ein Chip baut das Werkzeug ein. Auch im Werkzeugpass reicht es, danach den Maschinen-QR zu scannen.",
+    "tipp": "„vorbereitet“ heißt: Die Zeile (Name = KPW, Länge, Radius) liegt in FINDUS. In die Steuerung geschrieben wird sie, sobald die Maschinenanbindung steht. Ausbau wie bisher: Chip scannen, „Ausbauen“."
   }
 }

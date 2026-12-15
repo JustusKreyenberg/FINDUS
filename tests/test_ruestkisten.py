@@ -83,7 +83,7 @@ def test_werkzeug_in_kiste_und_kiste_wandert(db):
     server.bewegen(db, "FINDUS:RK:00001", "FINDUS:MA:7193")
     assert db.hole("kisten", "RK-00001")[0]["ort"] == "7193"
     assert db.hole("exemplare", UID)[0]["ort"] == "RK-00001"      # Inhalt zeigt weiter auf die Kiste
-    with pytest.raises(ValueError, match="Auf Maschine buchen"):
+    with pytest.raises(ValueError, match="Einbau an der Maschine"):
         server.bewegen(db, UID, "FINDUS:MA:7193")
     with pytest.raises(ValueError, match="noch 1 Werkzeuge"):
         server.kiste_freigeben(db, "RK-00001")

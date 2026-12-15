@@ -1,6 +1,6 @@
 # FINDUS – Schaubild: Funktionen und Ablauf
 
-Stand: 14.12.2026 (7)
+Stand: 15.12.2026 (1)
 
 **Pflege:** Diese Datei ist die einzige Quelle des Schaubilds. Ändert ein Thread eine Funktion der App oder einen Ablauf, passt er sie hier an. Danach `python3 docs/schaubild/build.py` ausführen und das Artifact „FINDUS Schaubild“ neu veröffentlichen. Die Prüfung auf GitHub meldet, wenn die HTML-Seite nicht neu gebaut wurde.
 
@@ -19,10 +19,10 @@ flowchart TD
     C["Chip am Zoller scannen → „Am Zoller einmessen“<br/>Messauftrag an diesen Zoller (Station je Gerät)<br/>SettingSheet 9xxxxxxx, UID in TFK1, ein Auftrag je Exemplar"]:::prototyp
     D["Zoller misst"]:::wartet
     E["Ist-Daten einlesen (alle 5 s)<br/>Messwert anhängen, messen = ok"]:::prototyp
-    F["Auf Auftrag buchen / bereitstellen<br/>Aufträge aus Prodat, Filter Bereich/KST"]:::fertig
+    F["Für Maschine bereitstellen<br/>Aufträge aus Prodat, Filter Bereich/KST<br/>noch kein Einbau, nur Ziel vermerkt"]:::fertig
     F2["In Rüstkiste legen<br/>Chip + Kisten-QR, Kiste an Auftrag/AG gebunden"]:::prototyp
     F3["Reservierung, Arbeitsliste T−1, Lagercheck T−7, Beipack"]:::geplant
-    G["Einbau an der Maschine<br/>Chip + QR-Code der Maschine scannen<br/>Server öffnet Einsatz (ABK/AG, Soll-Standzeit)"]:::prototyp
+    G["Einbau an der Maschine<br/>Chip + QR-Code der Maschine scannen, Prüfung<br/>Server öffnet Einsatz, Zeile für die Steuerung vorbereitet"]:::prototyp
     H["FINDUS schreibt Werkzeugtabelle<br/>LSV2 (iTNC 530) / OPC UA"]:::wartet
     I["Ausbau: nur Chip scannen<br/>Verschleiß, Reststandzeit, Zustand<br/>Einsatz wird geschlossen"]:::prototyp
     J{"Wohin?"}
@@ -63,7 +63,8 @@ flowchart LR
     end
 
     subgraph Fertigung["Fertigung"]
-        F1["Auf Auftrag buchen<br/>offene AG Werk 2, 6 Wochen"]:::fertig
+        F1["Für Maschine bereitstellen<br/>offene AG Werk 2, 6 Wochen"]:::fertig
+        F7["Einbau an der Maschine<br/>Maschinen-QR + Chip, Ausnahmen mit Bestätigung"]:::prototyp
         F2["Engpass"]:::prototyp
         F3["Werkzeugbau<br/>was ist zu bauen"]:::prototyp
         F4["Maschinenansicht<br/>was steckt wo"]:::prototyp
@@ -173,3 +174,4 @@ flowchart LR
 | 14.12.2026 | Startseite je Rolle (Für dich / Weitere Funktionen), Werkzeug finden ohne KPW-Nummer, „Bestand aufnehmen“ für die Ersterfassung, Ansichten NC-Programme und Datenqualität |
 | 14.12.2026 | Programmierung: NC-Programm ablegen (Werkzeugliste aus den Werkzeugaufrufen, Prüfbericht), interner Index je Maschine, Regeln DQ20–DQ23; Oberfläche Programmierer und Werkzeugdaten an hyperMILL/Esprit geplant |
 | 14.12.2026 | Rüsten: Fotos und Hinweise je Artikel + AG mit Tags (Kamera der App), Vorrichtungen mit QR und Platz, QR-Scan mit der Kamera |
+| 15.12.2026 | Buchen am Auftrag stellt nur noch bereit; Einbau, Einsatzbeginn und Zeile für die Werkzeugtabelle (vorbereitet) erst beim Scan an der Maschine |

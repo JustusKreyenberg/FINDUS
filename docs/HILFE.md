@@ -151,22 +151,36 @@ Zeigt die offenen Arbeitsgänge aus Prodat nach Termin. Von hier aus werden die 
 Ein Arbeitsgang mit seinen Komplettwerkzeugen: was schon im Magazin ist, was im Regal liegt und was noch gebaut werden muss.
 
 1. Werkzeugliste prüfen (kommt aus dem NC-Programm bzw. WinTool).
-2. „Auf Maschine“ oder „Auf Vorbereitungslager“ tippen, um die Werkzeuge zu buchen.
+2. „Für Maschine bereitstellen“ oder „Auf Vorbereitungslager“ tippen. Bereitstellen bucht noch nicht in die Maschine – eingebaut wird per Scan an der Maschine.
 3. Wenn alles erledigt ist: „Auftrag abschließen“.
 
 > Ohne NC-Programm gibt es noch keine Werkzeugliste.
 
-### Lagerbuchung
+### Bereitstellen / Lagerbuchung
 
-Bucht die Werkzeuge eines Auftrags auf die Maschine oder ins Vorbereitungslager.
+Stellt die Werkzeuge eines Auftrags für die Maschine bereit oder bucht sie ins Vorbereitungslager. Bereitstellen ist noch kein Einbau: Ort, Einsatz und Werkzeugtabelle ändern sich erst beim Scan an der Maschine.
 
 1. Die Werkzeuge auf dem Wagen nacheinander scannen – jedes gescannte wird abgehakt, eine Meldung zählt mit.
 2. Alternativ Haken von Hand setzen oder entfernen.
-3. „Auswahl buchen“ tippen. Gebucht werden nur die ausgewählten Werkzeuge.
+3. „Auswahl bereitstellen“ bzw. „Auswahl buchen“ tippen. Nur die ausgewählten Werkzeuge zählen.
+4. An der Maschine: „Einbau an der Maschine“, Maschinen-QR und Chip scannen.
 
 **Chip scannen:** Ein Scan hakt das Werkzeug ab. Gehört es nicht zum Auftrag, meldet FINDUS das – nichts wird gebucht.
 
-> Nicht gemessene Werkzeuge sind markiert. Sie sollten vor dem Buchen auf die Maschine eingemessen werden.
+> Nicht gemessene Werkzeuge sind markiert. Sie sollten vor dem Einbau eingemessen werden.
+
+### Einbau an der Maschine
+
+Hier kommt ein Werkzeug wirklich auf die Maschine. FINDUS prüft Maschine, Auftrag, Messung und T-Nummer, bucht den Einbau, beginnt den Einsatz und bereitet die Zeile für die Werkzeugtabelle der Steuerung vor.
+
+1. Den QR-Code an der Maschine scannen oder die Maschine wählen – das Gerät merkt sie sich.
+2. Den Chip am Werkzeug scannen.
+3. Meldet FINDUS etwas (andere Maschine vorgesehen, kein Auftrag, nicht gemessen): prüfen und „Nicht einbauen“ oder „Trotzdem einbauen“ – das wird als Ausnahme festgehalten.
+4. Unten stehen die bereitgestellten Werkzeuge, das Magazin und die vorbereiteten Zeilen für die Steuerung.
+
+**Chip scannen:** Maschinen-QR wählt die Maschine, ein Chip baut das Werkzeug ein. Auch im Werkzeugpass reicht es, danach den Maschinen-QR zu scannen.
+
+> „vorbereitet“ heißt: Die Zeile (Name = KPW, Länge, Radius) liegt in FINDUS. In die Steuerung geschrieben wird sie, sobald die Maschinenanbindung steht. Ausbau wie bisher: Chip scannen, „Ausbauen“.
 
 ### Maschine
 
