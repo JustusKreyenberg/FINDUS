@@ -16,6 +16,7 @@ Alles läuft über `.bat`-Dateien und Python, **ohne PowerShell**. Die Logik ste
 | Meldungen | `C:\FINDUS\findus\server\logs\` (`server.log`, `dienst.log`, `aktualisieren.log`, `sicherung.log`) |
 | Sicherungen | `FINDUS_SICHERUNG` in der `.env`, Standard `C:\FINDUS-Sicherung`, besser ein Netzlaufwerk |
 | Importe | `C:\FINDUS-Daten\eingang\…` → `archiv\` bzw. `fehler\` (`FINDUS_DATEN`) |
+| Rüstfotos | `C:\FINDUS-Daten\fotos` (`FINDUS_FOTO_DIR`), die Sicherung kopiert neue Fotos nach `FINDUS_SICHERUNG\fotos` |
 | Dauerbetrieb | Aufgabenplanung, Ordner „FINDUS“: Server, Sicherung, Aktualisieren, Import |
 
 ## 1. Programme installieren (einmal, als Administrator)

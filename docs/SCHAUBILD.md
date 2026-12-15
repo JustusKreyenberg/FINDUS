@@ -50,7 +50,7 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    APP(["FINDUS-App<br/>Android mit NFC, Browser, USB-Leser"])
+    APP(["FINDUS-App<br/>Android mit NFC, Kamera (Fotos, QR), Browser, USB-Leser"])
 
     subgraph Werkzeug["Werkzeuge"]
         W1["Zusammenbauen"]:::fertig
@@ -69,6 +69,9 @@ flowchart LR
         F4["Maschinenansicht<br/>was steckt wo"]:::prototyp
         F5["Rüstkisten<br/>Nummerngenerator RK-00001, binden, freigeben"]:::prototyp
         F6["Eilanforderung mit Pflichtangaben"]:::geplant
+        F7["Rüsten: Fotos und Hinweise<br/>je Artikel + AG, Tags, Hauptfoto, veraltet<br/>gleiche Maschine zuerst"]:::prototyp
+        F8["Vorrichtungen<br/>Artikelnummer, QR FINDUS:VR:…, Platz, Verwendung"]:::prototyp
+        F9["QR-Scan mit der Kamera der App<br/>Kiste, Fach, Maschine, Vorrichtung"]:::prototyp
     end
 
     subgraph Programmierung["Programmierung"]
@@ -169,3 +172,4 @@ flowchart LR
 | 14.12.2026 | Einsätze: Server öffnet/schließt sie beim Ein- und Ausbau, Werkzeugpass zeigt sie; Stückzahlen und Preise aus Prodat; Controlling-Sichten in Grafana; Ist-Standzeit aus der Steuerung und Soll-Standzeit aus dem Rüstblatt offen |
 | 14.12.2026 | Startseite je Rolle (Für dich / Weitere Funktionen), Werkzeug finden ohne KPW-Nummer, „Bestand aufnehmen“ für die Ersterfassung, Ansichten NC-Programme und Datenqualität |
 | 14.12.2026 | Programmierung: NC-Programm ablegen (Werkzeugliste aus den Werkzeugaufrufen, Prüfbericht), interner Index je Maschine, Regeln DQ20–DQ23; Oberfläche Programmierer und Werkzeugdaten an hyperMILL/Esprit geplant |
+| 14.12.2026 | Rüsten: Fotos und Hinweise je Artikel + AG mit Tags (Kamera der App), Vorrichtungen mit QR und Platz, QR-Scan mit der Kamera |

@@ -55,3 +55,10 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 }
+
+dependencies {
+    // QR-Scanner mit Kamera, ohne Internet und ohne Google-Dienste (Rüstkisten, Fächer, Maschinen, Vorrichtungen)
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+    // FileProvider: Kamera-App schreibt das Rüstfoto in den Cache dieser App (nicht in die Galerie)
+    implementation("androidx.core:core:1.13.1")
+}

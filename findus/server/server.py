@@ -22,6 +22,10 @@ Ein Prozess liefert:
   POST /api/bewegen {was, nach}      Chip → Kiste/Ort, Kiste → Ort/Maschine (Kiste nimmt ihren Inhalt mit)
   POST /api/kiste/binden {kiste, abk, ag, m}, /api/kiste/freigeben {kiste}, /api/kennung {id, kennung}
   /api/etiketten.pdf?art=kiste|ort&ids=…&format=L4776&start=1   Etiketten (QR + Klartext) auf Avery-Bögen
+  POST /api/foto {artikel, ag, abk, m, vorrichtung, tags, notiz, bild, vorschau}  Rüstfoto oder Hinweis ablegen (fotos.py)
+  POST /api/foto/aendern {id, tags|notiz|haupt|status}    Foto pflegen (Einrichter, Admin)
+  /api/foto/F-000001.jpg[?k=1]   Bild bzw. Vorschaubild (angemeldet)
+  POST /api/vorrichtung {artnr, bez, ort}   Vorrichtung anlegen (QR FINDUS:VR:<Artikelnr>)
   /app/version.json, /app/findus.apk   App-Update für Android (ohne Anmeldung), Quelle --app-ordner
   /CM3Core.Adapters.SettingDevice.Receiver/api/v1/toolMeasurementResult
                     Messergebnisse vom Zoller (gleicher Pfad wie bei ValueFacturing)
@@ -49,14 +53,17 @@ from urllib.parse import urlparse, parse_qs
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import datenqualitaet as dq  # noqa: E402  (Importabgleich, Regelkatalog, Befunde)
 import ncprogramm  # noqa: E402  (NC-Programme ablegen, Werkzeugliste, interner Index je Maschine)
+import fotos  # noqa: E402  (Rüstfotos und Hinweise zu Artikel/AG, Maschine, Vorrichtung)
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HIER, "static")
 SAMMLUNGEN = {"kpw", "auftraege", "exemplare", "aufnahmen", "verbrauch", "buchungen", "montagen",
               "werkzeuglisten", "ncmaschinen", "komponenten", "lagerbelege", "messauftraege",
-              "orte", "kisten", "einsaetze", "rueckmeldungen", "preise", "ncprogramme"}
+              "orte", "kisten", "einsaetze", "rueckmeldungen", "preise", "ncprogramme",
+              "fotos", "vorrichtungen"}
 NUR_SERVER = {"einsaetze",    # schreibt nur der Server selbst (Einsatz öffnen/schließen beim Ortswechsel)
-              "ncprogramme"}  # nur über ncprogramm.py / /api/ncprogramm (interner Index darf nicht von Hand springen)
+              "ncprogramme",  # nur über ncprogramm.py / /api/ncprogramm (interner Index darf nicht von Hand springen)
+              "fotos"}        # nur über fotos.py / /api/foto (Bilddatei und Angaben gehören zusammen)
 SITZUNG_H = 12  # Stunden
 UID_RE = re.compile(r"E0(?::?[0-9A-Fa-f]{2}){7}")
 
@@ -266,6 +273,8 @@ class DB:
                         self._wl = None
                     if c == "kisten" and art in ("set", "add", "merge") and not intern:
                         raise ValueError("Rüstkisten nur über den Nummerngenerator anlegen")
+                    if c == "vorrichtungen" and art in ("set", "add", "merge") and not intern:
+                        raise ValueError("Vorrichtungen nur über „Vorrichtung anlegen“ (/api/vorrichtung)")
                     if c == "orte":
                         self._ort_pruefen(i, daten)
                     if c == "buchungen" and daten is not None and art == "add":
@@ -866,7 +875,7 @@ def nummern_vergeben(db, kreis, anzahl=1, wer=""):
 def scan_aufloesen(db, code):
     """Gescannten Code einordnen → {typ: chip|kiste|ort|maschine|unbekannt, id, daten}."""
     roh = str(code or "").strip()
-    m = re.fullmatch(r"FINDUS:(RK|ORT|MA):(.+)", roh, flags=re.I)
+    m = re.fullmatch(r"FINDUS:(RK|ORT|MA|VR):(.+)", roh, flags=re.I)
     if m:
         art, wert = m.group(1).upper(), m.group(2).strip().upper()
         if art == "RK":
@@ -876,12 +885,15 @@ def scan_aufloesen(db, code):
         if art == "ORT":
             d, _ = db.hole("orte", wert)
             return {"typ": "ort" if d else "unbekannt", "id": wert, "daten": d}
+        if art == "VR":
+            d, _ = db.hole("vorrichtungen", wert)
+            return {"typ": "vorrichtung" if d else "unbekannt", "id": wert, "daten": d}
         return {"typ": "maschine", "id": wert, "daten": None}
     u = _chip(roh)
     if u and (db.hole("exemplare", u)[0] or db.hole("aufnahmen", u)[0]):
         return {"typ": "chip", "id": u, "daten": db.hole("exemplare", u)[0]}
     kn = kennung_norm(roh)
-    for c, typ in (("kisten", "kiste"), ("orte", "ort")):
+    for c, typ in (("kisten", "kiste"), ("orte", "ort"), ("vorrichtungen", "vorrichtung")):
         treffer = db.finde(c, lambda d: kn in (d.get("kennungen") or []))
         if treffer:
             return {"typ": typ, "id": treffer[0], "daten": db.hole(c, treffer[0])[0]}
@@ -929,7 +941,42 @@ def bewegen(db, was, nach, wer=""):
         db.schreiben([{"op": "update", "c": "kisten", "id": a["id"], "ifVersion": v, "d": {"ort": b["id"]}},
                       {"op": "add", "c": "buchungen", "d": {"ts": jetzt(), "typ": "Bewegung", "text": text}}], wer=wer)
         return {"ok": True, "text": text}
-    raise ValueError("Zuerst den Chip oder die Rüstkiste scannen")
+    if a["typ"] == "vorrichtung":
+        if b["typ"] not in ("ort", "maschine"):
+            raise ValueError("Eine Vorrichtung kann nur auf einen Ort oder an eine Maschine")
+        d, v = db.hole("vorrichtungen", a["id"])
+        if d.get("ort") == b["id"]:
+            return {"ok": True, "text": f"Vorrichtung {a['id']} ist schon dort"}
+        text = f"Vorrichtung {a['id']}: {ortname(d.get('ort'))} → {ortname(b['id'])}"
+        db.schreiben([{"op": "update", "c": "vorrichtungen", "id": a["id"], "ifVersion": v, "d": {"ort": b["id"], "bewegt": jetzt()}},
+                      {"op": "add", "c": "buchungen", "d": {"ts": jetzt(), "typ": "Vorrichtung", "text": text}}], wer=wer)
+        return {"ok": True, "text": text}
+    raise ValueError("Zuerst den Chip, die Rüstkiste oder die Vorrichtung scannen")
+
+
+def ortname(o):
+    return ("#" + o) if ist_maschine(o) else (o or "–")
+
+
+VORRICHTUNG_RE = re.compile(r"[A-Z0-9][A-Z0-9._-]{0,39}")
+
+
+def vorrichtung_anlegen(db, artnr, bez="", ort="", wer=""):
+    """Vorrichtung mit ihrer Artikelnummer anlegen. Kennung = QR FINDUS:VR:<Artikelnr>."""
+    artnr = re.sub(r"^ART\.?\s*", "", str(artnr or "").strip().upper())
+    if not VORRICHTUNG_RE.fullmatch(artnr):
+        raise ValueError("Artikelnummer der Vorrichtung: Großbuchstaben, Ziffern, . _ - (bis 40 Zeichen)")
+    if db.hole("vorrichtungen", artnr)[0]:
+        raise ValueError(f"Vorrichtung {artnr} gibt es schon")
+    ort = str(ort or "").strip().upper()
+    if ort and not (ist_maschine(ort) or db.hole("orte", ort)[0]):
+        raise LookupError(f"Ort {ort} ist nicht angelegt")
+    kn = kennung_norm("FINDUS:VR:" + artnr)
+    d = {"artnr": artnr, "bez": str(bez or "").strip()[:120], "ort": ort, "kennungen": [kn], "verwendung": [], "angelegt": jetzt()}
+    db.schreiben([{"op": "set", "c": "vorrichtungen", "id": artnr, "d": d},
+                  {"op": "add", "c": "buchungen", "d": {"ts": jetzt(), "typ": "Vorrichtung",
+                   "text": f"Vorrichtung {artnr} angelegt" + (f" ({ortname(ort)})" if ort else "")}}], wer=wer or "server", intern=True)
+    return d
 
 
 def kiste_binden(db, kid, abk, ag, m="", wer=""):
@@ -968,11 +1015,11 @@ def kennung_zuordnen(db, ziel, kennung, wer=""):
     kn = kennung_norm(kennung)
     if len(kn) < 4:
         raise ValueError("Kennung zu kurz")
-    c = "kisten" if KISTE_RE.fullmatch(str(ziel)) else "orte"
+    c = "kisten" if KISTE_RE.fullmatch(str(ziel)) else "vorrichtungen" if db.hole("vorrichtungen", str(ziel))[0] else "orte"
     d, v = db.hole(c, ziel)
     if not d:
         raise LookupError(f"{ziel} gibt es nicht")
-    for cc in ("kisten", "orte"):
+    for cc in ("kisten", "orte", "vorrichtungen"):
         for i in db.finde(cc, lambda x: kn in (x.get("kennungen") or [])):
             if i != ziel:
                 raise ValueError(f"Kennung gehört schon zu {i}")
@@ -1014,8 +1061,14 @@ def etiketten_pdf(db, art, ids=None, von=None, bis=None, unter=None, format=None
                 e = alle[e].get("eltern")
             fuss = "" if re.fullmatch(r"[A-Z]+-\d+-\d+", i) else " · ".join(kette)
             et.append(etiketten.etikett_ort(i, fuss, {"bereich": "Bereich", "regal": "Regal", "fach": "Fach"}.get(d.get("art"), "Ort")))
+    elif art == "vorrichtung":
+        et = []
+        for i in ids or sorted(db.finde("vorrichtungen", lambda d: True)):
+            d = db.hole("vorrichtungen", i)[0]
+            if d:
+                et.append(etiketten.etikett_vorrichtung(i, d.get("bez", "")))
     else:
-        raise ValueError("art muss kiste oder ort sein")
+        raise ValueError("art muss kiste, ort oder vorrichtung sein")
     if not et:
         raise LookupError("keine passenden Einträge für Etiketten")
     return etiketten.pdf_etiketten(et, format or etiketten.STANDARD_FORMAT[art], int(start or 1))
@@ -1089,17 +1142,18 @@ class H(BaseHTTPRequestHandler):
     zoller_aus = {}      # Gerät (KST) → Ordner für Messaufträge; der erste Eintrag ist der Standard
     haenel_aus = None
     app_ordner = None    # Ordner mit dem aktuellen App-Stand (findus-app.zip von GitHub)
+    foto_ordner = None   # Ordner der Rüstfotos (None = fotos.ordner())
     server_version = "FINDUS"
 
     def log_message(self, fmt, *a):
         sys.stderr.write("%s %s\n" % (jetzt(), fmt % a))
 
-    def antwort(self, code, obj=None, typ="application/json; charset=utf-8", body=None, kopf=()):
+    def antwort(self, code, obj=None, typ="application/json; charset=utf-8", body=None, kopf=(), cache="no-store"):
         b = body if body is not None else json.dumps(obj, ensure_ascii=False).encode()
         self.send_response(code)
         self.send_header("Content-Type", typ)
         self.send_header("Content-Length", str(len(b)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", cache)
         self.send_header("X-Content-Type-Options", "nosniff")
         for k, v in kopf:
             self.send_header(k, v)
@@ -1164,6 +1218,13 @@ class H(BaseHTTPRequestHandler):
             except ValueError:
                 return self.antwort(400, {"fehler": "nr fehlt"})
             return self.antwort(200, {"nr": nr, "aenderungen": dq.lauf_aenderungen(self.db, nr)})
+        m_foto = re.fullmatch(r"/api/foto/(F-\d{6})\.jpg", u.path)
+        if m_foto:
+            p = fotos.datei_pfad(self.db, m_foto.group(1), klein=(parse_qs(u.query).get("k") or [""])[0] == "1", wo=H.foto_ordner)
+            if not p:
+                return self.antwort(404, {"fehler": "Foto nicht gefunden"})
+            with open(p, "rb") as f:     # Fotos ändern sich nie (neue Fassung = neues Foto) → darf zwischengespeichert werden
+                return self.antwort(200, body=f.read(), typ="image/jpeg", cache="private, max-age=31536000, immutable")
         if u.path == "/api/scan":
             code = (parse_qs(u.query).get("code") or [""])[0]
             r = scan_aufloesen(self.db, code)
@@ -1204,7 +1265,7 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         u = urlparse(self.path)
         try:
-            roh = self.lesen(64_000_000 if u.path == "/api/ncprogramm/ablegen" else 2_000_000)
+            roh = self.lesen(64_000_000 if u.path == "/api/ncprogramm/ablegen" else 16_000_000 if u.path == "/api/foto" else 2_000_000)
         except ValueError:
             return self.antwort(413, {"fehler": "zu groß"})
         if u.path.endswith("/toolMeasurementResult"):
@@ -1280,6 +1341,9 @@ class H(BaseHTTPRequestHandler):
             "/api/kiste/binden": lambda j: kiste_binden(self.db, str(j.get("kiste", "")), j.get("abk"), j.get("ag"), j.get("m"), wer=me["id"]),
             "/api/kiste/freigeben": lambda j: kiste_freigeben(self.db, str(j.get("kiste", "")), wer=me["id"]),
             "/api/kennung": lambda j: kennung_zuordnen(self.db, str(j.get("id", "")), j.get("kennung"), wer=me["id"]),
+            "/api/vorrichtung": lambda j: vorrichtung_anlegen(self.db, j.get("artnr"), j.get("bez"), j.get("ort"), wer=me["id"]),
+            "/api/foto": lambda j: fotos.ablegen(self.db, j, H.foto_ordner),
+            "/api/foto/aendern": lambda j: fotos.aendern(self.db, j.get("id"), j, me),
         }
         if u.path in aktionen:
             if not me["schreiben"]:
@@ -1288,10 +1352,15 @@ class H(BaseHTTPRequestHandler):
                 return self.antwort(200, aktionen[u.path](json.loads(roh or b"{}")))
             except KeyError as e:          # Versionskonflikt: inzwischen von jemand anderem geändert
                 return self.antwort(409, {"fehler": str(e).strip("'\"")})
+            except PermissionError as e:
+                return self.antwort(403, {"fehler": str(e)})
             except LookupError as e:
                 return self.antwort(404, {"fehler": str(e).strip("'\"")})
             except (ValueError, TypeError) as e:
                 return self.antwort(400, {"fehler": str(e)})
+            except OSError as e:           # z. B. Foto-Ordner nicht beschreibbar
+                self.log_message("%s: %s", u.path, e)
+                return self.antwort(503, {"fehler": "Speichern auf dem Server nicht möglich – bitte Bescheid geben"})
         if u.path in ("/api/ncprogramm/ablegen", "/api/ncprogramm/uebertragen"):
             # Ablegen: Rohtext der NC-Datei im Body, ?datei=…&maschine=…&nr=… (maschine = zurück von dieser Maschine)
             if not (me["admin"] or set(me["rollen"]) & {"programmierer", "einrichter"}):
@@ -1359,6 +1428,8 @@ def main():
     ap.add_argument("--zoller-ab", metavar="JJJJ-MM-TT", help="nur Ist-Dateien ab diesem Datum einlesen (Standard: heute)")
     ap.add_argument("--app-ordner", metavar="ORDNER", default=os.environ.get("FINDUS_APP_DIR") or os.path.join(HIER, "app"),
                     help="Ordner mit findus-app.zip (Download aus GitHub Actions) – Handys bieten das Update an")
+    ap.add_argument("--foto-ordner", metavar="ORDNER", default=None,
+                    help="Ordner der Rüstfotos (Standard: FINDUS_FOTO_DIR, sonst <FINDUS_DATEN>/fotos) – in die Sicherung aufnehmen")
     ap.add_argument("--haenel-aus", metavar="ORDNER",
                     help="Ordner, in den der Hänel .job-Aufträge liest. OHNE diese Angabe werden Lagerbelege nur vorbereitet (Testphase). NICHT zusammen mit Lagerabgängen in Prodat verwenden: Prodat schickt den Hänel-Auftrag dann selbst (doppelte Buchung).")
     ap.add_argument("--beleg-kennung", choices=["findus", "benutzer"], default="findus",
@@ -1417,6 +1488,8 @@ def main():
     zoller_ein = a.zoller_ein or _liste(os.environ.get("FINDUS_ZOLLER_EIN"))
     H.haenel_aus = a.haenel_aus
     H.app_ordner = a.app_ordner
+    H.foto_ordner = a.foto_ordner or fotos.ordner()
+    print(f"Rüstfotos: {H.foto_ordner}")
     app_info, _ = app_neueste(a.app_ordner)
     print(f"App-Update: {'Version ' + app_info['versionName'] + ' wird angeboten' if app_info else 'keine signierte App in ' + a.app_ordner}")
     global BELEG_KENNUNG

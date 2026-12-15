@@ -1172,6 +1172,56 @@
    "verwechsle": [
     "NCProgrammnummer"
    ]
+  },
+  {
+   "id": "Ruestfoto",
+   "label": "Rüstfoto",
+   "ober": null,
+   "modul": "findus",
+   "definition": "Foto einer Rüstsituation (Aufspannung, Vorrichtung, Nullpunkt …), aufgenommen mit dem Handy beim Rüsten. Hängt an Artikel + Arbeitsgang (die Aufspannung ergibt sich aus dem AG), optional an der Maschine der Aufnahme und an einer Vorrichtung. Steht beim nächsten Auftrag mit demselben Artikel und AG unter „Rüsten“. Nummer F-000001 …; nie gelöscht, nur veraltet; ein Hauptfoto je Artikel + AG. FINDUS-Sammlung fotos, Bild als Datei im Foto-Ordner.",
+   "synonyme": [
+    "Foto",
+    "Spannfoto"
+   ],
+   "verwechsle": [
+    "Ruestblatt"
+   ],
+   "status": "bestätigt"
+  },
+  {
+   "id": "RuestHinweis",
+   "label": "Rüsthinweis",
+   "ober": null,
+   "modul": "findus",
+   "definition": "Kurzer Text zu Artikel + AG oder Vorrichtung, mit oder ohne Foto (z. B. „Spanndruck 30 bar“). Gleiche Ablage wie das Rüstfoto, nur ohne Bilddatei.",
+   "synonyme": [
+    "Hinweis vom letzten Rüsten",
+    "Notiz"
+   ],
+   "status": "bestätigt"
+  },
+  {
+   "id": "FotoTag",
+   "label": "Foto-Tag",
+   "ober": null,
+   "modul": "findus",
+   "definition": "Feste Schlagwortliste für Rüstfotos (erster Entwurf): Aufspannung, Vorrichtung, Spannmittel/Backen, Nullpunkt/Bezug, Anschlag/Ausrichtung, Werkzeugsituation, Achtung/Kollision, Messen/Prüfen, Fertigteil. Mehrere je Foto; dienen als Filter in der Rüstansicht.",
+   "status": "Vorschlag"
+  },
+  {
+   "id": "Vorrichtung",
+   "label": "Vorrichtung",
+   "ober": null,
+   "modul": "findus",
+   "definition": "Spannvorrichtung mit eigener Prodat-Artikelnummer, von FINDUS mitverfolgt wie eine Rüstkiste: steht auf einem Lagerort oder an einer Maschine, QR-Etikett FINDUS:VR:<Artikelnummer>, weitere Kennungen (RFID) möglich. Für welche Artikel/AG sie benutzt wird, ergibt sich aus den Rüstfotos. FINDUS-Sammlung vorrichtungen.",
+   "synonyme": [
+    "Spannvorrichtung",
+    "VR"
+   ],
+   "verwechsle": [
+    "Ruestkiste"
+   ],
+   "status": "bestätigt"
   }
  ],
  "eigenschaften": [
@@ -2095,6 +2145,51 @@
    "range": "Maschine",
    "art": "obj",
    "definition": "Welcher Index an welcher Maschine (Kostenstelle) gefahren wird (ncprogramme.maschinen). Gesetzt beim Zurücksichern von der Maschine und beim Übertragen."
+  },
+  {
+   "id": "fotoZuArbeitsgang",
+   "label": "Foto zu Artikel + AG",
+   "domain": "Ruestfoto",
+   "range": "Artikel",
+   "art": "obj",
+   "definition": "fotos.artikel + fotos.ag; Bezug für das nächste Rüsten.",
+   "status": "bestätigt"
+  },
+  {
+   "id": "fotoZuVorrichtung",
+   "label": "Foto zu Vorrichtung",
+   "domain": "Ruestfoto",
+   "range": "Vorrichtung",
+   "art": "obj",
+   "definition": "fotos.vorrichtung (optional).",
+   "status": "bestätigt"
+  },
+  {
+   "id": "fotoAnMaschine",
+   "label": "aufgenommen an",
+   "domain": "Ruestfoto",
+   "range": "Maschine",
+   "art": "obj",
+   "definition": "fotos.m; Fotos derselben Maschine werden zuerst gezeigt.",
+   "status": "bestätigt"
+  },
+  {
+   "id": "vorrichtungStehtAuf",
+   "label": "steht auf",
+   "domain": "Vorrichtung",
+   "range": "Lagerort",
+   "art": "obj",
+   "definition": "Vorrichtung.ort = Lagerort oder Maschine; Umlagern per Scan wie bei der Rüstkiste.",
+   "status": "bestätigt"
+  },
+  {
+   "id": "vorrichtungFuer",
+   "label": "verwendet für",
+   "domain": "Vorrichtung",
+   "range": "Artikel",
+   "art": "obj",
+   "definition": "Vorrichtung.verwendung [{artikel, ag}], vom Server beim Ablegen eines Fotos mit Vorrichtung ergänzt.",
+   "status": "bestätigt"
   }
  ],
  "instanzen": [
@@ -7059,6 +7154,62 @@
    ],
    "status": "dokumentiert",
    "notiz": "Seit 14.12.2026 zusätzlich zu Werk 2 in prodat_auftraege.sql und prodat_maschinen.sql (Fokus des Anwenders für Tests)."
+  },
+  {
+   "id": "Regel_RuestfotoBezug",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Rüstfotos hängen an Artikel + Arbeitsgang",
+   "props": [
+    [
+     "regel",
+     "Ein Foto oder Hinweis braucht einen Artikel (mit AG) oder eine Vorrichtung. Beim Rüsten zeigt FINDUS alle aktiven Einträge zu Artikel + AG: Hauptfoto zuerst, dann Fotos derselben Maschine, dann andere Maschinen, jeweils neueste zuerst; veraltete nur aufgeklappt. Fotos werden nie gelöscht. Pflegen (Tags, Hinweis, Hauptfoto, veraltet) darf vorerst jeder Einrichter (und Admin); Aufnehmen jede buchende Rolle.",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "Anwender 14.12.2026 (Pflege evtl. später restriktiver). Umgesetzt in fotos.py, server.py (/api/foto…), Ansichten ruesten/foto/fotobild; Tests tests/test_fotos.py."
+  },
+  {
+   "id": "Regel_RuestfotoDatenschutz",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Rüstfotos ohne Personenbezug",
+   "props": [
+    [
+     "regel",
+     "Es wird nicht gespeichert, wer ein Foto aufgenommen oder geändert hat. Die App verkleinert das Foto (1600 px) und zeichnet es neu, der Server entfernt zusätzlich alle Metadaten (EXIF/GPS, XMP, ICC, Kommentare). Das Foto liegt auf dem Handy nur im Cache der App, nicht in der Galerie, und wird nach einem Tag gelöscht. Hinweis im Dialog: keine Personen fotografieren. Fotos zeigen Kundenteile: Sie bleiben im Haus, Claude sieht sie nicht.",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "DSGVO/BDSG; Regeln 1.3 START.md."
+  },
+  {
+   "id": "Regel_QRTypen",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "QR-Codes tragen ihren Typ",
+   "props": [
+    [
+     "regel",
+     "FINDUS:RK:<Nr> Rüstkiste, FINDUS:ORT:<Code> Lagerort, FINDUS:MA:<KST> Maschine, FINDUS:VR:<Artikelnr> Vorrichtung. Gescannt mit der Kamera der App (ZXing, ohne Internet) oder einem Handscanner im Tastaturmodus. Je Ansicht landet der Code im passenden Feld (Umlagern: Was/Wohin, Foto: Vorrichtung); sonst öffnet er das Objekt.",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "14.12.2026: QR-Scan in der Android-App umgesetzt (FindusApp.qr → window.findusQr)."
+  },
+  {
+   "id": "Etikett_Vorrichtung",
+   "klasse": "Dokument",
+   "label": "Etikett Vorrichtung (Avery L4776, auch L4773)",
+   "props": [
+    [
+     "bedeutung",
+     "QR FINDUS:VR:<Artikelnummer>, Kopf 'FINDUS · Vorrichtung', Artikelnummer groß, Fuß = Bezeichnung. Erzeugt von etiketten.py (art=vorrichtung).",
+     false
+    ]
+   ],
+   "status": "Vorschlag",
+   "notiz": null
   }
  ],
  "begriffsfallen": [
@@ -7233,6 +7384,9 @@
   "hyperMILL-Postprozessor: Kann er eine Werkzeugtabelle (Schnittzeit, Mindest-Ausspannlänge) als Begleitdatei ausgeben?",
   "NC-Programme: Speichert FINDUS die Dateien selbst (Programmverwaltung/DNC) oder bleibt ein Netzordner der Speicherort? Bewusst offen (Anwender 14.12.2026).",
   "Oberfläche für die Rolle Programmierer: Programmliste, Programmansicht mit Index je Maschine, Werkzeugkatalog, Magazinbelegung (Vorschlag in docs/NC-PROGRAMM-ABLAGE.md).",
-  "TEMPORÄR Testphase (14.12.2026): Windows-Test-PC aktualisiert und importiert jede Minute (--takt 1, FINDUS_IMPORT_TAKT=1, FINDUS_IMPORT_RUHE=20). Vor dem Pilot auf 15 min bzw. live täglich 03:00 zurückstellen."
+  "TEMPORÄR Testphase (14.12.2026): Windows-Test-PC aktualisiert und importiert jede Minute (--takt 1, FINDUS_IMPORT_TAKT=1, FINDUS_IMPORT_RUHE=20). Vor dem Pilot auf 15 min bzw. live täglich 03:00 zurückstellen.",
+  "Rüstfotos: Tag-Liste nach den ersten Wochen prüfen (erster Entwurf 14.12.2026); Pflegerechte evtl. auf Meister/Programmierer einschränken.",
+  "Vorrichtungen: Stammdaten (Artikelnummer, Bezeichnung) später aus Prodat importieren statt von Hand anlegen.",
+  "Rüstfotos: Zeichnungsindex als Bezug ergänzen, sobald er im Prodat-Export der Aufträge steht."
  ]
 }

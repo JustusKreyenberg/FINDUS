@@ -11,7 +11,7 @@ Gemeinsames Vokabular für alle Projekte rund um Werk 2 (Henstedt-Ulzburg): Rüs
 - **Status:** bestätigt · dokumentiert · Annahme · Vorschlag · offen. Nur „bestätigt“ ist an der Maschine/im Test verifiziert.
 - **Personen:** keine Namen und keine einzelnen MA-Nummern in der Ontologie, nur Rollen und Fähigkeiten (Betriebsrat).
 
-Umfang: 139 Begriffe (Klassen), 113 Beziehungen/Merkmale, 285 konkrete Einträge (Maschinen, Parameter, Regeln …).
+Umfang: 143 Begriffe (Klassen), 118 Beziehungen/Merkmale, 289 konkrete Einträge (Maschinen, Parameter, Regeln …).
 
 ## Kernzusammenhang
 
@@ -237,6 +237,10 @@ flowchart LR
 | **Reservierung** (`Reservierung`) | – | Ein vorhandenes, gemessenes Werkzeugexemplar ist für Auftrag/AG vorgesehen. Grundlage dafür, nicht jedes Mal neu zu montieren und einzumessen. |  | Vorschlag |
 | **Beipack** (`Beipack`) | – | Ersatzschneiden bzw. -komponenten, die nach prognostiziertem Verbrauch in die Rüstkiste gelegt werden. Lagerabgang auf KST/ABK, an die Kiste gebunden; Rückgabe mit Bezug auf Auftrag und Kiste. |  | Vorschlag |
 | **Schneide (Lagereinheit)** (`Schneide`) <br>*auch: Schneidecke* | – | Zähleinheit für Wendeschneidplatten neben Stück: Bestand in Schneiden = neue Platten × Schneiden je Platte + freie Schneiden angebrauchter Platten. Schneidenzahl aus der ISO-1832-Bezeichnung vorgeschlagen (Grundform: C/D/V/K 2, T/W 3, S 4 Ecken je Seite; N…G/M beidseitig) und je Artikel bestätigt. |  | bestätigt |
+| **Rüstfoto** (`Ruestfoto`) <br>*auch: Foto, Spannfoto* | – | Foto einer Rüstsituation (Aufspannung, Vorrichtung, Nullpunkt …), aufgenommen mit dem Handy beim Rüsten. Hängt an Artikel + Arbeitsgang (die Aufspannung ergibt sich aus dem AG), optional an der Maschine der Aufnahme und an einer Vorrichtung. Steht beim nächsten Auftrag mit demselben Artikel und AG unter „Rüsten“. Nummer F-000001 …; nie gelöscht, nur veraltet; ein Hauptfoto je Artikel + AG. FINDUS-Sammlung fotos, Bild als Datei im Foto-Ordner. ⚠ nicht verwechseln mit Rüstblatt (Einrichter). |  | bestätigt |
+| **Rüsthinweis** (`RuestHinweis`) <br>*auch: Hinweis vom letzten Rüsten, Notiz* | – | Kurzer Text zu Artikel + AG oder Vorrichtung, mit oder ohne Foto (z. B. „Spanndruck 30 bar“). Gleiche Ablage wie das Rüstfoto, nur ohne Bilddatei. |  | bestätigt |
+| **Foto-Tag** (`FotoTag`) | – | Feste Schlagwortliste für Rüstfotos (erster Entwurf): Aufspannung, Vorrichtung, Spannmittel/Backen, Nullpunkt/Bezug, Anschlag/Ausrichtung, Werkzeugsituation, Achtung/Kollision, Messen/Prüfen, Fertigteil. Mehrere je Foto; dienen als Filter in der Rüstansicht. |  | Vorschlag |
+| **Vorrichtung** (`Vorrichtung`) <br>*auch: Spannvorrichtung, VR* | – | Spannvorrichtung mit eigener Prodat-Artikelnummer, von FINDUS mitverfolgt wie eine Rüstkiste: steht auf einem Lagerort oder an einer Maschine, QR-Etikett FINDUS:VR:<Artikelnummer>, weitere Kennungen (RFID) möglich. Für welche Artikel/AG sie benutzt wird, ergibt sich aus den Rüstfotos. FINDUS-Sammlung vorrichtungen. ⚠ nicht verwechseln mit Rüstkiste (Ladungsträger). |  | bestätigt |
 
 ## Beziehungen
 
@@ -313,6 +317,11 @@ flowchart LR
 | `hatKennung` | hat Kennung – QR-Text, später RFID-UID; auch für Lagerorte. | Rüstkiste (Ladungsträger) | Kennung (QR / RFID) |  |
 | `hatProgrammstand` | hat Programmstand – Alle Fassungen eines NC-Programms; die höchste ist die neueste. | NC-Programm | Programmstand (interner Index) |  |
 | `laeuftAn` | läuft an – Welcher Index an welcher Maschine (Kostenstelle) gefahren wird (ncprogramme.maschinen). Gesetzt beim Zurücksichern von der Maschine und beim Übertragen. | Programmstand (interner Index) | Maschine |  |
+| `fotoZuArbeitsgang` | Foto zu Artikel + AG – fotos.artikel + fotos.ag; Bezug für das nächste Rüsten. | Rüstfoto | Artikel |  |
+| `fotoZuVorrichtung` | Foto zu Vorrichtung – fotos.vorrichtung (optional). | Rüstfoto | Vorrichtung |  |
+| `fotoAnMaschine` | aufgenommen an – fotos.m; Fotos derselben Maschine werden zuerst gezeigt. | Rüstfoto | Maschine |  |
+| `vorrichtungStehtAuf` | steht auf – Vorrichtung.ort = Lagerort oder Maschine; Umlagern per Scan wie bei der Rüstkiste. | Vorrichtung | Lagerort (Werkzeugraum) |  |
+| `vorrichtungFuer` | verwendet für – Vorrichtung.verwendung [{artikel, ag}], vom Server beim Ablegen eines Fotos mit Vorrichtung ergänzt. | Vorrichtung | Artikel |  |
 
 ## Merkmale (Datenfelder)
 
@@ -640,6 +649,9 @@ flowchart LR
 | `Regel_SollStandzeitRuestblatt` | Soll-Standzeit wird iterativ bestimmt und steht im Rüstblatt | regel: Die Soll-Standzeit eines Werkzeugs gehört zum Rüstblatt (Artikel/AG/Werkzeug), nicht zum KPW-Stamm. Sie wird aus der Erfahrung iterativ angepasst und dort wieder eingetragen. Drehen: kommt heute schon aus dem Rüstblatt. Fräsen: soll genauso werden. FINDUS liest sie aus dem Rüstblatt, vergleicht sie mit den Ist-Werten der Einsätze und schreibt den angepassten Wert ins Rüstblatt zurück. — Vorgabe Anwender 14.12.2026. Heute liegt die Soll-Standzeit noch in auftraege.wkz[].standzeit (Ansicht 'Standzeiten anpassen', bearbeitet nur den ersten Auftrag der Liste). | bestätigt |
 | `Regel_ProgrammIndex` | Interner Programmindex je Maschine | regel: Legt der Programmierer eine neue Fassung ab, steigt der Index; an keiner Maschine ändert sich etwas, bis sie übertragen wird. Kommt ein an Maschine X geändertes (optimiertes) Programm zurück, entsteht ein neuer Index mit Basis = Stand von X, und nur X steht darauf; Maschine Y bleibt sichtbar auf dem alten Index (Befund DQ22). Gleiche Prüfsumme = kein neuer Index. Legt der Programmierer nach einer Optimierung an der Maschine neu ab, fragt FINDUS, ob die Optimierung enthalten ist. — Wunsch Anwender 14.12.2026. Umgesetzt in ncprogramm.py (ablegen, uebertragen), tests/test_ncprogramm.py. Wo die NC-Dateien liegen (FINDUS oder Netzordner), bleibt bewusst offen. | Vorschlag |
 | `Regel_WerkzeuglisteAusProgramm` | Werkzeugliste entsteht aus dem NC-Programm | regel: FINDUS liest beim Ablegen die Werkzeugaufrufe (Heidenhain TOOL CALL 12345 / "12345", Index-Werkzeug 12345.1 → KPW 12345; Siemens und DIN/ISO T12345 / T="12345") und bildet daraus die Werkzeugliste in der Reihenfolge des ersten Aufrufs. Platznummern (T < 10000), Namen, Variablen und Unterprogramme werden gemeldet, nicht geraten. Prüfbericht: unbekanntes/entfallenes KPW, kein Exemplar, keine Messvorgabe, Abweichung zur WinTool-Liste. Im Parallellauf hat die WinTool-Werkzeugliste Vorrang; fehlt sie, liefert /api/werkzeugliste die FINDUS-Liste (quelle=findus). — Umgesetzt 14.12.2026 (ncprogramm.py). Ersetzt das Auslesen durch ValueFacturing und die Werkzeugliste in WinTool. DMG-Programme rufen fast alle per KPW-ID auf; Ausnahmen sind alte Programme (Anwender 14.12.2026). | dokumentiert |
+| `Regel_RuestfotoBezug` | Rüstfotos hängen an Artikel + Arbeitsgang | regel: Ein Foto oder Hinweis braucht einen Artikel (mit AG) oder eine Vorrichtung. Beim Rüsten zeigt FINDUS alle aktiven Einträge zu Artikel + AG: Hauptfoto zuerst, dann Fotos derselben Maschine, dann andere Maschinen, jeweils neueste zuerst; veraltete nur aufgeklappt. Fotos werden nie gelöscht. Pflegen (Tags, Hinweis, Hauptfoto, veraltet) darf vorerst jeder Einrichter (und Admin); Aufnehmen jede buchende Rolle. — Anwender 14.12.2026 (Pflege evtl. später restriktiver). Umgesetzt in fotos.py, server.py (/api/foto…), Ansichten ruesten/foto/fotobild; Tests tests/test_fotos.py. | bestätigt |
+| `Regel_RuestfotoDatenschutz` | Rüstfotos ohne Personenbezug | regel: Es wird nicht gespeichert, wer ein Foto aufgenommen oder geändert hat. Die App verkleinert das Foto (1600 px) und zeichnet es neu, der Server entfernt zusätzlich alle Metadaten (EXIF/GPS, XMP, ICC, Kommentare). Das Foto liegt auf dem Handy nur im Cache der App, nicht in der Galerie, und wird nach einem Tag gelöscht. Hinweis im Dialog: keine Personen fotografieren. Fotos zeigen Kundenteile: Sie bleiben im Haus, Claude sieht sie nicht. — DSGVO/BDSG; Regeln 1.3 START.md. | bestätigt |
+| `Regel_QRTypen` | QR-Codes tragen ihren Typ | regel: FINDUS:RK:<Nr> Rüstkiste, FINDUS:ORT:<Code> Lagerort, FINDUS:MA:<KST> Maschine, FINDUS:VR:<Artikelnr> Vorrichtung. Gescannt mit der Kamera der App (ZXing, ohne Internet) oder einem Handscanner im Tastaturmodus. Je Ansicht landet der Code im passenden Feld (Umlagern: Was/Wohin, Foto: Vorrichtung); sonst öffnet er das Objekt. — 14.12.2026: QR-Scan in der Android-App umgesetzt (FindusApp.qr → window.findusQr). | bestätigt |
 
 ### Hauptprogramm (.MPF)
 
@@ -696,6 +708,7 @@ flowchart LR
 | `Etikett_L4776` | Etikett Rüstkiste (Avery Zweckform L4776, 99,1 × 42,3 mm, Folie) | bedeutung: QR links (FINDUS:RK:00017), rechts 'FINDUS · Rüstkiste', Nummer groß mit größeren letzten drei Ziffern, Fuß 'Werk 2 · bei Rückgabe Kiste scannen'. Kein Auftrag auf dem Etikett. Erzeugt von findus/server/etiketten.py. — Layout vom Anwender 13.12.2026 vorläufig übernommen. Fächer: L4773 (63,5 × 33,9 mm). Später Einzeletiketten über Brother, langfristig RFID. | bestätigt |
 | `FINDUS_WindowsTestserver` | FINDUS auf einem Windows-PC als Testserver (Anleitung) | dateiname: docs/WINDOWS-TESTSERVER.md; findus/server/windows_betrieb.py; findus/server/windows/*.bat; bedeutung: Leerer Windows-PC mit Admin-Rechten wird Dauer-Testserver bis zur Server-VM: Python, PostgreSQL, Git; Repo-Klon C:\FINDUS mit Deploy-Key (nur lesen); Aufgabenplanung als SYSTEM für Server (Wächter, ohne Zeitgrenze), tägliche Sicherung (pg_dump, 30 Tage) und Aktualisieren von GitHub main (Sicherung vor Migration, Rückfall und Sperre bei Fehler); Rechte auf Programmordner und .env auf SYSTEM/Administratoren beschränkt. Ohne PowerShell (IT-Rahmen). — Angelegt 14.12.2026, noch nicht auf dem echten PC erprobt. | Vorschlag |
 | `FINDUS_Selbsttest` | FINDUS-Selbsttest gegen eine Testdatenbank | dateiname: findus/server/selbsttest.py; bedeutung: 11 Prüfungen gegen FINDUS_TEST_DB (Name muss 'test' enthalten, wird geleert): Dokumente, Versionskonflikt, SQL-Fehler in der Transaktion, Verbindungsabbruch, zwei Prozesse gleichzeitig, Benutzer, Lagerbeleg, Nummerngenerator, Zoller, Importabgleich/Datenqualität, HTTP-API. — 11 von 11 gegen PostgreSQL auf dem Windows-Testserver (14.12.2026). | bestätigt |
+| `Etikett_Vorrichtung` | Etikett Vorrichtung (Avery L4776, auch L4773) | bedeutung: QR FINDUS:VR:<Artikelnummer>, Kopf 'FINDUS · Vorrichtung', Artikelnummer groß, Fuß = Bezeichnung. Erzeugt von etiketten.py (art=vorrichtung). | Vorschlag |
 
 ### Zuordnungssicherheit
 
@@ -956,6 +969,9 @@ flowchart LR
 - NC-Programme: Speichert FINDUS die Dateien selbst (Programmverwaltung/DNC) oder bleibt ein Netzordner der Speicherort? Bewusst offen (Anwender 14.12.2026).
 - Oberfläche für die Rolle Programmierer: Programmliste, Programmansicht mit Index je Maschine, Werkzeugkatalog, Magazinbelegung (Vorschlag in docs/NC-PROGRAMM-ABLAGE.md).
 - TEMPORÄR Testphase (14.12.2026): Windows-Test-PC aktualisiert und importiert jede Minute (--takt 1, FINDUS_IMPORT_TAKT=1, FINDUS_IMPORT_RUHE=20). Vor dem Pilot auf 15 min bzw. live täglich 03:00 zurückstellen.
+- Rüstfotos: Tag-Liste nach den ersten Wochen prüfen (erster Entwurf 14.12.2026); Pflegerechte evtl. auf Meister/Programmierer einschränken.
+- Vorrichtungen: Stammdaten (Artikelnummer, Bezeichnung) später aus Prodat importieren statt von Hand anlegen.
+- Rüstfotos: Zeichnungsindex als Bezug ergänzen, sobald er im Prodat-Export der Aufträge steht.
 
 ## Pflege
 

@@ -296,13 +296,21 @@ Konzept: `docs/WERKZEUGRAUM-BEREITSTELLUNG.md`. In der App: Kachel „Rüstkiste
   - Chip → Kiste oder Ort: `exemplar.ort` = Kistennummer bzw. Ort-Code.
   - Kiste → Ort oder Maschine: Die Kiste bekommt den neuen Ort; der Inhalt wandert mit.
   - Den Einbau in die Maschine bucht man weiter über den Auftrag (T-Nummer).
-- **Scan-Codes** (`/api/scan?code=…`): `FINDUS:RK:00017`, `FINDUS:ORT:A-03-02`, `FINDUS:MA:7044`, Chip-UID `E0…`. Weitere Kennungen (z. B. RFID-UID einer Kiste) ordnet `/api/kennung` zu. Ein QR-Scanner im Tastaturmodus, der `FINDUS:RK:…` + Enter schickt, öffnet die Kiste direkt.
+- **Scan-Codes** (`/api/scan?code=…`): `FINDUS:RK:00017`, `FINDUS:ORT:A-03-02`, `FINDUS:MA:7044`, `FINDUS:VR:<Artikelnr>` (Vorrichtung), Chip-UID `E0…`. Weitere Kennungen (z. B. RFID-UID einer Kiste) ordnet `/api/kennung` zu. Ein QR-Scanner im Tastaturmodus, der `FINDUS:…` + Enter schickt, öffnet das Objekt direkt; in der Android-App scannt der Knopf „QR scannen“ mit der Kamera.
 - **Etiketten:** `/api/etiketten.pdf?art=kiste&von=1&bis=24` bzw. `?art=ort&unter=A`.
   - Optionen: `&format=L4776|L4773|3474`, `&start=5`. Die Startposition ist das erste freie Etikett auf einem angebrochenen Bogen.
   - Formate: Kisten Avery Zweckform **L4776** (Folie, 99,1 × 42,3 mm, 12 je Bogen), Fächer **L4773** (Folie, 63,5 × 33,9 mm, 24 je Bogen), Probedruck **3474** (Papier).
   - QR-Code und PDF erzeugt `etiketten.py`, ohne Zusatzpakete.
   - **Vor dem ersten Druck auf Folie einmal auf Normalpapier drucken und gegen den Bogen halten.** Die Ränder sind die Standardmaße der Bögen; der Drucker muss „Tatsächliche Größe“ (100 %) drucken, nicht „An Seite anpassen“.
 - **KPW-Nummern:** Der Kreis `kpw` ist vorbereitet, vergibt aber erst, wenn `FINDUS_KPW_START` in der `.env` gesetzt ist (Start noch offen, siehe START.md Abschnitt 8).
+
+## Rüstfotos, Hinweise und Vorrichtungen
+
+Konzept: `docs/RUESTFOTOS.md`. In der App: Auftrag → „Rüsten: Fotos und Hinweise“, Kachel „Vorrichtungen“ (nur mit diesem Server).
+
+- **Fotos** (`fotos.py`, Sammlung `fotos`, schreibt nur der Server): `POST /api/foto {artikel, ag, abk, m, vorrichtung, tags, notiz, bild, vorschau}` (Bilder als Base64-JPEG, die Seite verkleinert vorher auf 1600 px). Ohne Bild = Hinweis. Der Server entfernt alle Metadaten (EXIF/GPS). Pflegen (`POST /api/foto/aendern {id, tags|notiz|haupt|status}`) nur Einrichter und Admin. Abrufen: `/api/foto/F-000001.jpg`, Vorschau `?k=1`.
+- **Ablage:** `--foto-ordner` bzw. `FINDUS_FOTO_DIR`, sonst `<FINDUS_DATEN>/fotos` (Windows `C:\FINDUS-Daten\fotos`, Linux `daten/fotos` neben `server.py`). Die Sicherung kopiert neue Fotos nach `<Sicherungsziel>/fotos`.
+- **Vorrichtungen** (Sammlung `vorrichtungen`, Schlüssel = Artikelnummer): `POST /api/vorrichtung {artnr, bez, ort}`, QR `FINDUS:VR:<Artikelnr>`, umlagern über `/api/bewegen` (Ort oder Maschine), Etiketten `/api/etiketten.pdf?art=vorrichtung[&ids=…]`.
 
 ## Android-App und Chips
 
@@ -318,7 +326,7 @@ Konzept: `docs/WERKZEUGRAUM-BEREITSTELLUNG.md`. In der App: Kachel „Rüstkiste
 
 ## Sicherung
 
-Täglich `pg_dump -Fc findus > findus_$(date +%F).dump`, 30 Tage aufbewahren.
+Täglich `pg_dump -Fc findus > findus_$(date +%F).dump`, 30 Tage aufbewahren. Dazu den Foto-Ordner (Rüstfotos): neue Dateien dazukopieren, nie löschen (`sicherung.sh` bzw. `windows_betrieb.py sicherung` machen beides).
 
 ## Noch offen / Grenzen dieses Stands
 

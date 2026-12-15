@@ -343,5 +343,63 @@
       "„Läuft an dieser Maschine“ vermerkt einen Stand an einer Maschine.",
       "Werkzeugliste: KPW antippen; gelb = noch kein Exemplar, rot = unbekannt."
     ]
+  },
+  "ruesten": {
+    "titel": "Rüsten: Fotos und Hinweise",
+    "wozu": "Fotos und Hinweise zur Aufspannung, Vorrichtung und Rüstsituation eines Arbeitsgangs. Was beim Rüsten abgelegt wird, steht beim nächsten Auftrag mit demselben Artikel und Arbeitsgang wieder hier.",
+    "schritte": [
+      "Oben stehen die Vorrichtungen, die für diesen Artikel und Arbeitsgang schon benutzt wurden, darunter die Hinweise.",
+      "Fotos von dieser Maschine stehen zuerst, das Hauptfoto ganz vorn. Mit den Tags darüber lässt sich filtern, z. B. nur „Nullpunkt/Bezug“.",
+      "Foto antippen, um es groß zu sehen.",
+      "„Foto aufnehmen“ öffnet die Kamera. „Hinweis ohne Foto“ für einen kurzen Text, z. B. „Spanndruck 30 bar“."
+    ],
+    "tipp": "Die Aufspannung ergibt sich aus dem Arbeitsgang. Fotos zu anderen Arbeitsgängen desselben Artikels erscheinen deshalb nicht hier. Bitte keine Personen fotografieren."
+  },
+  "foto": {
+    "titel": "Foto oder Hinweis ablegen",
+    "wozu": "Legt ein oder mehrere Fotos bzw. einen Hinweis für diesen Artikel und Arbeitsgang ab, oder für eine Vorrichtung.",
+    "schritte": [
+      "Fotos prüfen. Ein Foto antippen entfernt es wieder, „Weiteres Foto“ nimmt noch eins auf.",
+      "Antippen, was das Foto zeigt: Aufspannung, Vorrichtung, Nullpunkt … (mehrere möglich).",
+      "Falls eine Vorrichtung benutzt wurde, sie auswählen oder ihren QR-Code scannen.",
+      "Bei Bedarf einen kurzen Hinweis schreiben.",
+      "„Speichern“ tippen."
+    ],
+    "scan": "Der QR-Code einer Vorrichtung (FINDUS:VR:…) wählt sie aus – mit „Vorrichtung per QR“ in der App oder mit einem Handscanner.",
+    "tipp": "FINDUS verkleinert die Fotos schon auf dem Handy und entfernt Ort und Gerätedaten. Wer ein Foto aufgenommen hat, wird nicht gespeichert."
+  },
+  "fotobild": {
+    "titel": "Foto",
+    "wozu": "Ein Foto oder Hinweis in voller Größe, mit Tags, Hinweis, Maschine und Datum.",
+    "schritte": [
+      "Foto antippen öffnet es in voller Auflösung zum Vergrößern.",
+      "Einrichter können Tags und Hinweis ändern und „Tags und Hinweis speichern“ tippen.",
+      "„Als Hauptfoto“: Dieses Foto steht beim Rüsten ganz vorn. Je Artikel und Arbeitsgang gibt es nur ein Hauptfoto.",
+      "„Als veraltet markieren“, wenn die Aufspannung so nicht mehr gilt. Das Foto bleibt erhalten und lässt sich wieder aktivieren."
+    ],
+    "tipp": "Fotos werden nie gelöscht. So bleibt nachvollziehbar, wie früher gespannt wurde."
+  },
+  "vorrichtungen": {
+    "titel": "Vorrichtungen",
+    "wozu": "Alle Vorrichtungen mit ihrem Platz, den Arbeitsgängen, für die sie benutzt werden, und der Zahl ihrer Fotos. Hier werden neue Vorrichtungen angelegt und Etiketten gedruckt.",
+    "schritte": [
+      "Vorrichtung antippen, um Fotos, Verwendung und Platz zu sehen.",
+      "Neue Vorrichtung: Artikelnummer (aus Prodat), Bezeichnung und Platz eintragen, „Anlegen“ tippen.",
+      "Etiketten auf Avery L4776 drucken und an die Vorrichtung kleben. Der QR-Code lautet FINDUS:VR:<Artikelnummer>."
+    ],
+    "scan": "Der QR-Code einer Vorrichtung öffnet sie direkt – in der App über „QR-Code scannen“, am PC mit einem Handscanner.",
+    "tipp": "Die Arbeitsgänge, für die eine Vorrichtung benutzt wird, ergeben sich von selbst aus den Fotos beim Rüsten."
+  },
+  "vorrichtung": {
+    "titel": "Vorrichtung",
+    "wozu": "Eine Vorrichtung: wo sie steht, für welche Artikel und Arbeitsgänge sie benutzt wird, ihre Fotos und Hinweise.",
+    "schritte": [
+      "„Verwendet für“: Gibt es dazu einen offenen Auftrag, führt ein Tipp zu dessen Rüstfotos.",
+      "„Foto aufnehmen“ legt ein Foto der Vorrichtung selbst ab, z. B. Bolzen, Anschläge, Zubehör.",
+      "Umlagern: Ziel (Fach, Regal oder Maschine) scannen oder eingeben, „Umlagern“ tippen.",
+      "„Etikett drucken“ druckt das Etikett dieser Vorrichtung neu."
+    ],
+    "scan": "In dieser Ansicht landet der QR-Code eines Fachs oder einer Maschine im Feld „Wohin“.",
+    "tipp": "Vorrichtungen werden wie Rüstkisten verfolgt. Jede Bewegung steht im Buchungsjournal."
   }
 }

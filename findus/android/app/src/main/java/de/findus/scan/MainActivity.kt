@@ -1,5 +1,6 @@
 package de.findus.scan
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
@@ -8,6 +9,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageInstaller
+import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
@@ -17,16 +19,23 @@ import android.nfc.Tag
 import android.nfc.tech.NfcV
 import android.os.Build
 import android.os.Bundle
+import android.provider.MediaStore
 import android.text.InputType
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.WindowInsets
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.*
+import androidx.core.content.FileProvider
+import com.google.zxing.integration.android.IntentIntegrator
 import org.json.JSONObject
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
@@ -43,7 +52,13 @@ import java.security.MessageDigest
  * neuere (mit demselben Schlüssel signierte) Version, bietet sie das Update an; Android fragt vor
  * der Installation selbst nach.
  *
- * Bewusst ohne Bibliotheken: nur Android-SDK + Kotlin.
+ * Kamera für Rüstfotos: <input type="file" capture> der Seite öffnet direkt die Kamera. Das Foto liegt nur im
+ * Cache der App (nicht in der Galerie, Kundenteile!), die Seite verkleinert es und schickt es an den Server.
+ *
+ * QR-Codes (Rüstkiste, Fach, Maschine, Vorrichtung): Die Seite ruft FindusApp.qr() auf, die App scannt mit der
+ * Kamera (ZXing, läuft ohne Internet und ohne Google-Dienste) und gibt den Text an window.findusQr(text).
+ *
+ * Bibliotheken: nur ZXing (QR) und androidx.core (FileProvider für die Kamera), sonst Android-SDK + Kotlin.
  */
 class MainActivity : Activity(), NfcAdapter.ReaderCallback {
 
@@ -64,12 +79,21 @@ class MainActivity : Activity(), NfcAdapter.ReaderCallback {
     private val ACTION_INSTALL = "de.findus.scan.INSTALL_STATUS"
     private var geladen = false
     private var wartend: String? = null
+    private var wartendQr: String? = null
+
+    // Rüstfotos über die Kamera
+    private val REQ_KAMERA = 41
+    private val REQ_DATEI = 42
+    private val REQ_RECHT_KAMERA = 43
+    private var dateiRueckgabe: ValueCallback<Array<Uri>>? = null
+    private var fotoUri: Uri? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         nfc = NfcAdapter.getDefaultAdapter(this)
         @Suppress("DEPRECATION") window.statusBarColor = NAVY
         setContentView(buildUi())
+        alteFotosLoeschen()
         web.loadUrl(basis)
         when {
             nfc == null -> info.text = "Kein NFC"
@@ -285,6 +309,82 @@ class MainActivity : Activity(), NfcAdapter.ReaderCallback {
         }
     }
 
+    // ------------------------------------------------------------------ Kamera (Rüstfotos) und QR
+    /** Von der Seite aufgerufen: window.FindusApp.qr() */
+    inner class Bruecke {
+        @JavascriptInterface fun qr() { runOnUiThread { qrScannen() } }
+        @JavascriptInterface fun version(): String = BuildConfig.VERSION_NAME
+    }
+
+    private fun qrScannen() {
+        IntentIntegrator(this)
+            .setDesiredBarcodeFormats(IntentIntegrator.QR_CODE)
+            .setPrompt("QR-Code von Rüstkiste, Fach, Maschine oder Vorrichtung")
+            .setBeepEnabled(false)
+            .setOrientationLocked(false)
+            .initiateScan()
+    }
+
+    /** Gescannten Text an die Seite geben (als JSON-String, damit nichts als Code ausgeführt wird). */
+    private fun qrAnFindus(text: String) {
+        if (!geladen) { wartendQr = text; return }
+        web.evaluateJavascript("window.findusQr&&window.findusQr(${JSONObject.quote(text)})", null)
+    }
+
+    private fun kameraStarten() {
+        if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.CAMERA), REQ_RECHT_KAMERA)
+            return
+        }
+        try {
+            val ordner = File(cacheDir, "fotos").apply { mkdirs() }
+            val datei = File(ordner, "foto_${System.currentTimeMillis()}.jpg")
+            val uri = FileProvider.getUriForFile(this, "$packageName.dateien", datei)
+            fotoUri = uri
+            val i = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+                .putExtra(MediaStore.EXTRA_OUTPUT, uri)
+                .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            @Suppress("DEPRECATION") startActivityForResult(i, REQ_KAMERA)
+        } catch (e: Exception) {
+            toast("Kamera nicht verfügbar: ${e.message ?: e.javaClass.simpleName}")
+            dateiZurueck(null)
+        }
+    }
+
+    private fun dateiZurueck(uris: Array<Uri>?) {
+        dateiRueckgabe?.onReceiveValue(uris)
+        dateiRueckgabe = null
+    }
+
+    /** Fotos im Cache älter als einen Tag löschen (die Seite hat sie längst an den Server geschickt). */
+    private fun alteFotosLoeschen() {
+        val grenze = System.currentTimeMillis() - 24 * 3600 * 1000L
+        File(cacheDir, "fotos").listFiles()?.forEach { if (it.lastModified() < grenze) it.delete() }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != REQ_RECHT_KAMERA) return
+        if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) kameraStarten()
+        else { toast("Ohne Kamera-Erlaubnis keine Fotos"); dateiZurueck(null) }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        when (requestCode) {
+            REQ_KAMERA -> dateiZurueck(if (resultCode == RESULT_OK) fotoUri?.let { arrayOf(it) } else null)
+            REQ_DATEI -> dateiZurueck(WebChromeClient.FileChooserParams.parseResult(resultCode, data))
+            else -> {
+                val r = IntentIntegrator.parseActivityResult(requestCode, resultCode, data)
+                if (r != null) {
+                    r.contents?.let { qrAnFindus(it) }
+                    return
+                }
+                @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
+            }
+        }
+    }
+
     private fun toast(t: String) = Toast.makeText(this, t, Toast.LENGTH_SHORT).show()
 
     // ------------------------------------------------------------------ Oberfläche
@@ -334,6 +434,7 @@ class MainActivity : Activity(), NfcAdapter.ReaderCallback {
                 }
                 override fun onPageFinished(view: WebView, url: String) {
                     geladen = true
+                    wartendQr?.let { wartendQr = null; qrAnFindus(it) }
                     if (url.startsWith(basis)) wartend?.let {
                         wartend = null
                         view.evaluateJavascript("location.hash='$it'", null)
@@ -343,6 +444,19 @@ class MainActivity : Activity(), NfcAdapter.ReaderCallback {
                         !url.startsWith(basis) && (u.path ?: "/") in setOf("", "/", "/new", "/recents", "/projects")
                     ) view.loadUrl(basis)
                 }
+            }
+        }
+        web.addJavascriptInterface(Bruecke(), "FindusApp")
+        web.webChromeClient = object : WebChromeClient() {
+            // <input type="file"> der Seite: mit capture direkt die Kamera, sonst Galerie/Dateien
+            override fun onShowFileChooser(view: WebView, cb: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {
+                dateiRueckgabe?.onReceiveValue(null)
+                dateiRueckgabe = cb
+                val bild = p.acceptTypes.any { it.startsWith("image") }
+                if (bild && p.isCaptureEnabled) { kameraStarten(); return true }
+                return try {
+                    @Suppress("DEPRECATION") startActivityForResult(p.createIntent(), REQ_DATEI); true
+                } catch (e: Exception) { dateiRueckgabe = null; false }
             }
         }
         CookieManager.getInstance().apply { setAcceptCookie(true); setAcceptThirdPartyCookies(web, true) }
