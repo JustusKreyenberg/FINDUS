@@ -1,6 +1,6 @@
 # FINDUS – Schaubild: Funktionen und Ablauf
 
-Stand: 15.12.2026 (1)
+Stand: 15.12.2026 (2)
 
 **Pflege:** Diese Datei ist die einzige Quelle des Schaubilds. Ändert ein Thread eine Funktion der App oder einen Ablauf, passt er sie hier an. Danach `python3 docs/schaubild/build.py` ausführen und das Artifact „FINDUS Schaubild“ neu veröffentlichen. Die Prüfung auf GitHub meldet, wenn die HTML-Seite nicht neu gebaut wurde.
 
@@ -87,6 +87,7 @@ flowchart LR
         L1["Werkzeuge nachbuchen<br/>1.201 Verbrauchswerkzeuge, Suche, Filter"]:::fertig
         L2["Lagerbelege FINDUS-00001<br/>Hänel-Auftrag + Prodat-Abgang, vorbereitet"]:::prototyp
         L3["Inventar für Aufnahmen"]:::geplant
+        L7["Aufnahme: Auf- und Abbauten zählen<br/>Wartungsintervall, Wartung erfassen"]:::prototyp
         L4["Lagerorte Bereich → Regal → Fach<br/>Umlagern per Scan, Kiste nimmt Inhalt mit"]:::prototyp
         L5["Etiketten-PDF (QR)<br/>Avery L4776 Kisten, L4773 Fächer"]:::prototyp
         L6["Bestandsübersicht in Stück und Schneiden"]:::geplant
@@ -175,3 +176,4 @@ flowchart LR
 | 14.12.2026 | Programmierung: NC-Programm ablegen (Werkzeugliste aus den Werkzeugaufrufen, Prüfbericht), interner Index je Maschine, Regeln DQ20–DQ23; Oberfläche Programmierer und Werkzeugdaten an hyperMILL/Esprit geplant |
 | 14.12.2026 | Rüsten: Fotos und Hinweise je Artikel + AG mit Tags (Kamera der App), Vorrichtungen mit QR und Platz, QR-Scan mit der Kamera |
 | 15.12.2026 | Buchen am Auftrag stellt nur noch bereit; Einbau, Einsatzbeginn und Zeile für die Werkzeugtabelle (vorbereitet) erst beim Scan an der Maschine |
+| 15.12.2026 | Aufnahmen: Server zählt Auf- und Abbauten je Aufnahme (Spannzyklen, bei Schrumpffuttern Erwärmungszyklen), Wartungsintervall und Wartung erfassen, Hinweis „Wartung fällig“; Grafana-Sicht v_aufnahme_zyklen |

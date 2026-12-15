@@ -11,7 +11,7 @@ Gemeinsames Vokabular für alle Projekte rund um Werk 2 (Henstedt-Ulzburg): Rüs
 - **Status:** bestätigt · dokumentiert · Annahme · Vorschlag · offen. Nur „bestätigt“ ist an der Maschine/im Test verifiziert.
 - **Personen:** keine Namen und keine einzelnen MA-Nummern in der Ontologie, nur Rollen und Fähigkeiten (Betriebsrat).
 
-Umfang: 144 Begriffe (Klassen), 118 Beziehungen/Merkmale, 290 konkrete Einträge (Maschinen, Parameter, Regeln …).
+Umfang: 144 Begriffe (Klassen), 121 Beziehungen/Merkmale, 291 konkrete Einträge (Maschinen, Parameter, Regeln …).
 
 ## Kernzusammenhang
 
@@ -370,6 +370,9 @@ flowchart LR
 | `standzeit_soll_min` | Soll-Standzeit [min] – Geplante Standzeit des KPW im Arbeitsgang; heute aus der Werkzeugliste des Auftrags, Ziel: aus dem Rüstblatt (iterativ, siehe Regel_SollStandzeitRuestblatt). | Einsatz | xsd:decimal |
 | `stueck_je_einsatz` | Stück je Einsatz – Gutmenge der Prodat-Rückmeldungen (bdea.ba_stk) auf dieselbe ABK/AG – ohne Auftragsbezug auf dieselbe Kostenstelle –, die während des Einsatzes enden. Sicht findus.v_einsatz. | Einsatz | xsd:decimal |
 | `preis_eur` | Preis [EUR] – Einkaufspreis der letzten Einzelbestellung (ldsdok.ld_ep, ld_code 'E') aus Prodat. | Verbrauchswerkzeug (schneidende Komponente) | xsd:decimal |
+| `aufbauten` | Aufbauten (Spannzyklen) – Wie oft auf dieser Aufnahme ein Komplettwerkzeug aufgebaut wurde (Exemplar wird aktiv). Zählt der Server (aufnahmen.zyklen.aufbau). | Inventarposition | xsd:integer |
+| `abbauten` | Abbauten – Wie oft ein Komplettwerkzeug von dieser Aufnahme abgebaut wurde (zerlegt oder gelöscht). Bei Schrumpffuttern ist jeder Auf- und Abbau ein Erwärmungszyklus. | Inventarposition | xsd:integer |
+| `wartung_alle` | Wartungsintervall [Aufbauten] – Nach wie vielen Aufbauten seit der letzten Wartung die Aufnahme geprüft werden soll (Rundlauf, Spannkraft). Ab 90 % 'bald', ab 100 % 'fällig'. | Inventarposition | xsd:integer |
 
 ## Konkrete Einträge
 
@@ -654,6 +657,7 @@ flowchart LR
 | `Regel_RuestfotoDatenschutz` | Rüstfotos ohne Personenbezug | regel: Es wird nicht gespeichert, wer ein Foto aufgenommen oder geändert hat. Die App verkleinert das Foto (1600 px) und zeichnet es neu, der Server entfernt zusätzlich alle Metadaten (EXIF/GPS, XMP, ICC, Kommentare). Das Foto liegt auf dem Handy nur im Cache der App, nicht in der Galerie, und wird nach einem Tag gelöscht. Hinweis im Dialog: keine Personen fotografieren. Fotos zeigen Kundenteile: Sie bleiben im Haus, Claude sieht sie nicht. — DSGVO/BDSG; Regeln 1.3 START.md. | bestätigt |
 | `Regel_QRTypen` | QR-Codes tragen ihren Typ | regel: FINDUS:RK:<Nr> Rüstkiste, FINDUS:ORT:<Code> Lagerort, FINDUS:MA:<KST> Maschine, FINDUS:VR:<Artikelnr> Vorrichtung. Gescannt mit der Kamera der App (ZXing, ohne Internet) oder einem Handscanner im Tastaturmodus. Je Ansicht landet der Code im passenden Feld (Umlagern: Was/Wohin, Foto: Vorrichtung); sonst öffnet er das Objekt. — 14.12.2026: QR-Scan in der Android-App umgesetzt (FindusApp.qr → window.findusQr). | bestätigt |
 | `Regel_EinbauScan` | Bereitstellen ist kein Einbau | regel: Am Auftrag wird ein Werkzeug nur für eine Maschine bereitgestellt (Feld ziel: Maschine, T, ABK/AG); Ort, Einsatz und Werkzeugtabelle ändern sich dabei nicht. Eingebaut wird an der Maschine mit Chip + Maschinen-QR (Reihenfolge egal). FINDUS prüft: vorgesehene Maschine, offener Auftrag, Messung, T-Nummer frei. Hinweise brauchen eine Bestätigung und werden als Ausnahme im Journal festgehalten; belegte T-Nummer sperrt. Erst dann beginnt der Einsatz und die Werkzeugtabellenzeile wird vorbereitet; beim Ausbau wird die Freigabe der Zeile vorbereitet. — Anwender 15.12.2026 (Lücke: Einsatz begann schon beim Buchen im Werkzeugraum). server.py einbau(), /api/einbau, Ansicht 'Einbau an der Maschine', Tests tests/test_einbau.py. | bestätigt |
+| `Regel_Spannzyklen` | Auf- und Abbauten je Aufnahme zählen | regel: Wird das Exemplar auf einer Aufnahme aktiv (Zusammenbau), zählt der Server einen Aufbau; wird es zerlegt oder gelöscht, einen Abbau. Änderungen am aufgebauten Werkzeug (Ort, Standzeit, Messwerte) zählen nicht. Zähler schreibt nur der Server; Altbestand wird beim ersten Ereignis aus den archivierten Montagen nachgezählt. 'Wartung erfasst' setzt 'seit Wartung' auf 0 und protokolliert Stand und Notiz. Grafana: findus.v_aufnahme_zyklen (Migration 0006). — Anforderung Anwender 15.12.2026: Schrumpfaufnahmen verlieren mit jedem Schrumpfzyklus Spannkraft und ggf. Rundheit. Umgesetzt server.py _zyklus_folgen, aufnahme_wartung; tests/test_aufnahme_zyklen.py. | bestätigt |
 
 ### Hauptprogramm (.MPF)
 
@@ -976,6 +980,7 @@ flowchart LR
 - Rüstfotos: Zeichnungsindex als Bezug ergänzen, sobald er im Prodat-Export der Aufträge steht.
 - Befund VF Drop (docs/analysen/VF-DROP-BEFUND.md, 15.12.2026): Werkzeugname = KPW-ID (VF schreibt T = Platz, NAME = KPW); Werkzeugtabelle je Steuerung (TOOL.T 530, TOOL.CSV 640, WZ_Daten.MPF 840D) in FINDUS nachbauen; WinTool-Klassen und -Felder (FOCUS, ABSOLUTE, PROG) übernehmen; NC-Programme aus der WinTool-NC-Mappe (10 NC-Code / 11 Opt Code), Programmgruppe = Maschine.
 - Maschinen-IPs per Skript (Anwender 15.12.2026): Der FINDUS-Server liest die IP-Adressen aller Maschinen selbst aus (Prodat-Kostenstellenparameter ohne Maske, ersatzweise VF-Konfiguration) und speichert sie nur in der FINDUS-DB bzw. lokal außerhalb des Repos; nie in Repo, Projektdateien oder Chat.
+- Wartungsintervalle je Art der Aufnahme festlegen (z. B. Schrumpffutter) und ob 'Wartung fällig' das Zusammenbauen sperrt oder nur warnt; Rundlauf/Spannkraft als Messwerte der Wartung erfassen?
 
 ## Pflege
 

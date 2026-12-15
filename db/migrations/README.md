@@ -37,4 +37,5 @@ Die Dateien sind wiederholbar geschrieben (`IF NOT EXISTS`). Sie passen deshalb 
 | `findus/0003_zoller_empfaenger_entfernen.sql` | löscht die Tabellen aus 0002 wieder, nur wenn sie leer sind (Empfang nur noch über `server.py`, 13.12.2026) |
 | `findus/0004_importlauf_datenqualitaet.sql` | Importläufe, Änderungsprotokoll, Befunde der Datenqualität; Sichten für Grafana (13.12.2026) |
 | `findus/0005_einsatz_controlling.sql` | Controlling-Sichten über Einsätze, Rückmeldungen, Preise und Lagerbelege (`v_einsatz`, `v_einsatz_je_kpw`, `v_werkzeugkosten`, `v_werkzeugkosten_je_abk`); keine neuen Tabellen (14.12.2026) |
+| `findus/0006_aufnahme_zyklen.sql` | Auf- und Abbauten je Aufnahme, Wartungsstand (`v_aufnahme_zyklen`, `v_aufnahme_zyklen_je_typ`); keine neuen Tabellen (15.12.2026) |
 | `luna/0001_grundschema.sql` | LUNA-Grundschema (aus `export/luna_schema.sql`) |

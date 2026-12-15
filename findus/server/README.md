@@ -168,6 +168,15 @@ Bestand (Hänel; Prodat zum Vergleich), WinTool-Komponente und den Komplettwerkz
 - `verbrauch_laden.bat` liest `verbrauch.json` ein. Erneutes Einlesen setzt die Bestände auf den Stand der Datei.
 - In der App: „Werkzeuge nachbuchen“ – Suche (z. B. `bo 6,8 ik`, `dcgt`, Artikelnr.), Filter nach Art, Menge wählen, buchen.
 
+## Auf- und Abbauten je Aufnahme (Spannzyklen)
+
+Der Server zählt an jeder Aufnahme mit Chip (`aufnahmen.zyklen`), wie oft darauf ein Werkzeug aufgebaut (Exemplar wird aktiv) und abgebaut (zerlegt oder gelöscht) wurde, dazu die Aufbauten seit der letzten Wartung. Das gilt für jeden Weg, auf dem ein Exemplar geschrieben wird; ändern lassen sich die Zähler nur durch den Server. Beim ersten Ereignis einer Aufnahme ohne Zähler zählt er den Altbestand aus `montagen` nach (`nachgezaehlt`).
+
+- Wartungsintervall `wartung_alle` (in Aufbauten) je Aufnahme, in der Ansicht „Aufnahme“ auch für alle Aufnahmen derselben Art. Ab 90 % „Wartung bald“, ab 100 % „Wartung fällig“ (Werkzeugpass, Liste der Aufnahmen, Zusammenbauen).
+- `POST /api/aufnahme/wartung {uid, notiz}` erfasst eine Wartung: „seit Wartung“ wird 0, Eintrag in `wartungen` und im Journal.
+- Bei Schrumpffuttern ist jeder Auf- und Abbau ein Erwärmungszyklus (Summe in der Oberfläche und in `v_aufnahme_zyklen.waermezyklen_bei_schrumpf`).
+- Grafana (Migration 0006): `findus.v_aufnahme_zyklen`, `findus.v_aufnahme_zyklen_je_typ`.
+
 ## Einsätze und Controlling
 
 Kommt ein Exemplar auf eine Maschine (Ort = Kostenstelle, nur Ziffern), legt der Server selbst einen **Einsatz** an (Sammlung `einsaetze`, Nummer `0000001` …): Maschine, T-Nummer, ABK/AG (aus der Buchung auf den Auftrag, sonst aus dem Auftrag an dieser Maschine, der das KPW braucht), Beginn, Reststandzeit vorher und die geplante Standzeit aus der Werkzeugliste des Auftrags. Verlässt das Exemplar die Maschine (andere Maschine, Lager, Rüstkiste, zerlegt), wird der Einsatz geschlossen: Ende, Reststandzeit nachher, Verschleiß DL/DR und Zustand aus dem Ausbau, Ziel. Einsätze schreibt nur der Server, sie enthalten keine Personen. Der Werkzeugpass zeigt die letzten zehn.

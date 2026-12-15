@@ -2198,6 +2198,33 @@
    "art": "obj",
    "definition": "Vorrichtung.verwendung [{artikel, ag}], vom Server beim Ablegen eines Fotos mit Vorrichtung ergänzt.",
    "status": "bestätigt"
+  },
+  {
+   "id": "aufbauten",
+   "label": "Aufbauten (Spannzyklen)",
+   "domain": "Inventarposition",
+   "range": "xsd:integer",
+   "art": "dat",
+   "definition": "Wie oft auf dieser Aufnahme ein Komplettwerkzeug aufgebaut wurde (Exemplar wird aktiv). Zählt der Server (aufnahmen.zyklen.aufbau).",
+   "status": "bestätigt"
+  },
+  {
+   "id": "abbauten",
+   "label": "Abbauten",
+   "domain": "Inventarposition",
+   "range": "xsd:integer",
+   "art": "dat",
+   "definition": "Wie oft ein Komplettwerkzeug von dieser Aufnahme abgebaut wurde (zerlegt oder gelöscht). Bei Schrumpffuttern ist jeder Auf- und Abbau ein Erwärmungszyklus.",
+   "status": "bestätigt"
+  },
+  {
+   "id": "wartung_alle",
+   "label": "Wartungsintervall [Aufbauten]",
+   "domain": "Inventarposition",
+   "range": "xsd:integer",
+   "art": "dat",
+   "definition": "Nach wie vielen Aufbauten seit der letzten Wartung die Aufnahme geprüft werden soll (Rundlauf, Spannkraft). Ab 90 % 'bald', ab 100 % 'fällig'.",
+   "status": "Vorschlag"
   }
  ],
  "instanzen": [
@@ -7232,6 +7259,20 @@
    ],
    "status": "bestätigt",
    "notiz": "Anwender 15.12.2026 (Lücke: Einsatz begann schon beim Buchen im Werkzeugraum). server.py einbau(), /api/einbau, Ansicht 'Einbau an der Maschine', Tests tests/test_einbau.py."
+  },
+  {
+   "id": "Regel_Spannzyklen",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Auf- und Abbauten je Aufnahme zählen",
+   "props": [
+    [
+     "regel",
+     "Wird das Exemplar auf einer Aufnahme aktiv (Zusammenbau), zählt der Server einen Aufbau; wird es zerlegt oder gelöscht, einen Abbau. Änderungen am aufgebauten Werkzeug (Ort, Standzeit, Messwerte) zählen nicht. Zähler schreibt nur der Server; Altbestand wird beim ersten Ereignis aus den archivierten Montagen nachgezählt. 'Wartung erfasst' setzt 'seit Wartung' auf 0 und protokolliert Stand und Notiz. Grafana: findus.v_aufnahme_zyklen (Migration 0006).",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "Anforderung Anwender 15.12.2026: Schrumpfaufnahmen verlieren mit jedem Schrumpfzyklus Spannkraft und ggf. Rundheit. Umgesetzt server.py _zyklus_folgen, aufnahme_wartung; tests/test_aufnahme_zyklen.py."
   }
  ],
  "begriffsfallen": [
@@ -7411,6 +7452,7 @@
   "Vorrichtungen: Stammdaten (Artikelnummer, Bezeichnung) später aus Prodat importieren statt von Hand anlegen.",
   "Rüstfotos: Zeichnungsindex als Bezug ergänzen, sobald er im Prodat-Export der Aufträge steht.",
   "Befund VF Drop (docs/analysen/VF-DROP-BEFUND.md, 15.12.2026): Werkzeugname = KPW-ID (VF schreibt T = Platz, NAME = KPW); Werkzeugtabelle je Steuerung (TOOL.T 530, TOOL.CSV 640, WZ_Daten.MPF 840D) in FINDUS nachbauen; WinTool-Klassen und -Felder (FOCUS, ABSOLUTE, PROG) übernehmen; NC-Programme aus der WinTool-NC-Mappe (10 NC-Code / 11 Opt Code), Programmgruppe = Maschine.",
-  "Maschinen-IPs per Skript (Anwender 15.12.2026): Der FINDUS-Server liest die IP-Adressen aller Maschinen selbst aus (Prodat-Kostenstellenparameter ohne Maske, ersatzweise VF-Konfiguration) und speichert sie nur in der FINDUS-DB bzw. lokal außerhalb des Repos; nie in Repo, Projektdateien oder Chat."
+  "Maschinen-IPs per Skript (Anwender 15.12.2026): Der FINDUS-Server liest die IP-Adressen aller Maschinen selbst aus (Prodat-Kostenstellenparameter ohne Maske, ersatzweise VF-Konfiguration) und speichert sie nur in der FINDUS-DB bzw. lokal außerhalb des Repos; nie in Repo, Projektdateien oder Chat.",
+  "Wartungsintervalle je Art der Aufnahme festlegen (z. B. Schrumpffutter) und ob 'Wartung fällig' das Zusammenbauen sperrt oder nur warnt; Rundlauf/Spannkraft als Messwerte der Wartung erfassen?"
  ]
 }

@@ -1208,3 +1208,17 @@ I("Regel_EinbauScan", "Plausibilitaetspruefung", "Bereitstellen ist kein Einbau"
 for i in I_:
     if i["id"] == "Entscheidung_Uebertragung":
         i["notiz"] += " 15.12.2026: Variante B umgesetzt bis einschließlich vorbereiteter Zeile (Regel_EinbauScan); das Schreiben selbst wartet auf LSV2/OPC UA."
+
+# --- 15.12.2026: Spannzyklen je Aufnahme (Lebensdauer, Wartungsintervalle)
+P("aufbauten", "Aufbauten (Spannzyklen)", "Inventarposition", "xsd:integer", "dat",
+  "Wie oft auf dieser Aufnahme ein Komplettwerkzeug aufgebaut wurde (Exemplar wird aktiv). Zählt der Server (aufnahmen.zyklen.aufbau).", status="bestätigt")
+P("abbauten", "Abbauten", "Inventarposition", "xsd:integer", "dat",
+  "Wie oft ein Komplettwerkzeug von dieser Aufnahme abgebaut wurde (zerlegt oder gelöscht). Bei Schrumpffuttern ist jeder Auf- und Abbau ein Erwärmungszyklus.", status="bestätigt")
+P("wartung_alle", "Wartungsintervall [Aufbauten]", "Inventarposition", "xsd:integer", "dat",
+  "Nach wie vielen Aufbauten seit der letzten Wartung die Aufnahme geprüft werden soll (Rundlauf, Spannkraft). Ab 90 % 'bald', ab 100 % 'fällig'.", status="Vorschlag")
+I("Regel_Spannzyklen", "Plausibilitaetspruefung", "Auf- und Abbauten je Aufnahme zählen",
+  [("regel", "Wird das Exemplar auf einer Aufnahme aktiv (Zusammenbau), zählt der Server einen Aufbau; wird es zerlegt oder gelöscht, einen Abbau. "
+             "Änderungen am aufgebauten Werkzeug (Ort, Standzeit, Messwerte) zählen nicht. Zähler schreibt nur der Server; Altbestand wird beim ersten Ereignis aus den archivierten Montagen nachgezählt. "
+             "'Wartung erfasst' setzt 'seit Wartung' auf 0 und protokolliert Stand und Notiz. Grafana: findus.v_aufnahme_zyklen (Migration 0006).")],
+  status="bestätigt", notiz="Anforderung Anwender 15.12.2026: Schrumpfaufnahmen verlieren mit jedem Schrumpfzyklus Spannkraft und ggf. Rundheit. Umgesetzt server.py _zyklus_folgen, aufnahme_wartung; tests/test_aufnahme_zyklen.py.")
+OFFEN += ["Wartungsintervalle je Art der Aufnahme festlegen (z. B. Schrumpffutter) und ob 'Wartung fällig' das Zusammenbauen sperrt oder nur warnt; Rundlauf/Spannkraft als Messwerte der Wartung erfassen?"]

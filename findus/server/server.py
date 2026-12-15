@@ -289,8 +289,18 @@ class DB:
                         daten["status"] = "vorbereitet"
                         daten["job"] = haenel_job(daten)
                         daten["prodat"] = prodat_lagerabgang(daten)
+                    if c == "aufnahmen" and daten is not None and not (eigen or intern or wer == "import"):
+                        # Zähler und Wartungen führt nur der Server – der Browser kann sie nicht überschreiben
+                        alt_a = self.lade(row[0]) if vorh else {}
+                        for f in ("zyklen", "wartungen"):
+                            if f in alt_a:
+                                daten[f] = alt_a[f]
+                            else:
+                                daten.pop(f, None)
                     if c == "exemplare":
-                        warte += self._einsatz_folgen(i, self.lade(row[0]) if vorh else None, daten)
+                        alt_e = self.lade(row[0]) if vorh else None
+                        warte += self._einsatz_folgen(i, alt_e, daten)
+                        warte += self._zyklus_folgen(i, alt_e, daten)
                     nr = self.naechste_nr()
                     ver = (row[1] + 1) if row else 1
                     js = self.dump(daten if daten is not None else {})
@@ -307,6 +317,33 @@ class DB:
                 self.con.rollback()
                 raise
         return res
+
+    # --- Auf- und Abbauten je Aufnahme (Ontologie: Spannzyklus). Läuft innerhalb von schreiben() (Sperre gehalten).
+    def _zyklus_folgen(self, uid, alt, neu):
+        """Aufnahme leer → Werkzeug aufgebaut = Aufbau; aufgebaut → zerlegt/gelöscht = Abbau.
+        Das Exemplar trägt die UID der Aufnahme (Chip fest an der Aufnahme). Ohne Aufnahme-Dokument wird nichts gezählt."""
+        war = alt is not None and alt.get("aktiv", True) is not False
+        ist = neu is not None and neu.get("aktiv", True) is not False
+        if war == ist:
+            return []
+        r = self.q("SELECT daten FROM {T}dokument WHERE sammlung='aufnahmen' AND id=? AND NOT geloescht", (uid,), one=True)
+        if not r:
+            return []
+        a, ts = self.lade(r[0]), jetzt()
+        z = dict(a.get("zyklen") or {})
+        if "aufbau" not in z:              # erster Zähler: Altbestand aus den archivierten Montagen nachzählen
+            jetzt_auf = (alt or {}).get("zusammengebaut")
+            n = sum(1 for (d,) in self.q("SELECT daten FROM {T}dokument WHERE sammlung='montagen' AND NOT geloescht", all=True)
+                    if (lambda m: m.get("uid") == uid and not (war and jetzt_auf and m.get("zusammengebaut") == jetzt_auf))(self.lade(d)))
+            z = {"aufbau": n + (1 if war else 0), "abbau": n, "seit_wartung": n + (1 if war else 0), "nachgezaehlt": n > 0 or war}
+        if ist:
+            z["aufbau"] = z.get("aufbau", 0) + 1
+            z["seit_wartung"] = z.get("seit_wartung", 0) + 1
+            z["letzter_aufbau"] = ts
+        else:
+            z["abbau"] = z.get("abbau", 0) + 1
+            z["letzter_abbau"] = ts
+        return [{"op": "update", "c": "aufnahmen", "id": uid, "d": {"zyklen": z}}]
 
     # --- Einsätze (Ontologie: Einsatz). Läuft innerhalb von schreiben() (Sperre gehalten).
     def _einsatz_folgen(self, uid, alt, neu):
@@ -1075,6 +1112,36 @@ def kiste_freigeben(db, kid, wer=""):
     return {"ok": True}
 
 
+def wartung_faellig(a):
+    """'faellig', 'bald' (ab 90 % des Intervalls) oder None. Intervall in Aufbauten (Spannzyklen)."""
+    try:
+        alle = int((a or {}).get("wartung_alle") or 0)
+    except (TypeError, ValueError):
+        return None
+    n = ((a or {}).get("zyklen") or {}).get("seit_wartung", 0)
+    if alle <= 0:
+        return None
+    return "faellig" if n >= alle else "bald" if n >= 0.9 * alle else None
+
+
+def aufnahme_wartung(db, uid, notiz="", wer=""):
+    """Wartung/Prüfung einer Aufnahme erfassen (z. B. Spannkraft und Rundlauf geprüft): Zähler „seit Wartung“ auf 0."""
+    uid = _chip(uid) or str(uid or "")
+    a, v = db.hole("aufnahmen", uid)
+    if not a:
+        raise LookupError(f"Aufnahme {uid} gibt es nicht")
+    notiz = str(notiz or "").strip()[:300]
+    z = dict(a.get("zyklen") or {})
+    stand = z.get("aufbau", 0)
+    z["seit_wartung"], z["letzte_wartung"] = 0, jetzt()
+    w = (a.get("wartungen") or []) + [{"ts": z["letzte_wartung"], "bei_aufbau": stand, "notiz": notiz}]
+    db.schreiben([{"op": "update", "c": "aufnahmen", "id": uid, "ifVersion": v, "d": {"zyklen": z, "wartungen": w[-50:]}},
+                  {"op": "add", "c": "buchungen", "d": {"ts": jetzt(), "typ": "Wartung",
+                   "text": f"Aufnahme {a.get('bez') or ''} (Chip …{uid[-5:]}) gewartet bei {stand} Aufbauten" + (f": {notiz}" if notiz else "")}}],
+                 wer=wer, intern=True)
+    return {"ok": True, "bei_aufbau": stand}
+
+
 def kennung_zuordnen(db, ziel, kennung, wer=""):
     """Weitere Kennung (z. B. RFID-UID) für eine Rüstkiste oder einen Ort. Eine Kennung gehört genau einem Objekt."""
     kn = kennung_norm(kennung)
@@ -1407,6 +1474,7 @@ class H(BaseHTTPRequestHandler):
             "/api/kiste/binden": lambda j: kiste_binden(self.db, str(j.get("kiste", "")), j.get("abk"), j.get("ag"), j.get("m"), wer=me["id"]),
             "/api/kiste/freigeben": lambda j: kiste_freigeben(self.db, str(j.get("kiste", "")), wer=me["id"]),
             "/api/kennung": lambda j: kennung_zuordnen(self.db, str(j.get("id", "")), j.get("kennung"), wer=me["id"]),
+            "/api/aufnahme/wartung": lambda j: aufnahme_wartung(self.db, j.get("uid"), j.get("notiz"), wer=me["id"]),
             "/api/vorrichtung": lambda j: vorrichtung_anlegen(self.db, j.get("artnr"), j.get("bez"), j.get("ort"), wer=me["id"]),
             "/api/foto": lambda j: fotos.ablegen(self.db, j, H.foto_ordner),
             "/api/foto/aendern": lambda j: fotos.aendern(self.db, j.get("id"), j, me),

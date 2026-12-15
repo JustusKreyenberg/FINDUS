@@ -46,7 +46,7 @@
       "„Aufbauen“ tippen."
     ],
     "scan": "Ein Scan wählt die gescannte Aufnahme aus.",
-    "tipp": "Ohne Messwerte steht das Werkzeug als „nicht gemessen“ und erscheint beim Zoller unter „Warten auf Messung“."
+    "tipp": "Ohne Messwerte steht das Werkzeug als „nicht gemessen“ und erscheint beim Zoller unter „Warten auf Messung“. Hinter jeder Aufnahme steht, wie oft sie schon aufgebaut wurde; ist ihre Wartung fällig, steht es dabei."
   },
   "pass": {
     "titel": "Werkzeugpass",
@@ -60,6 +60,17 @@
     ],
     "scan": "Ein Scan öffnet den Pass des gescannten Werkzeugs.",
     "tipp": "„nicht gemessen“ heißt: Das Werkzeug darf so nicht auf die Maschine. Erst einmessen."
+  },
+  "aufnahme": {
+    "titel": "Aufnahme",
+    "wozu": "Lebenslauf einer Aufnahme mit Chip (z. B. Schrumpffutter): wie oft darauf ein Werkzeug aufgebaut und wieder abgebaut wurde, wie viele Aufbauten seit der letzten Wartung, Wartungsintervall und erfasste Wartungen.",
+    "schritte": [
+      "Die Zähler führt FINDUS selbst: jedes Zusammenbauen zählt als Aufbau, jedes Zerlegen als Abbau. Von Hand lässt sich daran nichts ändern.",
+      "Wartungsintervall in Aufbauten eintragen und für diese Aufnahme oder gleich für alle Aufnahmen derselben Art speichern.",
+      "Nach Prüfung oder Wartung (Rundlauf, Spannkraft) „Wartung erfasst“ tippen, kurz notieren, was gemacht wurde. Der Zähler „seit Wartung“ beginnt wieder bei 0."
+    ],
+    "scan": "Im Werkzeugpass führt „Aufnahme“ hierher.",
+    "tipp": "Bei Schrumpffuttern ist jeder Auf- und jeder Abbau ein Erwärmungszyklus; angezeigt werden beide zusammen als Schrumpfzyklen. Ab 90 % des Intervalls zeigt FINDUS „Wartung bald“, ab 100 % „Wartung fällig“ – auch beim Zusammenbauen."
   },
   "ausbau": {
     "titel": "Ausbauen",
