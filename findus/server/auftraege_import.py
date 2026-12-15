@@ -19,6 +19,7 @@ FELDER = {  # Spaltenname in der CSV -> mögliche Schreibweisen
     "bereich": ("bereich", "ks_bz"), "plan_start": ("plan_start", "a2_at"),
     "plan_ende": ("plan_ende", "a2_et"), "nc": ("nc", "a2_ncnr"), "nc_fertig": ("nc_fertig", "a2w_ncdone"),
     "prio": ("prio", "a2_prio"),
+    "zeichnungsindex": ("zeichnungsindex", "zi", "index"),   # optional, sobald der Prodat-Export ihn liefert
 }
 
 
@@ -107,6 +108,8 @@ def main():
             d["ende"] = zeit(r["plan_ende"])
         if r.get("prio"):
             d["prio"] = zahl(r["prio"])
+        if r.get("zeichnungsindex"):
+            d["zeichnungsindex"] = r["zeichnungsindex"].upper()
         auftraege[doc] = d
     json.dump({"auftraege": auftraege}, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False)
     mit_nc = sum(1 for d in auftraege.values() if d["nc"])

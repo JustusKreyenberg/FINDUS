@@ -165,10 +165,11 @@ Zeigt die offenen Arbeitsgänge aus Prodat nach Termin. Von hier aus werden die 
 Ein Arbeitsgang mit seinen Komplettwerkzeugen: was schon im Magazin ist, was im Regal liegt und was noch gebaut werden muss.
 
 1. Oben das NC-Programm: „Index … abgelegt“ heißt, die Werkzeugliste kommt aus dem abgelegten Programm. Antippen öffnet Prüfbericht und Werkzeugliste.
-2. Darunter der Stand aller Werkzeuge: eingebaut, bereitgestellt, im Lager, zu bauen, und wie viele noch nicht gemessen sind.
-3. Gebautes Werkzeug antippen öffnet den Werkzeugpass – dort einmessen. Fehlendes antippen führt direkt zum Zusammenbauen für diesen Auftrag.
-4. „Für Maschine bereitstellen“ oder „Auf Vorbereitungslager“ tippen. Bereitstellen bucht noch nicht in die Maschine – eingebaut wird per Scan an der Maschine.
-5. Wenn alles erledigt ist: „Auftrag abschließen“.
+2. Unter der NC-Zeile stehen die Angaben aus dem Programm: Zeichnung und Index, Spannung, Maschine. Rot markiert FINDUS, wenn Artikel, Zeichnungsindex oder Maschine nicht zum Auftrag passen – dann vor dem Rüsten mit dem Programmierer klären.
+3. Darunter der Stand aller Werkzeuge: eingebaut, bereitgestellt, im Lager, zu bauen, und wie viele noch nicht gemessen sind.
+4. Gebautes Werkzeug antippen öffnet den Werkzeugpass – dort einmessen. Fehlendes antippen führt direkt zum Zusammenbauen für diesen Auftrag.
+5. „Für Maschine bereitstellen“ oder „Auf Vorbereitungslager“ tippen. Bereitstellen bucht noch nicht in die Maschine – eingebaut wird per Scan an der Maschine.
+6. Wenn alles erledigt ist: „Auftrag abschließen“.
 
 > Ohne NC-Programm gibt es noch keine Werkzeugliste.
 
@@ -459,6 +460,7 @@ Ein Programm mit Stand je Maschine, Prüfbericht, Werkzeugliste und allen Ständ
 1. Oben sehen: An welcher Maschine läuft welcher Index, wo ist er veraltet?
 2. „Läuft an dieser Maschine“ vermerkt einen Stand an einer Maschine.
 3. Werkzeugliste: KPW antippen; gelb = noch kein Exemplar, rot = unbekannt.
+4. Oben steht der Programmkopf des neuesten Stands: Artikel, Zeichnung mit Index, Spannung, Maschine, Postprozessor und Datum. Passt er nicht zum Auftrag mit dieser NC-Nummer, steht das im Prüfbericht (Datenqualität DQ24).
 
 ### Datenqualität
 

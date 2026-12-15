@@ -630,6 +630,21 @@ def _dq23(k):
             yield i, f"NC {i} Index {s['index']}: " + "; ".join(x for x in t if x)
 
 
+@regel("DQ24", "NC-Programm passt laut Programmkopf nicht zum Auftrag", "fehler", "auftraege", "Programmierer",
+       "Der Programmkopf des neuesten abgelegten Stands nennt einen anderen Artikel oder Zeichnungsindex als der Auftrag mit dieser NC-Nummer (Fehler) oder eine andere Maschine (als Fehler gezählt, im Prüfbericht Warnung). Vor dem Rüsten klären: falsches Programm, alter Index oder umgeplanter Auftrag?")
+def _dq24(k):
+    import ncprogramm
+    for i, a in k.d["auftraege"].items():
+        nr = str(a.get("nc") or "").upper()
+        p = k.d["ncprogramme"].get(nr)
+        if not p or (a.get("phase") or "offen") == "fertig":
+            continue
+        s = _neuester(p)
+        b = ncprogramm.kopf_abgleich((s or {}).get("kopf") or p.get("kopf") or {}, a)
+        if b:
+            yield i, f"NC {nr} Index {s['index'] if s else '?'}: " + "; ".join(x["text"] for x in b)
+
+
 def pruefen(db):
     """Regelkatalog über die ganze Datenbank; schreibt die Befunde. Gibt {regel: anzahl offen} zurück."""
     k = Kontext(db)

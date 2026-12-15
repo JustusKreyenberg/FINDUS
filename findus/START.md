@@ -1,4 +1,4 @@
-# CNCnow / FINDUS – Einstieg für neue Threads (Stand 15.12.2026, 7)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 15.12.2026, 8)
 
 **Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
@@ -75,8 +75,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 | Zeiss-Taster (Idee) | `findus/zeiss-taster.md` |
 
 ### 1.5 Ideen (nur festhalten, nicht ungefragt bauen)
-- 3D-Viewer
-- Zeichnungen
+- 3D-Viewer und Zeichnungen: **parallele Entwicklung** beim Anwender (Stand folgt, 15.12.2026). STEP-Modelle liegen im **DMS von Prodat** und müssen nicht erzeugt werden (`Quelle_STEPDMS`).
 - Prüfplan/Prüfmittel
 - Ticketsystem
 - Bildschirm spiegeln
@@ -282,7 +281,9 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Seit 13.12.2026 laufen alle `*_laden.bat` mit `--quelle` (Abgleich mit Änderungsprotokoll, siehe Bereich 3). AG, die im neuen Prodat-Export fehlen, sind „entfallen“ (Befund DQ03, falls in FINDUS nicht fertig).
   - **Testmaschinen Norderstedt (14.12.2026):** KST 7246, 7247, 7248 zusätzlich zu Werk 2 in `prodat_auftraege.sql` und `prodat_maschinen.sql` (ausdrückliche Liste in der `WHERE`-Bedingung). In FINDUS über Bereich/KST filterbar.
   - **NC-Programm ablegen (14.12.2026, ersetzt VF-Auslesen und WinTool-Werkzeugliste):** `ncprogramm.py` liest die Werkzeugaufrufe (Heidenhain `TOOL CALL`, Siemens/DIN `T=`), bildet die Werkzeugliste und einen Prüfbericht. Jede neue Fassung bekommt einen **internen Index** (Prüfsumme); zurück von Maschine X steigt er nur für X, Maschine Y bleibt sichtbar alt (DQ22). Regeln DQ20–DQ23, DQ02 zählt die FINDUS-Liste mit. API `/api/ncprogramm…`, Kommandozeile `ablegen/ordner/uebertragen/zeigen/lesen`. Ohne WinTool-Liste liefert `/api/werkzeugliste` die FINDUS-Liste. Die NC-Datei speichert FINDUS nicht (Speicherort bewusst offen). Konzept: `docs/NC-PROGRAMM-ABLAGE.md`, Tests `tests/test_ncprogramm.py`.
+  - **Programmkopf (15.12.2026, 8):** `ncprogramm.kopf()` liest beim Ablegen Artikel, Zeichnung + Index, Maschine, Spannung, Postprozessor, Datum (nie den Autor); `kopf_abgleich()` gegen offene Aufträge derselben NC-Nummer (Artikel/Index = Fehler, Maschine = Warnung) im Prüfbericht und als **DQ24**. Anzeige im Auftrag (Block „Programm“) und im Prüfbericht. `auftraege_import.py` übernimmt eine Spalte `zeichnungsindex`, sobald der Export sie liefert. Ziel Anwender: Kopf kann entfallen, wenn FINDUS die Angaben dem Einrichter selbst zeigt. `Regel_Programmkopf`, `docs/NC-PROGRAMM-ABLAGE.md` 6a.
 - **Offen:**
+  - Zeichnungsindex in `prodat_auftraege.sql` aufnehmen (welche Prodat-Spalte?); schreibt der hyperMILL-Postprozessor einen Programmkopf? Ersten echten Kopf mit `ncprogramm.py lesen` prüfen.
   - NC-Programme: Wo landen sie nach dem Postprozessor (WinTool-NC-Mappe oder Netzordner)? **Laut VF (15.12.2026):** WinTool-NC-Mappe, Dateiart „10 NC-Code“ (Original) / „11 Opt Code“ (zurückgesichert); Programmgruppe (AA, AF …) = Maschine, Tabelle in `docs/analysen/VF-DROP-BEFUND.md`. 7088: Gruppe AE oder AR? VF-Sicherungen (SQL Server 2016, komprimiert) nur bei Bedarf an Altdaten wiederherstellen. Dann `ncprogramm.py ordner` regelmäßig darüber laufen lassen (nur lesend) und mit DQ23 den Parallellauf zu WinTool prüfen. Erster Test: `ncprogramm.py lesen` mit einigen echten .H-Programmen.
   - hyperMILL-Postprozessor: Werkzeugtabelle als Begleitdatei möglich? Wie kommen die hyperMILL-Listen heute nach WinTool (von Hand oder über VF)?
   - Oberfläche für den Programmierer (Vorschlag in `docs/NC-PROGRAMM-ABLAGE.md` Abschnitt 8) abstimmen und bauen (→ Bereich 4).
@@ -344,6 +345,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 15.12.2026 (8): Programmkopf beim Ablegen gelesen und gegen den Auftrag geprüft (DQ24), Anzeige für den Einrichter; STEP aus dem Prodat-DMS und parallele Entwicklung Zeichnung/3D festgehalten (Bereiche 10, 1.5).
 - 15.12.2026 (7): Ersatzanforderung bei Bruch/Verschleiß mit Arbeitsliste Werkzeugraum nach Priorität, Banner und Webhook, Migration 0007; Server-Meldungen bei Einbau/Einmessen/Bereitstellen werden wieder angezeigt (Bereich 4, Zeile in 5).
 - 15.12.2026 (6): Regressionstest Rolle Einrichter, Befunde in `docs/analysen/REGRESSION-EINRICHTER.md` (Bereich 4, Zeilen in 3/7/16).
 - 15.12.2026 (5): Regressionstest 6–9: Zoller-Liste nach Bedarf, NC-Stand aus der FINDUS-Ablage, Auftragsstand gezählt, Messauftrag zurückziehen (Bereiche 4 und 6).
