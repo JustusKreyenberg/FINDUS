@@ -99,6 +99,13 @@ Keine Personen: Wer abgelegt hat, wird nicht gespeichert (DSGVO/BDSG). Falls die
 
 Bewusst nicht im Eingangsordner von `importe.py`, weil der verarbeitete Dateien ins Archiv verschiebt. Das wäre schon eine Entscheidung über den Speicherort. Sobald klar ist, wo die Programme nach dem Postprozessor landen, kann `ordner` regelmäßig über diesen Ordner laufen.
 
+## 6a. Programmkopf (umgesetzt 15.12.2026)
+- Beim Ablegen liest `ncprogramm.kopf()` die Kommentarzeilen `; SCHLÜSSEL: Wert` in den ersten 200 Zeilen (Esprit-Postprozessor, Format `docs/esprit-dateiformat-notizen.md`): Artikelnummer, Zeichnungsnummer, Zeichnungsindex, Maschine (daraus die Kostenstelle), Spannung, Postprozessor, Datum, Teilename, Kundennummer. **Der Autor wird nie gespeichert**, vom Feld AUTOR/ERSTELLDATUM bleibt nur das Datum. Teilename und Kundennummer bleiben in der FINDUS-Datenbank im Haus.
+- Gespeichert am Stand (`staende[].kopf`) und am Programm (`kopf`, neuester Stand). Neue Fassung mit anderem Zeichnungsindex → Meldung „Zeichnungsindex C → D“.
+- Abgleich mit jedem offenen Auftrag derselben NC-Nummer (`kopf_abgleich`): anderer Artikel oder Zeichnungsindex = Fehler, andere Maschine = Warnung. Im Prüfbericht und als Regel **DQ24** (läuft auch, wenn der Auftrag erst später kommt). Ohne Kopf wird nichts behauptet, nur ein Hinweis.
+- Der Zeichnungsindex des Auftrags kommt, sobald der Prodat-Export eine Spalte `zeichnungsindex` liefert (`auftraege_import.py` liest sie schon).
+- **Ziel (Anwender 15.12.2026):** Der Programmkopf ist ein Übergang. Wenn FINDUS dem Einrichter Artikel, Zeichnung mit Index, Spannung, Fotos und Werkzeugliste selbst zeigt (Auftrag → Block „Programm“), kann der Kopf im NC-Programm entfallen. Bis dahin liest FINDUS ihn mit und prüft ihn.
+
 ## 7. Übergang ohne harten Schnitt
 
 1. **Parallellauf (ab jetzt möglich):** Programme laufen weiter über VF/WinTool. FINDUS liest zusätzlich den NC-Ordner (`ordner`, nur lesend). DQ23 zeigt, wo die eigene Liste von WinTool abweicht. DQ21 zeigt die Altprogramme mit Platznummern.
@@ -129,3 +136,4 @@ Zu klären: Reicht der Vergleich zweier Stände als Werkzeugliste, oder braucht 
 - Wie kommen die hyperMILL-Werkzeuglisten heute nach WinTool: von Hand oder über VF?
 - Unterprogramme: deren Werkzeuge mitzählen, sobald FINDUS den Ordner kennt.
 - Oberfläche (Abschnitt 8) mit dem Anwender abstimmen.
+- Programmkopf: Schreibt der hyperMILL-Postprozessor (Heidenhain) einen Kopf? Wenn nicht, gilt der Abgleich nur für Esprit-Programme. Welche Prodat-Spalte trägt den Zeichnungsindex des Auftrags?

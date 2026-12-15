@@ -1,6 +1,6 @@
 # FINDUS – Schaubild: Funktionen und Ablauf
 
-Stand: 15.12.2026 (7)
+Stand: 15.12.2026 (8)
 
 **Pflege:** Diese Datei ist die einzige Quelle des Schaubilds. Ändert ein Thread eine Funktion der App oder einen Ablauf, passt er sie hier an. Danach `python3 docs/schaubild/build.py` ausführen und das Artifact „FINDUS Schaubild“ neu veröffentlichen. Die Prüfung auf GitHub meldet, wenn die HTML-Seite nicht neu gebaut wurde.
 
@@ -78,6 +78,7 @@ flowchart LR
 
     subgraph Programmierung["Programmierung"]
         P1["NC-Programm ablegen<br/>Werkzeugliste aus TOOL CALL / T=, Prüfbericht<br/>(Server-API, Kommandozeile, Ordner lesen)"]:::prototyp
+        P5["Programmkopf lesen<br/>Artikel, Zeichnungsindex, Maschine, Spannung<br/>Abgleich mit dem Auftrag (DQ24), Anzeige für den Einrichter"]:::prototyp
         P2["Interner Index je Maschine<br/>optimiert an X → Index steigt nur für X"]:::prototyp
         P3["Ansicht NC-Programme<br/>ablegen, Prüfbericht, Index je Maschine"]:::prototyp
         P4["Magazinbelegung je Maschine"]:::geplant
@@ -181,4 +182,5 @@ flowchart LR
 | 15.12.2026 | Werkzeugraum: Bereitstellen in die Rüstkiste des Auftrags, fehlende Werkzeuge direkt aus dem Auftrag bauen |
 | 15.12.2026 | Aufnahmen: Server zählt Auf- und Abbauten je Aufnahme (Spannzyklen, bei Schrumpffuttern Erwärmungszyklen), Wartungsintervall und Wartung erfassen, Hinweis „Wartung fällig“; Grafana-Sicht v_aufnahme_zyklen |
 | 15.12.2026 | Zoller-Liste nach Bedarf, NC-Stand aus der FINDUS-Ablage, Auftragsstand gezählt, Messauftrag zurückziehen |
+| 15.12.2026 | Programmkopf: FINDUS liest Artikel, Zeichnungsindex, Maschine und Spannung aus dem NC-Programm, prüft sie gegen den Auftrag (DQ24) und zeigt sie dem Einrichter im Auftrag |
 | 15.12.2026 | Ersatzanforderung: Einrichter/Bediener fordern mit Grund an, Werkzeugraum arbeitet nach Priorität ab (Maschine steht zuerst), Banner in der App, Webhook; Einbau per Scan erledigt sie |

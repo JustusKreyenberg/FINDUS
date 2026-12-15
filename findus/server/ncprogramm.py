@@ -44,6 +44,22 @@ RE_T = re.compile(r'(?<![A-Za-z0-9_$])T\s*(?:=\s*"([^"]*)"|=\s*(R\d+|\d+)|(\d+))
 RE_SIEMENS_CALL = re.compile(r'\b(?:EXTCALL|CALL)\s*\(?\s*"([^"]+)"', re.I)
 RE_BEGIN_PGM = re.compile(r"\bBEGIN\s+PGM\s+(\S+)", re.I)
 
+# Programmkopf (Esprit-Postprozessor, Kommentarzeilen „; SCHLÜSSEL: Wert“, siehe docs/esprit-dateiformat-notizen.md).
+# Nur diese Felder werden übernommen. AUTOR wird nie gespeichert (Person, DSGVO/BDSG) – vom Feld
+# AUTOR/ERSTELLDATUM bleibt nur das Datum. Teilename und Kundennummer bleiben in der FINDUS-Datenbank im Haus.
+KOPF_FELDER = {
+    "MASCHINE": "maschine_text", "POSTPROZESSOR": "postprozessor",
+    "ARTIKELNUMMER": "artikel", "ARTIKELNR": "artikel", "ARTIKEL": "artikel",
+    "ZEICHNUNGSNUMMER": "zeichnung", "ZEICHNUNGSNR": "zeichnung", "ZEICHNUNG": "zeichnung",
+    "ZEICHNUNGSINDEX": "zeichnungsindex", "INDEX": "zeichnungsindex",
+    "SPANNUNG": "spannung", "AUFSPANNUNG": "spannung",
+    "TEILENAME": "teilename", "KUNDENNUMMER": "kundennummer",
+    "AUTOR/ERSTELLDATUM": "erstellt", "ERSTELLDATUM": "erstellt", "DATUM": "erstellt",
+}
+RE_KOPF = re.compile(r"^\s*(?:N\d+\s+)?(?:\d+\s+)?[;(*]\s*([A-ZÄÖÜ/]+)\s*[:=]\s*(.*?)\s*\)?\s*$")
+RE_DATUM = re.compile(r"(\d{1,2})\.(\d{1,2})\.(\d{2,4})|(\d{4})-(\d{2})-(\d{2})")
+KOPF_ZEILEN = 200          # der Kopf steht vorn; weiter unten stehen Kommentare der Arbeitsgänge
+
 
 def jetzt():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -99,6 +115,55 @@ def _einordnen(roh, art_aufruf):
     return s, None, "name"
 
 
+def kopf(text):
+    """Programmkopf → {artikel, zeichnung, zeichnungsindex, maschine, maschine_text, spannung, postprozessor,
+    erstellt, teilename, kundennummer} (nur vorhandene Felder). Erster Wert je Feld gilt."""
+    k = {}
+    for zeile in text.replace("\r\n", "\n").replace("\r", "\n").split("\n")[:KOPF_ZEILEN]:
+        m = RE_KOPF.match(zeile)
+        if not m:
+            continue
+        feld, wert = KOPF_FELDER.get(m.group(1).upper()), m.group(2).strip().strip('"').strip()
+        if not feld or not wert or feld in k:
+            continue
+        if feld == "erstellt":                       # nur das Datum, nie den Autor
+            d = RE_DATUM.search(wert)
+            if not d:
+                continue
+            if d.group(1):
+                j = int(d.group(3)) + (2000 if len(d.group(3)) == 2 else 0)
+                wert = f"{j:04d}-{int(d.group(2)):02d}-{int(d.group(1)):02d}"
+            else:
+                wert = f"{d.group(4)}-{d.group(5)}-{d.group(6)}"
+        elif feld == "zeichnungsindex":
+            wert = wert.upper()
+        elif feld == "artikel":
+            wert = re.sub(r"^ART\.?\s*", "", wert.upper())
+        k[feld] = wert[:120]
+    if k.get("maschine_text"):
+        ks = re.search(r"(?<!\d)(\d{4})(?!\d)", k["maschine_text"])
+        if ks:
+            k["maschine"] = ks.group(1)
+    return k
+
+
+def kopf_abgleich(k, auftrag):
+    """Passt der Programmkopf zum Auftrag (gleiche NC-Nummer)? Liste von Befunden {schwere, text}.
+    Ohne Kopf oder ohne Angabe im Auftrag wird nichts behauptet."""
+    b, a = [], auftrag or {}
+    wo = f"ABK {a.get('abk')} AG {a.get('ag')}"
+    roh = str(a.get("art") or "")
+    art = str(a.get("artikel") or (re.sub(r"^Art\.\s*", "", roh) if roh.startswith("Art.") else "")).strip().upper()
+    if k.get("artikel") and art and k["artikel"] != art:
+        b.append({"schwere": "fehler", "text": f"Programm ist für Artikel {k['artikel']}, {wo} für Artikel {art}"})
+    zi = str(a.get("zeichnungsindex") or "").strip().upper()
+    if k.get("zeichnungsindex") and zi and k["zeichnungsindex"] != zi:
+        b.append({"schwere": "fehler", "text": f"Programm ist für Zeichnungsindex {k['zeichnungsindex']}, {wo} verlangt Index {zi}"})
+    if k.get("maschine") and a.get("m") and str(a["m"]) != k["maschine"]:
+        b.append({"schwere": "warnung", "text": f"Programm ist für #{k['maschine']} gemacht, {wo} ist an #{a['m']} geplant"})
+    return b
+
+
 def lesen(text, datei=""):
     """Werkzeugaufrufe, Unterprogramme und Programmnummer aus einem NC-Programm."""
     art = steuerung(text, datei)
@@ -134,7 +199,7 @@ def lesen(text, datei=""):
     kandidaten = [os.path.splitext(os.path.basename(datei))[0], m.group(1) if m else ""]
     nc = next((x.group(1) for k in kandidaten if (x := NC_NR.search(k.upper()))), None)
     return {"steuerung": art, "nr": nc, "name": kandidaten[1] or kandidaten[0],
-            "aufrufe": aufrufe, "unterprogramme": sorted(set(unter))}
+            "aufrufe": aufrufe, "unterprogramme": sorted(set(unter)), "kopf": kopf(text)}
 
 
 def werkzeugliste(aufrufe):
@@ -193,6 +258,12 @@ def pruefbericht(db, liste, gelesen, nr):
                   + ", ".join(gelesen["unterprogramme"][:5]) + (" …" if len(gelesen["unterprogramme"]) > 5 else "")})
     if not liste:
         b.append({"schwere": "warnung", "text": "keine Werkzeugaufrufe gefunden"})
+    k = gelesen.get("kopf") or {}
+    for a in _sammlung(db, "auftraege").values():
+        if str(a.get("nc") or "").upper() == nr and (a.get("phase") or "offen") != "fertig":
+            b += [dict(x, kopf=True) for x in kopf_abgleich(k, a)]
+    if not k:
+        b.append({"schwere": "hinweis", "kopf": True, "text": "kein Programmkopf (Artikel, Zeichnungsindex, Maschine) – Abgleich mit dem Auftrag nicht möglich"})
     if gelesen["steuerung"] == "unbekannt":
         b.append({"schwere": "hinweis", "text": "Steuerung nicht erkannt – als Siemens/DIN gelesen"})
     wt = wintool_liste(db, nr)
@@ -263,9 +334,12 @@ def ablegen(db, text, datei, maschine=None, nr=None):
     liste = werkzeugliste(g["aufrufe"])
     stand = {"index": neu, "basis": basis, "pruefsumme": ps, "datei": os.path.basename(datei),
              "quelle": "maschine" if maschine else "programmierer", "maschine": maschine, "ts": jetzt(),
-             "steuerung": g["steuerung"], "werkzeuge": liste,
+             "steuerung": g["steuerung"], "werkzeuge": liste, "kopf": g["kopf"],
              "befunde": pruefbericht(db, liste, g, nr)}
     vorher = next((s for s in staende if s["index"] == basis), None)
+    zi_alt, zi_neu = ((vorher or {}).get("kopf") or {}).get("zeichnungsindex"), g["kopf"].get("zeichnungsindex")
+    if zi_alt and zi_neu and zi_alt != zi_neu:
+        meldungen.append(f"Zeichnungsindex {zi_alt} → {zi_neu}")
     if vorher:
         a, b = [p["kw"] for p in vorher["werkzeuge"]], [p["kw"] for p in liste]
         dazu, weg = [k for k in b if k not in a], [k for k in a if k not in b]
@@ -284,6 +358,8 @@ def ablegen(db, text, datei, maschine=None, nr=None):
     else:
         meldungen.append(f"Index {neu} abgelegt")
     doc["aktuell"] = neu
+    if g["kopf"]:
+        doc["kopf"] = g["kopf"]                   # Angaben des neuesten Stands, für Auftrag und Einrichter
     _speichern(db, nr, doc, ver)
     return {"nr": nr, "index": neu, "neu": True, "stand": stand, "maschinen": stand_je_maschine(doc), "meldungen": meldungen}
 

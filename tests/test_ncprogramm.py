@@ -187,3 +187,52 @@ def test_api_rechte_und_ablauf(tmp_path, monkeypatch):
     finally:
         httpd.shutdown()
         httpd.server_close()
+
+
+# ------------------------------------------------------------------ Programmkopf (15.12.2026)
+ARC = """%_N_1_MAIN_MPF
+;$PATH=/_N_WKS_DIR/_N_X_WPD
+; MASCHINE: EMCO HYPERTURN 7193
+; POSTPROZESSOR: EMCO_HT65_V3
+; ARTIKELNUMMER: ZN999001
+; TEILENAME: Testteil
+; KUNDENNUMMER: 4711
+; ZEICHNUNGSNUMMER: ZN999001
+; ZEICHNUNGSINDEX: c
+; AUTOR/ERSTELLDATUM: Testautor / 03.12.26
+; SPANNUNG: Spannzange 42, Anschlag 60
+N10 T="10079"
+N20 M6
+N30 M30
+"""
+
+
+def test_kopf_lesen_ohne_autor():
+    k = nc.kopf(ARC)
+    assert k == {"maschine_text": "EMCO HYPERTURN 7193", "maschine": "7193", "postprozessor": "EMCO_HT65_V3",
+                 "artikel": "ZN999001", "teilename": "Testteil", "kundennummer": "4711", "zeichnung": "ZN999001",
+                 "zeichnungsindex": "C", "erstellt": "2026-12-03", "spannung": "Spannzange 42, Anschlag 60"}
+    assert "Testautor" not in json.dumps(k)
+    assert nc.kopf(HH) == {}                       # Heidenhain ohne Kopf
+    # Kommentare der Arbeitsgänge weiter hinten zählen nicht
+    assert nc.kopf("\n" * 300 + "; ARTIKELNUMMER: X1\n") == {}
+
+
+def test_kopf_abgleich_mit_auftrag(db):
+    a = {"abk": "500", "ag": "10", "m": "7193", "artikel": "ZN999001", "nc": "AU00001"}
+    k = nc.kopf(ARC)
+    assert nc.kopf_abgleich(k, a) == []
+    assert nc.kopf_abgleich(k, dict(a, zeichnungsindex="D"))[0]["text"].endswith("verlangt Index D")
+    b = nc.kopf_abgleich(k, dict(a, artikel="ZN999002", m="7194"))
+    assert [x["schwere"] for x in b] == ["fehler", "warnung"]
+    assert nc.kopf_abgleich({}, a) == []          # ohne Kopf keine Behauptung
+    # beim Ablegen: Befund im Prüfbericht, Kopf am Stand und am Programm, Regel DQ24
+    db.schreiben([{"op": "set", "c": "auftraege", "id": "500-10", "d": dict(a, artikel="ZN999002")}], wer="t")
+    r = nc.ablegen(db, ARC, "AU00001.MPF")
+    assert r["stand"]["kopf"]["zeichnungsindex"] == "C" and db.hole("ncprogramme", "AU00001")[0]["kopf"]["artikel"] == "ZN999001"
+    assert any(b.get("kopf") and "Artikel ZN999001" in b["text"] for b in r["stand"]["befunde"])
+    dq.pruefen(db)
+    assert any(x[0] == "DQ24" for x in db.q("SELECT regel FROM {T}befund WHERE erledigt IS NULL", all=True))
+    # neue Fassung mit anderem Zeichnungsindex wird gemeldet
+    r2 = nc.ablegen(db, ARC.replace("INDEX: c", "INDEX: D"), "AU00001.MPF")
+    assert "Zeichnungsindex C → D" in r2["meldungen"]
