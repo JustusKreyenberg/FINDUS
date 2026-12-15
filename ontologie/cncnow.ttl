@@ -2989,8 +2989,8 @@ cnc:Entscheidung_Uebertragung a owl:NamedIndividual, cnc:Plausibilitaetspruefung
     rdfs:comment "Stand 10.12.2026: QR-Code je Maschine (nicht je Beladeplatz – Platzinfo kommt über Werkzeugliste/Tabelle). Ausbau nur per Chip-Scan, die Maschine ist aus der Buchung bekannt. T-Nummer = KPW-Nummer (z. B. T10067): in den WinTool-Werkzeuglisten ist bei 44.414 von 53.675 Positionen T = KPW, bei den Fräs-NC-Kürzeln (AB, AL, AA, AI …) fast 100 %; Abweichungen fast nur in Listen ohne NC-Maschinenkürzel. Noch offen: Bestücker/Roboter und Schreiben während der Bearbeitung (LSV2-Test). 15.12.2026: Variante B umgesetzt bis einschließlich vorbereiteter Zeile (Regel_EinbauScan); das Schreiben selbst wartet auf LSV2/OPC UA."@de .
 
 cnc:Regel_TNummerKPW a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
-    rdfs:label "T-Nummer = KPW-Nummer (Fräserei)"@de ;
-    cnc:regel "In den Fräsprogrammen ist die Werkzeugnummer gleich der KPW-Nummer (TOOL CALL 10067). FINDUS schreibt die Zeile T = KPW in die Werkzeugtabelle." ;
+    rdfs:label "Name = KPW, T = Platz (Fräserei)"@de ;
+    cnc:regel "Die NC-Programme rufen das Werkzeug über den Namen = KPW-Nummer auf (TOOL CALL \"10067\"). In der Werkzeugtabelle steht NAME = KPW und T = Platz; den Platz vergibt der Einrichter beim Einbau, FINDUS schlägt den nächsten freien vor (VF-Befund)." ;
     cnc:status "Annahme"@de ;
     rdfs:comment "Belegt durch WinTool-Werkzeuglisten; am NC-Programm zu bestätigen."@de .
 
@@ -3435,6 +3435,18 @@ cnc:Etikett_Vorrichtung a owl:NamedIndividual, cnc:Dokument ;
 
 cnc:Regel_EinbauScan a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     rdfs:label "Bereitstellen ist kein Einbau"@de ;
-    cnc:regel "Am Auftrag wird ein Werkzeug nur für eine Maschine bereitgestellt (Feld ziel: Maschine, T, ABK/AG); Ort, Einsatz und Werkzeugtabelle ändern sich dabei nicht. Eingebaut wird an der Maschine mit Chip + Maschinen-QR (Reihenfolge egal). FINDUS prüft: vorgesehene Maschine, offener Auftrag, Messung, T-Nummer frei. Hinweise brauchen eine Bestätigung und werden als Ausnahme im Journal festgehalten; belegte T-Nummer sperrt. Erst dann beginnt der Einsatz und die Werkzeugtabellenzeile wird vorbereitet; beim Ausbau wird die Freigabe der Zeile vorbereitet." ;
+    cnc:regel "Am Auftrag wird ein Werkzeug nur für eine Maschine bereitgestellt (Feld ziel: Maschine, T, ABK/AG); Ort, Einsatz und Werkzeugtabelle ändern sich dabei nicht. Eingebaut wird an der Maschine mit Chip + Maschinen-QR (Reihenfolge egal). FINDUS prüft: vorgesehene Maschine, offener Auftrag, Messung, Platz frei, gleiche KPW schon drin. Hinweise brauchen eine Bestätigung und werden im Journal festgehalten; ein belegter Platz sperrt. Erst dann beginnt der Einsatz und die Werkzeugtabellenzeile wird vorbereitet; beim Ausbau wird die Freigabe der Zeile vorbereitet." ;
     cnc:status "bestätigt"@de ;
     rdfs:comment "Anwender 15.12.2026 (Lücke: Einsatz begann schon beim Buchen im Werkzeugraum). server.py einbau(), /api/einbau, Ansicht 'Einbau an der Maschine', Tests tests/test_einbau.py."@de .
+
+cnc:Regel_Schwesterwerkzeug a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Schwesterwerkzeug nur nach Rückfrage"@de ;
+    cnc:regel "Ist dieselbe KPW an derselben Maschine im selben Magazin schon eingebaut, fragt FINDUS beim Einbau „Als Schwesterwerkzeug einbauen?“. Zweck: Ersatz bei Standzeitende oder angesprungener Bruchkontrolle. Bestätigt bekommt das Exemplar duplo (2, 3 …) und ersatz_fuer (Platz des ersten); die Zeile trägt DUPLO/ERSATZ_FUER (Heidenhain RT, Siemens Duplo)." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Anwender 15.12.2026. server.py einbau(), tests/test_einbau.py."@de .
+
+cnc:Regel_MagazinTwin a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Zwei Revolver an den EMCO Twin"@de ;
+    cnc:regel "An Maschinen mit zwei Revolvern wählt der Einrichter beim Einbau den Revolver (magazin 1/2). Platz-Belegung und Schwesterwerkzeug werden je Revolver geprüft; dieselbe KPW in beiden Revolvern ist kein Schwesterwerkzeug." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Anwender 15.12.2026: zwei EMCO sind Twin. Bekannt: #7072; Nummer der zweiten offen (index.html MAGAZINE). Bedarf je Kanal aus dem NC-Programm noch offen."@de .

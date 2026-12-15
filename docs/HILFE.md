@@ -63,14 +63,14 @@ Verbindet einen neuen Chip einmalig und dauerhaft mit einer Aufnahme (z. B. Schr
 
 Baut ein Komplettwerkzeug (KPW) auf einer Aufnahme mit Chip auf. Danach gibt es dieses Werkzeug als Exemplar mit eigenem Werkzeugpass.
 
-1. Aufnahme wählen oder ihren Chip scannen. Angeboten werden nur freie Aufnahmen.
+1. Den Chip der Aufnahme scannen, die du in der Hand hast – oder sie bewusst aus der Liste wählen. FINDUS wählt keine vor, damit nicht versehentlich eine fremde Aufnahme belegt wird.
 2. Unter „Welches Werkzeug ist das?“ den Typ antippen und den Ø der Schneide messen. FINDUS zeigt nur KPW, die zur Aufnahme passen; Länge, Eckradius, Schneidenzahl oder die Nummer auf der Schneide grenzen weiter ein.
 3. Vorschlag antippen und mit der Skizze vergleichen. KPW-Nummer und Bezeichnung werden übernommen.
 4. Lagerort wählen.
 5. Messwerte leer lassen, wenn am Zoller gemessen wird. Von Hand nur, wenn es keinen Zoller-Weg gibt (aufklappen).
 6. „Aufbauen“ tippen.
 
-**Chip scannen:** Ein Scan wählt die gescannte Aufnahme aus.
+**Chip scannen:** Ein Scan wählt die gescannte Aufnahme aus. Ohne Scan oder Wahl baut FINDUS nicht auf.
 
 > Ohne Messwerte steht das Werkzeug als „nicht gemessen“ und erscheint beim Zoller unter „Warten auf Messung“.
 
@@ -171,16 +171,18 @@ Stellt die Werkzeuge eines Auftrags für die Maschine bereit oder bucht sie ins 
 
 ### Einbau an der Maschine
 
-Hier kommt ein Werkzeug wirklich auf die Maschine. FINDUS prüft Maschine, Auftrag, Messung und T-Nummer, bucht den Einbau, beginnt den Einsatz und bereitet die Zeile für die Werkzeugtabelle der Steuerung vor.
+Hier kommt ein Werkzeug wirklich auf die Maschine. FINDUS prüft Maschine, Auftrag, Messung und Platz, bucht den Einbau, beginnt den Einsatz und bereitet die Zeile für die Werkzeugtabelle der Steuerung vor.
 
 1. Den QR-Code an der Maschine scannen oder die Maschine wählen – das Gerät merkt sie sich.
-2. Den Chip am Werkzeug scannen.
-3. Meldet FINDUS etwas (andere Maschine vorgesehen, kein Auftrag, nicht gemessen): prüfen und „Nicht einbauen“ oder „Trotzdem einbauen“ – das wird als Ausnahme festgehalten.
-4. Unten stehen die bereitgestellten Werkzeuge, das Magazin und die vorbereiteten Zeilen für die Steuerung.
+2. Bei den EMCO Twin den Revolver wählen (1 oder 2). Platz und Schwesterwerkzeug gelten je Revolver.
+3. Platz (T) prüfen: FINDUS schlägt den nächsten freien vor, du kannst ihn ändern. Ein belegter Platz wird abgelehnt.
+4. Den Chip am Werkzeug scannen.
+5. Meldet FINDUS etwas (andere Maschine vorgesehen, kein Auftrag, nicht gemessen, gleiches Werkzeug schon drin): prüfen und „Nicht einbauen“ oder „Trotzdem einbauen“ – das wird festgehalten.
+6. Unten stehen die bereitgestellten Werkzeuge, das Magazin und die vorbereiteten Zeilen für die Steuerung.
 
 **Chip scannen:** Maschinen-QR wählt die Maschine, ein Chip baut das Werkzeug ein. Auch im Werkzeugpass reicht es, danach den Maschinen-QR zu scannen.
 
-> „vorbereitet“ heißt: Die Zeile (Name = KPW, Länge, Radius) liegt in FINDUS. In die Steuerung geschrieben wird sie, sobald die Maschinenanbindung steht. Ausbau wie bisher: Chip scannen, „Ausbauen“.
+> In der Werkzeugtabelle steht T = Platz und Name = KPW – so ruft das NC-Programm das Werkzeug auf. Ein zweites gleiches Werkzeug ist ein Schwesterwerkzeug: Ersatz, wenn die Standzeit endet oder die Bruchkontrolle anspringt (Heidenhain RT, Siemens Duplo). „vorbereitet“ heißt: Die Zeile liegt in FINDUS; geschrieben wird sie, sobald die Maschinenanbindung steht.
 
 ### Maschine
 

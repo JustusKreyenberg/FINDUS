@@ -38,14 +38,14 @@ def test_bereitstellen_ist_noch_kein_einbau(db):
 
 def test_einbau_per_scan(db):
     r = server.einbau(db, "FINDUS:MA:7044", U, wer="einr")      # Reihenfolge egal
-    assert r["ok"] and r["t"] == "10079" and r["phase"] == "teil"
+    assert r["ok"] and r["t"] == "1" and r["phase"] == "teil"            # Platz: nächster freier, Name = KPW
     e = db.hole("exemplare", U)[0]
-    assert (e["ort"], e["t"], e.get("ziel")) == ("7044", "10079", None)
+    assert (e["ort"], e["t"], e["magazin"], e.get("ziel")) == ("7044", "1", "1", None)
     (ein,) = alle(db, "einsaetze")
     assert (ein["m"], ein["abk"], ein["ag"]) == ("7044", "500", "10")
     (ue,) = alle(db, "uebertragungen")
     assert (ue["art"], ue["status"], ue["m"]) == ("einbau", "vorbereitet", "7044")
-    assert ue["zeile"] == {"T": "10079", "NAME": "10079", "L": 152.341, "R": 6.001, "DL": 0, "DR": 0}
+    assert ue["zeile"] == {"T": "1", "NAME": "10079", "MAGAZIN": "1", "L": 152.341, "R": 6.001, "DL": 0, "DR": 0}
     assert any(b["typ"] == "Einbau" for b in alle(db, "buchungen"))
 
 
@@ -65,10 +65,30 @@ def test_hinweise_brauchen_bestaetigung(db):
     assert r["ok"] is False and "vorgesehen für #7044" in r["frage"]
 
 
-def test_belegte_t_nummer(db):
-    db.schreiben([{"op": "set", "c": "exemplare", "id": U2, "d": {"uid": U2, "kw": "10079", "ort": "7044", "t": "10079", "aktiv": True, "mw": MW}}], wer="t")
-    with pytest.raises(ValueError, match="belegt"):
-        server.einbau(db, U, "7044")
+def test_platz_vergibt_der_einrichter_belegt_sperrt(db):
+    db.schreiben([{"op": "set", "c": "exemplare", "id": U2, "d": {"uid": U2, "kw": "10080", "ort": "7044", "t": "4", "aktiv": True, "mw": MW}}], wer="t")
+    with pytest.raises(ValueError, match="T4 .*belegt"):
+        server.einbau(db, U, "7044", platz="4")
+    assert server.einbau(db, U, "7044", platz="12")["t"] == "12"
+
+
+def test_schwesterwerkzeug_nur_mit_bestaetigung(db):
+    db.schreiben([{"op": "set", "c": "exemplare", "id": U2, "d": {"uid": U2, "kw": "10079", "ort": "7044", "t": "4", "aktiv": True, "mw": MW}}], wer="t")
+    r = server.einbau(db, U, "7044")
+    assert r["ok"] is False and "Schwesterwerkzeug" in r["frage"] and r["platz"] == "1"
+    assert db.hole("exemplare", U)[0]["ort"] == "RK-00001"
+    r = server.einbau(db, U, "7044", trotzdem=True)
+    assert r["ok"] and r["duplo"] == 2
+    e = db.hole("exemplare", U)[0]
+    assert (e["duplo"], e["ersatz_fuer"]) == (2, "4")
+    ue = [x for x in alle(db, "uebertragungen") if x["uid"] == U][0]
+    assert (ue["zeile"]["NAME"], ue["zeile"]["DUPLO"], ue["zeile"]["ERSATZ_FUER"]) == ("10079", 2, "4")
+
+
+def test_twin_gleiches_werkzeug_im_anderen_revolver_ist_keine_schwester(db):
+    db.schreiben([{"op": "set", "c": "exemplare", "id": U2, "d": {"uid": U2, "kw": "10079", "ort": "7044", "t": "1", "magazin": "1", "aktiv": True, "mw": MW}}], wer="t")
+    r = server.einbau(db, U, "7044", magazin="2")
+    assert r["ok"] and r["t"] == "1" and r["magazin"] == "2" and r["duplo"] is None   # Platz 1 im Revolver 2 ist frei
 
 
 def test_ausbau_bereitet_zeile_freigeben_vor_und_auftrag_komplett(db):
