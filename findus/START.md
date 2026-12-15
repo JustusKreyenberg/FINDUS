@@ -1,4 +1,4 @@
-# CNCnow / FINDUS – Einstieg für neue Threads (Stand 14.12.2026, 4)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 15.12.2026, 1)
 
 **Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
@@ -220,13 +220,15 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 - **Stand:**
   - **iTNC 530 (7035, 7044, 7137): kein OPC UA → LSV2** (Port 19000, ohne Lizenz). `findus/server/lsv2_test.py` liest TOOL.T und TOOL_P.TCH, nur lesend.
   - OPC UA nur für TNC 640/620/TNC7; Siemens 840D sl (7193, 7194, 7232 …) später.
-  - **T-Nummer = KPW-Nummer** (WinTool-Daten: nahezu 100 % bei Fräsprogrammen).
+  - **T-Nummer = KPW-Nummer** (WinTool-Daten: nahezu 100 % bei Fräsprogrammen). Genauer laut VF (15.12.2026): **Werkzeugname = KPW-ID** (`TOOL CALL "12345"`, `T="12345"`); VF schreibt T = Platz, NAME = KPW. Befund `docs/analysen/VF-DROP-BEFUND.md`.
   - **Übertragung:** FINDUS schreibt, die Maschine holt nicht.
 - **Wartet:** IT-PC mit Netzzugang zur Maschine für den LSV2-Test.
 - **Offen:**
   - Bestätigung T-Nummer = KPW-Nummer mit einem Heidenhain-.H-Programm
   - Verhalten des Bestückers/Roboters (ergibt sich aus dem LSV2-Test)
-  - Steuerung fehlt in Prodat für 7087, 7093, 7173, 7207, 7223, 7158, 7159, 7221
+  - Steuerung fehlt in Prodat für 7087, 7093, 7173, 7207, 7223, 7158, 7159, 7221 – laut VF: 7087 = 840D sl, 7173/7207/7223 = TNC 640; offen nur 7093, 7158, 7159, 7221
+  - **Werkzeugtabelle je Steuerung nachbauen (15.12.2026):** Regeln und Felder aus VF (TOOL.T 530, TOOL.CSV 640, `WZ_Daten.MPF` 840D) stehen in `docs/analysen/VF-DROP-BEFUND.md` Abschnitt 3; gegen die drei Beispieltabellen aus „VF Drop“ testen. Wie liest die TNC 640 `TOOL.CSV` aus `tooltab` ein?
+  - **Maschinen-IPs per Skript (Anwender 15.12.2026):** Die IP-Adressen aller Maschinen werden gebraucht. Ein Skript auf dem FINDUS-Server liest sie selbst aus (Prodat-Kostenstellenparameter wie `prodat_maschinen.sql`, nur ohne Maske; ersatzweise VF-Konfiguration) und legt sie nur in der FINDUS-DB bzw. lokal außerhalb des Repos ab. Nie in Repo, Projektdateien oder Chat (Regel 1.3).
   - **Ist-Standzeit aus der Steuerung (Controlling, 14.12.2026):** echte Schnittminuten bzw. Reststandzeit und Verschleiß aus der Werkzeugtabelle lesen (LSV2 iTNC 530, OPC UA, später Siemens) und beim Ausbau in den Einsatz schreiben. Bis dahin ist die Reststandzeit beim Ausbau eine Schätzung von Hand (Bereich 16).
 
 ## 8. Werkzeugdatenbank / Esprit / hyperMILL
@@ -242,6 +244,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - **Initialdaten Drehen:** Für das Fräsen ist WinTool die Datenbasis, für das Drehen gibt es nur Excel-Rüstblätter in einer verschachtelten Ordnerstruktur (teils mit Kundendaten), zu unstrukturiert für ein festes Zellschema. Weg (13.12.2026): `werkzeuge/excel_sammeln.py` zieht alle Excel-Dateien im Haus anonymisiert heraus (neutrale Namen RB_00001…, nur Zellwerte, Schwärzliste für Kundennamen, Duplikate einmal, `index.csv`; Zuordnung zum Originalpfad bleibt im Haus). Claude wertet danach nur den Zielordner aus und schlägt das Schema für den Import vor.
   - Neue Quelle für Werkzeugdaten nach WinTool-Ablösung (hyperMILL-Export? Esprit?)
   - Werkzeugbedarf brutto/netto je NC-Programm
+  - Aus VF (15.12.2026): Zuordnung WinTool-Klasse → Werkzeugklasse/Fertigungsverfahren und Bedeutung der WinTool-Spalten (FOCUS, ABSOLUTE, PROG …) in Ontologie und `wintool_import.py` übernehmen (`docs/analysen/VF-DROP-BEFUND.md` Abschnitte 4–5)
 
 ## 9. Lager / Hänel / Inventar
 - **Grundsatz:**
@@ -269,7 +272,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - **Testmaschinen Norderstedt (14.12.2026):** KST 7246, 7247, 7248 zusätzlich zu Werk 2 in `prodat_auftraege.sql` und `prodat_maschinen.sql` (ausdrückliche Liste in der `WHERE`-Bedingung). In FINDUS über Bereich/KST filterbar.
   - **NC-Programm ablegen (14.12.2026, ersetzt VF-Auslesen und WinTool-Werkzeugliste):** `ncprogramm.py` liest die Werkzeugaufrufe (Heidenhain `TOOL CALL`, Siemens/DIN `T=`), bildet die Werkzeugliste und einen Prüfbericht. Jede neue Fassung bekommt einen **internen Index** (Prüfsumme); zurück von Maschine X steigt er nur für X, Maschine Y bleibt sichtbar alt (DQ22). Regeln DQ20–DQ23, DQ02 zählt die FINDUS-Liste mit. API `/api/ncprogramm…`, Kommandozeile `ablegen/ordner/uebertragen/zeigen/lesen`. Ohne WinTool-Liste liefert `/api/werkzeugliste` die FINDUS-Liste. Die NC-Datei speichert FINDUS nicht (Speicherort bewusst offen). Konzept: `docs/NC-PROGRAMM-ABLAGE.md`, Tests `tests/test_ncprogramm.py`.
 - **Offen:**
-  - NC-Programme: Wo landen sie nach dem Postprozessor (WinTool-NC-Mappe oder Netzordner)? Dann `ncprogramm.py ordner` regelmäßig darüber laufen lassen (nur lesend) und mit DQ23 den Parallellauf zu WinTool prüfen. Erster Test: `ncprogramm.py lesen` mit einigen echten .H-Programmen.
+  - NC-Programme: Wo landen sie nach dem Postprozessor (WinTool-NC-Mappe oder Netzordner)? **Laut VF (15.12.2026):** WinTool-NC-Mappe, Dateiart „10 NC-Code“ (Original) / „11 Opt Code“ (zurückgesichert); Programmgruppe (AA, AF …) = Maschine, Tabelle in `docs/analysen/VF-DROP-BEFUND.md`. 7088: Gruppe AE oder AR? VF-Sicherungen (SQL Server 2016, komprimiert) nur bei Bedarf an Altdaten wiederherstellen. Dann `ncprogramm.py ordner` regelmäßig darüber laufen lassen (nur lesend) und mit DQ23 den Parallellauf zu WinTool prüfen. Erster Test: `ncprogramm.py lesen` mit einigen echten .H-Programmen.
   - hyperMILL-Postprozessor: Werkzeugtabelle als Begleitdatei möglich? Wie kommen die hyperMILL-Listen heute nach WinTool (von Hand oder über VF)?
   - Oberfläche für den Programmierer (Vorschlag in `docs/NC-PROGRAMM-ABLAGE.md` Abschnitt 8) abstimmen und bauen (→ Bereich 4).
   - Bis dahin: WinTool- und Aufträge-Export in den Eingangsordner des Test-PCs (`importe.py`, alle 15 min). WinTool bleibt Übergangsquelle, bis FINDUS die Oberflächen für die Programmierer selbst hat (Ziel Anwender 14.12.2026).
@@ -329,6 +332,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 15.12.2026: Ordner „VF Drop“ (VF-Konfiguration, Skripte, Vorlagen) ausgewertet → `docs/analysen/VF-DROP-BEFUND.md`; Zeilen in Bereichen 7, 8, 10. Maschinen-IPs später per Skript auf dem Server (Bereich 7).
 - 14.12.2026: Rüsten: Fotos und Hinweise je Artikel + AG mit Tags, Vorrichtungen mit QR/Etikett/Platz, Kamera und QR-Scan in der Android-App, Sicherung der Fotos (Bereiche 4, 5, 3; Zeilen in 11 und 16).
 - 14.12.2026: Oberfläche – Startseite je Rolle, Werkzeug finden/erkennen ohne KPW-Nummer, „Bestand aufnehmen“, Ansichten NC-Programme und Datenqualität (Bereich 4, Zeile in 16).
 - 14.12.2026: Testmaschinen Norderstedt (KST 7246, 7247, 7248) in die Prodat-Abfragen für Aufträge und Maschinen aufgenommen (Bereich 10).
