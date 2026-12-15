@@ -1,4 +1,4 @@
-# CNCnow / FINDUS – Einstieg für neue Threads (Stand 15.12.2026, 5)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 15.12.2026, 6)
 
 **Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
@@ -153,6 +153,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Windows-Testserver: Python, Git, PostgreSQL, Klon und Selbsttest erledigt (14.12.2026). Zwei Fehler behoben und auf dem PC von Hand repariert: Rechte auf `C:\FINDUS` entzogen; psycopg nur im Benutzerprofil (jetzt `windows_betrieb.py pakete` + Prüfung vor dem Einrichten). **Dienst läuft (bestätigt 14.12.2026).** Als Nächstes: Daten importieren (zuerst `--probe`), Handys anbinden
   - **TEMPORÄR (Testphase, 14.12.2026):** Test-PC aktualisiert sich **jede Minute** von GitHub (`dienst-einrichten --takt 1`) und importiert **jede Minute** (`FINDUS_IMPORT_TAKT=1`, `FINDUS_IMPORT_RUHE=20` in der `.env`). **Vor dem Pilot zurückstellen:** `--takt 15` bzw. live täglich 03:00, `.env`-Zeilen entfernen (Standard 15 min / 60 s).
   - Rüstfotos (14.12.2026): Foto-Ordner `C:\FINDUS-Daten\fotos` (`FINDUS_FOTO_DIR`) wird mit der Sicherung nach `FINDUS_SICHERUNG\fotos` kopiert; Plattenplatz beobachten (ca. 0,3 MB je Foto)
+  - Import von Exemplaren an einer Maschine öffnet Einsätze und legt Übertragungszeilen „vorbereitet“ an – vor der Altbestands-Übernahme abschalten oder als „Altbestand“ kennzeichnen (Regressionstest Einrichter, Befund 6)
   - Sicherungsziel (UNC-Pfad auf anderem Rechner) für den Test-PC; HTTPS (Caddy) auf Windows, sobald Handys den PC erreichen
   - Selbst aktualisieren auf der Server-VM einrichten (Deploy-Key auf GitHub, Schritt 11). Zeitfenster entschieden (14.12.2026): Test alle 15 min, **bei Go-live Timer auf täglich 03:00** (`Persistent=false`) umstellen
   - App-Update automatisch: neue APK aus GitHub Actions ebenfalls vom Server holen lassen (braucht ein Token mit Leserecht auf Actions)
@@ -181,6 +182,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - **Werkzeugraum-Flow (15.12.2026, 3):** Bereitstellen mit Rüstkiste (Kisten-QR oder Auswahl; freie Kiste wird an den Auftrag gebunden, Werkzeuge per `/api/bewegen` hinein). Fehlendes Werkzeug im Auftrag antippen → Zusammenbauen für diesen Auftrag: `ziel` gesetzt, Lagerort = Kiste des Auftrags, sonst Vorbereitungsregal 1. Auftragszeilen mit Exemplar öffnen den Werkzeugpass, „nicht gemessen“/„bauen“ markiert. `Regel_WerkzeugraumFlow`.
   - **Regressionstest Punkte 6–9 (15.12.2026, 5):** Zoller-Liste nach Dringlichkeit (bereitgestellt + ungemessen zuerst, dann Auftragstermin); NC-Stand führend aus der FINDUS-Ablage (Entscheidung Anwender: nur so gibt es sicher eine Werkzeugliste), Prodat-Haken nur Zusatz, NC-Zeile im Auftrag öffnet Prüfbericht; Auftragsstand gezählt (eingebaut/bereitgestellt/im Lager/zu bauen, nicht gemessen) mit Balken; Messauftrag zurückziehen (`/api/zoller/zurueckziehen`) und Hinweis bei > 1 Tag. Punkt 9 „Hinweis bleibt stehen“ ließ sich nicht nachstellen (Server löscht den Auftrag bei der Messung). `Regel_NCFuehrendFINDUS`, `Regel_AuftragsstandZaehlen`, `Regel_ZollerNachBedarf`.
   - **Offen:** Bereits bereitgestellte Werkzeuge wandern nicht nachträglich in eine später gewählte Kiste. Gespeicherte Auftragsphase (`phase`) und gezählter Stand laufen nebeneinander; Listenaufteilung „Zu rüsten / Auf Maschine“ nutzt noch die Phase.
+  - **Regressionstest Einrichter (15.12.2026, 6):** 13 Befunde in `docs/analysen/REGRESSION-EINRICHTER.md`. Vorrangig: Server-Meldungen gehen bei Einbau/Einmessen/Bereitstellen verloren (`run` statt `runA`); Ausbau „direkt auf andere Maschine“ umgeht die Einbau-Prüfung (belegter Platz, kein Revolver); Ausbau wählt „Zerlegen“ vor; Import legt Übertragungszeilen für Altbestand an (→ 3/7). Rechte des Einrichters (Messwert, Zerlegen, Kisten/Orte anlegen) → 16.
 - **Regeln:** Einbau = Chip scannen + QR-Code der Maschine; Ausbau = nur Chip. Chip ↔ Aufnahme fest (`Regel_ChipAufnahme`). QR-Codes tragen den Typ: `FINDUS:RK:…`, `FINDUS:ORT:…`, `FINDUS:MA:…`, `FINDUS:VR:…` (`Regel_QRTypen`). Neu einmessen nur nach Bruch/Schneidenwechsel (`Regel_NeuEinmessen`).
 - **Offen:**
   - Programmierer: Ansicht NC-Programme und Werkzeug finden stehen (14.12.2026); offen Magazinbelegung je Maschine und Abgleich mit dem Vorschlag in `docs/NC-PROGRAMM-ABLAGE.md` Abschnitt 8.
@@ -330,6 +332,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - **Offen:** erster Lauf mit echten Rückmeldungen/Preisen; Grafana-Dashboard „Controlling Werkzeuge“ auf den Sichten; Ist-Standzeit aus der Steuerung (→ Bereich 7); Soll-Standzeit aus dem Rüstblatt (→ Bereich 11); Ansicht „Standzeiten anpassen“ bearbeitet nur den ersten Auftrag der Liste.
 - **Offen:**
   - Rüstfotos pflegen (Tags, Hauptfoto, veraltet): heute jeder Einrichter + Admin – evtl. einschränken (Anwender 14.12.2026)
+  - Einrichter darf heute Messwert erfassen, zerlegen (auch Schneide verschrotten), Rüstkisten-Nummern vergeben und Lagerorte anlegen – einschränken? (Regressionstest 15.12.2026, Befund 10)
   - Feinere Rechte je Funktion (z. B. KPW anlegen nur Programmierer, Ausnahmen-Freigabe Stufe 1/2). Startseite je Rolle umgesetzt 14.12.2026 (Bereich 4), Zuordnung Kacheln ↔ Rollen noch abstimmen.
   - Wer übernimmt die Meister-Rolle je Schicht?
   - Welche Werkzeug-Ausnahme braucht Stufe 2 (Programmierer)? Wer vertritt, wenn beide nicht in der Schicht sind?
@@ -339,6 +342,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 15.12.2026 (6): Regressionstest Rolle Einrichter, Befunde in `docs/analysen/REGRESSION-EINRICHTER.md` (Bereich 4, Zeilen in 3/7/16).
 - 15.12.2026 (5): Regressionstest 6–9: Zoller-Liste nach Bedarf, NC-Stand aus der FINDUS-Ablage, Auftragsstand gezählt, Messauftrag zurückziehen (Bereiche 4 und 6).
 - 15.12.2026 (4): Revolverwahl auch an den Duoturn 7158/7159 (Zwei-Revolver-Maschinen wie die Twin 7072).
 - 15.12.2026: Spannzyklen je Aufnahme – Auf-/Abbauten zählt der Server, Wartungsintervall und Wartung erfassen, Ansicht „Aufnahme“, Migration 0006 (Bereich 9).
