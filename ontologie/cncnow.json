@@ -7260,6 +7260,20 @@
    ],
    "status": "bestätigt",
    "notiz": "Anwender 15.12.2026: zwei EMCO sind Twin. Bekannt: #7072; Nummer der zweiten offen (index.html MAGAZINE). Bedarf je Kanal aus dem NC-Programm noch offen."
+  },
+  {
+   "id": "Regel_WerkzeugraumFlow",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Werkzeugraum-Flow am Auftrag",
+   "props": [
+    [
+     "regel",
+     "Beim Bereitstellen wählt ein Kisten-QR die Rüstkiste; eine freie Kiste wird an Auftrag/AG gebunden und die ausgewählten Exemplare werden hineingebucht. Aus dem Auftrag heraus gebaute Exemplare bekommen sofort ziel (Maschine, ABK/AG) und als Lagerort die Rüstkiste des Auftrags, sonst Vorbereitungsregal 1. Auftragszeilen öffnen bei gebautem Exemplar den Werkzeugpass und markieren ungemessene.",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "Regressionstest Werkzeugraum 15.12.2026, Punkte 3–5; Anwender: ja bitte. index.html buchen/book, neu/anlegen, auftrag."
   }
  ],
  "begriffsfallen": [

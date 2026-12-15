@@ -72,7 +72,7 @@ Baut ein Komplettwerkzeug (KPW) auf einer Aufnahme mit Chip auf. Danach gibt es 
 
 **Chip scannen:** Ein Scan wählt die gescannte Aufnahme aus. Ohne Scan oder Wahl baut FINDUS nicht auf.
 
-> Ohne Messwerte steht das Werkzeug als „nicht gemessen“ und erscheint beim Zoller unter „Warten auf Messung“.
+> Ohne Messwerte steht das Werkzeug als „nicht gemessen“ und erscheint beim Zoller unter „Warten auf Messung“. Kommst du aus einem Auftrag, wird das neue Werkzeug gleich für dessen Maschine bereitgestellt und in die Rüstkiste des Auftrags gelegt (sonst Vorbereitungsregal 1).
 
 ### Zoller – einmessen
 
@@ -150,9 +150,10 @@ Zeigt die offenen Arbeitsgänge aus Prodat nach Termin. Von hier aus werden die 
 
 Ein Arbeitsgang mit seinen Komplettwerkzeugen: was schon im Magazin ist, was im Regal liegt und was noch gebaut werden muss.
 
-1. Werkzeugliste prüfen (kommt aus dem NC-Programm bzw. WinTool).
-2. „Für Maschine bereitstellen“ oder „Auf Vorbereitungslager“ tippen. Bereitstellen bucht noch nicht in die Maschine – eingebaut wird per Scan an der Maschine.
-3. Wenn alles erledigt ist: „Auftrag abschließen“.
+1. Werkzeugliste prüfen (kommt aus dem NC-Programm bzw. WinTool). „nicht gemessen“ und „bauen“ sind markiert.
+2. Gebautes Werkzeug antippen öffnet den Werkzeugpass – dort einmessen. Fehlendes antippen führt direkt zum Zusammenbauen für diesen Auftrag.
+3. „Für Maschine bereitstellen“ oder „Auf Vorbereitungslager“ tippen. Bereitstellen bucht noch nicht in die Maschine – eingebaut wird per Scan an der Maschine.
+4. Wenn alles erledigt ist: „Auftrag abschließen“.
 
 > Ohne NC-Programm gibt es noch keine Werkzeugliste.
 
@@ -160,12 +161,13 @@ Ein Arbeitsgang mit seinen Komplettwerkzeugen: was schon im Magazin ist, was im 
 
 Stellt die Werkzeuge eines Auftrags für die Maschine bereit oder bucht sie ins Vorbereitungslager. Bereitstellen ist noch kein Einbau: Ort, Einsatz und Werkzeugtabelle ändern sich erst beim Scan an der Maschine.
 
-1. Die Werkzeuge auf dem Wagen nacheinander scannen – jedes gescannte wird abgehakt, eine Meldung zählt mit.
-2. Alternativ Haken von Hand setzen oder entfernen.
-3. „Auswahl bereitstellen“ bzw. „Auswahl buchen“ tippen. Nur die ausgewählten Werkzeuge zählen.
-4. An der Maschine: „Einbau an der Maschine“, Maschinen-QR und Chip scannen.
+1. Rüstkiste: QR der Kiste scannen oder wählen. Eine freie Kiste wird an den Auftrag gebunden, die bereitgestellten Werkzeuge landen darin. Ohne Kiste bleiben sie, wo sie sind.
+2. Die Werkzeuge auf dem Wagen nacheinander scannen – jedes gescannte wird abgehakt, eine Meldung zählt mit.
+3. Alternativ Haken von Hand setzen oder entfernen.
+4. „Auswahl bereitstellen“ bzw. „Auswahl buchen“ tippen. Nur die ausgewählten Werkzeuge zählen.
+5. An der Maschine: „Einbau an der Maschine“, Maschinen-QR und Chip scannen.
 
-**Chip scannen:** Ein Scan hakt das Werkzeug ab. Gehört es nicht zum Auftrag, meldet FINDUS das – nichts wird gebucht.
+**Chip scannen:** Ein Chip-Scan hakt das Werkzeug ab, ein Kisten-QR wählt die Rüstkiste. Gehört ein Werkzeug nicht zum Auftrag, meldet FINDUS das – nichts wird gebucht.
 
 > Nicht gemessene Werkzeuge sind markiert. Sie sollten vor dem Einbau eingemessen werden.
 
