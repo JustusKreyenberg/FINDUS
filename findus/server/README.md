@@ -313,6 +313,18 @@ Konzept: `docs/WERKZEUGRAUM-BEREITSTELLUNG.md`. In der App: Kachel „Rüstkiste
   - **Vor dem ersten Druck auf Folie einmal auf Normalpapier drucken und gegen den Bogen halten.** Die Ränder sind die Standardmaße der Bögen; der Drucker muss „Tatsächliche Größe“ (100 %) drucken, nicht „An Seite anpassen“.
 - **KPW-Nummern:** Der Kreis `kpw` ist vorbereitet, vergibt aber erst, wenn `FINDUS_KPW_START` in der `.env` gesetzt ist (Start noch offen, siehe START.md Abschnitt 8).
 
+## Ersatzanforderung (Bruch, Verschleiß)
+
+Konzept: `docs/WERKZEUGRAUM-BEREITSTELLUNG.md` → „Eilanforderung“. In der App: Kachel „Ersatz anfordern“ (Einrichter, Bediener), Knopf im Werkzeugpass eines eingebauten Werkzeugs, Kachel „Ersatzanforderungen“ (Werkzeugraum, Meister).
+
+- `ersatz.py`, Sammlung `anforderungen` (schreibt nur der Server), Nummern `EA-00001…`.
+- `POST /api/ersatz {chip | kw+m, grund, steht, standmenge, notiz}` – Grund aus der festen Liste (Pflicht), bei „Sonstiges“ Notiz Pflicht. Für dieselbe Maschine + KPW gibt es nur eine aktive Anforderung; eine zweite stuft nur auf „Maschine steht“ hoch. Antwort mit `vorschlaege` (freie Exemplare desselben KPW, gemessene zuerst).
+- `POST /api/ersatz/bearbeiten {id, aktion: uebernehmen | bereitstellen (chip, trotzdem) | bauen | zurueck | storno (grund)}` – Werkzeugraum, Einrichter, Meister, Admin; stornieren darf jeder mit Schreibrecht. Bereitstellen setzt am Exemplar `ziel` (Maschine, ABK/AG, `anf`).
+- Der Einbau per Scan (`/api/einbau`) schließt die älteste aktive Anforderung für Maschine + KPW (Status `erledigt`).
+- Priorität: Maschine steht → zuerst, dann Bedarfszeit (Auftragsbeginn), dann Eingang (`ersatz.prio_schluessel`).
+- Push: Die Oberfläche zeigt neue Anforderungen beim Werkzeugraum sofort als Banner (Vibration, Ton). Mit `FINDUS_PUSH_URL` schickt der Server sie zusätzlich als JSON an einen Webhook; Ergebnis im Feld `push`.
+- Grafana: `v_ersatzanforderung` (Minuten bis übernommen / bereit / eingebaut), `v_ersatzanforderung_je_kpw` (Migration 0007). Ohne Personenbezug.
+
 ## Rüstfotos, Hinweise und Vorrichtungen
 
 Konzept: `docs/RUESTFOTOS.md`. In der App: Auftrag → „Rüsten: Fotos und Hinweise“, Kachel „Vorrichtungen“ (nur mit diesem Server).

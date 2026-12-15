@@ -1230,6 +1230,13 @@
    "modul": "findus",
    "definition": "Zeile für die Werkzeugtabelle einer Steuerung, die FINDUS beim Ein- oder Ausbau anlegt: Name = KPW, T, Länge, Radius, Verschleiß DL/DR bzw. Freigabe beim Ausbau. Status vorbereitet → geschrieben (sobald LSV2/OPC UA angebunden sind). Sammlung uebertragungen, schreibt nur der Server.",
    "status": "Vorschlag"
+  },
+  {
+   "id": "Ersatzanforderung",
+   "label": "Ersatzanforderung (Eilanforderung)",
+   "ober": null,
+   "modul": "findus",
+   "definition": "Anforderung eines Ersatz-KPW für eine Maschine bei Bruch oder vorzeitigem Verschleiß (ersatz.py, Sammlung anforderungen, Nummer EA-00001, schreibt nur der Server). Felder: KPW, Maschine, Platz, Revolver, ABK/AG, Grund, Maschine steht, Standmenge, Notiz, Status (offen, in Arbeit, bereitgestellt, erledigt, storniert) mit Zeiten, Lösung (Exemplar oder neu bauen), Verlauf. Ohne Personenbezug. Grafana v_ersatzanforderung, v_ersatzanforderung_je_kpw (Migration 0007)."
   }
  ],
  "eigenschaften": [
@@ -7287,6 +7294,34 @@
    ],
    "status": "bestätigt",
    "notiz": "Anwender 15.12.2026: Zwei-Revolver-Maschinen sind 7072 (Twin) sowie 7158 und 7159 (Duoturn) (index.html MAGAZINE). Bedarf je Kanal aus dem NC-Programm noch offen."
+  },
+  {
+   "id": "Regel_Ersatzanforderung",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Ersatz anfordern und priorisiert abarbeiten",
+   "props": [
+    [
+     "regel",
+     "Einrichter oder Bediener fordern Ersatz per Chip (oder Maschine + KPW) an; Pflicht sind der Grund (Bruch, Schneidenausbruch, normaler Verschleiß, Kollision, Maßabweichung, Aufbauschneide, Sonstiges mit Notiz) und ob die Maschine steht. Je Maschine + KPW gibt es nur eine aktive Anforderung; eine zweite stuft nur auf „Maschine steht“ hoch. Der Werkzeugraum arbeitet nach Priorität ab: Maschine steht → zuerst, dann früheste Bedarfszeit (Auftragsbeginn), dann Eingang. Vorschlag: freies gemessenes Exemplar desselben KPW, sonst neu bauen. Bereitstellen setzt ziel am Exemplar; erledigt ist die Anforderung beim Einbau per Scan an der Maschine. In der Spätschicht darf der Einrichter selbst bereitstellen. Nach Bruch, Schneidenausbruch oder Kollision gilt für das beschädigte Exemplar Messpflicht (Regel_NeuEinmessen).",
+     false
+    ]
+   ],
+   "status": "Vorschlag",
+   "notiz": "Anwender 15.12.2026: Ersatzanforderung bauen, priorisiert vom Werkzeugraum abzuarbeiten, langfristig als Push."
+  },
+  {
+   "id": "Regel_PushErsatz",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Neue Ersatzanforderungen sofort melden",
+   "props": [
+    [
+     "regel",
+     "Jede neue (oder auf „Maschine steht“ hochgestufte) Ersatzanforderung erscheint beim Werkzeugraum und Meister sofort als Banner mit Vibration und Ton, auf der Startseite mit Anzahl und Alter der ältesten. Zusätzlich schickt der Server sie an einen Webhook (FINDUS_PUSH_URL, Teams-Workflow oder Power Automate). Geplant: Push auf das Handy auch bei geschlossener App.",
+     false
+    ]
+   ],
+   "status": "Vorschlag",
+   "notiz": "ersatz.melden(); Hook window.FindusApp.melden für eine spätere Benachrichtigung der Android-App."
   },
   {
    "id": "Regel_WerkzeugraumFlow",

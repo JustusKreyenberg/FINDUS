@@ -1,6 +1,6 @@
 # FINDUS – Schaubild: Funktionen und Ablauf
 
-Stand: 15.12.2026 (5)
+Stand: 15.12.2026 (7)
 
 **Pflege:** Diese Datei ist die einzige Quelle des Schaubilds. Ändert ein Thread eine Funktion der App oder einen Ablauf, passt er sie hier an. Danach `python3 docs/schaubild/build.py` ausführen und das Artifact „FINDUS Schaubild“ neu veröffentlichen. Die Prüfung auf GitHub meldet, wenn die HTML-Seite nicht neu gebaut wurde.
 
@@ -69,7 +69,8 @@ flowchart LR
         F3["Werkzeugbau<br/>was ist zu bauen"]:::prototyp
         F4["Maschinenansicht<br/>was steckt wo"]:::prototyp
         F5["Rüstkisten<br/>Nummerngenerator RK-00001, binden, freigeben"]:::prototyp
-        F6["Eilanforderung mit Pflichtangaben"]:::geplant
+        F6["Ersatz anfordern (Bruch, Verschleiß)<br/>Grund, Maschine steht, Standmenge<br/>Liste Werkzeugraum nach Priorität, Banner, Webhook"]:::prototyp
+        F10["Ersatz als Push aufs Handy<br/>(auch wenn die App geschlossen ist)"]:::geplant
         F7["Rüsten: Fotos und Hinweise<br/>je Artikel + AG, Tags, Hauptfoto, veraltet<br/>gleiche Maschine zuerst"]:::prototyp
         F8["Vorrichtungen<br/>Artikelnummer, QR FINDUS:VR:…, Platz, Verwendung"]:::prototyp
         F9["QR-Scan mit der Kamera der App<br/>Kiste, Fach, Maschine, Vorrichtung"]:::prototyp
@@ -180,3 +181,4 @@ flowchart LR
 | 15.12.2026 | Werkzeugraum: Bereitstellen in die Rüstkiste des Auftrags, fehlende Werkzeuge direkt aus dem Auftrag bauen |
 | 15.12.2026 | Aufnahmen: Server zählt Auf- und Abbauten je Aufnahme (Spannzyklen, bei Schrumpffuttern Erwärmungszyklen), Wartungsintervall und Wartung erfassen, Hinweis „Wartung fällig“; Grafana-Sicht v_aufnahme_zyklen |
 | 15.12.2026 | Zoller-Liste nach Bedarf, NC-Stand aus der FINDUS-Ablage, Auftragsstand gezählt, Messauftrag zurückziehen |
+| 15.12.2026 | Ersatzanforderung: Einrichter/Bediener fordern mit Grund an, Werkzeugraum arbeitet nach Priorität ab (Maschine steht zuerst), Banner in der App, Webhook; Einbau per Scan erledigt sie |
