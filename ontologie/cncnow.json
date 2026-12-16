@@ -7377,12 +7377,12 @@
    "props": [
     [
      "regel",
-     "Beim Ablegen eines NC-Programms liest FINDUS den Programmkopf (Kommentarzeilen ; SCHLÜSSEL: Wert, Esprit-Postprozessor): Artikelnummer, Zeichnungsnummer, Zeichnungsindex, Maschine, Spannung, Postprozessor, Datum. Der Autor wird nie gespeichert. Anderer Artikel oder Zeichnungsindex als im Auftrag mit derselben NC-Nummer = Fehler, andere Maschine = Warnung (Prüfbericht, DQ24). Der Einrichter sieht die Angaben im Auftrag. Ziel: Stehen alle Angaben in FINDUS beim Einrichter, kann der Kopf im NC-Programm entfallen.",
+     "Beim Ablegen eines NC-Programms liest FINDUS den Programmkopf (Kommentarzeilen ; SCHLÜSSEL: Wert vom Esprit-Postprozessor oder ; (SCHLÜSSEL)(Wert) plus ; Welche Maschine: … vom Heidenhain-Postprozessor der Fräsmaschinen): Artikelnummer, Zeichnungsnummer, Zeichnungsindex, Maschine, Spannung, Postprozessor, Datum. Der Autor wird nie gespeichert; „-“ gilt als keine Angabe. Anderer Artikel oder Zeichnungsindex als im Auftrag mit derselben NC-Nummer = Fehler, andere Maschine = Warnung (Prüfbericht, DQ24). Nennt der Kopf mehrere Kostenstellen (7044/7046), passt jede davon; nennt er nur einen Maschinennamen ohne Kostenstelle, wird die Maschine nicht geprüft. Der Einrichter sieht die Angaben im Auftrag. Ziel: Stehen alle Angaben in FINDUS beim Einrichter, kann der Kopf im NC-Programm entfallen.",
      false
     ]
    ],
    "status": "Vorschlag",
-   "notiz": "Anwender 15.12.2026: umsetzen; Programmkopf kann langfristig wegfallen. ncprogramm.kopf(), kopf_abgleich(), tests/test_ncprogramm.py."
+   "notiz": "Anwender 15.12.2026: umsetzen; Programmkopf kann langfristig wegfallen. Klammerformat ergänzt 16.12.2026 (echte Programme DMU 50 eVo und Hermle). ncprogramm.kopf(), kopf_abgleich(), tests/test_ncprogramm.py."
   },
   {
    "id": "Quelle_STEPDMS",

@@ -236,3 +236,88 @@ def test_kopf_abgleich_mit_auftrag(db):
     # neue Fassung mit anderem Zeichnungsindex wird gemeldet
     r2 = nc.ablegen(db, ARC.replace("INDEX: c", "INDEX: D"), "AU00001.MPF")
     assert "Zeichnungsindex C → D" in r2["meldungen"]
+
+
+# ------------------------------------------------------------------ Kopf im Klammerformat (16.12.2026)
+# Anonymisiert nach echten Programmen der DMU 50 eVo (iTNC 530) und einer Hermle (TNC 640):
+# Artikel, Teilename, Kunde und Autor sind ersetzt.
+HH_DMU = """1 BEGIN PGM 31 MM
+2 ; (ARTIKELNUMMER)(ZN999003)
+3 ; (TEILENAME)(Testteil Oben)
+4 ; (KUNDENNUMMER)(---)
+5 ; (ZEICHNUNGSNUMMER)(ZN999003)
+6 ; (ZEICHNUNGSINDEX)(-)
+7 ; (AUTOR/ERSTELLDATUM)(ABCD / 28-NOV-2024 - 10:17:13)
+8 ; (SPANNUNG)(2/2)
+9 ; (AENDERUNG)(---)
+10 ;Welche Maschine: DMU50EVO-BEST 7044/7046
+11 ;Kunde: XXXXXXXX
+12 ;Einrichter/Datum: XXXX / TT.MM.JJJJ
+13 ;--> 10107 - Artnr:MK-D63 / SL min.=18mm / AL min.=50mm / Zz=5
+14 CALL PGM TNC:\\WORK\\BEST.H
+15 ;VFSTART;(BITTE NICHT LOESCHEN)
+16 * --> MK-D63 ID:10107
+17 TOOL CALL "10107" Z S12000
+18 TOOL DEF "10647"
+19 TOOL CALL "10647" Z S16000
+20 TOOL CALL  Z S5000
+21 TOOL CALL  Z DR-1.75 ;SCHNITT D= 2.5
+22 ;VFENDE;(BITTE NICHT LOESCHEN)
+23 LBL 156 ; WZ Status
+24 TOOL CALL 0 Z
+25 LBL 0
+26 END PGM AC00154 MM
+"""
+
+HH_HERMLE = """0 BEGIN PGM AB00999 MM
+1 ; (ARTIKELNUMMER)(ZN999004)
+2 ; (TEILENAME)(Testteil unten 2.x/3.x )
+3 ; (KUNDENNUMMER)(11)
+4 ; (ZEICHNUNGSNUMMER)(ZN999004_018A)
+5 ; (ZEICHNUNGSINDEX)()
+6 ; (AUTOR/ERSTELLDATUM)(WXYZ / 15-SEP-2025 - 13:00:22)
+7 ; (SPANNUNG)(1/2)
+8 ; WELCHE MASCHINE: Hermle C250
+9 ;VFSTART;(BITTE NICHT LOESCHEN)
+10 TOOL CALL "10401" Z S12000
+11 TOOL CALL "11138" Z S10004
+12 ;VFENDE;(BITTE NICHT LOESCHEN)
+13 M30 M31
+14 END PGM AB00999 MM
+"""
+
+
+def test_kopf_klammerformat_dmu():
+    k = nc.kopf(HH_DMU)
+    assert k == {"artikel": "ZN999003", "teilename": "Testteil Oben", "zeichnung": "ZN999003",   # „-“/„---“ = leer
+                 "erstellt": "2024-11-28", "spannung": "2/2",
+                 "maschine_text": "DMU50EVO-BEST 7044/7046", "maschine": "7044", "maschinen": ["7044", "7046"]}
+    assert "ABCD" not in json.dumps(k)            # Autor nie, auch nicht im Klammerformat
+    assert "XXXX" not in json.dumps(k)            # „Kunde:“ und „Einrichter/Datum:“ sind keine Kopffelder
+
+
+def test_kopf_klammerformat_hermle():
+    k = nc.kopf(HH_HERMLE)
+    assert k["artikel"] == "ZN999004" and k["erstellt"] == "2025-09-15" and k["spannung"] == "1/2"
+    assert k["maschine_text"] == "Hermle C250" and "maschine" not in k     # keine Kostenstelle im Kopf
+    assert "zeichnungsindex" not in k                                        # „()“ = leer, nichts behaupten
+    assert "WXYZ" not in json.dumps(k)
+    # ohne Kostenstelle keine Maschinen-Warnung
+    assert nc.kopf_abgleich(k, {"abk": "1", "ag": "10", "m": "7246", "artikel": "ZN999004"}) == []
+
+
+def test_kopf_mehrere_maschinen_abgleich():
+    k = nc.kopf(HH_DMU)
+    a = {"abk": "1", "ag": "10", "artikel": "ZN999003"}
+    assert nc.kopf_abgleich(k, dict(a, m="7044")) == []
+    assert nc.kopf_abgleich(k, dict(a, m="7046")) == []                       # zweite Maschine im Kopf passt auch
+    b = nc.kopf_abgleich(k, dict(a, m="7137"))
+    assert b[0]["schwere"] == "warnung" and "#7044/#7046" in b[0]["text"]
+
+
+def test_heidenhain_tool_call_0_und_ohne_nummer():
+    g = nc.lesen(HH_DMU, "AC00154.H")
+    assert [w["kw"] for w in nc.werkzeugliste(g["aufrufe"])] == ["10107", "10647"]   # TOOL CALL 0 Z zählt nicht
+    assert g["nr"] == "AC00154" and g["unterprogramme"] == ["TNC:\\WORK\\BEST.H"]
+    g2 = nc.lesen(HH_HERMLE, "AB00999.H")
+    assert g2["nr"] == "AB00999" and [w["kw"] for w in nc.werkzeugliste(g2["aufrufe"])] == ["10401", "11138"]
