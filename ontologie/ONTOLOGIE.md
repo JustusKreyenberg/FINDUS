@@ -11,7 +11,7 @@ Gemeinsames Vokabular für alle Projekte rund um Werk 2 (Henstedt-Ulzburg): Rüs
 - **Status:** bestätigt · dokumentiert · Annahme · Vorschlag · offen. Nur „bestätigt“ ist an der Maschine/im Test verifiziert.
 - **Personen:** keine Namen und keine einzelnen MA-Nummern in der Ontologie, nur Rollen und Fähigkeiten (Betriebsrat).
 
-Umfang: 146 Begriffe (Klassen), 121 Beziehungen/Merkmale, 303 konkrete Einträge (Maschinen, Parameter, Regeln …).
+Umfang: 146 Begriffe (Klassen), 121 Beziehungen/Merkmale, 309 konkrete Einträge (Maschinen, Parameter, Regeln …).
 
 ## Kernzusammenhang
 
@@ -671,6 +671,11 @@ flowchart LR
 | `Regel_NCFuehrendFINDUS` | NC fertig = Programm in FINDUS abgelegt | regel: Ob das NC-Programm eines Auftrags fertig ist, zeigt FINDUS am abgelegten Programmstand (Sammlung ncprogramme), weil nur dann sicher eine Werkzeugliste vorhanden ist. Der Prodat-Haken a2w_ncdone steht nur als Zusatz dabei (z. B. „in Prodat noch nicht als fertig gemeldet“). — Entscheidung Anwender 15.12.2026. index.html ncText/ncDoc. | bestätigt |
 | `Regel_AuftragsstandZaehlen` | Auftragsstand aus den Werkzeugen gezählt | regel: Der Stand eines Auftrags wird aus seinen Werkzeugen gezählt: eingebaut, bereitgestellt, im Lager, zu bauen, dazu nicht gemessen. Anzeige: zu rüsten → in Vorbereitung (bereitgestellt/alle) → bereit zum Einbau → Einbau läuft (eingebaut/alle) → an Maschine; abgeschlossen setzt der Anwender. — Regressionstest 15.12.2026, Punkt 8. | bestätigt |
 | `Regel_ZollerNachBedarf` | Zoller-Liste nach Bedarf | regel: „Warten auf Messung“ steht nach Dringlichkeit: zuerst bereitgestellte, aber ungemessene Exemplare (blockieren den Einbau), dann nach dem frühesten Termin eines offenen Auftrags, der das KPW braucht, zuletzt ohne Auftrag. Offene Messaufträge lassen sich zurückziehen (/api/zoller/zurueckziehen, Datei im Zoller-Ordner bleibt liegen); älter als ein Tag wird markiert. — Regressionstest 15.12.2026, Punkte 6 und 9. Punkt 9 (Hinweis bleibt stehen) ließ sich nicht nachstellen: der Server löscht den Messauftrag am Exemplar bei der Messung, die Anzeige verschwindet sofort. | bestätigt |
+| `Regel_PlatzEindeutig` | Ein Platz je Maschine und Magazin | regel: Ein Platz (T) an einer Maschine ist je Magazin höchstens einmal belegt. server.py prüft das bei jedem Schreiben eines Exemplars (verständliche Meldung), die Datenbank sichert es zusätzlich mit dem eindeutigen Index exemplar_platz_eindeutig (Migration 0008, auch SQLite). Ausgenommen ist Altbestand aus dem Import; doppelte Plätze dort meldet DQ26. Der Browser darf über /api/write kein Exemplar auf eine Maschine buchen – auch „Ausbau direkt auf andere Maschine“ läuft durch /api/einbau. — Regressionstest Einrichter 15.12.2026, Befund 2. Umgesetzt 16.12.2026, Tests tests/test_regression_befunde.py, tests/test_e2e_einrichter.py. | bestätigt |
+| `Regel_Altbestand` | Import an Maschinen ist Altbestand | regel: Ein Import (wer = import bzw. import:<quelle>) legt Werkzeuge an Maschinen als Altbestand an (Exemplar.altbestand = true): der Einsatz wird geöffnet und gekennzeichnet, die Zeile für die Werkzeugtabelle bekommt Status „altbestand“ und wird nie in die Steuerung geschrieben. Der erste normale Aus- oder Einbau hebt das Kennzeichen auf. Grafana: findus.v_uebertragung. — Regressionstest Einrichter 15.12.2026, Befund 6. Umgesetzt 16.12.2026. Zu bestätigen: Einsätze aus dem Import im Controlling herausfiltern? | Vorschlag |
+| `Regel_BefundWirdTest` | Jeder Befund wird ein Test | regel: Jeder Befund aus einem Regressionstest oder Betrieb wird als automatischer Test festgeschrieben (tests/), bevor oder während er behoben wird. Kein Fix ohne Test. Die automatische Prüfung läuft bei jedem Push; ist sie rot, wird nichts nach main übernommen. — Entwicklungsstandard, Bereich 2 (16.12.2026). Erste Befunde: tests/test_regression_befunde.py. | Vorschlag |
+| `Pruefung_Automatisch` | Automatische Prüfung bei jedem Push | regel: GitHub Actions (.github/workflows/pruefen.yml): Python übersetzbar, JSON gültig, Ontologie/Schaubild/Hilfe aktuell, Datenschutz (datenschutz.py: IP/MAC, Personenfelder, Zugangsdaten), alle Tests mit SQLite und mit PostgreSQL (FINDUS_TEST_PG), Selbsttest gegen PostgreSQL, Migrationen leer zweimal, Migrationen mit Daten vom Stand main (db/upgrade_pruefen.py, alle Grafana-Sichten abgefragt), Oberfläche im Browser (Playwright, Rolle Einrichter, 412 px), Tests mit Zufallseingaben (hypothesis), Beispieldateien gegen Sollstand (tests/beispiele/), Android-App bauen. — Ausgebaut 16.12.2026. Die PostgreSQL-Tests fanden sofort einen Fehler: jsonb kam als dict, Ausbau schloss unter PostgreSQL keinen Einsatz (DB.lade kopiert jetzt). | bestätigt |
+| `Pruefung_Nachtlauf` | Nächtliche Prüfung mit echten Daten im Haus | regel: nachtlauf.py, Aufgabe FINDUS\Nachtlauf (Standard 03:40, FINDUS_NACHTLAUF_UM): Probe-Import der neuesten Lieferungen (schreibt nichts), Datenqualität mit Vergleich zur Vornacht (Alarm ab +20 % und +10 Befunden oder neuer Fehler-Regel), Selbsttest gegen findus_test, Datenschutz-Prüfung des Repos mit der Sperrliste FINDUS_SPERRLISTE (nur auf dem PC). Bericht <Daten>\nachtlauf\, Alarm an FINDUS_NACHT_URL. — 16.12.2026. Echte Daten verlassen das Haus nicht; deshalb läuft dieser Teil nicht auf GitHub. | Vorschlag |
 
 ### Hauptprogramm (.MPF)
 
@@ -940,6 +945,7 @@ flowchart LR
 | `DQ_DQ21` | DQ21 NC-Programm ruft Werkzeuge über Platznummer oder Variable auf | schwere: warnung; zustaendig: NC-Programmierer (KS 5001) | dokumentiert |
 | `DQ_DQ22` | DQ22 Maschine fährt nicht den neuesten Programmstand | schwere: hinweis; zustaendig: NC-Programmierer (KS 5001) | dokumentiert |
 | `DQ_DQ23` | DQ23 Werkzeugliste aus dem NC-Programm weicht von WinTool ab | schwere: hinweis; zustaendig: NC-Programmierer (KS 5001) | dokumentiert |
+| `DQ_DQ26` | DQ26 Platz an einer Maschine doppelt belegt | schwere: fehler; zustaendig: Werkzeugraum/Voreinstellung | dokumentiert |
 
 ## Offene Punkte (Ontologie-relevant)
 
@@ -995,6 +1001,9 @@ flowchart LR
 - Befund VF Drop (docs/analysen/VF-DROP-BEFUND.md, 15.12.2026): Werkzeugname = KPW-ID (VF schreibt T = Platz, NAME = KPW); Werkzeugtabelle je Steuerung (TOOL.T 530, TOOL.CSV 640, WZ_Daten.MPF 840D) in FINDUS nachbauen; WinTool-Klassen und -Felder (FOCUS, ABSOLUTE, PROG) übernehmen; NC-Programme aus der WinTool-NC-Mappe (10 NC-Code / 11 Opt Code), Programmgruppe = Maschine.
 - Maschinen-IPs per Skript (Anwender 15.12.2026): Der FINDUS-Server liest die IP-Adressen aller Maschinen selbst aus (Prodat-Kostenstellenparameter ohne Maske, ersatzweise VF-Konfiguration) und speichert sie nur in der FINDUS-DB bzw. lokal außerhalb des Repos; nie in Repo, Projektdateien oder Chat.
 - Wartungsintervalle je Art der Aufnahme festlegen (z. B. Schrumpffutter) und ob 'Wartung fällig' das Zusammenbauen sperrt oder nur warnt; Rundlauf/Spannkraft als Messwerte der Wartung erfassen?
+- Beispieldateien: je Format ein bis zwei anonymisierte echte Dateien nach tests/beispiele/ (Heidenhain .H, Siemens .MPF, Zoller Hyperion/Venturion, Werkzeugtabellen aus „VF Drop“).
+- Nachtlauf: Sperrliste (Personen, Kunden, Artikelbezeichnungen) auf dem Test-PC anlegen und FINDUS_SPERRLISTE / FINDUS_NACHT_URL setzen.
+- Controlling: Einsätze aus dem Import (altbestand) in v_einsatz herausfiltern?
 
 ## Pflege
 

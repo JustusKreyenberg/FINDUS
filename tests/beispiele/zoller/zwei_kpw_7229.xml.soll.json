@@ -1,0 +1,33 @@
+{
+ "meldung": "ok: KPW 10067 Chip E0:04:01:5A:3C:21:7F:09; ok: KPW 10068 Chip E0:04:01:00:00:00:09:02; KPW 99999: kein Exemplar in FINDUS",
+ "messwerte": {
+  "10067": [
+   {
+    "auftrag": "",
+    "geraet": "Zoller-Test",
+    "q": "Zoller",
+    "r": 0.5,
+    "vx": 0,
+    "vz": 0,
+    "w1": 0.0,
+    "w2": 0.0,
+    "x": 10.008,
+    "z": 123.456
+   }
+  ],
+  "10068": [
+   {
+    "auftrag": "",
+    "geraet": "Zoller-Test",
+    "q": "Zoller",
+    "r": 0.0,
+    "vx": 0,
+    "vz": 0,
+    "w1": 0.0,
+    "w2": 0.0,
+    "x": 8.5,
+    "z": 98.12
+   }
+  ]
+ }
+}

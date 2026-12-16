@@ -213,7 +213,7 @@ Ohne PostgreSQL und ohne Zertifikat – die Datenbank ist die Datei `findus.db` 
 1. Python 3.10+ installieren (python.org, „Add python.exe to PATH“ anhaken; „für aktuellen Benutzer“ braucht kein Admin).
 2. Zip entpacken, z. B. nach `C:\FINDUS`.
 3. `einrichten.bat` doppelklicken (liest eine `.env` neben `server.py` ein, falls vorhanden): Benutzer anlegen, WinTool-Ordner hineinziehen, optional `daten.json` aus dem Prototyp.
-4. `starten.bat` doppelklicken. Das Fenster zeigt die Adresse, z. B. `http://192.168.178.23:8080`.
+4. `starten.bat` doppelklicken. Das Fenster zeigt die Adresse, z. B. `http://<IP-des-PCs>:8080`.
    Windows-Firewall fragt beim ersten Start → **Private Netzwerke** zulassen. Das WLAN muss in Windows als „Privat“ eingestellt sein.
 5. Handy im selben WLAN: App → ⚙ → diese Adresse eintragen → anmelden.
 

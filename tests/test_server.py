@@ -159,7 +159,7 @@ def test_abgelaufene_sitzung(srv):
 def test_deaktivierter_benutzer(srv):
     db, port = srv
     c = angemeldet(port)
-    db.q("UPDATE benutzer SET aktiv=0 WHERE kuerzel='wr'")
+    db.q("UPDATE {T}benutzer SET aktiv=? WHERE kuerzel='wr'", (False,))
     db.con.commit()
     assert c.get("/api/me")[0] == 401                       # laufende Sitzung endet sofort
     assert Client(port).anmelden("wr", "geheim-wr")[0] == 401
@@ -222,10 +222,10 @@ def test_konflikt_bei_gleichzeitiger_aenderung(srv):
     a, b = angemeldet(port, "wr"), angemeldet(port, "ad")
     a.schreiben({"op": "set", "c": "exemplare", "id": "E0:01", "d": {"ort": "Regal"}})
     # beide haben Version 1 gesehen; a bucht zuerst
-    assert a.schreiben({"op": "update", "c": "exemplare", "id": "E0:01", "ifVersion": 1, "d": {"ort": "7044"}})[0] == 200
-    status, antwort = b.schreiben({"op": "update", "c": "exemplare", "id": "E0:01", "ifVersion": 1, "d": {"ort": "7035"}})
+    assert a.schreiben({"op": "update", "c": "exemplare", "id": "E0:01", "ifVersion": 1, "d": {"ort": "WR-A-01"}})[0] == 200
+    status, antwort = b.schreiben({"op": "update", "c": "exemplare", "id": "E0:01", "ifVersion": 1, "d": {"ort": "WR-A-02"}})
     assert status == 409 and "geändert" in antwort["fehler"]
-    assert a.get("/api/sync?since=0&c=exemplare")[1]["docs"][0]["d"]["ort"] == "7044"
+    assert a.get("/api/sync?since=0&c=exemplare")[1]["docs"][0]["d"]["ort"] == "WR-A-01"
 
 
 def test_update_auf_fehlendes_dokument(srv):

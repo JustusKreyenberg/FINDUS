@@ -1,4 +1,4 @@
-# CNCnow / FINDUS – Einstieg für neue Threads (Stand 16.12.2026)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 16.12.2026, 2)
 
 **Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
@@ -121,11 +121,22 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Ein Repo für alles (Entscheidung 11.12.2026, „Weg 1“).
   - Branch → Prüfung → bei Grün automatischer PR, Squash nach `main`, Branch gelöscht. `entwurf/…` wird nur geprüft (Entscheidung 12.12.2026).
   - Die Prüfung umfasst: Python übersetzbar, JSON gültig, Ontologie und Schaubild neu gebaut, keine Passwörter in Verbindungszeichenfolgen, pytest (u. a. Server-Kern: Anmeldung, Rollen, Schreiben, Konflikte, Lagerbelege), Migrationen auf leerer PostgreSQL, Hilfe vollständig, Android-Debug-APK.
+  - **Ausgebaut (16.12.2026):**
+    - Alle Tests laufen zweimal, mit SQLite und mit PostgreSQL (`FINDUS_TEST_PG`, `tests/conftest.py`). Dazu der Selbsttest gegen PostgreSQL.
+    - Migrationen mit Daten: `db/upgrade_pruefen.py` spielt den Stand von `main` ein, legt einen Arbeitstag als Bestand an, migriert darüber und fragt jede Sicht `v_*` ab.
+    - Datenschutz: `findus/server/datenschutz.py` (IP/MAC, Personenfelder, Zugangsdaten). Dabei vier echte IP-Adressen aus der Doku entfernt.
+    - Befunde als Tests: `tests/test_regression_befunde.py`. Oberfläche im Browser (Playwright, Einrichter, 412 px): `tests/test_e2e_einrichter.py`. Zufallseingaben (hypothesis): `tests/test_zufallseingaben.py`. Beispieldateien mit Sollstand: `tests/beispiele/`.
+    - Nachtlauf im Haus (`nachtlauf.py`, siehe Bereich 3).
+    - Regel: Jeder Befund wird ein Test (`Regel_BefundWirdTest`).
+    - Erster Fund der PostgreSQL-Tests: Unter PostgreSQL schloss ein Ausbau keinen Einsatz, zählte keinen Abbau und legte keine Freigabezeile an (jsonb kam als dasselbe dict). Behoben in `DB.lade`.
 - **Offen:**
   - Fehlende Dateien einchecken: Lato-Schriften (optional), `export/assets/kreyenberg_logo.png`, `portal/PARAMETER_MAIN_V2.SPF`.
   - Abschnitt „Noch nicht im Repo“ in `README.md` ist veraltet (Server-Paket ist seit 12.12. drin) → bereinigen.
   - ~~Projekt-Kopie unter `claude/…` ablösen, sobald das Projekt direkt aus GitHub liest.~~ **Erledigt 16.12.2026:** Das Projekt „FINDUS“ im Firmenkonto liest das Repo über die Synchronisierung; keine Kopie mehr.
-  - Entwicklungsstandards schriftlich festhalten (Benennung, Kommentarsprache, Tests je neuer Funktion).
+  - Entwicklungsstandards schriftlich festhalten (Benennung, Kommentarsprache, Tests je neuer Funktion). Teil „Tests“ steht: `Regel_BefundWirdTest`, README „Arbeitsweise“.
+  - Beispieldateien: je Format ein bis zwei anonymisierte echte Dateien nach `tests/beispiele/` legen (Heidenhain .H, Siemens .MPF, Zoller Hyperion/Venturion, die drei Werkzeugtabellen aus „VF Drop“). Anleitung in `tests/beispiele/README.md`.
+  - Browser-Test auf weitere Rollen ausdehnen (Werkzeugraum, Bediener, Zoller) – je Regressionstest einer Rolle.
+  - `prodat_lager_struktur_4.sql` gibt die Texte aus `l_azutx` aus (Personennamen). Als Ausnahme in `datenschutz.py` eingetragen, weil es eine Analyse im Haus ist; das Ergebnis darf nicht an Claude. Datei löschen, wenn nicht mehr gebraucht?
 
 ## 3. Server-Struktur und Betrieb
 - **Umfang:** Python-Server, Datenbank (SQLite Test / PostgreSQL produktiv), Migrationen, Dienst, HTTPS, Anmeldung, Sicherung, Server-VM im Werk.
@@ -160,6 +171,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Datenqualität Teil 2: Prodat-Aufträge direkt per SQL aus dem Server (stündlicher Importlauf statt CSV)
   - Datenqualität Teil 3: Grafana-Dashboard „Datenqualität“ auf den Sichten; Befunde in der App je Rolle (→ Bereich 4)
   - Erster echter Lauf: `wintool_laden.bat` u. a. einmal mit `--probe`, danach `server.py --pruefen` und die Befundzahlen ansehen; Regeln mit zu viel Rauschen nachschärfen
+  - **Nachtlauf (16.12.2026, aus Bereich 2):** Aufgabe „FINDUS\Nachtlauf“ legt das Aktualisieren selbst an (03:40). Auf dem Test-PC noch die Sperrliste anlegen und `FINDUS_SPERRLISTE`, `FINDUS_NACHT_URL` in der `.env` setzen (`docs/WINDOWS-TESTSERVER.md`). Migration 0008 (ein Platz je Maschine und Magazin) stellt den Index zurück, falls der Test-PC schon doppelt belegte Plätze hat – dann DQ26 ansehen. Befund 6 (Import öffnet Übertragungen) ist damit erledigt: Import an Maschinen = Altbestand (`Regel_Altbestand`).
 
 ## 4. UI und Workflow
 - **Umfang:** Web-Oberfläche (Artifact „FINDUS Prototyp“ = `static/index.html`), Abläufe aus Sicht des Bedieners: Montieren, Einmessen, Buchen, Ausbau, Einlagern, Zerlegen.
@@ -194,6 +206,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Rüstfotos: am Handy im Werk testen (Kamera, Größe, WLAN); Tag-Liste nach den ersten Wochen prüfen; Pflegerechte evtl. einschränken (→ 16); Vorrichtungen aus Prodat importieren (→ 10); Zeichnungsindex als Bezug, sobald im Auftragsexport
   - Rollen-Kacheln (`RK`) mit den Rollen abstimmen; Suche an echten WinTool-Daten prüfen (Synonyme `SYN` für Klassen/Kürzel aus WinTool ergänzen, Toleranz Ø ± 0,3 ok?)
   - Bestand aufnehmen: Erfassung ohne Chip (Standardwerkzeuge ohne Aufnahme-Chip)? Fotos der KPW zum Erkennen (Rüstfotos-Ablage könnte das tragen)
+  - **Aus Bereich 2 (16.12.2026):** Regressionstest Einrichter Befunde 2 und 3 erledigt und als Browser-Test festgeschrieben (`tests/test_e2e_einrichter.py`): „Direkt auf andere Maschine“ läuft durch `/api/einbau`, Vorschlag ohne Folgebedarf ist „Komplett einlagern“. Neue Abläufe bitte gleich dort als Test ergänzen.
 
 ## 5. Android-App und NFC-Hardware
 - **Umfang:** App (`findus/android/`), NFC-Chips (Neosid NeoTAG, ISO 15693), Geräteauswahl, QR-Codes der Maschinen, App-Build.
@@ -238,6 +251,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - **Werkzeugtabelle je Steuerung nachbauen (15.12.2026):** Regeln und Felder aus VF (TOOL.T 530, TOOL.CSV 640, `WZ_Daten.MPF` 840D) stehen in `docs/analysen/VF-DROP-BEFUND.md` Abschnitt 3; gegen die drei Beispieltabellen aus „VF Drop“ testen. Wie liest die TNC 640 `TOOL.CSV` aus `tooltab` ein?
   - **Maschinen-IPs per Skript (Anwender 15.12.2026):** Die IP-Adressen aller Maschinen werden gebraucht. Ein Skript auf dem FINDUS-Server liest sie selbst aus (Prodat-Kostenstellenparameter wie `prodat_maschinen.sql`, nur ohne Maske; ersatzweise VF-Konfiguration) und legt sie nur in der FINDUS-DB bzw. lokal außerhalb des Repos ab. Nie in Repo, Projektdateien oder Chat (Regel 1.3).
   - **Ist-Standzeit aus der Steuerung (Controlling, 14.12.2026):** echte Schnittminuten bzw. Reststandzeit und Verschleiß aus der Werkzeugtabelle lesen (LSV2 iTNC 530, OPC UA, später Siemens) und beim Ausbau in den Einsatz schreiben. Bis dahin ist die Reststandzeit beim Ausbau eine Schätzung von Hand (Bereich 16).
+  - **Aus Bereich 2 (16.12.2026):** Der künftige Übertragungsdienst schreibt nur Zeilen mit Status „vorbereitet“, nie „altbestand“ (aus Importen, `Regel_Altbestand`). Übersicht für Grafana: `findus.v_uebertragung` (Migration 0008).
 
 ## 8. Werkzeugdatenbank / Esprit / hyperMILL
 - **Umfang:** Datenmodell der Werkzeuge (Komponente, KPW, Stückliste, Exemplar, Messvorgabe), KPW-Nummernkreis, Fremd-IDs in hyperMILL/Esprit/WinTool, Werkzeugbedarf aus NC-Programmen.
@@ -355,6 +369,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 16.12.2026 (3): Automatische Prüfung ausgebaut – Tests mit SQLite und PostgreSQL, Selbsttest, Migrationen mit Daten, Datenschutz-Prüfung, Befunde als Tests, Browser-Test Einrichter, Zufallseingaben, Beispieldateien; Nachtlauf im Haus. Behoben: Ausbau unter PostgreSQL schloss keinen Einsatz; Befunde 2, 3, 6 (Bereich 2, Zeilen in 3, 4, 7).
 - 16.12.2026 (2): Programmkopf im Klammerformat der Heidenhain-Fräsprogramme mit Programmierer-Kürzel (Entscheidung Anwender, Ausnahme in 1.3), Maschine über die kinematische Gruppe aus Prodat (DQ25), VF-Zyklustrigger erklärt; DQ25 nur Warnung, ähnliche Gruppen (MillTap/DMP) ohne Befund; `a2w_ncby` als „Programmiert von“ übernommen, Sperre in 1.3 aufgehoben (Bereich 10, Zeile in 1.3). Davor: Programmkopf im Klammerformat der Heidenhain-Fräsprogramme (DMU, Hermle) wird gelesen, mehrere Kostenstellen im Kopf, `TOOL CALL 0` zählt nicht; Werkzeugname = KPW an echten Programmen bestätigt (Bereich 10, Zeile in 7).
 - 16.12.2026: Umzug ins Firmenkonto – Projekt „FINDUS“ führend, Artifacts „FINDUS Prototyp“ und „FINDUS Schaubild“ sowie Sheet „FINDUS Roadmap – Featureliste“ neu veröffentlicht (Adressen in 1.1/1.4); Projekt-Kopie unter `claude/…` entfällt (1.1 Punkt 5 gestrichen, Bereich 2 erledigt); Zeile in Bereich 5 (Bereich 15).
 - 15.12.2026 (8): Programmkopf beim Ablegen gelesen und gegen den Auftrag geprüft (DQ24), Anzeige für den Einrichter; STEP aus dem Prodat-DMS und parallele Entwicklung Zeichnung/3D festgehalten (Bereiche 10, 1.5).

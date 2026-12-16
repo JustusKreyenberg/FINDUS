@@ -26,8 +26,8 @@ flowchart TD
     H["FINDUS schreibt Werkzeugtabelle<br/>LSV2 (iTNC 530) / OPC UA"]:::wartet
     I["Ausbau: nur Chip scannen<br/>Verschleiß, Reststandzeit, Zustand<br/>Einsatz wird geschlossen"]:::prototyp
     J{"Wohin?"}
-    K["Andere Maschine<br/>Messwerte gehen mit"]:::prototyp
-    L["Komplett einlagern<br/>(Standardwerkzeug)"]:::fertig
+    K["Andere Maschine<br/>Messwerte gehen mit, Einbau-Prüfung<br/>(Platz, Auftrag, Revolver)"]:::prototyp
+    L["Komplett einlagern<br/>(Vorschlag ohne Folgebedarf)"]:::fertig
     M["Zerlegen<br/>Montage archiviert, Aufnahme frei"]:::fertig
     N["Schneide: Lager / Nachschleifen / Verschrotten"]:::fertig
 
@@ -103,7 +103,8 @@ flowchart LR
         V4["Anmeldung über AD"]:::wartet
         V5["Hilfe ? in jeder Ansicht<br/>Texte: docs/hilfe/texte.json"]:::fertig
         V6["App-Update vom Server<br/>fester Schlüssel, Nachfrage beim Start"]:::prototyp
-        V6["Datenqualität<br/>Importabgleich, Regelkatalog DQ01–DQ23, Befunde"]:::prototyp
+        V6["Datenqualität<br/>Importabgleich, Regelkatalog DQ01–DQ26, Befunde"]:::prototyp
+        V11["Nachtlauf im Haus<br/>Probe-Import, Datenqualität, Selbsttest, Datenschutz"]:::prototyp
         V7["Befunde in der App je Rolle"]:::geplant
         V9["Controlling (Grafana)<br/>Einsätze, Stück je Einsatz, Werkzeugkosten je ABK/Teil"]:::prototyp
         V10["Soll-Standzeit aus dem Rüstblatt<br/>iterativ anpassen und zurückschreiben"]:::geplant
@@ -146,7 +147,7 @@ flowchart LR
     PR -- "haenel_aktion → .job" --> HA
     FI -. "Werkzeugtabelle LSV2 (wartet auf IT-PC)" .-> MA
     MA -. "Ist-Standzeit, Verschleiß (offen, LSV2/OPC UA)" .-> FI
-    GH -- "neue Version alle 15 min<br/>(aktualisieren.sh, Rückfall bei Fehler)" --> FI
+    GH -- "neue Version alle 15 min, nur nach grüner Prüfung<br/>(SQLite + PostgreSQL, Upgrade mit Daten, Browser)" --> FI
     FI -- "Sichten v_befund_offen, v_import_stand,<br/>v_einsatz, v_werkzeugkosten_je_abk (lesend)" --> GR
 
     class FI fertig
@@ -185,3 +186,4 @@ flowchart LR
 | 15.12.2026 | Programmkopf: FINDUS liest Artikel, Zeichnungsindex, Maschine und Spannung aus dem NC-Programm, prüft sie gegen den Auftrag (DQ24) und zeigt sie dem Einrichter im Auftrag |
 | 15.12.2026 | Ersatzanforderung: Einrichter/Bediener fordern mit Grund an, Werkzeugraum arbeitet nach Priorität ab (Maschine steht zuerst), Banner in der App, Webhook; Einbau per Scan erledigt sie |
 | 16.12.2026 | NC-Programmkopf auch im Klammerformat der Fräsprogramme (DMU, Hermle) mit Programmierer-Kürzel; Maschine über die kinematische Gruppe aus Prodat geprüft (DQ25) |
+| 16.12.2026 | Automatische Prüfung ausgebaut (PostgreSQL, Upgrade mit Daten, Browser-Test Einrichter, Datenschutz, Zufallseingaben, Beispieldateien); Nachtlauf im Haus; Ausbau auf andere Maschine mit Einbau-Prüfung, Vorschlag „einlagern“ statt „zerlegen“; ein Platz je Maschine und Magazin (DQ26) |

@@ -43,7 +43,7 @@ Beispiele:
   python server.py --db ... --pruefen
   python server.py --db ... --port 8080
 """
-import argparse, hashlib, hmac, http.cookies, json, os, re, secrets, sys, threading, time
+import argparse, copy, hashlib, hmac, http.cookies, json, os, re, secrets, sys, threading, time
 import xml.etree.ElementTree as ET
 import etiketten
 from datetime import datetime, timezone
@@ -194,6 +194,32 @@ class DB:
             if not self.q("SELECT wert FROM {T}zaehler WHERE name='nr'", one=True):
                 self.q("INSERT INTO {T}zaehler(name,wert) VALUES('nr',0)")
             self.con.commit()
+            self._platz_index()
+
+    PLATZ_INDEX_PG = ("CREATE UNIQUE INDEX IF NOT EXISTS exemplar_platz_eindeutig ON findus.dokument "
+                      "((daten->>'ort'), (COALESCE(daten->>'magazin','1')), (daten->>'t')) "
+                      "WHERE sammlung='exemplare' AND NOT geloescht AND (daten->>'ort') ~ '^[0-9]{3,6}$' "
+                      "AND COALESCE(daten->>'aktiv','true')<>'false' AND COALESCE(daten->>'t','')<>'' "
+                      "AND COALESCE(daten->>'altbestand','false')<>'true'")
+    PLATZ_INDEX_SQLITE = ("CREATE UNIQUE INDEX IF NOT EXISTS exemplar_platz_eindeutig ON dokument("
+                          "CAST(json_extract(daten,'$.ort') AS TEXT), CAST(COALESCE(json_extract(daten,'$.magazin'),'1') AS TEXT), "
+                          "CAST(json_extract(daten,'$.t') AS TEXT)) "
+                          "WHERE sammlung='exemplare' AND NOT geloescht "
+                          "AND length(CAST(json_extract(daten,'$.ort') AS TEXT)) BETWEEN 3 AND 6 "
+                          "AND CAST(json_extract(daten,'$.ort') AS TEXT) NOT GLOB '*[^0-9]*' "
+                          "AND COALESCE(json_extract(daten,'$.aktiv'),1)<>0 "
+                          "AND COALESCE(CAST(json_extract(daten,'$.t') AS TEXT),'')<>'' "
+                          "AND COALESCE(json_extract(daten,'$.altbestand'),0)<>1")
+
+    def _platz_index(self):
+        """Eindeutiger Index „ein Platz je Maschine und Magazin“ (Migration 0008). Liegen schon doppelt belegte
+        Plätze in der Datenbank, wird er nicht angelegt; die Datenqualität meldet sie dann als DQ26."""
+        try:
+            self.q(self.PLATZ_INDEX_PG if self.pg else self.PLATZ_INDEX_SQLITE)
+            self.con.commit()
+        except Exception as e:                 # doppelte Plätze im Bestand: erst bereinigen (DQ26)
+            self.con.rollback()
+            sys.stderr.write(f"{jetzt()} Index exemplar_platz_eindeutig nicht angelegt (doppelt belegte Plätze, siehe DQ26): {e}\n")
 
     def naechster_zaehler(self, name):
         if not self.q("SELECT wert FROM {T}zaehler WHERE name=?", (name,), one=True):
@@ -207,7 +233,9 @@ class DB:
 
     @staticmethod
     def lade(x):
-        return x if isinstance(x, dict) else json.loads(x)
+        """JSON aus der Datenbank → eigenes dict. PostgreSQL liefert jsonb schon als dict; ohne Kopie wären alter
+        und neuer Stand in schreiben() dasselbe Objekt, und Ein-/Ausbau würden nicht erkannt (Einsatz bliebe offen)."""
+        return copy.deepcopy(x) if isinstance(x, dict) else json.loads(x)
 
     def dump(self, d):
         return json.dumps(d, ensure_ascii=False) if not self.pg else json.dumps(d, ensure_ascii=False)
@@ -229,10 +257,15 @@ class DB:
             docs = [x for x in docs if x["d"] is not None]
         return {"nr": stand, "docs": docs}
 
-    def schreiben(self, ops, wer="", intern=False):
+    def schreiben(self, ops, wer="", intern=False, browser=False):
         """Alle Operationen in einer Transaktion. Fehler → nichts geschrieben.
-        intern=True: Aufruf aus dem Server selbst (z. B. Nummerngenerator), nicht vom Browser."""
+        intern=True: Aufruf aus dem Server selbst (z. B. Nummerngenerator), nicht vom Browser.
+        browser=True: Aufruf über /api/write. Dann darf kein Exemplar auf eine Maschine wechseln – eingebaut
+        wird nur per Scan an der Maschine (/api/einbau, Regel_EinbauScan), sonst fehlen Platz-, Auftrags- und Messprüfung.
+        Importe (wer = "import" bzw. "import:<quelle>") legen Werkzeuge an Maschinen als Altbestand an:
+        Einsatz ja, Zeile für die Werkzeugtabelle nur mit Status "altbestand" (wird nie in die Steuerung geschrieben)."""
         res = []
+        ist_import = wer == "import" or str(wer).startswith("import:")
         warte, aussen = list(ops), len(ops)   # hinten angehängt: Folge-Operationen des Servers (Einsätze)
         with self.lock:
             try:
@@ -301,7 +334,18 @@ class DB:
                                 daten.pop(f, None)
                     if c == "exemplare":
                         alt_e = self.lade(row[0]) if vorh else None
-                        warte += self._einsatz_folgen(i, alt_e, daten)
+                        if daten is not None:
+                            a_ort, n_ort = str((alt_e or {}).get("ort") or ""), str(daten.get("ort") or "")
+                            auf_maschine = daten.get("aktiv", True) is not False and ist_maschine(n_ort)
+                            if browser and not eigen and auf_maschine and n_ort != a_ort:
+                                raise ValueError(f"Einbau in #{n_ort} nur per Scan an der Maschine (Chip + Maschinen-QR): "
+                                                 "dort prüft FINDUS Platz, Auftrag und Messung")
+                            if ist_import and auf_maschine:
+                                daten["altbestand"] = True       # Altbestand: Platz nicht geprüft, nichts an die Steuerung
+                            elif not ist_import and (not auf_maschine or n_ort != a_ort):
+                                daten.pop("altbestand", None)
+                            self._platz_pruefen(i, daten)
+                        warte += self._einsatz_folgen(i, alt_e, daten, altbestand=ist_import)
                         warte += self._zyklus_folgen(i, alt_e, daten)
                     nr = self.naechste_nr()
                     ver = (row[1] + 1) if row else 1
@@ -348,7 +392,24 @@ class DB:
         return [{"op": "update", "c": "aufnahmen", "id": uid, "d": {"zyklen": z}}]
 
     # --- Einsätze (Ontologie: Einsatz). Läuft innerhalb von schreiben() (Sperre gehalten).
-    def _einsatz_folgen(self, uid, alt, neu):
+    def _platz_pruefen(self, uid, e):
+        """Ein Platz (T) je Maschine und Magazin ist höchstens einmal belegt (Regel_PlatzEindeutig).
+        Gilt für jeden Schreibweg außer Altbestand aus dem Import; die Datenbank sichert es zusätzlich mit dem
+        eindeutigen Index exemplar_platz_eindeutig ab (Migration 0008). Läuft innerhalb von schreiben()."""
+        m, t = str(e.get("ort") or ""), str(e.get("t") if e.get("t") is not None else "").strip()
+        if e.get("aktiv", True) is False or not ist_maschine(m) or not t or e.get("altbestand"):
+            return
+        mag = str(e.get("magazin") or "1")
+        ort = "daten->>'ort'" if self.pg else "CAST(json_extract(daten,'$.ort') AS TEXT)"
+        for j, d in self.q("SELECT id,daten FROM {T}dokument WHERE sammlung='exemplare' AND NOT geloescht AND id<>? AND "
+                           + ort + "=?", (uid, m), all=True):
+            d = self.lade(d)
+            if (d.get("aktiv", True) is not False and not d.get("altbestand") and str(d.get("magazin") or "1") == mag
+                    and str(d.get("t") if d.get("t") is not None else "").strip() == t):
+                raise ValueError(f"Platz T{t} an #{m}{' Magazin ' + mag if mag != '1' else ''} ist schon belegt "
+                                 f"(KPW {d.get('kw')}, Chip …{str(j)[-5:]}) – anderen Platz wählen oder erst ausbauen")
+
+    def _einsatz_folgen(self, uid, alt, neu, altbestand=False):
         """Ortswechsel eines Exemplars → Einsatz schließen und/oder öffnen. Ändert neu (Exemplar) mit.
         Ein Einsatz beginnt, wenn das Exemplar auf eine Maschine kommt, und endet, sobald es sie verlässt
         (andere Maschine, Lager, Rüstkiste, zerlegt, gelöscht). Personen werden nicht gespeichert."""
@@ -367,7 +428,7 @@ class DB:
                 schluss.update(vz=letzte.get("vz"), vx=letzte.get("vx"), zustand=letzte.get("zustand"))
             ops.append({"op": "update", "c": "einsaetze", "id": offen, "d": schluss})
             if ist_maschine(a_ort):
-                ops.append(self._uebertragung(a_ort, uid, alt, "ausbau", ts))
+                ops.append(self._uebertragung(a_ort, uid, alt, "ausbau", ts, altbestand))
             if neu is not None:
                 neu["einsatz"] = None
             offen = None
@@ -382,14 +443,16 @@ class DB:
             ops.append({"op": "set", "c": "einsaetze", "id": i, "d": {
                 "id": i, "uid": uid, "kw": str(neu.get("kw") or ""), "m": n_ort, "t": neu.get("t"),
                 "abk": str(abk) if abk not in (None, "") else None, "ag": str(ag) if ag not in (None, "") else None,
-                "von": ts, "bis": None, "st_von": neu.get("st"), "standzeit_soll_min": soll}})
+                "von": ts, "bis": None, "st_von": neu.get("st"), "standzeit_soll_min": soll,
+                **({"altbestand": True} if altbestand else {})}})
             neu["einsatz"] = i
-            ops.append(self._uebertragung(n_ort, uid, neu, "einbau", ts))
+            ops.append(self._uebertragung(n_ort, uid, neu, "einbau", ts, altbestand))
         return ops
 
-    def _uebertragung(self, m, uid, e, art, ts):
+    def _uebertragung(self, m, uid, e, art, ts, altbestand=False):
         """Zeile für die Werkzeugtabelle der Steuerung (Name = KPW, Länge/Radius aus der letzten Messung).
-        Status 'vorbereitet': geschrieben wird erst mit der Maschinenanbindung (LSV2/OPC UA, Bereich 7)."""
+        Status 'vorbereitet': geschrieben wird erst mit der Maschinenanbindung (LSV2/OPC UA, Bereich 7).
+        Status 'altbestand': aus einem Import; steht schon so in der Steuerung und wird nie geschrieben."""
         letzte = ((e or {}).get("mw") or [{}])[-1]
         e = e or {}
         zeile = {"T": e.get("t"), "NAME": str(e.get("kw") or ""), "MAGAZIN": str(e.get("magazin") or "1")}
@@ -399,7 +462,8 @@ class DB:
             zeile.update(L=letzte.get("z"), R=letzte.get("r"), DL=letzte.get("vz") or 0, DR=letzte.get("vx") or 0)
         i = f"{self.naechster_zaehler('uebertragung'):07d}"
         return {"op": "set", "c": "uebertragungen", "id": i, "d": {
-            "id": i, "ts": ts, "m": m, "uid": uid, "kw": zeile["NAME"], "art": art, "status": "vorbereitet", "zeile": zeile}}
+            "id": i, "ts": ts, "m": m, "uid": uid, "kw": zeile["NAME"], "art": art,
+            "status": "altbestand" if altbestand else "vorbereitet", "zeile": zeile}}
 
     def _auftrag_fuer(self, m, kw, abk=None, ag=None):
         """(ABK, AG, Soll-Standzeit min) des Auftrags an Maschine m, der dieses KPW braucht.
@@ -1104,7 +1168,7 @@ def einbau(db, chip, maschine, trotzdem=False, platz=None, magazin=None, wer="")
             + (f", Schwesterwerkzeug {d_neu['duplo']} (Ersatz für T{d_neu['ersatz_fuer']})" if gleich else "")
             + (f" – Ausnahme: {'; '.join(h for h in hinweise if not h.startswith('KPW '))}" if [h for h in hinweise if not h.startswith('KPW ')] else ""))
     db.schreiben([{"op": "update", "c": "exemplare", "id": a["id"], "ifVersion": v, "d": d_neu},
-                  {"op": "add", "c": "buchungen", "d": {"ts": jetzt(), "typ": "Einbau", "text": text}}], wer=wer)
+                  {"op": "add", "c": "buchungen", "d": {"ts": jetzt(), "typ": "Einbau", "text": text}}], wer=wer, intern=True)
     phase = None
     if abk not in (None, ""):                 # Auftrag erst „an Maschine“, wenn alle Werkzeuge eingebaut sind
         for oid in db.finde("auftraege", lambda d: str(d.get("abk")) == str(abk) and str(d.get("ag")) == str(ag)):
@@ -1513,7 +1577,7 @@ class H(BaseHTTPRequestHandler):
                 return self.antwort(403, {"fehler": "nur Leserechte"})
             try:
                 ops = json.loads(roh).get("ops") or []
-                res = self.db.schreiben(ops, wer=me["id"])
+                res = self.db.schreiben(ops, wer=me["id"], browser=True)
                 if H.haenel_aus:
                     for op, r in zip(ops, res):
                         if op.get("c") == "lagerbelege" and op.get("op") == "add":

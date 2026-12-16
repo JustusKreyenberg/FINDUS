@@ -151,6 +151,7 @@ Damit ist der Weg frei für Datenqualität Teil 2: Aufträge direkt aus Prodat s
 | Sofort aktualisieren | `windows\aktualisieren.bat` (zeigt erst, was käme) |
 | Sicherung jetzt | `windows\sicherung.bat` |
 | Import jetzt | `windows\importieren.bat` (sonst alle 15 min aus `C:\FINDUS-Daten\eingang`) |
+| Nachtlauf jetzt | `windows\nachtlauf.bat` (sonst täglich 03:40, Bericht in `C:\FINDUS-Daten\nachtlauf\`) |
 | Anhalten / Starten | `windows\stopp.bat` / `windows\start.bat` |
 | Server-Meldungen | `logs\server.log` (wird ab 10 MB gewechselt, 5 Stände) |
 
@@ -176,6 +177,14 @@ windows\start.bat
 
 Mindestens einmal ausprobieren, solange es noch Testdaten sind.
 
+**Nachtlauf** (Aufgabe „FINDUS\Nachtlauf“, legt das Aktualisieren selbst an): prüft jede Nacht mit den echten Daten, was GitHub nicht sehen darf.
+1. Probe-Import der neuesten WinTool- und Auftrags-Lieferung aus dem Archiv – schreibt nichts. Abgebrochen oder abgelehnte Datensätze = Alarm.
+2. Datenqualität über die ganze Datenbank, verglichen mit der Vornacht. Alarm bei deutlich mehr Befunden (≥ 20 % und ≥ 10) oder einer neuen Fehler-Regel.
+3. Selbsttest gegen `findus_test`.
+4. Datenschutz-Prüfung des Repo-Klons mit einer **Sperrliste**: eine Textdatei nur auf diesem PC (z. B. `C:\FINDUS-Daten\sperrliste.txt`, nie ins Repo), eine Zeile je Begriff – Personennamen, Kundennamen, Artikelbezeichnungen. Pfad in der `.env` als `FINDUS_SPERRLISTE`. Der Bericht nennt nur Datei und Zeile, nie den Begriff.
+
+Ergebnis: `C:\FINDUS-Daten\nachtlauf\JJJJ-MM-TT.txt`, Kurzfassung in `logs\nachtlauf.log` und bei `status`. Bei Alarm geht eine Nachricht an `FINDUS_NACHT_URL` (sonst `FINDUS_PUSH_URL`), z. B. einen Teams-Workflow. Uhrzeit ändern: `FINDUS_NACHTLAUF_UM=04:15`, abschalten: `FINDUS_NACHTLAUF_UM=aus`.
+
 ## Störungen
 
 | Meldung | Ursache und Abhilfe |
@@ -197,4 +206,5 @@ Mindestens einmal ausprobieren, solange es noch Testdaten sind.
 
 - **Sicherungsziel:** Ein Netzlaufwerk auf einem anderen Rechner als `FINDUS_SICHERUNG` eintragen. Die Aufgabe läuft als SYSTEM. Deshalb einen UNC-Pfad (`\\server\freigabe\findus`) nehmen, kein Laufwerksbuchstabe. Das Computerkonto des PCs braucht dort Schreibrecht.
 - **HTTPS (Caddy)**, sobald die Handys den PC erreichen.
+- **Nachtlauf:** Sperrliste anlegen und `FINDUS_SPERRLISTE` sowie `FINDUS_NACHT_URL` in der `.env` setzen (16.12.2026).
 - **Zoller-Ordner:** `FINDUS_ZOLLER_EIN` / `FINDUS_ZOLLER_AUS` in der `.env`, ebenfalls als UNC-Pfade. Das Computerkonto braucht Lesezugriff auf die Zoller-Freigaben.
