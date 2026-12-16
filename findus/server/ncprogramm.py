@@ -81,8 +81,13 @@ def text_aus_bytes(b):
 
 
 def normalisieren(text):
-    """Zeilenenden und Leerzeichen am Zeilenende spielen keine Rolle (Steuerung, Editor, Netzwerkfreigabe)."""
-    zeilen = [z.rstrip() for z in text.replace("\r\n", "\n").replace("\r", "\n").split("\n")]
+    r"""Zeilenenden und Leerzeichen am Zeilenende spielen keine Rolle (Steuerung, Editor, Netzwerkfreigabe).
+
+    "\r\r\n" zählt als ein Zeilenende: So sieht eine CRLF-Datei aus, die ein zweites Mal umgewandelt wurde
+    (FTP im Textmodus, Editor). Stehen zwischen "\r" und "\n" nur Leerzeichen, ist es ebenfalls ein Zeilenende
+    (Leerzeichen am Zeilenende zählen nicht). Ein einzelnes "\r" (alte Steuerungen) ist ein Zeilenende."""
+    text = re.sub(r"\r[\r \t]*\n", "\n", text).replace("\r", "\n")
+    zeilen = [z.rstrip() for z in text.split("\n")]
     while zeilen and not zeilen[-1]:
         zeilen.pop()
     return "\n".join(zeilen) + "\n"

@@ -1,4 +1,4 @@
-# CNCnow / FINDUS – Einstieg für neue Threads (Stand 16.12.2026, 2)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 16.12.2026, 4)
 
 **Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
@@ -128,6 +128,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
     - Befunde als Tests: `tests/test_regression_befunde.py`. Oberfläche im Browser (Playwright, Einrichter, 412 px): `tests/test_e2e_einrichter.py`. Zufallseingaben (hypothesis): `tests/test_zufallseingaben.py`. Beispieldateien mit Sollstand: `tests/beispiele/`.
     - Nachtlauf im Haus (`nachtlauf.py`, siehe Bereich 3).
     - Regel: Jeder Befund wird ein Test (`Regel_BefundWirdTest`).
+    - Zufallstest fand einen Grenzfall der NC-Prüfsumme (16.12.2026): doppelt umgewandelte Zeilenenden `\r\r\n` und `\r` + Leerzeichen + `\n` ergaben einen anderen internen Index. `ncprogramm.normalisieren` wertet sie jetzt als ein Zeilenende; Test `test_pruefsumme_doppelt_umgewandelte_zeilenenden`.
     - Erster Fund der PostgreSQL-Tests: Unter PostgreSQL schloss ein Ausbau keinen Einsatz, zählte keinen Abbau und legte keine Freigabezeile an (jsonb kam als dasselbe dict). Behoben in `DB.lade`.
 - **Offen:**
   - Fehlende Dateien einchecken: Lato-Schriften (optional), `export/assets/kreyenberg_logo.png`, `portal/PARAMETER_MAIN_V2.SPF`.
@@ -369,6 +370,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 16.12.2026 (4): NC-Prüfsumme – `\r\r\n` und `\r` + Leerzeichen + `\n` zählen als ein Zeilenende (Befund aus dem Zufallstest, Bereich 2, betrifft Bereich 10).
 - 16.12.2026 (3): Automatische Prüfung ausgebaut – Tests mit SQLite und PostgreSQL, Selbsttest, Migrationen mit Daten, Datenschutz-Prüfung, Befunde als Tests, Browser-Test Einrichter, Zufallseingaben, Beispieldateien; Nachtlauf im Haus. Behoben: Ausbau unter PostgreSQL schloss keinen Einsatz; Befunde 2, 3, 6 (Bereich 2, Zeilen in 3, 4, 7).
 - 16.12.2026 (2): Programmkopf im Klammerformat der Heidenhain-Fräsprogramme mit Programmierer-Kürzel (Entscheidung Anwender, Ausnahme in 1.3), Maschine über die kinematische Gruppe aus Prodat (DQ25), VF-Zyklustrigger erklärt; DQ25 nur Warnung, ähnliche Gruppen (MillTap/DMP) ohne Befund; `a2w_ncby` als „Programmiert von“ übernommen, Sperre in 1.3 aufgehoben (Bereich 10, Zeile in 1.3). Davor: Programmkopf im Klammerformat der Heidenhain-Fräsprogramme (DMU, Hermle) wird gelesen, mehrere Kostenstellen im Kopf, `TOOL CALL 0` zählt nicht; Werkzeugname = KPW an echten Programmen bestätigt (Bereich 10, Zeile in 7).
 - 16.12.2026: Umzug ins Firmenkonto – Projekt „FINDUS“ führend, Artifacts „FINDUS Prototyp“ und „FINDUS Schaubild“ sowie Sheet „FINDUS Roadmap – Featureliste“ neu veröffentlicht (Adressen in 1.1/1.4); Projekt-Kopie unter `claude/…` entfällt (1.1 Punkt 5 gestrichen, Bereich 2 erledigt); Zeile in Bereich 5 (Bereich 15).

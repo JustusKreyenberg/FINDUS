@@ -68,6 +68,15 @@ def test_pruefsumme_ignoriert_zeilenenden():
     assert nc.pruefsumme("A\nB\n") != nc.pruefsumme("A\nC\n")
 
 
+def test_pruefsumme_doppelt_umgewandelte_zeilenenden():
+    """Befund Zufallstest 16.12.2026: "\r\n" ein zweites Mal umgewandelt ergibt "\r\r\n" – das bleibt ein Zeilenende."""
+    text = "\r\nTOOL CALL 10079 Z S4500"
+    assert nc.pruefsumme(text) == nc.pruefsumme(text.replace("\n", "\r\n"))
+    assert nc.pruefsumme("A\r\r\nB\r\r\n") == nc.pruefsumme("A\nB\n")
+    assert nc.pruefsumme("A\rB\r") == nc.pruefsumme("A\nB\n")
+    assert nc.pruefsumme("A\r  \nB") == nc.pruefsumme("A\nB")         # Leerzeichen zwischen CR und LF
+
+
 def test_pruefbericht(db):
     r = nc.ablegen(db, HH, "AJ00033.H")
     b = {x["text"] for x in r["stand"]["befunde"]}
