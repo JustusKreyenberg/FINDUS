@@ -1,4 +1,4 @@
-# CNCnow / FINDUS – Einstieg für neue Threads (Stand 16.12.2026, 2)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 16.12.2026, 3)
 
 **Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
@@ -7,7 +7,7 @@
 ## 1. Für jeden Thread
 
 ### 1.1 Arbeitsweise
-**Quelle der Wahrheit ist das GitHub-Repo `JustusKreyenberg/FINDUS`.** Führend ist das Claude-Projekt „FINDUS“ im Firmenkonto; es liest das Repo über die Synchronisierung, Repo-Dateien werden nicht als Projektdateien kopiert. Das alte Projekt „CNCnow“ im persönlichen Konto wird nur noch gelesen (Umzug 16.12.2026).
+**Quelle der Wahrheit ist das GitHub-Repo `JustusKreyenberg/FINDUS`.** Führend ist das Claude-Projekt „FINDUS“ im Firmenkonto; es liest das Repo über die Synchronisierung, Repo-Dateien werden nicht als Projektdateien kopiert. Das alte Projekt „CNCnow“ im persönlichen Konto (Umzug 16.12.2026) darf weiter ins Repo lesen und schreiben (Schritte 1–4), aktualisiert aber **keine** Projektdateien und Artifacts im persönlichen Konto mehr (Projekt-Kopie `claude/…`, Roadmap/xlsx, alte Prototyp-/Schaubild-Adressen). Ändert es `index.html` oder das Schaubild, nur einchecken; neu veröffentlicht wird unter den Adressen unten im Firmenprojekt.
 
 Am Ende jedes Threads, in dieser Reihenfolge:
 1. **Repo:** Änderungen auf einem neuen Branch committen (Name nach Bereich, z. B. `findus/zoller-test`, siehe 1.6) und pushen. Nie direkt auf `main`. Ist die automatische Prüfung grün, übernimmt GitHub den Branch selbst nach `main` und löscht ihn. Ist sie rot, Fehler beheben und erneut pushen. Soll der Anwender vorher draufschauen: Branch `entwurf/…` nennen, dann wird nur geprüft.
@@ -371,6 +371,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ## Änderungen
 - 16.12.2026 (3): Automatische Prüfung ausgebaut – Tests mit SQLite und PostgreSQL, Selbsttest, Migrationen mit Daten, Datenschutz-Prüfung, Befunde als Tests, Browser-Test Einrichter, Zufallseingaben, Beispieldateien; Nachtlauf im Haus. Behoben: Ausbau unter PostgreSQL schloss keinen Einsatz; Befunde 2, 3, 6 (Bereich 2, Zeilen in 3, 4, 7).
 - 16.12.2026 (2): Programmkopf im Klammerformat der Heidenhain-Fräsprogramme mit Programmierer-Kürzel (Entscheidung Anwender, Ausnahme in 1.3), Maschine über die kinematische Gruppe aus Prodat (DQ25), VF-Zyklustrigger erklärt; DQ25 nur Warnung, ähnliche Gruppen (MillTap/DMP) ohne Befund; `a2w_ncby` als „Programmiert von“ übernommen, Sperre in 1.3 aufgehoben (Bereich 10, Zeile in 1.3). Davor: Programmkopf im Klammerformat der Heidenhain-Fräsprogramme (DMU, Hermle) wird gelesen, mehrere Kostenstellen im Kopf, `TOOL CALL 0` zählt nicht; Werkzeugname = KPW an echten Programmen bestätigt (Bereich 10, Zeile in 7).
+- 16.12.2026 (3): Altes Projekt „CNCnow“ schreibt weiter ins Repo, aber keine Projektdateien/Artifacts im persönlichen Konto mehr (1.1).
 - 16.12.2026: Umzug ins Firmenkonto – Projekt „FINDUS“ führend, Artifacts „FINDUS Prototyp“ und „FINDUS Schaubild“ sowie Sheet „FINDUS Roadmap – Featureliste“ neu veröffentlicht (Adressen in 1.1/1.4); Projekt-Kopie unter `claude/…` entfällt (1.1 Punkt 5 gestrichen, Bereich 2 erledigt); Zeile in Bereich 5 (Bereich 15).
 - 15.12.2026 (8): Programmkopf beim Ablegen gelesen und gegen den Auftrag geprüft (DQ24), Anzeige für den Einrichter; STEP aus dem Prodat-DMS und parallele Entwicklung Zeichnung/3D festgehalten (Bereiche 10, 1.5).
 - 15.12.2026 (7): Ersatzanforderung bei Bruch/Verschleiß mit Arbeitsliste Werkzeugraum nach Priorität, Banner und Webhook, Migration 0007; Server-Meldungen bei Einbau/Einmessen/Bereitstellen werden wieder angezeigt (Bereich 4, Zeile in 5).
