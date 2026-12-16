@@ -1,4 +1,4 @@
-# CNCnow / FINDUS – Einstieg für neue Threads (Stand 15.12.2026, 8)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 16.12.2026)
 
 **Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
@@ -7,15 +7,14 @@
 ## 1. Für jeden Thread
 
 ### 1.1 Arbeitsweise
-**Quelle der Wahrheit ist das GitHub-Repo `JustusKreyenberg/FINDUS`.** Die Ordner heißen dort wie hier, nur ohne `claude/` (z. B. `claude/findus/server/server.py` → `findus/server/server.py`). Die Projektdateien unter `claude/…` sind eine Kopie.
+**Quelle der Wahrheit ist das GitHub-Repo `JustusKreyenberg/FINDUS`.** Führend ist das Claude-Projekt „FINDUS“ im Firmenkonto; es liest das Repo über die Synchronisierung, Repo-Dateien werden nicht als Projektdateien kopiert. Das alte Projekt „CNCnow“ im persönlichen Konto wird nur noch gelesen (Umzug 16.12.2026).
 
 Am Ende jedes Threads, in dieser Reihenfolge:
 1. **Repo:** Änderungen auf einem neuen Branch committen (Name nach Bereich, z. B. `findus/zoller-test`, siehe 1.6) und pushen. Nie direkt auf `main`. Ist die automatische Prüfung grün, übernimmt GitHub den Branch selbst nach `main` und löscht ihn. Ist sie rot, Fehler beheben und erneut pushen. Soll der Anwender vorher draufschauen: Branch `entwurf/…` nennen, dann wird nur geprüft.
 2. **Ontologie:** nur in `ontologie/quelle.py` ändern, danach `python3 ontologie/build.py`.
-   **Oberfläche:** Wurde das Artifact „FINDUS Prototyp“ geändert, dieselbe Datei als `findus/server/static/index.html` einchecken (und umgekehrt: Änderungen an `index.html` im Repo als Artifact veröffentlichen). **Hilfe:** Neue oder geänderte Ansicht → Text in `docs/hilfe/texte.json`, dann `python3 docs/hilfe/build.py` (die Prüfung bricht sonst ab). **Datenbank:** neue Tabellen nur als Migration in `db/migrations/` (siehe README dort).
-3. **Schaubild:** Hat sich eine Funktion der App, ein Ablauf oder ein Status (fertig / Prototyp / wartet / geplant) geändert, `docs/SCHAUBILD.md` anpassen (Stand-Datum und Zeile unter „Änderungen“). Danach `python3 docs/schaubild/build.py` ausführen und das Artifact **„FINDUS Schaubild“** (https://claude.ai/artifact/Nx6Qc5zVSxjyRxZF5hQBKa) mit `docs/schaubild/index.html` neu veröffentlichen, dieselbe Adresse.
+   **Oberfläche:** Wurde das Artifact **„FINDUS Prototyp“** (https://claude.ai/artifact/TYhK9Q2dyqmrmwW2ucHAf9) geändert, dieselbe Datei als `findus/server/static/index.html` einchecken (und umgekehrt: Änderungen an `index.html` im Repo als Artifact veröffentlichen). **Hilfe:** Neue oder geänderte Ansicht → Text in `docs/hilfe/texte.json`, dann `python3 docs/hilfe/build.py` (die Prüfung bricht sonst ab). **Datenbank:** neue Tabellen nur als Migration in `db/migrations/` (siehe README dort).
+3. **Schaubild:** Hat sich eine Funktion der App, ein Ablauf oder ein Status (fertig / Prototyp / wartet / geplant) geändert, `docs/SCHAUBILD.md` anpassen (Stand-Datum und Zeile unter „Änderungen“). Danach `python3 docs/schaubild/build.py` ausführen und das Artifact **„FINDUS Schaubild“** (https://claude.ai/artifact/FjubNw5yi7jpPLz7vDFmnV) mit `docs/schaubild/index.html` neu veröffentlichen, dieselbe Adresse.
 4. **Diese Datei:** nur den Abschnitt des eigenen Bereichs aktualisieren (Stand, Offen), dazu die Roadmap. Betrifft eine Änderung einen anderen Bereich, dort nur eine Zeile unter „Offen“ ergänzen.
-5. **Projekt-Kopie:** Solange das Projekt nicht direkt aus GitHub liest, geänderte Dateien mit gleichem Inhalt auch ins Projekt unter `claude/…` schreiben.
 
 Hat ein Thread keinen Zugriff auf das Repo: geänderte Dateien vollständig ausgeben und im nächsten Thread mit Repo-Zugriff einchecken. Claude arbeitet in der Cloud und braucht keinen Zugriff vom Firmen-PC. Der Anwender hat das Repo lokal in GitHub Desktop (`C:\dev\FINDUS`) und holt den Stand mit „Fetch origin“ / „Pull origin“.
 
@@ -59,16 +58,16 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 | Prodat-Lager, Hänel, Inventar (Befund) | `findus/server/prodat_lager_befund.md` |
 | Inventur Hänel | `docs/inventur/haenel-hu-inventur.md` |
 | Android-App | `findus/android/`, `findus/android/README.md` |
-| Prototyp-Oberfläche | Artifact „FINDUS Prototyp“ = `findus/server/static/index.html` |
+| Prototyp-Oberfläche | Artifact „FINDUS Prototyp“ (https://claude.ai/artifact/TYhK9Q2dyqmrmwW2ucHAf9) = `findus/server/static/index.html` |
 | NC-Programm ablegen, Werkzeugliste, interner Index je Maschine (Programmierer) | `docs/NC-PROGRAMM-ABLAGE.md`, `findus/server/ncprogramm.py` |
 | Rüstblatt-Pipeline, Dateiformate Esprit | `werkzeuge/`, `docs/ruestblatt-anleitung.md`, `docs/esprit-dateiformat-notizen.md`, `merkmale/` |
 | Plantafel, Alarmierung | `plantafel/`, `docs/Handout_Prodat_Grafana.md` |
 | Portallader | `portal/`, `portal/portal-konzept.md` |
 | LUNA | `export/`, `export/LUNA-UEBERGABE.md`, `db/migrations/luna/` |
 | Begriffe, Regeln, offene Punkte | `ontologie/ONTOLOGIE.md` (Quelle `quelle.py`) |
-| Schaubild | `docs/SCHAUBILD.md` → Artifact „FINDUS Schaubild“ |
+| Schaubild | `docs/SCHAUBILD.md` → Artifact „FINDUS Schaubild“ (https://claude.ai/artifact/FjubNw5yi7jpPLz7vDFmnV) |
 | **Hilfe** für Anwender (Knopf „?“ in der App, druckbar) | Quelle `docs/hilfe/texte.json` → `index.html` + `docs/HILFE.md` |
-| Roadmap / Featureliste | Claude-Sheet „FINDUS Roadmap – Featureliste“ (Blätter Übersicht, Features, Maschinen) |
+| Roadmap / Featureliste | Claude-Sheet „FINDUS Roadmap – Featureliste“ (https://claude.ai/artifact/LSLxSsFViXoZRDTN6BdbXQ; Blätter Übersicht, Features, Maschinen) |
 | Rollen und Rechte (Brainstorming) | `docs/ROLLEN.md` |
 | Werkzeugraum: Bereitstellung, Rüstkisten, Lagerorte, Etiketten | `docs/WERKZEUGRAUM-BEREITSTELLUNG.md`, `findus/server/etiketten.py` |
 | Rüstfotos, Hinweise, Vorrichtungen, QR-Codes | `docs/RUESTFOTOS.md`, `findus/server/fotos.py` |
@@ -124,7 +123,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 - **Offen:**
   - Fehlende Dateien einchecken: Lato-Schriften (optional), `export/assets/kreyenberg_logo.png`, `portal/PARAMETER_MAIN_V2.SPF`.
   - Abschnitt „Noch nicht im Repo“ in `README.md` ist veraltet (Server-Paket ist seit 12.12. drin) → bereinigen.
-  - Projekt-Kopie unter `claude/…` ablösen, sobald das Projekt direkt aus GitHub liest.
+  - ~~Projekt-Kopie unter `claude/…` ablösen, sobald das Projekt direkt aus GitHub liest.~~ **Erledigt 16.12.2026:** Das Projekt „FINDUS“ im Firmenkonto liest das Repo über die Synchronisierung; keine Kopie mehr.
   - Entwicklungsstandards schriftlich festhalten (Benennung, Kommentarsprache, Tests je neuer Funktion).
 
 ## 3. Server-Struktur und Betrieb
@@ -203,7 +202,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - **Fester Signierschlüssel eingerichtet (13.12.2026):** Secrets gesetzt, App 0.3.124 signiert installiert, Update über den Server erfolgreich getestet. Schlüssel im Passwort-Manager des Anwenders.
   - Play Protect warnt beim Installieren („unbekannte App“, App darf Apps installieren) → „Weitere Details“ → „Trotzdem installieren“. Play Protect nicht abschalten.
 - **Offen – Frist:** Google-Entwicklerprüfung: ab Januar 2027 weltweit, volle Durchsetzung voraussichtlich 01.03.2027 (fällt in den Pilot). Nicht registrierte Apps lassen sich auf zertifizierten Geräten nicht mehr normal installieren. Plan des Anwenders (13.12.2026): **zuerst** kostenloses Konto mit begrenzter Verteilung (Android Developer Console, bis 50 Geräte), App `de.findus.scan` mit dem festen Schlüssel registrieren; **langfristig** Firmenkonto (25 $, D-U-N-S-Nummer) oder Verteilung über die Geräteverwaltung der IT (verwaltete Geräte brauchen keine Registrierung). Registrierungsschritte vor Ende Dezember nach Googles Anleitung klären.
-- **Offen:** Push der Ersatzanforderung aufs Handy auch bei geschlossener App (Hintergrund-Abfrage oder Push-Dienst; Oberfläche ruft schon `window.FindusApp.melden(titel, text)` auf, die App muss es noch umsetzen). Geräteauswahl für den Pilot; Geräteverwaltung (MDM) für Updates ohne Tippen mit der IT klären; Etiketten/QR je Maschine (Inhalt `FINDUS:MA:<Nr>`, Etiketten-PDF dafür noch ergänzen); neue App (Kamera/QR) auf die Testhandys bringen und Foto + QR am Gerät testen.
+- **Offen:** Chip-Adresse für den Betrieb in Claude zeigt noch auf das alte Prototyp-Artifact im persönlichen Konto (`NFCURL` in `findus/server/static/index.html`, Vorgabe in `findus/android/app/build.gradle.kts`); beim eigenen Server unkritisch, für den neuen Prototyp entscheiden (Umzug 16.12.2026, Bereich 15). Push der Ersatzanforderung aufs Handy auch bei geschlossener App (Hintergrund-Abfrage oder Push-Dienst; Oberfläche ruft schon `window.FindusApp.melden(titel, text)` auf, die App muss es noch umsetzen). Geräteauswahl für den Pilot; Geräteverwaltung (MDM) für Updates ohne Tippen mit der IT klären; Etiketten/QR je Maschine (Inhalt `FINDUS:MA:<Nr>`, Etiketten-PDF dafür noch ergänzen); neue App (Kamera/QR) auf die Testhandys bringen und Foto + QR am Gerät testen.
 
 ## 6. Zoller
 - **Stand (13.12.2026):**
@@ -321,7 +320,8 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 - **Umfang:** `ontologie/quelle.py` → ONTOLOGIE.md, `cncnow.ttl`, `ontologie_pg.sql`, `cncnow.json`; Schaubild; diese Datei; Roadmap.
 - **Stand:** Die Prüfung auf GitHub bricht ab, wenn Ontologie, Schaubild oder Hilfe nicht neu gebaut wurden oder eine Ansicht der App keinen Hilfetext hat.
 - **Hilfe (13.12.2026):** Knopf „?“ in allen 24 Ansichten; Texte je Ansicht: Wozu, So geht’s, Chip scannen, Tipp. Server-Kern mit 21 Tests abgesichert (`tests/test_server.py`).
-- **Offen:** Ontologie-Begriffe für alle Bereiche 11–14 vervollständigen; Vorschläge (Status „Vorschlag“) mit dem Anwender bestätigen. Kurzanleitungen zum Aushängen, Videos, Störungsliste (FAQ), Schulungsplan Pilot; Datenschutz-Unterlagen (Verzeichnis der Verarbeitungstätigkeiten).
+- **Umzug ins Firmenkonto (16.12.2026):** Projekt „FINDUS“ im Firmenkonto ist führend. Neu veröffentlicht: „FINDUS Prototyp“ (https://claude.ai/artifact/TYhK9Q2dyqmrmwW2ucHAf9), „FINDUS Schaubild“ (https://claude.ai/artifact/FjubNw5yi7jpPLz7vDFmnV), Sheet „FINDUS Roadmap – Featureliste“ (https://claude.ai/artifact/LSLxSsFViXoZRDTN6BdbXQ, aus der .xlsx übernommen). Die alten Adressen im persönlichen Konto werden nicht mehr fortgeschrieben.
+- **Offen:** Im neuen Artifact „FINDUS Prototyp“ ist die Datenablage (`db`) noch nicht freigeschaltet, in Claude läuft er daher ohne gespeicherte Daten (Freigabe durch den Anwender). Ontologie-Begriffe für alle Bereiche 11–14 vervollständigen; Vorschläge (Status „Vorschlag“) mit dem Anwender bestätigen. Kurzanleitungen zum Aushängen, Videos, Störungsliste (FAQ), Schulungsplan Pilot; Datenschutz-Unterlagen (Verzeichnis der Verarbeitungstätigkeiten).
 
 ## 16. Rollen und Rechte
 - **Umfang:** Was jede Rolle im Ablauf leistet, welche Sicht und welches Gerät sie bekommt, wer was darf. Rollen: **Werkzeugraum, Programmierer, Einrichter, Bediener, Controller, Lager/Einkauf, QS/Messraum, Meister/Fertigungsleitung, Instandhaltung, Admin/IT** (alle aufgenommen 13.12.2026).
@@ -345,6 +345,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 16.12.2026: Umzug ins Firmenkonto – Projekt „FINDUS“ führend, Artifacts „FINDUS Prototyp“ und „FINDUS Schaubild“ sowie Sheet „FINDUS Roadmap – Featureliste“ neu veröffentlicht (Adressen in 1.1/1.4); Projekt-Kopie unter `claude/…` entfällt (1.1 Punkt 5 gestrichen, Bereich 2 erledigt); Zeile in Bereich 5 (Bereich 15).
 - 15.12.2026 (8): Programmkopf beim Ablegen gelesen und gegen den Auftrag geprüft (DQ24), Anzeige für den Einrichter; STEP aus dem Prodat-DMS und parallele Entwicklung Zeichnung/3D festgehalten (Bereiche 10, 1.5).
 - 15.12.2026 (7): Ersatzanforderung bei Bruch/Verschleiß mit Arbeitsliste Werkzeugraum nach Priorität, Banner und Webhook, Migration 0007; Server-Meldungen bei Einbau/Einmessen/Bereitstellen werden wieder angezeigt (Bereich 4, Zeile in 5).
 - 15.12.2026 (6): Regressionstest Rolle Einrichter, Befunde in `docs/analysen/REGRESSION-EINRICHTER.md` (Bereich 4, Zeilen in 3/7/16).
