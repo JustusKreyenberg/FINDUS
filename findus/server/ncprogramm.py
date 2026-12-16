@@ -44,20 +44,26 @@ RE_T = re.compile(r'(?<![A-Za-z0-9_$])T\s*(?:=\s*"([^"]*)"|=\s*(R\d+|\d+)|(\d+))
 RE_SIEMENS_CALL = re.compile(r'\b(?:EXTCALL|CALL)\s*\(?\s*"([^"]+)"', re.I)
 RE_BEGIN_PGM = re.compile(r"\bBEGIN\s+PGM\s+(\S+)", re.I)
 
-# Programmkopf (Esprit-Postprozessor, Kommentarzeilen „; SCHLÜSSEL: Wert“, siehe docs/esprit-dateiformat-notizen.md).
-# Nur diese Felder werden übernommen. AUTOR wird nie gespeichert (Person, DSGVO/BDSG) – vom Feld
-# AUTOR/ERSTELLDATUM bleibt nur das Datum. Teilename und Kundennummer bleiben in der FINDUS-Datenbank im Haus.
+# Programmkopf. Zwei Formate: Esprit-Postprozessor „; SCHLÜSSEL: Wert“ (siehe docs/esprit-dateiformat-notizen.md) und
+# Heidenhain-Postprozessor der Fräsmaschinen „; (SCHLÜSSEL)(Wert)“ (DMU, Hermle; Zusatzzeile „; Welche Maschine: …“).
+# Nur diese Felder werden übernommen. Vom Feld AUTOR/ERSTELLDATUM werden Kürzel und Datum gespeichert
+# (Entscheidung Anwender 16.12.2026; nur in der FINDUS-Datenbank im Haus, keine Auswertung über Personen).
+# Teilename und Kundennummer bleiben ebenfalls in der FINDUS-Datenbank im Haus.
 KOPF_FELDER = {
-    "MASCHINE": "maschine_text", "POSTPROZESSOR": "postprozessor",
+    "MASCHINE": "maschine_text", "WELCHE MASCHINE": "maschine_text", "POSTPROZESSOR": "postprozessor",
     "ARTIKELNUMMER": "artikel", "ARTIKELNR": "artikel", "ARTIKEL": "artikel",
     "ZEICHNUNGSNUMMER": "zeichnung", "ZEICHNUNGSNR": "zeichnung", "ZEICHNUNG": "zeichnung",
     "ZEICHNUNGSINDEX": "zeichnungsindex", "INDEX": "zeichnungsindex",
     "SPANNUNG": "spannung", "AUFSPANNUNG": "spannung",
     "TEILENAME": "teilename", "KUNDENNUMMER": "kundennummer",
-    "AUTOR/ERSTELLDATUM": "erstellt", "ERSTELLDATUM": "erstellt", "DATUM": "erstellt",
+    "AUTOR/ERSTELLDATUM": "erstellt", "ERSTELLDATUM": "erstellt", "DATUM": "erstellt", "AUTOR": "autor",
 }
-RE_KOPF = re.compile(r"^\s*(?:N\d+\s+)?(?:\d+\s+)?[;(*]\s*([A-ZÄÖÜ/]+)\s*[:=]\s*(.*?)\s*\)?\s*$")
-RE_DATUM = re.compile(r"(\d{1,2})\.(\d{1,2})\.(\d{2,4})|(\d{4})-(\d{2})-(\d{2})")
+RE_KOPF = re.compile(r"^\s*(?:N\d+\s+)?(?:\d+\s+)?[;(*]\s*([A-ZÄÖÜ/][A-ZÄÖÜ/ ]*?)\s*[:=]\s*(.*?)\s*\)?\s*$", re.I)
+RE_KOPF_KLAMMER = re.compile(r"^\s*(?:\d+\s+)?;\s*\(\s*([A-ZÄÖÜ/][A-ZÄÖÜ/ ]*?)\s*\)\s*\((.*)\)\s*$", re.I)
+RE_DATUM = re.compile(r"(\d{1,2})\.(\d{1,2})\.(\d{2,4})|(\d{4})-(\d{2})-(\d{2})|(\d{1,2})-([A-ZÄ]{3})-(\d{4})", re.I)
+MONATE = {m: i for i, ms in enumerate(["JAN", "FEB", "MAR MÄR", "APR", "MAY MAI", "JUN", "JUL", "AUG", "SEP",
+                                         "OCT OKT", "NOV", "DEC DEZ"], 1) for m in ms.split()}
+RE_KST = re.compile(r"(?<!\d)(\d{4})(?!\d)")
 KOPF_ZEILEN = 200          # der Kopf steht vorn; weiter unten stehen Kommentare der Arbeitsgänge
 
 
@@ -116,40 +122,88 @@ def _einordnen(roh, art_aufruf):
 
 
 def kopf(text):
-    """Programmkopf → {artikel, zeichnung, zeichnungsindex, maschine, maschine_text, spannung, postprozessor,
-    erstellt, teilename, kundennummer} (nur vorhandene Felder). Erster Wert je Feld gilt."""
+    """Programmkopf → {artikel, zeichnung, zeichnungsindex, maschine, maschinen, maschine_text, spannung,
+    postprozessor, erstellt, autor, teilename, kundennummer} (nur vorhandene Felder). Erster Wert je Feld gilt.
+    maschinen nur, wenn der Kopf mehrere Kostenstellen nennt (dann gilt jede davon als passend)."""
     k = {}
     for zeile in text.replace("\r\n", "\n").replace("\r", "\n").split("\n")[:KOPF_ZEILEN]:
-        m = RE_KOPF.match(zeile)
+        m = RE_KOPF_KLAMMER.match(zeile) or RE_KOPF.match(zeile)
         if not m:
             continue
-        feld, wert = KOPF_FELDER.get(m.group(1).upper()), m.group(2).strip().strip('"').strip()
+        schluessel = re.sub(r"\s+", " ", m.group(1).strip().upper())
+        feld, wert = KOPF_FELDER.get(schluessel), m.group(2).strip().strip('"').strip()
+        if re.fullmatch(r"-+", wert):                # „-“ / „---“ = keine Angabe
+            wert = ""
         if not feld or not wert or feld in k:
             continue
-        if feld == "erstellt":                       # nur das Datum, nie den Autor
+        if feld == "erstellt" and "/" in wert and schluessel == "AUTOR/ERSTELLDATUM":
+            autor = wert.split("/", 1)[0].strip()      # „ABCD / 28-NOV-2024 - 10:17:13“ → Kürzel ABCD
+            if autor and not re.fullmatch(r"-+|X+", autor, re.I) and "autor" not in k:
+                k["autor"] = autor[:40]
+        if feld == "erstellt":                       # Datum
             d = RE_DATUM.search(wert)
             if not d:
                 continue
             if d.group(1):
                 j = int(d.group(3)) + (2000 if len(d.group(3)) == 2 else 0)
                 wert = f"{j:04d}-{int(d.group(2)):02d}-{int(d.group(1)):02d}"
-            else:
+            elif d.group(4):
                 wert = f"{d.group(4)}-{d.group(5)}-{d.group(6)}"
+            else:                                    # 28-NOV-2024 (Heidenhain-Postprozessor)
+                mo = MONATE.get(d.group(8).upper())
+                if not mo:
+                    continue
+                wert = f"{d.group(9)}-{mo:02d}-{int(d.group(7)):02d}"
         elif feld == "zeichnungsindex":
             wert = wert.upper()
         elif feld == "artikel":
             wert = re.sub(r"^ART\.?\s*", "", wert.upper())
         k[feld] = wert[:120]
     if k.get("maschine_text"):
-        ks = re.search(r"(?<!\d)(\d{4})(?!\d)", k["maschine_text"])
+        ks = RE_KST.findall(k["maschine_text"])     # „DMU50EVO-BEST 7044/7046“ → 7044, 7046; „Hermle C250“ → keine
         if ks:
-            k["maschine"] = ks.group(1)
+            k["maschine"] = ks[0]
+        if len(ks) > 1:
+            k["maschinen"] = list(dict.fromkeys(ks))
     return k
+
+
+def gruppe(nr):
+    """Programmgruppe = kinematische Gruppe = die zwei Buchstaben der NC-Nummer (AB00772 → AB)."""
+    m = NC_NR.search(str(nr or "").upper())
+    return m.group(1)[:2] if m else ""
+
+
+# Gruppen, deren Maschinen sich nur außerhalb des Fertigungsprogramms unterscheiden (z. B. eine Option in der
+# Automation): Programme laufen dort mit Vorsicht auch. Anwender 16.12.2026: MillTap (AR) und DMP (AE).
+# Gleiche Liste in static/index.html (GRUPPEN_AEHNLICH).
+GRUPPEN_AEHNLICH = [{"AE", "AR"}]
+
+
+def gruppen_aehnlich(g1, g2):
+    return any(g1 in s and g2 in s for s in GRUPPEN_AEHNLICH)
+
+
+def gruppe_abgleich(nr, auftrag):
+    """Regel_KinematischeGruppe: Ein Programm läuft 1:1 auf jeder Maschine seiner kinematischen Gruppe.
+    Andere Gruppe (Prodat ksv.ks_kinematic_group) = Warnung, denn manchmal sind Maschinen ähnlich genug.
+    Bekannt ähnliche Gruppen (GRUPPEN_AEHNLICH) = nur Hinweis. Ohne Gruppe am Auftrag wird nichts behauptet."""
+    a = auftrag or {}
+    g, ka = gruppe(nr), str(a.get("kin_gruppe") or "").strip().upper()
+    if not g or not ka or g == ka:
+        return []
+    wo = f"ABK {a.get('abk')} AG {a.get('ag')} ist an #{a.get('m')} (Gruppe {ka}) geplant"
+    if gruppen_aehnlich(g, ka):
+        return [{"schwere": "hinweis", "text": f"Programm {str(nr).upper()} gehört zur Gruppe {g}, {wo} – ähnliche Maschine, "
+                                               f"Programm läuft mit Vorsicht auch dort"}]
+    return [{"schwere": "warnung", "text": f"Programm {str(nr).upper()} gehört zur kinematischen Gruppe {g}, {wo} – "
+                                           f"nicht 1:1 übertragbar, nur wenn die Maschinen gleichwertig sind"}]
 
 
 def kopf_abgleich(k, auftrag):
     """Passt der Programmkopf zum Auftrag (gleiche NC-Nummer)? Liste von Befunden {schwere, text}.
-    Ohne Kopf oder ohne Angabe im Auftrag wird nichts behauptet."""
+    Ohne Kopf oder ohne Angabe im Auftrag wird nichts behauptet. Die Maschine aus dem Kopf wird nur geprüft,
+    wenn der Auftrag keine kinematische Gruppe trägt – sonst entscheidet gruppe_abgleich()."""
     b, a = [], auftrag or {}
     wo = f"ABK {a.get('abk')} AG {a.get('ag')}"
     roh = str(a.get("art") or "")
@@ -159,8 +213,9 @@ def kopf_abgleich(k, auftrag):
     zi = str(a.get("zeichnungsindex") or "").strip().upper()
     if k.get("zeichnungsindex") and zi and k["zeichnungsindex"] != zi:
         b.append({"schwere": "fehler", "text": f"Programm ist für Zeichnungsindex {k['zeichnungsindex']}, {wo} verlangt Index {zi}"})
-    if k.get("maschine") and a.get("m") and str(a["m"]) != k["maschine"]:
-        b.append({"schwere": "warnung", "text": f"Programm ist für #{k['maschine']} gemacht, {wo} ist an #{a['m']} geplant"})
+    erlaubt = k.get("maschinen") or ([k["maschine"]] if k.get("maschine") else [])
+    if erlaubt and a.get("m") and not a.get("kin_gruppe") and str(a["m"]) not in erlaubt:
+        b.append({"schwere": "warnung", "text": f"Programm ist für #{'/#'.join(erlaubt)} gemacht, {wo} ist an #{a['m']} geplant"})
     return b
 
 
@@ -177,6 +232,8 @@ def lesen(text, datei=""):
                 name, var, num = m.groups()
                 if name is None and var is None and num is None:
                     continue                      # TOOL CALL Z S3000: nur Drehzahl/Achse, kein Werkzeugwechsel
+                if num is not None and float(num) == 0:
+                    continue                      # TOOL CALL 0: Spindel leeren (z. B. nach Bruchkontrolle)
                 roh = name if name is not None else (var or num)
                 kw, idx, a = _einordnen(roh, "variabel" if var else "")
                 aufrufe.append({"zeile": nr, "roh": roh, "kw": kw, "index": idx, "art": a})
@@ -261,7 +318,7 @@ def pruefbericht(db, liste, gelesen, nr):
     k = gelesen.get("kopf") or {}
     for a in _sammlung(db, "auftraege").values():
         if str(a.get("nc") or "").upper() == nr and (a.get("phase") or "offen") != "fertig":
-            b += [dict(x, kopf=True) for x in kopf_abgleich(k, a)]
+            b += [dict(x, kopf=True) for x in kopf_abgleich(k, a)] + gruppe_abgleich(nr, a)
     if not k:
         b.append({"schwere": "hinweis", "kopf": True, "text": "kein Programmkopf (Artikel, Zeichnungsindex, Maschine) – Abgleich mit dem Auftrag nicht möglich"})
     if gelesen["steuerung"] == "unbekannt":

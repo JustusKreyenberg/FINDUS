@@ -1049,6 +1049,14 @@
    "status": "dokumentiert"
   },
   {
+   "id": "VFZyklusTrigger",
+   "label": "VF-Zyklustrigger (;VFSTART; / ;VFENDE;)",
+   "ober": null,
+   "modul": "nc_cam",
+   "definition": "Kommentarmarken im NC-Programm („BITTE NICHT LOESCHEN“). Beim Abarbeiten wird ein Trigger an VF gemeldet, damit VF Beginn und Ende eines Zyklus kennt und die Stückzahl explizit zählt. Für die Werkzeugliste ohne Bedeutung; mit der Ablösung von VF braucht es einen Nachfolger, falls die Zykluszählung weiter gebraucht wird.",
+   "status": "bestätigt"
+  },
+  {
    "id": "Verbrauchswerkzeug",
    "label": "Verbrauchswerkzeug (schneidende Komponente)",
    "ober": "WerkzeugArtikel",
@@ -5644,7 +5652,7 @@
    "props": [
     [
      "bedeutung",
-     "ab2.a2_ncnr = NC-Programmnummer; ab2_wkstplan.a2w_ncdone = Programm fertig; ab2.a2_vfjobid = VF-Auftrags-ID; a2w_ncby = wer programmiert hat (personenbezogen, nicht in Auswertungen)",
+     "ab2.a2_ncnr = NC-Programmnummer; ab2_wkstplan.a2w_ncdone = Programm fertig; ab2.a2_vfjobid = VF-Auftrags-ID; a2w_ncby = wer programmiert hat (personenbezogen; seit 16.12.2026 als nc_von im Auftrag, damit der Einrichter weiß, wen er bei Änderungswünschen anspricht; nicht in Auswertungen)",
      false
     ]
    ],
@@ -5804,6 +5812,20 @@
    ],
    "status": "bestätigt",
    "notiz": null
+  },
+  {
+   "id": "Regel_KinematischeGruppe",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Programm läuft 1:1 auf jeder Maschine seiner kinematischen Gruppe",
+   "props": [
+    [
+     "regel",
+     "Die zwei Buchstaben der NC-Nummer (AB00772 → AB) sind die kinematische Gruppe, für die das Programm gemacht ist. In Prodat trägt jede Kostenstelle ihre Gruppe (ksv.ks_kinematic_group). Gleiche Gruppe heißt: Programme sind 1:1 übertragbar, die Maschine muss nicht im Programmkopf stehen. Ist ein Auftrag an einer Maschine einer anderen Gruppe geplant, ist das eine Warnung (DQ25, Prüfbericht, Anzeige im Auftrag): Manchmal sind Maschinen ähnlich genug. Bekannt ähnliche Gruppen (MillTap AR / DMP AE, Unterschied nur eine Option in der Automation) ergeben nur einen Hinweis, keinen Befund.",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "Anwender 16.12.2026. prodat_auftraege.sql (kin_gruppe), ncprogramm.gruppe_abgleich(), datenqualitaet DQ25. Werte von ks_kinematic_group am ersten Export prüfen."
   },
   {
    "id": "Regel_NCNummer",
@@ -7377,12 +7399,12 @@
    "props": [
     [
      "regel",
-     "Beim Ablegen eines NC-Programms liest FINDUS den Programmkopf (Kommentarzeilen ; SCHLÜSSEL: Wert, Esprit-Postprozessor): Artikelnummer, Zeichnungsnummer, Zeichnungsindex, Maschine, Spannung, Postprozessor, Datum. Der Autor wird nie gespeichert. Anderer Artikel oder Zeichnungsindex als im Auftrag mit derselben NC-Nummer = Fehler, andere Maschine = Warnung (Prüfbericht, DQ24). Der Einrichter sieht die Angaben im Auftrag. Ziel: Stehen alle Angaben in FINDUS beim Einrichter, kann der Kopf im NC-Programm entfallen.",
+     "Beim Ablegen eines NC-Programms liest FINDUS den Programmkopf (Kommentarzeilen ; SCHLÜSSEL: Wert vom Esprit-Postprozessor oder ; (SCHLÜSSEL)(Wert) plus ; Welche Maschine: … vom Heidenhain-Postprozessor der Fräsmaschinen): Artikelnummer, Zeichnungsnummer, Zeichnungsindex, Maschine, Spannung, Postprozessor, Datum und Kürzel des Programmierers (Autor; nur in der FINDUS-Datenbank im Haus, keine Auswertung über Personen). „-“ gilt als keine Angabe. Anderer Artikel oder Zeichnungsindex als im Auftrag mit derselben NC-Nummer = Fehler (Prüfbericht, DQ24). Die Maschine entscheidet die kinematische Gruppe (Regel_KinematischeGruppe, DQ25); nur wenn der Auftrag keine Gruppe trägt, wird die Kostenstelle aus dem Kopf verglichen (Warnung; mehrere Kostenstellen wie 7044/7046 passen alle). Der Einrichter sieht die Angaben im Auftrag. Ziel: Stehen alle Angaben in FINDUS beim Einrichter, kann der Kopf im NC-Programm entfallen.",
      false
     ]
    ],
    "status": "Vorschlag",
-   "notiz": "Anwender 15.12.2026: umsetzen; Programmkopf kann langfristig wegfallen. ncprogramm.kopf(), kopf_abgleich(), tests/test_ncprogramm.py."
+   "notiz": "Anwender 15.12.2026: umsetzen; Programmkopf kann langfristig wegfallen. Klammerformat ergänzt 16.12.2026 (echte Programme DMU 50 eVo und Hermle). Autor wird gespeichert: Entscheidung Anwender 16.12.2026 (vorher: nie). ncprogramm.kopf(), kopf_abgleich(), tests/test_ncprogramm.py."
   },
   {
    "id": "Quelle_STEPDMS",

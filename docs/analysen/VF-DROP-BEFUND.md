@@ -88,6 +88,10 @@ Komponente `PARTS`: UNR Artikelnummer, UID EDV-Nr., MID Bestellnummer, ADAPTER/C
 - **Datenbank-Sicherungen** (Machine 98 MB, NcHandling 2 MB, ToolHandling 4 MB, Schema): komprimierte SQL-Server-2016-Sicherungen, ohne Wiederherstellung in einen SQL Server nicht lesbar. ToolHandling enthält vermutlich Messaufträge/Istdaten der Vergangenheit → nur nötig, wenn Altdaten übernommen werden sollen (Bereich 10).
 - Heidenhain DNC 1.7.1 ist die (lizenzierte) Bibliothek, über die VF die Tabellen schreibt. FINDUS bleibt beim LSV2-Weg (Bereich 7).
 
+## 8a. Zyklus-Trigger im NC-Programm (Anwender 16.12.2026)
+- In den Fräsprogrammen stehen `;VFSTART;(BITTE NICHT LOESCHEN)` vor dem Hauptprogramm und `;VFENDE;` am Ende. Beim Abarbeiten wird ein Trigger an VF gemeldet, damit VF weiß, wann ein Zyklus beginnt und endet, und die Stückzahl explizit zählt.
+- Folge für die Ablösung: Wer die Zykluszählung weiter braucht (Stück je Werkzeugeinsatz, Controlling), muss sie aus der Steuerung lesen (Bereich 7, LSV2/OPC UA) oder aus den Prodat-Rückmeldungen nehmen (heute `prodat_rueckmeldungen.sql`). Die Marken selbst stören nicht (Kommentare).
+
 ## 9. Hinweis Sicherheit / Datenschutz
 Die Konfiguration enthält im Klartext: SQL-Zugang zur WinTool-Datenbank, Windows-Konten mit Passwort für Maschinen-PCs, IP-Adressen aller Maschinen und Namen von Meistern. Der Ordner liegt in OneDrive. Empfehlung: Ordner nach der Auswertung aus OneDrive nehmen oder Zugriff einschränken; die Passwörter sollte die IT ohnehin ändern, da sie in Dateien stehen.
 
