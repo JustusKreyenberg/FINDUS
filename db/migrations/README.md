@@ -27,6 +27,7 @@ Die Dateien sind wiederholbar geschrieben (`IF NOT EXISTS`). Sie passen deshalb 
 - Erst auf der Testdatenbank einspielen, dann auf der echten.
 - Legt `server.py` eine neue Tabelle an, gehört sie auch als Migration hierher. Der Test `tests/test_migrationen.py` prüft das.
 - Die automatische Prüfung spielt bei jedem Push alle Migrationen zweimal in eine leere PostgreSQL ein.
+- Außerdem **mit Daten** (`db/upgrade_pruefen.py`): Migrationen vom Stand `main`, Bestand aus einem Arbeitstag mit dem echten Server-Code, neue Migrationen darüber, jede Sicht `v_*` abfragen. Eine Migration, die an vorhandenen Daten scheitern kann (z. B. eindeutiger Index), muss das selbst abfangen – sonst bricht das automatische Aktualisieren auf dem Test-PC ab und spielt den alten Stand zurück.
 
 ## Stand
 
@@ -38,4 +39,6 @@ Die Dateien sind wiederholbar geschrieben (`IF NOT EXISTS`). Sie passen deshalb 
 | `findus/0004_importlauf_datenqualitaet.sql` | Importläufe, Änderungsprotokoll, Befunde der Datenqualität; Sichten für Grafana (13.12.2026) |
 | `findus/0005_einsatz_controlling.sql` | Controlling-Sichten über Einsätze, Rückmeldungen, Preise und Lagerbelege (`v_einsatz`, `v_einsatz_je_kpw`, `v_werkzeugkosten`, `v_werkzeugkosten_je_abk`); keine neuen Tabellen (14.12.2026) |
 | `findus/0006_aufnahme_zyklen.sql` | Auf- und Abbauten je Aufnahme, Wartungsstand (`v_aufnahme_zyklen`, `v_aufnahme_zyklen_je_typ`); keine neuen Tabellen (15.12.2026) |
+| `findus/0007_ersatzanforderung.sql` | Ersatzanforderungen für Grafana (`v_ersatzanforderung`, `v_ersatzanforderung_je_kpw`); keine neuen Tabellen (15.12.2026) |
+| `findus/0008_platz_eindeutig.sql` | Eindeutiger Index „ein Platz je Maschine und Magazin“ (wird bei doppelt belegten Plätzen nur gewarnt und zurückgestellt, DQ26); Sicht `v_uebertragung` (16.12.2026) |
 | `luna/0001_grundschema.sql` | LUNA-Grundschema (aus `export/luna_schema.sql`) |

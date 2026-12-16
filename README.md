@@ -32,17 +32,28 @@ Der Name „FINDUS“ steht für das größte Teilprojekt, die Werkzeugverwaltun
    - JSON-Dateien sind gültig.
    - Die Ontologie und das Schaubild sind neu gebaut.
    - Es stehen keine Passwörter in Verbindungszeichenfolgen.
-   - Die Tests laufen durch.
+   - **Datenschutz** (`findus/server/datenschutz.py`): keine IP- oder MAC-Adressen, keine Personenfelder aus Prodat/WinTool in Abfragen und Code, keine `.env` oder Schlüssel.
+   - Die Tests laufen durch – **zweimal: mit SQLite und mit PostgreSQL** (`FINDUS_TEST_PG`, siehe `tests/conftest.py`). Dazu gehören:
+     - die Befunde der Regressionstests als feste Tests (`tests/test_regression_befunde.py`),
+     - die Oberfläche im Browser, Rolle Einrichter in Handygröße (`tests/test_e2e_einrichter.py`, Playwright),
+     - Tests mit Zufallseingaben für NC-Leser, Zoller, Chip-UIDs, Platzvorschlag, Hänel-Auftrag (`tests/test_zufallseingaben.py`, hypothesis),
+     - Beispieldateien gegen ihren Sollstand (`tests/beispiele/`, `tests/test_beispieldateien.py`).
+   - Der **Selbsttest** läuft gegen PostgreSQL, wie auf dem Test-PC.
    - Jede Ansicht der App hat einen Hilfetext, und die Hilfe ist neu gebaut.
-   - Die Datenbank-Migrationen laufen auf einer leeren PostgreSQL.
+   - Die Datenbank-Migrationen laufen auf einer leeren PostgreSQL, zweimal.
+   - **Migrationen mit Daten** (`db/upgrade_pruefen.py`): Stand von `main` einspielen, einen Arbeitstag mit dem echten Server-Code als Bestand anlegen, die neuen Migrationen darüber spielen und jede Grafana-Sicht `v_*` abfragen – so wie das automatische Aktualisieren auf dem Test-PC.
    - Die Android-App lässt sich bauen; die APK liegt danach unter „Artifacts“ zum Herunterladen.
+
+   Was nur mit echten Daten geht, prüft nachts der **Nachtlauf** auf dem Test-PC (`findus/server/nachtlauf.py`, siehe `docs/WINDOWS-TESTSERVER.md`).
+
+   **Regel:** Jeder Befund aus einem Regressionstest oder dem Betrieb wird ein Test (`Regel_BefundWirdTest`). Kein Fix ohne Test.
 3. **Ist die Prüfung grün, legt GitHub selbst einen Pull Request an, übernimmt ihn nach `main` (Squash) und löscht den Branch.** Ist sie rot, bleibt alles liegen, bis der Fehler behoben ist.
 4. Soll eine Änderung erst angesehen werden, heißt der Branch `entwurf/…`. Dann wird nur geprüft, nicht übernommen. Zusammenführen dann von Hand auf GitHub.
 
 Einmalige Einstellung im Repo (sonst darf die Prüfung keinen Pull Request anlegen):
 Settings → Actions → General → Workflow permissions → „Read and write permissions“ und „Allow GitHub Actions to create and approve pull requests“.
 
-Lokal dieselben Tests ausführen: `pip install -r requirements-dev.txt` und dann `python -m pytest tests/`.
+Lokal dieselben Tests ausführen: `pip install -r requirements-dev.txt`, einmal `python -m playwright install chromium`, dann `python -m pytest tests/`. Gegen eine Wegwerf-PostgreSQL: `FINDUS_TEST_PG=postgresql://findus:PASSWORT@localhost/findus_pytest python -m pytest tests/` (das Schema `findus` dort wird bei jedem Test gelöscht).
 
 ## Schnellstart FINDUS-Server (Test mit SQLite)
 

@@ -78,8 +78,8 @@
     "wozu": "Bucht ein Werkzeug aus der Maschine aus und entscheidet, wohin es geht. Verschleiß, Reststandzeit und Zustand werden als Messwert festgehalten.",
     "schritte": [
       "Verschleiß (DL, DR), Reststandzeit und Zustand prüfen bzw. eintragen.",
-      "Ziel wählen: direkt auf eine andere Maschine (Messwerte gehen mit, kein neues Einmessen), komplett einlagern oder zerlegen.",
-      "FINDUS schlägt das Ziel vor: andere Maschine, wenn dort ein Auftrag dasselbe KPW braucht; Lager bei Standardwerkzeugen.",
+      "Ziel wählen: direkt auf eine andere Maschine (Messwerte gehen mit, kein neues Einmessen), komplett einlagern oder zerlegen. Bei „andere Maschine“ prüft FINDUS wie beim Einbau-Scan Platz, Auftrag und Revolver; ein belegter Platz sperrt.",
+      "FINDUS schlägt das Ziel vor: andere Maschine, wenn dort ein Auftrag dasselbe KPW braucht, sonst komplett einlagern. Zerlegen wählst du immer bewusst.",
       "„Ausbau buchen“ tippen."
     ],
     "scan": "Zum Ausbauen reicht der Scan des Chips – die Maschine kennt FINDUS aus der letzten Buchung.",

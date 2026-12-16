@@ -1,0 +1,68 @@
+{
+ "aufrufe": [
+  {
+   "art": "nummer",
+   "index": null,
+   "kw": "10079",
+   "roh": "10079",
+   "zeile": 4
+  },
+  {
+   "art": "nummer",
+   "index": null,
+   "kw": "10345",
+   "roh": "10345",
+   "zeile": 6
+  },
+  {
+   "art": "name",
+   "index": null,
+   "kw": "BOHRER_D8",
+   "roh": "BOHRER_D8",
+   "zeile": 9
+  },
+  {
+   "art": "variabel",
+   "index": null,
+   "kw": null,
+   "roh": "R12",
+   "zeile": 10
+  }
+ ],
+ "kopf": {
+  "artikel": "400124",
+  "maschine": "7193",
+  "maschine_text": "EMCO 7193"
+ },
+ "name": "AB00012",
+ "nr": "AB00012",
+ "pruefsumme": "d542ea11a717704f80f5a0059dbd01933bf93382d7a8164f323d753ef8de1e0d",
+ "steuerung": "siemens",
+ "unterprogramme": [],
+ "werkzeugliste": [
+  {
+   "art": "nummer",
+   "aufrufe": 1,
+   "kw": "10079",
+   "pos": 1,
+   "t": "10079",
+   "zeile": 4
+  },
+  {
+   "art": "nummer",
+   "aufrufe": 1,
+   "kw": "10345",
+   "pos": 2,
+   "t": "10345",
+   "zeile": 6
+  },
+  {
+   "art": "name",
+   "aufrufe": 1,
+   "kw": "BOHRER_D8",
+   "pos": 3,
+   "t": "BOHRER_D8",
+   "zeile": 9
+  }
+ ]
+}

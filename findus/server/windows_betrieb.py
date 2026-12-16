@@ -44,7 +44,7 @@ PY = sys.executable
 WINDOWS = os.name == "nt"
 PORT = 8080
 AUFGABEN = {"Server": "FINDUS\\Server", "Sicherung": "FINDUS\\Sicherung", "Aktualisieren": "FINDUS\\Aktualisieren",
-            "Import": "FINDUS\\Import"}
+            "Import": "FINDUS\\Import", "Nachtlauf": "FINDUS\\Nachtlauf"}
 SID_SYSTEM, SID_ADMINS, SID_BENUTZER = "*S-1-5-18", "*S-1-5-32-544", "*S-1-5-32-545"
 HALTEN_TAGE = 30
 
@@ -295,6 +295,23 @@ def aufgabe_import_xml(takt=15):
                        f"<Repetition><Interval>PT{takt}M</Interval></Repetition></TimeTrigger>")
 
 
+def nachtlauf_uhrzeit():
+    """FINDUS_NACHTLAUF_UM aus der .env (HH:MM, Standard 03:40 – nach der Sicherung um 02:30); "aus" schaltet ab."""
+    import re
+    w = (os.environ.get("FINDUS_NACHTLAUF_UM") or "03:40").strip().lower()
+    if w in ("aus", "0", "nein"):
+        return None
+    return w if re.fullmatch(r"[0-2]\d:[0-5]\d", w) else "03:40"
+
+
+def aufgabe_nachtlauf_xml(uhr="03:40"):
+    """Nächtliche Prüfung mit echten Daten (nachtlauf.py): Probe-Import, Datenqualität, Selbsttest, Datenschutz."""
+    return aufgabe_xml("FINDUS: Nachtlauf (Probe-Import, Datenqualität, Selbsttest, Datenschutz)",
+                       f'"{os.path.abspath(__file__)}" nachtlauf',
+                       f"<CalendarTrigger><StartBoundary>2026-01-01T{uhr}:00</StartBoundary><Enabled>true</Enabled>"
+                       "<ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay></CalendarTrigger>")
+
+
 def aufgabe_takt(xml):
     """Wiederholungsabstand einer Aufgabe in Minuten aus dem XML von 'schtasks /query /xml' (PT15M, PT1H)."""
     import re
@@ -322,6 +339,17 @@ def aufgaben_sicherstellen():
     elif takt == 0 and vorhanden:
         run(["schtasks", "/delete", "/f", "/tn", AUFGABEN["Import"]])
         log("aktualisieren.log", f"Aufgabe {AUFGABEN['Import']} entfernt (FINDUS_IMPORT_TAKT=0)")
+    uhr = nachtlauf_uhrzeit()
+    da = run(["schtasks", "/query", "/tn", AUFGABEN["Nachtlauf"]]).returncode == 0
+    if uhr and not da:
+        try:
+            aufgabe_anlegen(AUFGABEN["Nachtlauf"], aufgabe_nachtlauf_xml(uhr))
+            log("aktualisieren.log", f"Aufgabe {AUFGABEN['Nachtlauf']} angelegt (täglich {uhr})")
+        except SystemExit as e:
+            log("aktualisieren.log", f"FEHLER: {e}")
+    elif not uhr and da:
+        run(["schtasks", "/delete", "/f", "/tn", AUFGABEN["Nachtlauf"]])
+        log("aktualisieren.log", f"Aufgabe {AUFGABEN['Nachtlauf']} entfernt (FINDUS_NACHTLAUF_UM=aus)")
 
 
 def aufgabe_anlegen(name, xml):
@@ -369,6 +397,8 @@ def dienst_einrichten(a):
     takt = int(os.environ.get("FINDUS_IMPORT_TAKT") or 15)
     if takt > 0:
         aufgabe_anlegen(AUFGABEN["Import"], aufgabe_import_xml(takt))
+    if nachtlauf_uhrzeit():
+        aufgabe_anlegen(AUFGABEN["Nachtlauf"], aufgabe_nachtlauf_xml(nachtlauf_uhrzeit()))
     # 4. Firewall: Port für Handys und Browser im Netz
     run(["netsh", "advfirewall", "firewall", "delete", "rule", f"name=FINDUS {PORT}"])
     r = run(["netsh", "advfirewall", "firewall", "add", "rule", f"name=FINDUS {PORT}", "dir=in", "action=allow",
@@ -656,6 +686,23 @@ def importieren(a):
         os.remove(sperre)
 
 
+# ------------------------------------------------------------------ Nachtlauf
+def nachtlauf_starten(a):
+    """Nächtliche Prüfung (nachtlauf.py). Ergebnis in <Daten>\\nachtlauf\\, Kurzfassung in logs\\nachtlauf.log."""
+    env_lesen()
+    sys.path.insert(0, HIER)
+    import nachtlauf
+    import server
+    db = server.DB(os.environ.get("FINDUS_DB", "sqlite:" + os.path.join(HIER, "findus.db")))
+    db.init()
+    alarme, text = nachtlauf.lauf(db, nachtlauf.importe.daten_ordner(), REPO, mit_selbsttest=not a.ohne_selbsttest)
+    print(text)
+    log("nachtlauf.log", ("ALARM: " + " | ".join(alarme)) if alarme else "ok")
+    if alarme:
+        log("nachtlauf.log", nachtlauf.melden(f"FINDUS Nachtlauf: {len(alarme)} Alarm(e) – " + " | ".join(alarme)))
+    return 1 if alarme else 0
+
+
 # ------------------------------------------------------------------ Status
 def status(a):
     env_lesen()
@@ -676,7 +723,7 @@ def status(a):
     print("Letzte Sicherung:", f"{s[-1]} ({dt.datetime.fromtimestamp(os.path.getmtime(s[-1])):%d.%m.%Y %H:%M})" if s else "keine")
     if os.path.exists(SPERRE):
         print("Aktualisieren :", f"Stand {open(SPERRE).read().strip()[:12]} ist gescheitert und gesperrt (logs\\aktualisieren.log)")
-    for n in ("aktualisieren.log", "import.log", "server.log"):
+    for n in ("aktualisieren.log", "import.log", "nachtlauf.log", "server.log"):
         p = os.path.join(LOGS, n)
         if os.path.exists(p):
             print(f"\n--- {n} (letzte Zeilen)")
@@ -739,11 +786,14 @@ def main(argv=None):
     sp.add_parser("start", help="Dienst starten")
     sp.add_parser("status")
     sp.add_parser("prodat-test")
+    p = sp.add_parser("nachtlauf", help="nächtliche Prüfung mit echten Daten (läuft in der Aufgabenplanung)")
+    p.add_argument("--ohne-selbsttest", action="store_true")
     a = ap.parse_args(argv)
     f = {"pakete": pakete, "postgres": postgres_einrichten, "dienst-einrichten": dienst_einrichten, "dienst": dienst,
          "sicherung": lambda a: sicherung(a) or sys.exit(1), "aktualisieren": lambda a: sys.exit(aktualisieren(a)),
          "neustart": lambda a: neustart(a) or sys.exit(1), "stopp": stopp, "start": start,
-         "importieren": lambda a: sys.exit(importieren(a)), "status": status, "prodat-test": prodat_test}[a.befehl]
+         "importieren": lambda a: sys.exit(importieren(a)), "status": status, "prodat-test": prodat_test,
+         "nachtlauf": lambda a: sys.exit(nachtlauf_starten(a))}[a.befehl]
     f(a)
 
 

@@ -15,7 +15,7 @@ Läuft die App nicht, startet Android sie beim Antippen eines ISO-15693-Chips au
 
 ## Adresse von FINDUS (⚙)
 
-- **Eigener Server (Regelfall):** ⚙ → Adresse eintragen, z. B. `http://192.168.178.23:8080` (Testbetrieb auf dem Laptop, `starten.bat` zeigt die Adresse) oder später `https://findus.<domain>`. Anmeldung mit FINDUS-Kürzel und Passwort.
+- **Eigener Server (Regelfall):** ⚙ → Adresse eintragen, z. B. `http://<IP-des-PCs>:8080` (Testbetrieb auf dem Laptop, `starten.bat` zeigt die Adresse) oder später `https://findus.<domain>`. Anmeldung mit FINDUS-Kürzel und Passwort.
 - `http://` ist nur für private Adressen erlaubt (192.168.…, 10.…, 172.16–31.…, localhost; Emulator: `10.0.2.2`). Sonst nur `https://`.
 - **Standard-Adresse beim Bauen (ab Version 0.2):** Ist unter ⚙ nichts eingetragen, nimmt die App die Adresse aus der GitHub-Variable `FINDUS_URL` (Repo → Settings → Secrets and variables → Actions → Reiter „Variables“). Die Adresse steht damit nicht im Code. Nach dem Ändern der Variable einen neuen Build starten: Actions → links „Prüfen“ → rechts **„Run workflow“** (Branch `main`) → grüner Knopf. Die neue APK liegt danach in diesem Lauf unter „Artifacts“. Lokal in Android Studio: `findusUrl=http://…` in `%USERPROFILE%\.gradle\gradle.properties`.
 - Ohne Eintrag und ohne Variable öffnet die App noch den Prototyp auf claude.ai (Anmeldung dort mit E-Mail-Adresse, nicht „Mit Google anmelden“).

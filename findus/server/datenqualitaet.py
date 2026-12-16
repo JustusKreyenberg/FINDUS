@@ -657,6 +657,24 @@ def _dq25(k):
             yield i, b[0]["text"]
 
 
+@regel("DQ26", "Platz an einer Maschine doppelt belegt", "fehler", "exemplare", "Werkzeugraum",
+       "Zwei aufgebaute Werkzeuge stehen an derselben Maschine im selben Magazin auf demselben Platz (T). Neue Einbauten verhindert FINDUS; "
+       "die Regel findet Fälle aus dem Altbestand (Import) oder aus der Zeit vor dem eindeutigen Index. Klären, welches Werkzeug wirklich "
+       "dort steckt, das andere ausbauen bzw. umbuchen.")
+def _dq26(k):
+    import re
+    je_platz = defaultdict(list)
+    for i, e in k.d["exemplare"].items():
+        m, t = str(e.get("ort") or ""), str(e.get("t") if e.get("t") is not None else "").strip()
+        if e.get("aktiv", True) is not False and re.fullmatch(r"\d{3,6}", m) and t:
+            je_platz[(m, str(e.get("magazin") or "1"), t)].append(i)
+    for (m, mag, t), ids in je_platz.items():
+        if len(ids) > 1:
+            kws = ", ".join(sorted(str(k.d["exemplare"][i].get("kw") or "?") for i in ids))
+            for i in sorted(ids):
+                yield i, f"#{m}{' Magazin ' + mag if mag != '1' else ''} T{t}: {len(ids)} Werkzeuge (KPW {kws})"
+
+
 def pruefen(db):
     """Regelkatalog über die ganze Datenbank; schreibt die Befunde. Gibt {regel: anzahl offen} zurück."""
     k = Kontext(db)

@@ -29,13 +29,27 @@ jobs:
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2       # Vorgänger für die Upgrade-Prüfung auf main
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
 
       - name: Werkzeuge installieren
         run: pip install -r requirements-dev.txt
+
+      - name: Browser für die Oberflächen-Tests (Chromium)
+        run: python -m playwright install --with-deps chromium
+
+      - name: Wegwerf-Datenbanken für Tests, Selbsttest und Upgrade
+        env:
+          PGPASSWORD: PASSWORT
+        run: |
+          for d in findus_pytest findus_test findus_upgrade; do
+            psql -h localhost -U findus -d findus -qc "CREATE DATABASE $d"
+          done
 
       - name: Alle Python-Dateien lassen sich übersetzen
         run: python -m compileall -q findus werkzeuge export ontologie tests db
@@ -71,8 +85,19 @@ jobs:
             echo "Verbindungszeichenfolge mit Passwort gefunden"; exit 1
           fi
 
-      - name: Tests
+      - name: Datenschutz (IP/MAC, Personenfelder, Zugangsdaten)
+        run: python findus/server/datenschutz.py
+
+      - name: Tests mit SQLite (Prototyp)
         run: python -m pytest -q tests/
+
+      - name: Tests mit PostgreSQL (Betrieb)
+        env:
+          FINDUS_TEST_PG: postgresql://findus:PASSWORT@localhost:5432/findus_pytest
+        run: python -m pytest -q tests/ -p no:cacheprovider
+
+      - name: Selbsttest gegen PostgreSQL (wie auf dem Test-PC)
+        run: python findus/server/selbsttest.py --db postgresql://findus:PASSWORT@localhost:5432/findus_test
 
       - name: Migrationen laufen auf einer leeren PostgreSQL (zweimal, der zweite Lauf ändert nichts)
         env:
@@ -83,6 +108,17 @@ jobs:
           python db/migrate.py findus | grep -q "neuesten Stand"
           python db/migrate.py luna
           python db/migrate.py findus --status
+
+      - name: Migrationen mit Daten (Stand vorher → jetzt, alle Grafana-Sichten abfragen)
+        env:
+          FINDUS_UPGRADE_DB: postgresql://findus:PASSWORT@localhost:5432/findus_upgrade
+        run: |
+          if [ "${{ github.ref_name }}" = "main" ]; then
+            basis=HEAD~1
+          else
+            git fetch -q --depth=1 origin main && basis=origin/main
+          fi
+          python db/upgrade_pruefen.py --basis "$basis"
 
   android:
     # Baut die Android-App und legt sie zum Herunterladen ab (Actions → Lauf → Artifacts → findus-app).

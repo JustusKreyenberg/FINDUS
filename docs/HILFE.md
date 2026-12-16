@@ -130,8 +130,8 @@ Messwerte von Hand nachtragen, wenn ein Werkzeug ohne Zoller-Anbindung gemessen 
 Bucht ein Werkzeug aus der Maschine aus und entscheidet, wohin es geht. Verschleiß, Reststandzeit und Zustand werden als Messwert festgehalten.
 
 1. Verschleiß (DL, DR), Reststandzeit und Zustand prüfen bzw. eintragen.
-2. Ziel wählen: direkt auf eine andere Maschine (Messwerte gehen mit, kein neues Einmessen), komplett einlagern oder zerlegen.
-3. FINDUS schlägt das Ziel vor: andere Maschine, wenn dort ein Auftrag dasselbe KPW braucht; Lager bei Standardwerkzeugen.
+2. Ziel wählen: direkt auf eine andere Maschine (Messwerte gehen mit, kein neues Einmessen), komplett einlagern oder zerlegen. Bei „andere Maschine“ prüft FINDUS wie beim Einbau-Scan Platz, Auftrag und Revolver; ein belegter Platz sperrt.
+3. FINDUS schlägt das Ziel vor: andere Maschine, wenn dort ein Auftrag dasselbe KPW braucht, sonst komplett einlagern. Zerlegen wählst du immer bewusst.
 4. „Ausbau buchen“ tippen.
 
 **Chip scannen:** Zum Ausbauen reicht der Scan des Chips – die Maschine kennt FINDUS aus der letzten Buchung.

@@ -9,7 +9,7 @@
 
 | Punkt | Wert |
 |---|---|
-| Grafana-URL | `http://192.168.15.17:3000` |
+| Grafana-URL | `http://<Grafana-Server>:3000` (Adresse steht nur im Haus) |
 | Version | Grafana 11.4 (schemaVersion 40) |
 | Haupt-Datasource | Typ `grafana-postgresql-datasource`, **UID `aea9klmchyl1cf`** (lesend) |
 | Weitere Datasource | UID `KREYENBERG` (in einem Panel „Durchschnittsalter“ genutzt) |

@@ -2,7 +2,7 @@
 
 NUR LESEN: Die Verbindung läuft im „safe mode“ – das Programm kann nichts in die Maschine schreiben.
 
-    python lsv2_test.py <IP-Adresse> <KST>        z. B. python lsv2_test.py 10.1.2.3 7044
+    python lsv2_test.py <IP-Adresse> <KST>        z. B. python lsv2_test.py <IP-der-Steuerung> 7044
     python lsv2_test.py --datei TOOL.T <KST>      Werkzeugtabelle auswerten, die per TNCremo geholt wurde
 
 Braucht das Paket pyLSV2 (pip install pyLSV2) – nur für den Netzwerk-Modus.

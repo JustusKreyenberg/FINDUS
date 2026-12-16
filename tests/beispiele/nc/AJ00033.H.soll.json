@@ -1,0 +1,81 @@
+{
+ "aufrufe": [
+  {
+   "art": "nummer",
+   "index": null,
+   "kw": "10079",
+   "roh": "10079",
+   "zeile": 10
+  },
+  {
+   "art": "nummer",
+   "index": null,
+   "kw": "10345",
+   "roh": "10345",
+   "zeile": 13
+  },
+  {
+   "art": "nummer",
+   "index": 1,
+   "kw": "10079",
+   "roh": "10079.1",
+   "zeile": 15
+  },
+  {
+   "art": "nummer",
+   "index": null,
+   "kw": "12",
+   "roh": "12",
+   "zeile": 16
+  },
+  {
+   "art": "variabel",
+   "index": null,
+   "kw": null,
+   "roh": "QS3",
+   "zeile": 17
+  }
+ ],
+ "kopf": {
+  "artikel": "400123",
+  "erstellt": "2026-12-14",
+  "maschine": "7044",
+  "maschine_text": "DMG 7044",
+  "spannung": "Schraubstock 125",
+  "zeichnung": "Z-400123",
+  "zeichnungsindex": "C"
+ },
+ "name": "AJ00033",
+ "nr": "AJ00033",
+ "pruefsumme": "6eb90f9857a4dbbf13f8edc988adf27efd87d8561ec9c90f5c7f2ba1b5a292ad",
+ "steuerung": "heidenhain",
+ "unterprogramme": [
+  "TNC:\\SUB\\TASCHE.H"
+ ],
+ "werkzeugliste": [
+  {
+   "art": "nummer",
+   "aufrufe": 2,
+   "kw": "10079",
+   "pos": 1,
+   "t": "10079",
+   "zeile": 10
+  },
+  {
+   "art": "nummer",
+   "aufrufe": 1,
+   "kw": "10345",
+   "pos": 2,
+   "t": "10345",
+   "zeile": 13
+  },
+  {
+   "art": "nummer",
+   "aufrufe": 1,
+   "kw": "12",
+   "pos": 3,
+   "t": "12",
+   "zeile": 16
+  }
+ ]
+}
