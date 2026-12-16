@@ -34,6 +34,10 @@ if PG:
     server.DB.__init__ = _init
 
 
+def _beendet(*a, **k):
+    raise RuntimeError("Test beendet – Datenbank geschlossen")
+
+
 def _schema_leeren():
     import psycopg
     with psycopg.connect(PG, autocommit=True) as con:
@@ -53,6 +57,7 @@ def _postgres_je_test():
             d.con.close()
         except Exception:
             pass
+        d.q = _beendet           # Hintergrund-Threads eines Tests (z. B. Zoller-Ordner) verbinden sich sonst neu
 
 
 def pytest_report_header(config):

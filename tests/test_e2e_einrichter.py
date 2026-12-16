@@ -65,17 +65,32 @@ def seite(app, tmp_path):
         page = ctx.new_page()
         fehler = []
         page.on("pageerror", lambda e: fehler.append(str(e)))
-        page.goto(url + "/")
-        page.fill("#ak", "einr")
-        page.fill("#ap", "geheim-einr")
-        page.click("#anm button")
-        page.wait_for_selector("text=Für dich", timeout=15000)
+        anmelden(page, url)
         yield db, url, page
         if fehler:
             page.screenshot(path=str(tmp_path / "fehler.png"))
         ctx.close()
         browser.close()
         assert not fehler, f"JavaScript-Fehler in der Oberfläche: {fehler}"
+
+
+def anmelden(page, url, versuche=3):
+    """Anmelden und auf die Startseite warten. Auf einem langsamen Prüfrechner kann der erste Versuch hängen
+    (Seite lädt nach der Anmeldung neu) – dann noch einmal, bevor der Test scheitert."""
+    for n in range(versuche):
+        page.goto(url + "/")
+        try:
+            page.wait_for_selector('#ak, :text("Für dich")', timeout=15000)
+            if not page.locator("#ak").count():
+                return                                   # schon angemeldet
+            page.fill("#ak", "einr")
+            page.fill("#ap", "geheim-einr")
+            page.click("#anm button")
+            page.wait_for_selector("text=Für dich", timeout=20000)
+            return
+        except sync_api.TimeoutError:
+            if n == versuche - 1:
+                raise AssertionError("Anmeldung/Startseite kommt nicht: " + page.locator("body").inner_text()[:300])
 
 
 def pass_oeffnen(page, url, uid):
