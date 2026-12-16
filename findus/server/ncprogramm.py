@@ -174,16 +174,30 @@ def gruppe(nr):
     return m.group(1)[:2] if m else ""
 
 
+# Gruppen, deren Maschinen sich nur außerhalb des Fertigungsprogramms unterscheiden (z. B. eine Option in der
+# Automation): Programme laufen dort mit Vorsicht auch. Anwender 16.12.2026: MillTap (AR) und DMP (AE).
+# Gleiche Liste in static/index.html (GRUPPEN_AEHNLICH).
+GRUPPEN_AEHNLICH = [{"AE", "AR"}]
+
+
+def gruppen_aehnlich(g1, g2):
+    return any(g1 in s and g2 in s for s in GRUPPEN_AEHNLICH)
+
+
 def gruppe_abgleich(nr, auftrag):
     """Regel_KinematischeGruppe: Ein Programm läuft 1:1 auf jeder Maschine seiner kinematischen Gruppe.
-    Ist der Auftrag an einer Maschine einer anderen Gruppe geplant (Prodat ksv.ks_kinematic_group), ist das ein Fehler.
-    Ohne Gruppe am Auftrag wird nichts behauptet."""
+    Andere Gruppe (Prodat ksv.ks_kinematic_group) = Warnung, denn manchmal sind Maschinen ähnlich genug.
+    Bekannt ähnliche Gruppen (GRUPPEN_AEHNLICH) = nur Hinweis. Ohne Gruppe am Auftrag wird nichts behauptet."""
     a = auftrag or {}
     g, ka = gruppe(nr), str(a.get("kin_gruppe") or "").strip().upper()
     if not g or not ka or g == ka:
         return []
-    return [{"schwere": "fehler", "text": f"Programm {str(nr).upper()} gehört zur kinematischen Gruppe {g}, ABK {a.get('abk')} AG {a.get('ag')} "
-                                          f"ist an #{a.get('m')} (Gruppe {ka}) geplant – nicht 1:1 übertragbar"}]
+    wo = f"ABK {a.get('abk')} AG {a.get('ag')} ist an #{a.get('m')} (Gruppe {ka}) geplant"
+    if gruppen_aehnlich(g, ka):
+        return [{"schwere": "hinweis", "text": f"Programm {str(nr).upper()} gehört zur Gruppe {g}, {wo} – ähnliche Maschine, "
+                                               f"Programm läuft mit Vorsicht auch dort"}]
+    return [{"schwere": "warnung", "text": f"Programm {str(nr).upper()} gehört zur kinematischen Gruppe {g}, {wo} – "
+                                           f"nicht 1:1 übertragbar, nur wenn die Maschinen gleichwertig sind"}]
 
 
 def kopf_abgleich(k, auftrag):

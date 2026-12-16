@@ -5652,7 +5652,7 @@
    "props": [
     [
      "bedeutung",
-     "ab2.a2_ncnr = NC-Programmnummer; ab2_wkstplan.a2w_ncdone = Programm fertig; ab2.a2_vfjobid = VF-Auftrags-ID; a2w_ncby = wer programmiert hat (personenbezogen, nicht in Auswertungen)",
+     "ab2.a2_ncnr = NC-Programmnummer; ab2_wkstplan.a2w_ncdone = Programm fertig; ab2.a2_vfjobid = VF-Auftrags-ID; a2w_ncby = wer programmiert hat (personenbezogen; seit 16.12.2026 als nc_von im Auftrag, damit der Einrichter weiß, wen er bei Änderungswünschen anspricht; nicht in Auswertungen)",
      false
     ]
    ],
@@ -5820,7 +5820,7 @@
    "props": [
     [
      "regel",
-     "Die zwei Buchstaben der NC-Nummer (AB00772 → AB) sind die kinematische Gruppe, für die das Programm gemacht ist. In Prodat trägt jede Kostenstelle ihre Gruppe (ksv.ks_kinematic_group). Gleiche Gruppe heißt: Programme sind 1:1 übertragbar, die Maschine muss nicht im Programmkopf stehen. Ist ein Auftrag an einer Maschine einer anderen Gruppe geplant, ist das ein Fehler (DQ25, Prüfbericht, Anzeige im Auftrag).",
+     "Die zwei Buchstaben der NC-Nummer (AB00772 → AB) sind die kinematische Gruppe, für die das Programm gemacht ist. In Prodat trägt jede Kostenstelle ihre Gruppe (ksv.ks_kinematic_group). Gleiche Gruppe heißt: Programme sind 1:1 übertragbar, die Maschine muss nicht im Programmkopf stehen. Ist ein Auftrag an einer Maschine einer anderen Gruppe geplant, ist das eine Warnung (DQ25, Prüfbericht, Anzeige im Auftrag): Manchmal sind Maschinen ähnlich genug. Bekannt ähnliche Gruppen (MillTap AR / DMP AE, Unterschied nur eine Option in der Automation) ergeben nur einen Hinweis, keinen Befund.",
      false
     ]
    ],

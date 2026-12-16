@@ -328,7 +328,10 @@ def test_gruppe_abgleich():
     assert nc.gruppe("AB00772") == "AB" and nc.gruppe("") == ""
     assert nc.gruppe_abgleich("AB00772", a) == []                       # gleiche Gruppe: 1:1 übertragbar
     b = nc.gruppe_abgleich("AC00154", a)
-    assert b[0]["schwere"] == "fehler" and "Gruppe AC" in b[0]["text"] and "(Gruppe AB)" in b[0]["text"]
+    assert b[0]["schwere"] == "warnung" and "Gruppe AC" in b[0]["text"] and "(Gruppe AB)" in b[0]["text"]
+    # MillTap (AR) / DMP (AE): ähnlich genug, nur Hinweis
+    assert nc.gruppe_abgleich("AR00001", dict(a, kin_gruppe="AE"))[0]["schwere"] == "hinweis"
+    assert nc.gruppe_abgleich("AE00001", dict(a, kin_gruppe="AR"))[0]["schwere"] == "hinweis"
     assert nc.gruppe_abgleich("AC00154", dict(a, kin_gruppe="")) == []  # ohne Gruppe am Auftrag nichts behaupten
     # mit Gruppe am Auftrag entscheidet die Gruppe, nicht die Kostenstelle im Kopf
     k = nc.kopf(HH_DMU)
@@ -340,7 +343,9 @@ def test_dq25_kinematische_gruppe(db):
     db.schreiben([{"op": "set", "c": "auftraege", "id": "700-10",
                    "d": {"abk": "700", "ag": "10", "m": "7246", "nc": "AC00154", "kin_gruppe": "AB"}},
                   {"op": "set", "c": "auftraege", "id": "701-10",
-                   "d": {"abk": "701", "ag": "10", "m": "7247", "nc": "AB00999", "kin_gruppe": "AB"}}], wer="t")
+                   "d": {"abk": "701", "ag": "10", "m": "7247", "nc": "AB00999", "kin_gruppe": "AB"}},
+                  {"op": "set", "c": "auftraege", "id": "702-10",                     # ähnliche Gruppe: kein Befund
+                   "d": {"abk": "702", "ag": "10", "m": "7087", "nc": "AR00001", "kin_gruppe": "AE"}}], wer="t")
     dq.pruefen(db)
     ids = [x[0] for x in db.q("SELECT id FROM {T}befund WHERE regel='DQ25' AND erledigt IS NULL", all=True)]
     assert ids == ["700-10"]

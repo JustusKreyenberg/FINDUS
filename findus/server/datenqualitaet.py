@@ -645,14 +645,14 @@ def _dq24(k):
             yield i, f"NC {nr} Index {s['index'] if s else '?'}: " + "; ".join(x["text"] for x in b)
 
 
-@regel("DQ25", "NC-Programm gehört zu einer anderen kinematischen Gruppe als die Maschine", "fehler", "auftraege", "Programmierer",
-       "Die zwei Buchstaben der NC-Nummer (z. B. AB) sind die kinematische Gruppe, für die das Programm gemacht ist. Der Auftrag ist an einer Maschine einer anderen Gruppe geplant (Prodat ksv.ks_kinematic_group) – das Programm ist dort nicht 1:1 lauffähig. Umgeplanter Auftrag oder falsche NC-Nummer?")
+@regel("DQ25", "NC-Programm gehört zu einer anderen kinematischen Gruppe als die Maschine", "warnung", "auftraege", "Programmierer",
+       "Die zwei Buchstaben der NC-Nummer (z. B. AB) sind die kinematische Gruppe, für die das Programm gemacht ist. Der Auftrag ist an einer Maschine einer anderen Gruppe geplant (Prodat ksv.ks_kinematic_group) – das Programm ist dort nicht ohne Weiteres lauffähig. Umgeplanter Auftrag, falsche NC-Nummer oder bewusst auf einer gleichwertigen Maschine? Bekannt ähnliche Gruppen (z. B. MillTap AR / DMP AE) erzeugen keinen Befund.")
 def _dq25(k):
     import ncprogramm
     for i, a in k.d["auftraege"].items():
         if (a.get("phase") or "offen") == "fertig":
             continue
-        b = ncprogramm.gruppe_abgleich(a.get("nc"), a)
+        b = [x for x in ncprogramm.gruppe_abgleich(a.get("nc"), a) if x["schwere"] != "hinweis"]
         if b:
             yield i, b[0]["text"]
 

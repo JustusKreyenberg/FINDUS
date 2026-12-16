@@ -165,7 +165,7 @@ Zeigt die offenen Arbeitsgänge aus Prodat nach Termin. Von hier aus werden die 
 Ein Arbeitsgang mit seinen Komplettwerkzeugen: was schon im Magazin ist, was im Regal liegt und was noch gebaut werden muss.
 
 1. Oben das NC-Programm: „Index … abgelegt“ heißt, die Werkzeugliste kommt aus dem abgelegten Programm. Antippen öffnet Prüfbericht und Werkzeugliste.
-2. Unter der NC-Zeile stehen die Angaben aus dem Programm: Zeichnung und Index, Spannung, Maschine. Rot markiert FINDUS, wenn Artikel oder Zeichnungsindex nicht zum Auftrag passen oder die Maschine zu einer anderen kinematischen Gruppe gehört als das Programm – dann vor dem Rüsten mit dem Programmierer klären. Innerhalb derselben Gruppe läuft ein Programm 1:1 auf jeder Maschine.
+2. Unter der NC-Zeile stehen die Angaben aus dem Programm: Zeichnung und Index, Spannung, Maschine. Rot markiert FINDUS, wenn Artikel oder Zeichnungsindex nicht zum Auftrag passen oder die Maschine zu einer anderen kinematischen Gruppe gehört als das Programm – dann vor dem Rüsten mit dem Programmierer klären. Innerhalb derselben Gruppe läuft ein Programm 1:1 auf jeder Maschine; bei einer anderen Gruppe nur, wenn die Maschinen gleichwertig sind (gelb, prüfen). Darunter steht, wer programmiert hat – den bei Änderungswünschen ansprechen.
 3. Darunter der Stand aller Werkzeuge: eingebaut, bereitgestellt, im Lager, zu bauen, und wie viele noch nicht gemessen sind.
 4. Gebautes Werkzeug antippen öffnet den Werkzeugpass – dort einmessen. Fehlendes antippen führt direkt zum Zusammenbauen für diesen Auftrag.
 5. „Für Maschine bereitstellen“ oder „Auf Vorbereitungslager“ tippen. Bereitstellen bucht noch nicht in die Maschine – eingebaut wird per Scan an der Maschine.
@@ -460,7 +460,7 @@ Ein Programm mit Stand je Maschine, Prüfbericht, Werkzeugliste und allen Ständ
 1. Oben sehen: An welcher Maschine läuft welcher Index, wo ist er veraltet?
 2. „Läuft an dieser Maschine“ vermerkt einen Stand an einer Maschine.
 3. Werkzeugliste: KPW antippen; gelb = noch kein Exemplar, rot = unbekannt.
-4. Oben steht der Programmkopf des neuesten Stands: Artikel, Zeichnung mit Index, Spannung, Maschine, Postprozessor, Datum und Programmierer. Passt er nicht zum Auftrag mit dieser NC-Nummer, steht das im Prüfbericht (Datenqualität DQ24). Ist der Auftrag an einer Maschine einer anderen kinematischen Gruppe geplant (die zwei Buchstaben der NC-Nummer), meldet FINDUS das als DQ25.
+4. Oben steht der Programmkopf des neuesten Stands: Artikel, Zeichnung mit Index, Spannung, Maschine, Postprozessor, Datum und Programmierer. Passt er nicht zum Auftrag mit dieser NC-Nummer, steht das im Prüfbericht (Datenqualität DQ24). Ist der Auftrag an einer Maschine einer anderen kinematischen Gruppe geplant (die zwei Buchstaben der NC-Nummer), meldet FINDUS das als DQ25 (Warnung; bekannt ähnliche Maschinen wie MillTap und DMP ohne Befund).
 
 ### Datenqualität
 

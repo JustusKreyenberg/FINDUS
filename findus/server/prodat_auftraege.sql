@@ -2,7 +2,9 @@
 -- Ausführen in Grafana (Tabelle → Inspect → Data → Download CSV), pgAdmin oder DBeaver,
 -- Ergebnis als CSV speichern und auf dem FINDUS-Rechner mit auftraege_laden.bat einlesen.
 --
--- Bewusst NICHT enthalten: Artikelbezeichnung, Kunde, Personen (a2w_ncby u. a.).
+-- Bewusst NICHT enthalten: Artikelbezeichnung, Kunde.
+-- Enthalten seit 16.12.2026 (Entscheidung Anwender): a2w_ncby = wer programmiert hat, damit der Einrichter weiß,
+-- wen er bei Änderungswünschen anspricht. Nur in der FINDUS-Datenbank im Haus, keine Auswertung über Personen.
 --
 -- Alle Kostenstellen in Werk 2 (ksv.ks_bz beginnt mit 'Werk 2') und zusätzlich einzelne Testmaschinen anderer Werke
 -- (Liste unten, seit 14.12.2026: Norderstedt 7246, 7247, 7248); ohne Fremdvergabe (KS 60, ks_ausw)
@@ -21,6 +23,7 @@ SELECT
     a2.a2_et                                        AS plan_ende,
     NULLIF(trim(a2.a2_ncnr), '')                    AS nc,
     COALESCE(w.a2w_ncdone, false)                   AS nc_fertig,
+    NULLIF(trim(w.a2w_ncby::text), '')              AS nc_von,
     a2.a2_prio                                      AS prio
 FROM abk a
 JOIN ab2 a2              ON a2.a2_ab_ix = a.ab_ix

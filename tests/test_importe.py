@@ -7,9 +7,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 import importe  # noqa: E402
 import server  # noqa: E402
 
-CSV = ("abk;ag;artikelnr;menge;kst;kst_bez;bereich;kin_gruppe;plan_start;plan_ende;nc;nc_fertig;prio\n"
-       "500;10;A1;5;7044;DMG;Werk 2 Fräsen;ac;2026-12-15 06:00;2026-12-15 14:00;DM100;true;1\n"
-       "500;20;A1;5;7137;DMG;Werk 2 Fräsen;;2026-12-16 06:00;2026-12-16 14:00;;false;1\n")
+CSV = ("abk;ag;artikelnr;menge;kst;kst_bez;bereich;kin_gruppe;plan_start;plan_ende;nc;nc_fertig;nc_von;prio\n"
+       "500;10;A1;5;7044;DMG;Werk 2 Fräsen;ac;2026-12-15 06:00;2026-12-15 14:00;DM100;true;ABCD;1\n"
+       "500;20;A1;5;7137;DMG;Werk 2 Fräsen;;2026-12-16 06:00;2026-12-16 14:00;;false;;1\n")
 
 
 def alt(pfad, sekunden=120):
@@ -43,6 +43,7 @@ def test_auftraege_import_und_archiv(tmp_path, monkeypatch):
     assert erg["prodat_auftraege"]["status"] == "ok" and erg["prodat_auftraege"]["zaehler"]["neu"] == 2
     a, _ = db.hole("auftraege", "500-10")
     assert a["m"] == "7044" and a["_herkunft"]["quelle"] == "prodat_auftraege"
+    assert a["nc_von"] == "ABCD"                                   # Ansprechpartner (erfundenes Kürzel)
     assert a["kin_gruppe"] == "AC" and "kin_gruppe" not in db.hole("auftraege", "500-20")[0]   # kinematische Gruppe
     assert not datei.exists()
     archiv = list((daten / "archiv").glob("*/auftraege/auftraege.csv"))
@@ -75,7 +76,7 @@ def test_wintool_unvollstaendig_wartet(tmp_path, monkeypatch):
 
 def test_abgebrochener_abgleich_landet_in_fehler(tmp_path, monkeypatch):
     db, daten = umgebung(tmp_path, monkeypatch)
-    zeilen = "".join(f"{600 + i};10;A;1;7044;DMG;Werk 2;;;;;false;1\n" for i in range(100))
+    zeilen = "".join(f"{600 + i};10;A;1;7044;DMG;Werk 2;;;;;false;;1\n" for i in range(100))
     kopf = CSV.splitlines()[0] + "\n"
     importe.eingang_verarbeiten(db, log=lambda t: None)
     d1 = daten / "eingang" / "auftraege" / "a.csv"
