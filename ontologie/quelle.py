@@ -850,13 +850,17 @@ OFFEN += ["Zoller: spiegelt der Zoller ValueFacturingTFK1 (Chip-UID) zurück, un
           "Zeiss: Software (Calypso?), Ablage der Messprogramme, Export der Kalibrierwerte; sind QT42xxx feste Stammnummern?"]
 
 I("FINDUS_Start", "Dokument", "FINDUS – Einstieg für neue Threads",
-  [("bedeutung", "claude/findus/START.md: Stand, feste Regeln, Dateiübersicht und Startsätze je Thema (Zoller, Maschinenanbindung, Lager/Prodat/Hänel, App/Server, Ideen). Neue Threads lesen diese Datei zuerst.")],
+  [("bedeutung", "findus/START.md: Stand, feste Regeln, Dateiübersicht und Startsätze je Thema (Zoller, Maschinenanbindung, Lager/Prodat/Hänel, App/Server, Ideen). Neue Threads lesen diese Datei zuerst.")],
   status="bestätigt", notiz="Angelegt 12.12.2026 bei Aufteilung in Themen-Threads.")
 
 # --- 12.12.2026: Repo als Quelle der Wahrheit, Schaubild
 I("Repo_FINDUS", "ITSystem", "GitHub-Repo JustusKreyenberg/FINDUS (privat)",
   [("fuehrendFuer", "Code, Dokumente, Ontologie, Schaubild des ganzen Projekts CNCnow; Änderungen nur per Branch; nach grüner automatischer Prüfung legt GitHub Actions den Pull Request an und übernimmt ihn nach main (Branches entwurf/… nur prüfen, nicht übernehmen)")],
-  status="bestätigt", notiz="Entscheidung Anwender 12.12.2026 (vollautomatisches Zusammenführen gewählt). Lokale Kopie beim Anwender: GitHub Desktop, C:\\dev\\FINDUS. Projektdateien unter claude/… sind bis zur direkten Anbindung eine Kopie.")
+  status="bestätigt", notiz="Entscheidung Anwender 12.12.2026 (vollautomatisches Zusammenführen gewählt). Lokale Kopie beim Anwender: GitHub Desktop, C:\\dev\\FINDUS. Seit 16.12.2026 liest das Claude-Projekt „FINDUS“ im Firmenkonto das Repo über die Synchronisierung; die Projekt-Kopie unter claude/… entfällt.")
+I("Claude_Projekt_FINDUS", "ITSystem", "Claude-Projekt „FINDUS“ im Firmenkonto",
+  [("fuehrendFuer", "Arbeit mit Claude am ganzen Projekt CNCnow; liest Repo_FINDUS über die Synchronisierung, keine Kopien von Repo-Dateien als Projektdateien"),
+   ("bedeutung", "Artifacts: FINDUS Prototyp https://claude.ai/artifact/TYhK9Q2dyqmrmwW2ucHAf9, FINDUS Schaubild https://claude.ai/artifact/FjubNw5yi7jpPLz7vDFmnV; Sheet FINDUS Roadmap – Featureliste https://claude.ai/artifact/LSLxSsFViXoZRDTN6BdbXQ")],
+  status="bestätigt", notiz="Umzug 16.12.2026. Das alte Projekt „CNCnow“ im persönlichen Konto wird nur noch gelesen.")
 I("FINDUS_Schaubild", "Dokument", "FINDUS Schaubild (Funktionen, Ablauf, Datenflüsse)",
   [("dateiname", "docs/SCHAUBILD.md → docs/schaubild/index.html"),
    ("bedeutung", "Mermaid-Diagramme: Lebenslauf eines Werkzeugs, Funktionen der App, Datenflüsse; Status fertig/Prototyp/wartet/geplant. Wird in jedem Thread mit Änderungen an Funktionen oder Abläufen nachgeführt und als Artifact „FINDUS Schaubild“ veröffentlicht.")],

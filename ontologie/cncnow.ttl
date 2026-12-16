@@ -3057,7 +3057,7 @@ cnc:Zeiss_Tastersystem a owl:NamedIndividual, cnc:Dokument ;
 
 cnc:FINDUS_Start a owl:NamedIndividual, cnc:Dokument ;
     rdfs:label "FINDUS – Einstieg für neue Threads"@de ;
-    cnc:bedeutung "claude/findus/START.md: Stand, feste Regeln, Dateiübersicht und Startsätze je Thema (Zoller, Maschinenanbindung, Lager/Prodat/Hänel, App/Server, Ideen). Neue Threads lesen diese Datei zuerst." ;
+    cnc:bedeutung "findus/START.md: Stand, feste Regeln, Dateiübersicht und Startsätze je Thema (Zoller, Maschinenanbindung, Lager/Prodat/Hänel, App/Server, Ideen). Neue Threads lesen diese Datei zuerst." ;
     cnc:status "bestätigt"@de ;
     rdfs:comment "Angelegt 12.12.2026 bei Aufteilung in Themen-Threads."@de .
 
@@ -3065,7 +3065,14 @@ cnc:Repo_FINDUS a owl:NamedIndividual, cnc:ITSystem ;
     rdfs:label "GitHub-Repo JustusKreyenberg/FINDUS (privat)"@de ;
     cnc:fuehrendFuer "Code, Dokumente, Ontologie, Schaubild des ganzen Projekts CNCnow; Änderungen nur per Branch; nach grüner automatischer Prüfung legt GitHub Actions den Pull Request an und übernimmt ihn nach main (Branches entwurf/… nur prüfen, nicht übernehmen)" ;
     cnc:status "bestätigt"@de ;
-    rdfs:comment "Entscheidung Anwender 12.12.2026 (vollautomatisches Zusammenführen gewählt). Lokale Kopie beim Anwender: GitHub Desktop, C:\\dev\\FINDUS. Projektdateien unter claude/… sind bis zur direkten Anbindung eine Kopie."@de .
+    rdfs:comment "Entscheidung Anwender 12.12.2026 (vollautomatisches Zusammenführen gewählt). Lokale Kopie beim Anwender: GitHub Desktop, C:\\dev\\FINDUS. Seit 16.12.2026 liest das Claude-Projekt „FINDUS“ im Firmenkonto das Repo über die Synchronisierung; die Projekt-Kopie unter claude/… entfällt."@de .
+
+cnc:Claude_Projekt_FINDUS a owl:NamedIndividual, cnc:ITSystem ;
+    rdfs:label "Claude-Projekt „FINDUS“ im Firmenkonto"@de ;
+    cnc:fuehrendFuer "Arbeit mit Claude am ganzen Projekt CNCnow; liest Repo_FINDUS über die Synchronisierung, keine Kopien von Repo-Dateien als Projektdateien" ;
+    cnc:bedeutung "Artifacts: FINDUS Prototyp https://claude.ai/artifact/TYhK9Q2dyqmrmwW2ucHAf9, FINDUS Schaubild https://claude.ai/artifact/FjubNw5yi7jpPLz7vDFmnV; Sheet FINDUS Roadmap – Featureliste https://claude.ai/artifact/LSLxSsFViXoZRDTN6BdbXQ" ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Umzug 16.12.2026. Das alte Projekt „CNCnow“ im persönlichen Konto wird nur noch gelesen."@de .
 
 cnc:FINDUS_Schaubild a owl:NamedIndividual, cnc:Dokument ;
     rdfs:label "FINDUS Schaubild (Funktionen, Ablauf, Datenflüsse)"@de ;
