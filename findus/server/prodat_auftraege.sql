@@ -16,6 +16,7 @@ SELECT
     COALESCE(w.a2w_oks::text, a2.a2_ks::text)       AS kst,
     ks.ks_bks                                       AS kst_bez,
     ks.ks_bz                                        AS bereich,
+    NULLIF(trim(ks.ks_kinematic_group::text), '')   AS kin_gruppe,   -- = Programmgruppe der NC-Nummer (AB …), 16.12.2026
     a2.a2_at                                        AS plan_start,
     a2.a2_et                                        AS plan_ende,
     NULLIF(trim(a2.a2_ncnr), '')                    AS nc,

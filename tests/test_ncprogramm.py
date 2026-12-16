@@ -207,12 +207,12 @@ N30 M30
 """
 
 
-def test_kopf_lesen_ohne_autor():
+def test_kopf_lesen_mit_autor():
     k = nc.kopf(ARC)
     assert k == {"maschine_text": "EMCO HYPERTURN 7193", "maschine": "7193", "postprozessor": "EMCO_HT65_V3",
                  "artikel": "ZN999001", "teilename": "Testteil", "kundennummer": "4711", "zeichnung": "ZN999001",
-                 "zeichnungsindex": "C", "erstellt": "2026-12-03", "spannung": "Spannzange 42, Anschlag 60"}
-    assert "Testautor" not in json.dumps(k)
+                 "zeichnungsindex": "C", "erstellt": "2026-12-03", "autor": "Testautor",
+                 "spannung": "Spannzange 42, Anschlag 60"}   # Autor gespeichert (Entscheidung Anwender 16.12.2026)
     assert nc.kopf(HH) == {}                       # Heidenhain ohne Kopf
     # Kommentare der Arbeitsgänge weiter hinten zählen nicht
     assert nc.kopf("\n" * 300 + "; ARTIKELNUMMER: X1\n") == {}
@@ -290,9 +290,8 @@ HH_HERMLE = """0 BEGIN PGM AB00999 MM
 def test_kopf_klammerformat_dmu():
     k = nc.kopf(HH_DMU)
     assert k == {"artikel": "ZN999003", "teilename": "Testteil Oben", "zeichnung": "ZN999003",   # „-“/„---“ = leer
-                 "erstellt": "2024-11-28", "spannung": "2/2",
+                 "erstellt": "2024-11-28", "autor": "ABCD", "spannung": "2/2",
                  "maschine_text": "DMU50EVO-BEST 7044/7046", "maschine": "7044", "maschinen": ["7044", "7046"]}
-    assert "ABCD" not in json.dumps(k)            # Autor nie, auch nicht im Klammerformat
     assert "XXXX" not in json.dumps(k)            # „Kunde:“ und „Einrichter/Datum:“ sind keine Kopffelder
 
 
@@ -301,7 +300,7 @@ def test_kopf_klammerformat_hermle():
     assert k["artikel"] == "ZN999004" and k["erstellt"] == "2025-09-15" and k["spannung"] == "1/2"
     assert k["maschine_text"] == "Hermle C250" and "maschine" not in k     # keine Kostenstelle im Kopf
     assert "zeichnungsindex" not in k                                        # „()“ = leer, nichts behaupten
-    assert "WXYZ" not in json.dumps(k)
+    assert k["autor"] == "WXYZ"
     # ohne Kostenstelle keine Maschinen-Warnung
     assert nc.kopf_abgleich(k, {"abk": "1", "ag": "10", "m": "7246", "artikel": "ZN999004"}) == []
 
@@ -321,3 +320,30 @@ def test_heidenhain_tool_call_0_und_ohne_nummer():
     assert g["nr"] == "AC00154" and g["unterprogramme"] == ["TNC:\\WORK\\BEST.H"]
     g2 = nc.lesen(HH_HERMLE, "AB00999.H")
     assert g2["nr"] == "AB00999" and [w["kw"] for w in nc.werkzeugliste(g2["aufrufe"])] == ["10401", "11138"]
+
+
+# ------------------------------------------------------------------ kinematische Gruppe (16.12.2026)
+def test_gruppe_abgleich():
+    a = {"abk": "1", "ag": "10", "m": "7246", "kin_gruppe": "AB"}
+    assert nc.gruppe("AB00772") == "AB" and nc.gruppe("") == ""
+    assert nc.gruppe_abgleich("AB00772", a) == []                       # gleiche Gruppe: 1:1 übertragbar
+    b = nc.gruppe_abgleich("AC00154", a)
+    assert b[0]["schwere"] == "fehler" and "Gruppe AC" in b[0]["text"] and "(Gruppe AB)" in b[0]["text"]
+    assert nc.gruppe_abgleich("AC00154", dict(a, kin_gruppe="")) == []  # ohne Gruppe am Auftrag nichts behaupten
+    # mit Gruppe am Auftrag entscheidet die Gruppe, nicht die Kostenstelle im Kopf
+    k = nc.kopf(HH_DMU)
+    assert nc.kopf_abgleich(k, {"abk": "1", "ag": "10", "m": "7137", "artikel": "ZN999003", "kin_gruppe": "AC"}) == []
+    assert nc.kopf_abgleich(k, {"abk": "1", "ag": "10", "m": "7137", "artikel": "ZN999003"})[0]["schwere"] == "warnung"
+
+
+def test_dq25_kinematische_gruppe(db):
+    db.schreiben([{"op": "set", "c": "auftraege", "id": "700-10",
+                   "d": {"abk": "700", "ag": "10", "m": "7246", "nc": "AC00154", "kin_gruppe": "AB"}},
+                  {"op": "set", "c": "auftraege", "id": "701-10",
+                   "d": {"abk": "701", "ag": "10", "m": "7247", "nc": "AB00999", "kin_gruppe": "AB"}}], wer="t")
+    dq.pruefen(db)
+    ids = [x[0] for x in db.q("SELECT id FROM {T}befund WHERE regel='DQ25' AND erledigt IS NULL", all=True)]
+    assert ids == ["700-10"]
+    # Prüfbericht beim Ablegen nennt den Gruppenfehler auch
+    r = nc.ablegen(db, HH_DMU, "AC00154.H")
+    assert any("nicht 1:1 übertragbar" in b["text"] for b in r["stand"]["befunde"])

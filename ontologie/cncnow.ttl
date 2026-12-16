@@ -699,6 +699,12 @@ cnc:Spindelbelegung a owl:Class ;
     cnc:status "dokumentiert"@de ;
     cnc:modul "nc_cam" .
 
+cnc:VFZyklusTrigger a owl:Class ;
+    rdfs:label "VF-Zyklustrigger (;VFSTART; / ;VFENDE;)"@de ;
+    skos:definition "Kommentarmarken im NC-Programm („BITTE NICHT LOESCHEN“). Beim Abarbeiten wird ein Trigger an VF gemeldet, damit VF Beginn und Ende eines Zyklus kennt und die Stückzahl explizit zählt. Für die Werkzeugliste ohne Bedeutung; mit der Ablösung von VF braucht es einen Nachfolger, falls die Zykluszählung weiter gebraucht wird."@de ;
+    cnc:status "bestätigt"@de ;
+    cnc:modul "nc_cam" .
+
 cnc:Programmstand a owl:Class ;
     rdfs:label "Programmstand (interner Index)"@de ;
     skos:definition "Inhaltlich eigene Fassung eines NC-Programms, erkannt an der Prüfsumme (SHA-256 über den Text, Zeilenenden und Leerzeichen am Zeilenende egal). Bekommt einen fortlaufenden internen Index 1, 2, 3 … je NC-Nummer, mit Quelle (Programmierer oder Maschine X), Basis-Index, Werkzeugliste und Prüfbericht. Nicht verwechseln mit dem Zeichnungs-/ABK-Index."@de ;
@@ -2912,6 +2918,12 @@ cnc:WT_CAMtools a owl:NamedIndividual, cnc:Datenschnittstelle ;
     cnc:bedeutung "Matrix Werkzeug × CAM-System mit Flag Transferred. Übertragen: hyperMILL 3.439, SolidCAM 2.764, ESPRIT EDGE 116, Esprit 14. Das CAM führt das Werkzeug unter derselben Nummer (Tools.Nr = KPW-ID) – keine eigene Fremd-ID." ;
     cnc:status "bestätigt"@de .
 
+cnc:Regel_KinematischeGruppe a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Programm läuft 1:1 auf jeder Maschine seiner kinematischen Gruppe"@de ;
+    cnc:regel "Die zwei Buchstaben der NC-Nummer (AB00772 → AB) sind die kinematische Gruppe, für die das Programm gemacht ist. In Prodat trägt jede Kostenstelle ihre Gruppe (ksv.ks_kinematic_group). Gleiche Gruppe heißt: Programme sind 1:1 übertragbar, die Maschine muss nicht im Programmkopf stehen. Ist ein Auftrag an einer Maschine einer anderen Gruppe geplant, ist das ein Fehler (DQ25, Prüfbericht, Anzeige im Auftrag)." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Anwender 16.12.2026. prodat_auftraege.sql (kin_gruppe), ncprogramm.gruppe_abgleich(), datenqualitaet DQ25. Werte von ks_kinematic_group am ersten Export prüfen."@de .
+
 cnc:Regel_NCNummer a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     rdfs:label "NC-Programmnummer = NC-Maschinenkürzel + laufende Nummer"@de ;
     cnc:regel "Die ersten zwei Buchstaben der NC-Programmnummer sind das Kürzel der NC-Maschine bzw. VF-Kostenstellengruppe (z. B. AJ = DMF 220, AB = Hermle C250U, AU = EMCO PM), danach eine 5-stellige laufende Nummer (AJ00033). 64 Kürzel in WinTool.NCMachines." ;
@@ -3511,9 +3523,9 @@ cnc:Regel_Spannzyklen a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
 
 cnc:Regel_Programmkopf a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     rdfs:label "Programmkopf mitlesen und gegen den Auftrag prüfen"@de ;
-    cnc:regel "Beim Ablegen eines NC-Programms liest FINDUS den Programmkopf (Kommentarzeilen ; SCHLÜSSEL: Wert vom Esprit-Postprozessor oder ; (SCHLÜSSEL)(Wert) plus ; Welche Maschine: … vom Heidenhain-Postprozessor der Fräsmaschinen): Artikelnummer, Zeichnungsnummer, Zeichnungsindex, Maschine, Spannung, Postprozessor, Datum. Der Autor wird nie gespeichert; „-“ gilt als keine Angabe. Anderer Artikel oder Zeichnungsindex als im Auftrag mit derselben NC-Nummer = Fehler, andere Maschine = Warnung (Prüfbericht, DQ24). Nennt der Kopf mehrere Kostenstellen (7044/7046), passt jede davon; nennt er nur einen Maschinennamen ohne Kostenstelle, wird die Maschine nicht geprüft. Der Einrichter sieht die Angaben im Auftrag. Ziel: Stehen alle Angaben in FINDUS beim Einrichter, kann der Kopf im NC-Programm entfallen." ;
+    cnc:regel "Beim Ablegen eines NC-Programms liest FINDUS den Programmkopf (Kommentarzeilen ; SCHLÜSSEL: Wert vom Esprit-Postprozessor oder ; (SCHLÜSSEL)(Wert) plus ; Welche Maschine: … vom Heidenhain-Postprozessor der Fräsmaschinen): Artikelnummer, Zeichnungsnummer, Zeichnungsindex, Maschine, Spannung, Postprozessor, Datum und Kürzel des Programmierers (Autor; nur in der FINDUS-Datenbank im Haus, keine Auswertung über Personen). „-“ gilt als keine Angabe. Anderer Artikel oder Zeichnungsindex als im Auftrag mit derselben NC-Nummer = Fehler (Prüfbericht, DQ24). Die Maschine entscheidet die kinematische Gruppe (Regel_KinematischeGruppe, DQ25); nur wenn der Auftrag keine Gruppe trägt, wird die Kostenstelle aus dem Kopf verglichen (Warnung; mehrere Kostenstellen wie 7044/7046 passen alle). Der Einrichter sieht die Angaben im Auftrag. Ziel: Stehen alle Angaben in FINDUS beim Einrichter, kann der Kopf im NC-Programm entfallen." ;
     cnc:status "Vorschlag"@de ;
-    rdfs:comment "Anwender 15.12.2026: umsetzen; Programmkopf kann langfristig wegfallen. Klammerformat ergänzt 16.12.2026 (echte Programme DMU 50 eVo und Hermle). ncprogramm.kopf(), kopf_abgleich(), tests/test_ncprogramm.py."@de .
+    rdfs:comment "Anwender 15.12.2026: umsetzen; Programmkopf kann langfristig wegfallen. Klammerformat ergänzt 16.12.2026 (echte Programme DMU 50 eVo und Hermle). Autor wird gespeichert: Entscheidung Anwender 16.12.2026 (vorher: nie). ncprogramm.kopf(), kopf_abgleich(), tests/test_ncprogramm.py."@de .
 
 cnc:Quelle_STEPDMS a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     rdfs:label "3D-Modelle als STEP aus dem Prodat-DMS"@de ;

@@ -645,6 +645,18 @@ def _dq24(k):
             yield i, f"NC {nr} Index {s['index'] if s else '?'}: " + "; ".join(x["text"] for x in b)
 
 
+@regel("DQ25", "NC-Programm gehört zu einer anderen kinematischen Gruppe als die Maschine", "fehler", "auftraege", "Programmierer",
+       "Die zwei Buchstaben der NC-Nummer (z. B. AB) sind die kinematische Gruppe, für die das Programm gemacht ist. Der Auftrag ist an einer Maschine einer anderen Gruppe geplant (Prodat ksv.ks_kinematic_group) – das Programm ist dort nicht 1:1 lauffähig. Umgeplanter Auftrag oder falsche NC-Nummer?")
+def _dq25(k):
+    import ncprogramm
+    for i, a in k.d["auftraege"].items():
+        if (a.get("phase") or "offen") == "fertig":
+            continue
+        b = ncprogramm.gruppe_abgleich(a.get("nc"), a)
+        if b:
+            yield i, b[0]["text"]
+
+
 def pruefen(db):
     """Regelkatalog über die ganze Datenbank; schreibt die Befunde. Gibt {regel: anzahl offen} zurück."""
     k = Kontext(db)

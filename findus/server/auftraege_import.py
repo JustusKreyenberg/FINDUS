@@ -20,6 +20,7 @@ FELDER = {  # Spaltenname in der CSV -> mögliche Schreibweisen
     "plan_ende": ("plan_ende", "a2_et"), "nc": ("nc", "a2_ncnr"), "nc_fertig": ("nc_fertig", "a2w_ncdone"),
     "prio": ("prio", "a2_prio"),
     "zeichnungsindex": ("zeichnungsindex", "zi", "index"),   # optional, sobald der Prodat-Export ihn liefert
+    "kin_gruppe": ("kin_gruppe", "ks_kinematic_group"),     # kinematische Gruppe der Maschine (= Programmgruppe AB …)
 }
 
 
@@ -108,6 +109,8 @@ def main():
             d["ende"] = zeit(r["plan_ende"])
         if r.get("prio"):
             d["prio"] = zahl(r["prio"])
+        if (r.get("kin_gruppe") or "").strip():
+            d["kin_gruppe"] = r["kin_gruppe"].strip().upper()
         if r.get("zeichnungsindex"):
             d["zeichnungsindex"] = r["zeichnungsindex"].upper()
         auftraege[doc] = d
