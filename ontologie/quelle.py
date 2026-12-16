@@ -1263,6 +1263,13 @@ I("Regel_BefundWirdTest", "Plausibilitaetspruefung", "Jeder Befund wird ein Test
   [("regel", "Jeder Befund aus einem Regressionstest oder Betrieb wird als automatischer Test festgeschrieben (tests/), bevor oder während er "
              "behoben wird. Kein Fix ohne Test. Die automatische Prüfung läuft bei jedem Push; ist sie rot, wird nichts nach main übernommen.")],
   status="Vorschlag", notiz="Entwicklungsstandard, Bereich 2 (16.12.2026). Erste Befunde: tests/test_regression_befunde.py.")
+I("Regel_Modellwahl", "Plausibilitaetspruefung", "Modellwahl bei der Entwicklung am Repo",
+  [("regel", "Gilt nur für die Entwicklung mit Claude, nicht für die App (die App läuft ohne KI). In Claude Code legt .claude/settings.json "
+             "Sonnet als Hauptmodell und Opus als Advisor fest. Hilfsagenten in .claude/agents/: findus-suche (Haiku, nur lesen), "
+             "findus-regelcheck (Haiku, Diff gegen START.md 1.3, schreibt nichts), findus-abschluss (Sonnet, Ende-Thread-Pflicht). "
+             "Grundsatzentscheidungen (Datenmodell, Feldhoheit, Rollen, Schreiben nach Prodat, Datenschutz) mit Opus als Hauptmodell. "
+             "Haiku committet nie selbst; die automatische Prüfung bleibt das Sicherheitsnetz.")],
+  status="Vorschlag", notiz="Entwurf 16.12.2026 (Bereich 2, Branch entwurf/modellwahl). Nach einigen Threads bewerten.")
 I("Pruefung_Automatisch", "Plausibilitaetspruefung", "Automatische Prüfung bei jedem Push",
   [("regel", "GitHub Actions (.github/workflows/pruefen.yml): Python übersetzbar, JSON gültig, Ontologie/Schaubild/Hilfe aktuell, Datenschutz "
              "(datenschutz.py: IP/MAC, Personenfelder, Zugangsdaten), alle Tests mit SQLite und mit PostgreSQL (FINDUS_TEST_PG), Selbsttest gegen "

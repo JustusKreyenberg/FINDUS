@@ -1,4 +1,4 @@
-# CNCnow / FINDUS – Einstieg für neue Threads (Stand 16.12.2026, 2)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 16.12.2026, 4)
 
 **Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
@@ -15,6 +15,8 @@ Am Ende jedes Threads, in dieser Reihenfolge:
    **Oberfläche:** Wurde das Artifact **„FINDUS Prototyp“** (https://claude.ai/artifact/TYhK9Q2dyqmrmwW2ucHAf9) geändert, dieselbe Datei als `findus/server/static/index.html` einchecken (und umgekehrt: Änderungen an `index.html` im Repo als Artifact veröffentlichen). **Hilfe:** Neue oder geänderte Ansicht → Text in `docs/hilfe/texte.json`, dann `python3 docs/hilfe/build.py` (die Prüfung bricht sonst ab). **Datenbank:** neue Tabellen nur als Migration in `db/migrations/` (siehe README dort).
 3. **Schaubild:** Hat sich eine Funktion der App, ein Ablauf oder ein Status (fertig / Prototyp / wartet / geplant) geändert, `docs/SCHAUBILD.md` anpassen (Stand-Datum und Zeile unter „Änderungen“). Danach `python3 docs/schaubild/build.py` ausführen und das Artifact **„FINDUS Schaubild“** (https://claude.ai/artifact/FjubNw5yi7jpPLz7vDFmnV) mit `docs/schaubild/index.html` neu veröffentlichen, dieselbe Adresse.
 4. **Diese Datei:** nur den Abschnitt des eigenen Bereichs aktualisieren (Stand, Offen), dazu die Roadmap. Betrifft eine Änderung einen anderen Bereich, dort nur eine Zeile unter „Offen“ ergänzen.
+
+**Modellwahl (Entwurf 16.12.2026):** In Claude Code gilt für dieses Repo `.claude/settings.json`: Hauptmodell **Sonnet**, **Opus als Advisor** (Sonnet fragt Opus selbst bei Planung, unklaren Fehlern und vor dem Abschluss). Hilfsagenten in `.claude/agents/`: `findus-suche` (Haiku, sucht nur), `findus-regelcheck` (Haiku, prüft den Diff vor dem Push gegen 1.3, schreibt nichts), `findus-abschluss` (Sonnet, Ende-Thread-Pflicht 2–4). Für Grundsatzentscheidungen (Datenmodell, Feldhoheit, Rollen und Rechte, Schreiben nach Prodat, Datenschutz-Abwägungen) und für Fehlersuche über mehrere Schichten mit `/model opus` auf Opus wechseln; dann `/advisor off`, sonst berät Opus sich selbst. Haiku committet nie selbst. In den Chats des Claude-Projekts wird das Modell je Chat gewählt; `.claude/` wirkt dort nicht.
 
 Hat ein Thread keinen Zugriff auf das Repo: geänderte Dateien vollständig ausgeben und im nächsten Thread mit Repo-Zugriff einchecken. Claude arbeitet in der Cloud und braucht keinen Zugriff vom Firmen-PC. Der Anwender hat das Repo lokal in GitHub Desktop (`C:\dev\FINDUS`) und holt den Stand mit „Fetch origin“ / „Pull origin“.
 
@@ -84,6 +86,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 - Arbeitsvorrat je Person
 - Standzeitwarnung an den Bediener
 - Zeiss-Messprogramme und Messtasterverwaltung
+- Lokale KI-Modelle im Haus (langfristig, 16.12.2026): Die App läuft ohne KI; später könnten lokale Modelle einzelne Hilfsaufgaben ergänzen (z. B. Freitext ordnen, unbekannte Formate erkennen) – nur als Vorschlag, den ein Mensch bestätigt, und ohne dass Daten das Haus verlassen
 
 ### 1.6 Bereiche (je Bereich ein eigener Thread)
 | Abschn. | Bereich | Branch-Präfix | Ordner am PC |
@@ -133,7 +136,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Fehlende Dateien einchecken: Lato-Schriften (optional), `export/assets/kreyenberg_logo.png`, `portal/PARAMETER_MAIN_V2.SPF`.
   - Abschnitt „Noch nicht im Repo“ in `README.md` ist veraltet (Server-Paket ist seit 12.12. drin) → bereinigen.
   - ~~Projekt-Kopie unter `claude/…` ablösen, sobald das Projekt direkt aus GitHub liest.~~ **Erledigt 16.12.2026:** Das Projekt „FINDUS“ im Firmenkonto liest das Repo über die Synchronisierung; keine Kopie mehr.
-  - Entwicklungsstandards schriftlich festhalten (Benennung, Kommentarsprache, Tests je neuer Funktion). Teil „Tests“ steht: `Regel_BefundWirdTest`, README „Arbeitsweise“.
+  - Entwicklungsstandards schriftlich festhalten (Benennung, Kommentarsprache, Tests je neuer Funktion). Teil „Tests“ steht: `Regel_BefundWirdTest`, README „Arbeitsweise“. Teil „Modellwahl“ als Entwurf (16.12.2026): `.claude/settings.json` (Sonnet + Opus-Advisor), Hilfsagenten in `.claude/agents/`, Absatz in 1.1, `Regel_Modellwahl`. Nach zwei, drei Threads prüfen: Wird die Prüfung genauso oft beim ersten Mal grün wie mit Opus allein?
   - Beispieldateien: je Format ein bis zwei anonymisierte echte Dateien nach `tests/beispiele/` legen (Heidenhain .H, Siemens .MPF, Zoller Hyperion/Venturion, die drei Werkzeugtabellen aus „VF Drop“). Anleitung in `tests/beispiele/README.md`.
   - Browser-Test auf weitere Rollen ausdehnen (Werkzeugraum, Bediener, Zoller) – je Regressionstest einer Rolle.
   - `prodat_lager_struktur_4.sql` gibt die Texte aus `l_azutx` aus (Personennamen). Als Ausnahme in `datenschutz.py` eingetragen, weil es eine Analyse im Haus ist; das Ergebnis darf nicht an Claude. Datei löschen, wenn nicht mehr gebraucht?
@@ -369,6 +372,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 16.12.2026 (4): Entwurf Modellwahl für die Entwicklung am Repo – `.claude/settings.json` (Sonnet, Opus als Advisor), Hilfsagenten `findus-suche`, `findus-regelcheck`, `findus-abschluss`, Absatz in 1.1, `Regel_Modellwahl`; Idee lokale KI-Modelle in 1.5 (Bereich 2).
 - 16.12.2026 (3): Automatische Prüfung ausgebaut – Tests mit SQLite und PostgreSQL, Selbsttest, Migrationen mit Daten, Datenschutz-Prüfung, Befunde als Tests, Browser-Test Einrichter, Zufallseingaben, Beispieldateien; Nachtlauf im Haus. Behoben: Ausbau unter PostgreSQL schloss keinen Einsatz; Befunde 2, 3, 6 (Bereich 2, Zeilen in 3, 4, 7).
 - 16.12.2026 (2): Programmkopf im Klammerformat der Heidenhain-Fräsprogramme mit Programmierer-Kürzel (Entscheidung Anwender, Ausnahme in 1.3), Maschine über die kinematische Gruppe aus Prodat (DQ25), VF-Zyklustrigger erklärt; DQ25 nur Warnung, ähnliche Gruppen (MillTap/DMP) ohne Befund; `a2w_ncby` als „Programmiert von“ übernommen, Sperre in 1.3 aufgehoben (Bereich 10, Zeile in 1.3). Davor: Programmkopf im Klammerformat der Heidenhain-Fräsprogramme (DMU, Hermle) wird gelesen, mehrere Kostenstellen im Kopf, `TOOL CALL 0` zählt nicht; Werkzeugname = KPW an echten Programmen bestätigt (Bereich 10, Zeile in 7).
 - 16.12.2026: Umzug ins Firmenkonto – Projekt „FINDUS“ führend, Artifacts „FINDUS Prototyp“ und „FINDUS Schaubild“ sowie Sheet „FINDUS Roadmap – Featureliste“ neu veröffentlicht (Adressen in 1.1/1.4); Projekt-Kopie unter `claude/…` entfällt (1.1 Punkt 5 gestrichen, Bereich 2 erledigt); Zeile in Bereich 5 (Bereich 15).

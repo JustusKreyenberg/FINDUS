@@ -7524,6 +7524,20 @@
    "notiz": "Entwicklungsstandard, Bereich 2 (16.12.2026). Erste Befunde: tests/test_regression_befunde.py."
   },
   {
+   "id": "Regel_Modellwahl",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Modellwahl bei der Entwicklung am Repo",
+   "props": [
+    [
+     "regel",
+     "Gilt nur für die Entwicklung mit Claude, nicht für die App (die App läuft ohne KI). In Claude Code legt .claude/settings.json Sonnet als Hauptmodell und Opus als Advisor fest. Hilfsagenten in .claude/agents/: findus-suche (Haiku, nur lesen), findus-regelcheck (Haiku, Diff gegen START.md 1.3, schreibt nichts), findus-abschluss (Sonnet, Ende-Thread-Pflicht). Grundsatzentscheidungen (Datenmodell, Feldhoheit, Rollen, Schreiben nach Prodat, Datenschutz) mit Opus als Hauptmodell. Haiku committet nie selbst; die automatische Prüfung bleibt das Sicherheitsnetz.",
+     false
+    ]
+   ],
+   "status": "Vorschlag",
+   "notiz": "Entwurf 16.12.2026 (Bereich 2, Branch entwurf/modellwahl). Nach einigen Threads bewerten."
+  },
+  {
    "id": "Pruefung_Automatisch",
    "klasse": "Plausibilitaetspruefung",
    "label": "Automatische Prüfung bei jedem Push",
