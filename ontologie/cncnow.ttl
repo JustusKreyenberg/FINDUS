@@ -3315,6 +3315,11 @@ cnc:Regel_StartseiteJeRolle a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     cnc:regel "Kacheln der eigenen Rollen stehen unter „Für dich“ in der Reihenfolge, die für die Rolle zählt; alle übrigen unter „Weitere Funktionen“. Die Startseite ersetzt keine Rechte – was eine Rolle buchen darf, prüft der Server. Admins können die Startseite einer anderen Rolle ansehen." ;
     cnc:status "Vorschlag"@de .
 
+cnc:Regel_PCAnsicht a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Eine Oberfläche für Handy und PC"@de ;
+    cnc:regel "Es gibt eine Oberfläche (index.html), keine zweite für den PC. Ab 1024 px Breite zeigt sie links eine Seitenleiste mit den Funktionen der eigenen Rollen (gleiche Quelle wie die Kacheln der Startseite), einen breiten Inhalt und in Programmierer-, Zoller- und Admin-Ansichten zwei Spalten; darunter bleibt es die Handyansicht. Feste Arbeitsplätze (z. B. Zoller-PC) bekommen ein Lesezeichen /#ansicht-<Ansicht>. Am PC ohne NFC-Leser wird das Werkzeug aus der Liste gewählt; ein USB-Leser, der wie eine Tastatur tippt, wird erkannt. Die PC-Ansicht ersetzt keine Rechte." ;
+    cnc:status "Vorschlag"@de .
+
 cnc:Regel_NeuEinmessen a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     rdfs:label "Wann ein wiederverwendetes Exemplar neu gemessen wird"@de ;
     cnc:regel "Messpflicht nach Werkzeugbruch bzw. Schneidenwechsel. Ausnahme: KPW mit Kennzeichen 'Schneide maßhaltig wechselbar' (Wendeschneidplatte in festem Sitz). Unverändertes Werkzeug wird nicht neu gemessen; Kontrollmessungen jederzeit. Kollision: offen." ;

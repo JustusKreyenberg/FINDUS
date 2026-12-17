@@ -9,7 +9,7 @@
       "Unter „Für dich“ stehen die Kacheln deiner Rolle, alles andere unter „Weitere Funktionen“."
     ],
     "scan": "Ein Scan auf der Startseite öffnet den Werkzeugpass. Ist der Chip noch keiner Aufnahme zugeordnet, bietet FINDUS „Chip initialisieren“ an; ist die Aufnahme leer, „Werkzeug zusammenbauen“.",
-    "tipp": "Welche Kacheln oben stehen, hängt von deinen Rollen ab (vergibt der Administrator). Admins können mit „Startseite ansehen als“ prüfen, wie die Startseite einer anderen Rolle aussieht; die Rechte bleiben dabei die eigenen."
+    "tipp": "Welche Kacheln oben stehen, hängt von deinen Rollen ab (vergibt der Administrator). Admins können mit „Startseite ansehen als“ prüfen, wie die Startseite einer anderen Rolle aussieht; die Rechte bleiben dabei die eigenen. Am PC (Browser ab 1024 px Breite) steht links eine Seitenleiste mit denselben Funktionen; Lesezeichen für feste Arbeitsplätze: Adresse des Servers + #ansicht-zoller (Zoller-PC) oder #ansicht-nc (NC-Programme)."
   },
   "scan": {
     "titel": "Chip scannen",
