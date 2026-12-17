@@ -142,7 +142,7 @@ def unterschiede(alt, neu, max_felder=30):
 def _alle(db, c):
     """{id: (daten, version)} aller nicht gelöschten Dokumente einer Sammlung."""
     with db.lock:
-        rows = db.q("SELECT id,daten,version FROM {T}dokument WHERE sammlung=? AND NOT geloescht", (c,), all=True)
+        rows = db.q("SELECT id,daten,version FROM {T}dokument WHERE sammlung=? AND NOT ist_geloescht", (c,), all=True)
         db.con.commit()
     return {r[0]: (db.lade(r[1]), r[2]) for r in rows}
 
@@ -150,10 +150,10 @@ def _alle(db, c):
 def _lauf_beginnen(db, quelle, datei, ts, probe):
     with db.lock:
         if db.pg:
-            nr = db.q("INSERT INTO {T}importlauf(quelle,datei,start,status) VALUES(?,?,?,?) RETURNING nr",
+            nr = db.q("INSERT INTO {T}importlauf(quelle,datei,beginn_am,status) VALUES(?,?,?,?) RETURNING nr",
                       (quelle, datei, ts, "probe" if probe else "laeuft"), one=True)[0]
         else:
-            nr = db.q("INSERT INTO {T}importlauf(quelle,datei,start,status) VALUES(?,?,?,?)",
+            nr = db.q("INSERT INTO {T}importlauf(quelle,datei,beginn_am,status) VALUES(?,?,?,?)",
                       (quelle, datei, ts, "probe" if probe else "laeuft")).lastrowid
         db.con.commit()
     return nr
@@ -163,10 +163,10 @@ def _lauf_beenden(db, nr, status, z, meldung, aenderungen):
     with db.lock:
         try:
             for c, i, art, felder in aenderungen:
-                db.q("INSERT INTO {T}importaenderung(lauf,sammlung,id,art,felder) VALUES(?,?,?,?,CAST(? AS {J}))",
+                db.q("INSERT INTO {T}importaenderung(importlauf_nr,sammlung,dokument_id,aenderungsart,felder) VALUES(?,?,?,?,CAST(? AS {J}))",
                      (nr, c, i, art, json.dumps(felder, ensure_ascii=False) if felder is not None else None))
-            db.q("UPDATE {T}importlauf SET ende=?,status=?,neu=?,geaendert=?,unveraendert=?,entfallen=?,wieder_da=?,"
-                 "abgelehnt=?,meldung=? WHERE nr=?",
+            db.q("UPDATE {T}importlauf SET ende_am=?,status=?,anzahl_neu=?,anzahl_geaendert=?,anzahl_unveraendert=?,anzahl_entfallen=?,anzahl_wieder_da=?,"
+                 "anzahl_abgelehnt=?,meldung=? WHERE nr=?",
                  (jetzt(), status, z["neu"], z["geaendert"], z["unveraendert"], z["entfallen"], z["wieder_da"],
                   z["abgelehnt"], meldung, nr))
             db.con.commit()
@@ -361,7 +361,7 @@ class Kontext:
                           for p in w.get("pos") or []}
         self.kpw_mit_exemplar = {str(e.get("kw")) for e in self.d["exemplare"].values() if e.get("aktiv", True)}
         with db.lock:
-            rows = db.q("SELECT quelle,status,start,ende FROM {T}importlauf WHERE status<>'probe' ORDER BY nr", all=True)
+            rows = db.q("SELECT quelle,status,beginn_am,ende_am FROM {T}importlauf WHERE status<>'probe' ORDER BY nr", all=True)
             db.con.commit()
         self.laeufe = rows
 
@@ -686,20 +686,20 @@ def pruefen(db):
     ts = jetzt()
     with db.lock:
         try:
-            vorh = {(a, b, c): e for a, b, c, e in db.q("SELECT regel,sammlung,id,erledigt FROM {T}befund", all=True)}
+            vorh = {(a, b, c): e for a, b, c, e in db.q("SELECT regel,sammlung,dokument_id,erledigt_am FROM {T}befund", all=True)}
             for key, (schwere, text) in gefunden.items():
                 if key not in vorh:
-                    db.q("INSERT INTO {T}befund(regel,sammlung,id,schwere,text,erstmals,zuletzt) VALUES(?,?,?,?,?,?,?)",
+                    db.q("INSERT INTO {T}befund(regel,sammlung,dokument_id,schwere,text,erstmals_am,zuletzt_am) VALUES(?,?,?,?,?,?,?)",
                          (*key, schwere, text, ts, ts))
                 elif vorh[key] is not None:           # war erledigt, ist wieder da
-                    db.q("UPDATE {T}befund SET schwere=?,text=?,erstmals=?,zuletzt=?,erledigt=NULL "
-                         "WHERE regel=? AND sammlung=? AND id=?", (schwere, text, ts, ts, *key))
+                    db.q("UPDATE {T}befund SET schwere=?,text=?,erstmals_am=?,zuletzt_am=?,erledigt_am=NULL "
+                         "WHERE regel=? AND sammlung=? AND dokument_id=?", (schwere, text, ts, ts, *key))
                 else:
-                    db.q("UPDATE {T}befund SET schwere=?,text=?,zuletzt=? WHERE regel=? AND sammlung=? AND id=?",
+                    db.q("UPDATE {T}befund SET schwere=?,text=?,zuletzt_am=? WHERE regel=? AND sammlung=? AND dokument_id=?",
                          (schwere, text, ts, *key))
             for key, erledigt in vorh.items():
                 if erledigt is None and key not in gefunden:
-                    db.q("UPDATE {T}befund SET erledigt=? WHERE regel=? AND sammlung=? AND id=?", (ts, *key))
+                    db.q("UPDATE {T}befund SET erledigt_am=? WHERE regel=? AND sammlung=? AND dokument_id=?", (ts, *key))
             db.con.commit()
         except Exception:
             db.con.rollback()
@@ -710,9 +710,9 @@ def pruefen(db):
 # ------------------------------------------------------------------ Abfragen für API und Ausgabe
 def uebersicht(db, max_befunde=2000):
     with db.lock:
-        bef = db.q("SELECT regel,sammlung,id,schwere,text,erstmals,zuletzt FROM {T}befund WHERE erledigt IS NULL "
-                   "ORDER BY CASE schwere WHEN 'fehler' THEN 0 WHEN 'warnung' THEN 1 ELSE 2 END, regel, id", all=True)
-        laeufe = db.q("SELECT nr,quelle,datei,start,ende,status,neu,geaendert,unveraendert,entfallen,wieder_da,abgelehnt,meldung "
+        bef = db.q("SELECT regel,sammlung,dokument_id,schwere,text,erstmals_am,zuletzt_am FROM {T}befund WHERE erledigt_am IS NULL "
+                   "ORDER BY CASE schwere WHEN 'fehler' THEN 0 WHEN 'warnung' THEN 1 ELSE 2 END, regel, dokument_id", all=True)
+        laeufe = db.q("SELECT nr,quelle,datei,beginn_am,ende_am,status,anzahl_neu,anzahl_geaendert,anzahl_unveraendert,anzahl_entfallen,anzahl_wieder_da,anzahl_abgelehnt,meldung "
                       "FROM {T}importlauf ORDER BY nr DESC LIMIT 20", all=True)
         db.con.commit()
     anzahl = Counter(b[0] for b in bef)
@@ -728,7 +728,7 @@ def uebersicht(db, max_befunde=2000):
 
 def lauf_aenderungen(db, nr, max_zeilen=5000):
     with db.lock:
-        rows = db.q("SELECT sammlung,id,art,felder FROM {T}importaenderung WHERE lauf=? ORDER BY sammlung,art,id",
+        rows = db.q("SELECT sammlung,dokument_id,aenderungsart,felder FROM {T}importaenderung WHERE importlauf_nr=? ORDER BY sammlung,aenderungsart,dokument_id",
                     (nr,), all=True)
         db.con.commit()
     return [{"sammlung": s, "id": i, "art": a, "felder": db.lade(f) if isinstance(f, str) else f}

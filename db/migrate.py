@@ -117,7 +117,11 @@ def main():
 
     vorbereitung = (f"CREATE SCHEMA IF NOT EXISTS {schema};\n"
                     f"CREATE TABLE IF NOT EXISTS {tabelle}(nr integer PRIMARY KEY, name text NOT NULL, "
-                    f"pruefsumme text NOT NULL, eingespielt timestamptz NOT NULL DEFAULT now());\n")
+                    f"pruefsumme text NOT NULL, eingespielt_am timestamptz NOT NULL DEFAULT now());\n"
+                    # Feldnamen-Konvention (17.12.2026): ältere Datenbanken haben noch „eingespielt“
+                    f"DO $$ BEGIN IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = {lit(schema)} "
+                    f"AND table_name = 'schema_version' AND column_name = 'eingespielt') THEN "
+                    f"ALTER TABLE {tabelle} RENAME COLUMN eingespielt TO eingespielt_am; END IF; END $$;\n")
     if a.status:  # nichts anlegen, nur lesen
         vorbereitung = ""
         vorhanden = psql(prog, env, f"SELECT to_regclass({lit(tabelle)}) IS NOT NULL;").strip() == "t"

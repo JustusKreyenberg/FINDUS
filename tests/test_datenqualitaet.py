@@ -132,7 +132,7 @@ def test_regelkatalog_befunde_und_erledigt(tmp_path):
     # Befund beheben → beim nächsten Lauf erledigt
     db.schreiben([{"op": "update", "c": "exemplare", "id": "E0:01", "d": {"mw": [{"z": 1}]}}])
     assert "DQ16" not in dq.pruefen(db)
-    assert zeilen(db, "SELECT erledigt FROM befund WHERE regel='DQ16'")[0][0] is not None
+    assert zeilen(db, "SELECT erledigt_am FROM befund WHERE regel='DQ16'")[0][0] is not None
 
 
 def test_regelnummern_eindeutig():

@@ -161,50 +161,82 @@ class DB:
         with self.lock:
             if self.pg:
                 self.q("CREATE SCHEMA IF NOT EXISTS findus")
+            self._spalten_umbenennen()
             js = "jsonb" if self.pg else "text"
             self.q(f"""CREATE TABLE IF NOT EXISTS {{T}}dokument(
                 sammlung text NOT NULL, id text NOT NULL, daten {js} NOT NULL,
                 version integer NOT NULL DEFAULT 1, nr bigint NOT NULL,
-                geloescht boolean NOT NULL DEFAULT false, geaendert text NOT NULL,
+                ist_geloescht boolean NOT NULL DEFAULT false, geaendert_am text NOT NULL,
                 PRIMARY KEY (sammlung, id))""")
             self.q("CREATE INDEX IF NOT EXISTS dokument_nr ON {T}dokument(nr)")
             self.q("""CREATE TABLE IF NOT EXISTS {T}zaehler(name text PRIMARY KEY, wert bigint NOT NULL)""")
             self.q("""CREATE TABLE IF NOT EXISTS {T}benutzer(
                 kuerzel text PRIMARY KEY, name text NOT NULL, rolle text NOT NULL,
-                pw text NOT NULL, aktiv boolean NOT NULL DEFAULT true)""")
+                passwort_hash text NOT NULL, ist_aktiv boolean NOT NULL DEFAULT true)""")
             self.q("""CREATE TABLE IF NOT EXISTS {T}sitzung(
-                token text PRIMARY KEY, kuerzel text NOT NULL, bis double precision NOT NULL)""")
+                token text PRIMARY KEY, benutzer_kuerzel text NOT NULL, gueltig_bis_unix double precision NOT NULL)""")
             self.q(f"""CREATE TABLE IF NOT EXISTS {{T}}zoller_roh(
-                nr {"bigserial" if self.pg else "integer"} PRIMARY KEY, eingang text NOT NULL,
+                nr {"bigserial" if self.pg else "integer"} PRIMARY KEY, eingegangen_am text NOT NULL,
                 inhalt text NOT NULL, ergebnis text)""")
             # Importläufe und Datenqualität (Migration 0004, Logik in datenqualitaet.py)
             self.q(f"""CREATE TABLE IF NOT EXISTS {{T}}importlauf(
                 nr {"bigserial" if self.pg else "integer"} PRIMARY KEY, quelle text NOT NULL, datei text,
-                start text NOT NULL, ende text, status text NOT NULL,
-                neu integer NOT NULL DEFAULT 0, geaendert integer NOT NULL DEFAULT 0,
-                unveraendert integer NOT NULL DEFAULT 0, entfallen integer NOT NULL DEFAULT 0,
-                wieder_da integer NOT NULL DEFAULT 0, abgelehnt integer NOT NULL DEFAULT 0, meldung text)""")
+                beginn_am text NOT NULL, ende_am text, status text NOT NULL,
+                anzahl_neu integer NOT NULL DEFAULT 0, anzahl_geaendert integer NOT NULL DEFAULT 0,
+                anzahl_unveraendert integer NOT NULL DEFAULT 0, anzahl_entfallen integer NOT NULL DEFAULT 0,
+                anzahl_wieder_da integer NOT NULL DEFAULT 0, anzahl_abgelehnt integer NOT NULL DEFAULT 0, meldung text)""")
             self.q(f"""CREATE TABLE IF NOT EXISTS {{T}}importaenderung(
-                lauf bigint NOT NULL, sammlung text NOT NULL, id text NOT NULL, art text NOT NULL, felder {js},
-                PRIMARY KEY (lauf, sammlung, id))""")
+                importlauf_nr bigint NOT NULL, sammlung text NOT NULL, dokument_id text NOT NULL,
+                aenderungsart text NOT NULL, felder {js},
+                PRIMARY KEY (importlauf_nr, sammlung, dokument_id))""")
             self.q("""CREATE TABLE IF NOT EXISTS {T}befund(
-                regel text NOT NULL, sammlung text NOT NULL, id text NOT NULL, schwere text NOT NULL,
-                text text NOT NULL, erstmals text NOT NULL, zuletzt text NOT NULL, erledigt text,
-                PRIMARY KEY (regel, sammlung, id))""")
+                regel text NOT NULL, sammlung text NOT NULL, dokument_id text NOT NULL, schwere text NOT NULL,
+                text text NOT NULL, erstmals_am text NOT NULL, zuletzt_am text NOT NULL, erledigt_am text,
+                PRIMARY KEY (regel, sammlung, dokument_id))""")
             if not self.q("SELECT wert FROM {T}zaehler WHERE name='nr'", one=True):
                 self.q("INSERT INTO {T}zaehler(name,wert) VALUES('nr',0)")
             self.con.commit()
             self._platz_index()
 
+    # Feldnamen nach der Konvention (ontologie/quelle.py, Regel_Feldbenennung). Alte Datenbanken – SQLite des
+    # Prototyps, PostgreSQL ohne Migration 0009 – werden beim Start umgestellt; dieselbe Liste steht in 0009.
+    UMBENENNUNG = {
+        "dokument": {"geloescht": "ist_geloescht", "geaendert": "geaendert_am"},
+        "benutzer": {"pw": "passwort_hash", "aktiv": "ist_aktiv"},
+        "sitzung": {"kuerzel": "benutzer_kuerzel", "bis": "gueltig_bis_unix"},
+        "zoller_roh": {"eingang": "eingegangen_am"},
+        "zoller_datei": {"name": "datei", "mtime": "geaendert_unix"},
+        "importlauf": {"start": "beginn_am", "ende": "ende_am", "neu": "anzahl_neu", "geaendert": "anzahl_geaendert",
+                       "unveraendert": "anzahl_unveraendert", "entfallen": "anzahl_entfallen",
+                       "wieder_da": "anzahl_wieder_da", "abgelehnt": "anzahl_abgelehnt"},
+        "importaenderung": {"lauf": "importlauf_nr", "id": "dokument_id", "art": "aenderungsart"},
+        "befund": {"id": "dokument_id", "erstmals": "erstmals_am", "zuletzt": "zuletzt_am", "erledigt": "erledigt_am"},
+    }
+
+    def spalten(self, tabelle):
+        """Spaltennamen einer Tabelle im Schema findus (PostgreSQL) bzw. der SQLite-Datei; leer, wenn es sie nicht gibt."""
+        if self.pg:
+            return [r[0] for r in self.q("SELECT column_name FROM information_schema.columns WHERE table_schema='findus' "
+                                         "AND table_name=? ORDER BY ordinal_position", (tabelle,), all=True)]
+        return [r[1] for r in self.q(f"PRAGMA table_info({tabelle})", all=True)]
+
+    def _spalten_umbenennen(self):
+        for t, m in self.UMBENENNUNG.items():
+            da = set(self.spalten(t))
+            for alt, neu in m.items():
+                if alt in da and neu not in da:
+                    self.q(f"ALTER TABLE {{T}}{t} RENAME COLUMN {alt} TO {neu}")
+        self.con.commit()
+
     PLATZ_INDEX_PG = ("CREATE UNIQUE INDEX IF NOT EXISTS exemplar_platz_eindeutig ON findus.dokument "
                       "((daten->>'ort'), (COALESCE(daten->>'magazin','1')), (daten->>'t')) "
-                      "WHERE sammlung='exemplare' AND NOT geloescht AND (daten->>'ort') ~ '^[0-9]{3,6}$' "
+                      "WHERE sammlung='exemplare' AND NOT ist_geloescht AND (daten->>'ort') ~ '^[0-9]{3,6}$' "
                       "AND COALESCE(daten->>'aktiv','true')<>'false' AND COALESCE(daten->>'t','')<>'' "
                       "AND COALESCE(daten->>'altbestand','false')<>'true'")
     PLATZ_INDEX_SQLITE = ("CREATE UNIQUE INDEX IF NOT EXISTS exemplar_platz_eindeutig ON dokument("
                           "CAST(json_extract(daten,'$.ort') AS TEXT), CAST(COALESCE(json_extract(daten,'$.magazin'),'1') AS TEXT), "
                           "CAST(json_extract(daten,'$.t') AS TEXT)) "
-                          "WHERE sammlung='exemplare' AND NOT geloescht "
+                          "WHERE sammlung='exemplare' AND NOT ist_geloescht "
                           "AND length(CAST(json_extract(daten,'$.ort') AS TEXT)) BETWEEN 3 AND 6 "
                           "AND CAST(json_extract(daten,'$.ort') AS TEXT) NOT GLOB '*[^0-9]*' "
                           "AND COALESCE(json_extract(daten,'$.aktiv'),1)<>0 "
@@ -244,7 +276,7 @@ class DB:
     def sync(self, seit, nur=None, limit_buchungen=500):
         with self.lock:
             stand = self.q("SELECT wert FROM {T}zaehler WHERE name='nr'", one=True)[0]
-            rows = self.q("SELECT sammlung,id,daten,version,geloescht FROM {T}dokument WHERE nr>? ORDER BY nr",
+            rows = self.q("SELECT sammlung,id,daten,version,ist_geloescht FROM {T}dokument WHERE nr>? ORDER BY nr",
                           (seit,), all=True)
             self.con.commit()
         docs = [{"c": r[0], "id": r[1], "d": None if r[4] else self.lade(r[2]), "v": r[3]} for r in rows
@@ -281,7 +313,7 @@ class DB:
                     i = op.get("id") or secrets.token_hex(10)
                     if not isinstance(i, str) or len(i) > 200:
                         raise ValueError("ungültige id")
-                    row = self.q("SELECT daten,version,geloescht FROM {T}dokument WHERE sammlung=? AND id=?"
+                    row = self.q("SELECT daten,version,ist_geloescht FROM {T}dokument WHERE sammlung=? AND id=?"
                                  + (" FOR UPDATE" if self.pg else ""), (c, i), one=True)
                     vorh = row is not None and not row[2]
                     if "ifVersion" in op and (not vorh or row[1] != op["ifVersion"]):
@@ -351,10 +383,10 @@ class DB:
                     ver = (row[1] + 1) if row else 1
                     js = self.dump(daten if daten is not None else {})
                     if row:
-                        self.q("UPDATE {T}dokument SET daten=CAST(? AS {J}),version=?,nr=?,geloescht=?,geaendert=? WHERE sammlung=? AND id=?",
+                        self.q("UPDATE {T}dokument SET daten=CAST(? AS {J}),version=?,nr=?,ist_geloescht=?,geaendert_am=? WHERE sammlung=? AND id=?",
                                (js, ver, nr, daten is None, jetzt(), c, i))
                     else:
-                        self.q("INSERT INTO {T}dokument(sammlung,id,daten,version,nr,geloescht,geaendert) VALUES(?,?,CAST(? AS {J}),?,?,?,?)",
+                        self.q("INSERT INTO {T}dokument(sammlung,id,daten,version,nr,ist_geloescht,geaendert_am) VALUES(?,?,CAST(? AS {J}),?,?,?,?)",
                                (c, i, js, ver, nr, daten is None, jetzt()))
                     if not eigen:
                         res.append({"id": i, "v": ver})
@@ -372,14 +404,14 @@ class DB:
         ist = neu is not None and neu.get("aktiv", True) is not False
         if war == ist:
             return []
-        r = self.q("SELECT daten FROM {T}dokument WHERE sammlung='aufnahmen' AND id=? AND NOT geloescht", (uid,), one=True)
+        r = self.q("SELECT daten FROM {T}dokument WHERE sammlung='aufnahmen' AND id=? AND NOT ist_geloescht", (uid,), one=True)
         if not r:
             return []
         a, ts = self.lade(r[0]), jetzt()
         z = dict(a.get("zyklen") or {})
         if "aufbau" not in z:              # erster Zähler: Altbestand aus den archivierten Montagen nachzählen
             jetzt_auf = (alt or {}).get("zusammengebaut")
-            n = sum(1 for (d,) in self.q("SELECT daten FROM {T}dokument WHERE sammlung='montagen' AND NOT geloescht", all=True)
+            n = sum(1 for (d,) in self.q("SELECT daten FROM {T}dokument WHERE sammlung='montagen' AND NOT ist_geloescht", all=True)
                     if (lambda m: m.get("uid") == uid and not (war and jetzt_auf and m.get("zusammengebaut") == jetzt_auf))(self.lade(d)))
             z = {"aufbau": n + (1 if war else 0), "abbau": n, "seit_wartung": n + (1 if war else 0), "nachgezaehlt": n > 0 or war}
         if ist:
@@ -401,7 +433,7 @@ class DB:
             return
         mag = str(e.get("magazin") or "1")
         ort = "daten->>'ort'" if self.pg else "CAST(json_extract(daten,'$.ort') AS TEXT)"
-        for j, d in self.q("SELECT id,daten FROM {T}dokument WHERE sammlung='exemplare' AND NOT geloescht AND id<>? AND "
+        for j, d in self.q("SELECT id,daten FROM {T}dokument WHERE sammlung='exemplare' AND NOT ist_geloescht AND id<>? AND "
                            + ort + "=?", (uid, m), all=True):
             d = self.lade(d)
             if (d.get("aktiv", True) is not False and not d.get("altbestand") and str(d.get("magazin") or "1") == mag
@@ -469,7 +501,7 @@ class DB:
         """(ABK, AG, Soll-Standzeit min) des Auftrags an Maschine m, der dieses KPW braucht.
         Mit abk/ag nur die Soll-Standzeit dazu. Ohne Treffer (None, None, None)."""
         treffer = []
-        for (d,) in self.q("SELECT daten FROM {T}dokument WHERE sammlung='auftraege' AND NOT geloescht", all=True):
+        for (d,) in self.q("SELECT daten FROM {T}dokument WHERE sammlung='auftraege' AND NOT ist_geloescht", all=True):
             d = self.lade(d)
             if abk not in (None, ""):
                 if str(d.get("abk")) != str(abk) or (ag not in (None, "") and str(d.get("ag")) != str(ag)):
@@ -489,7 +521,7 @@ class DB:
     def _ort_pruefen(self, i, daten):
         """Orte bilden einen Baum (Bereich → Regal → Fach). Läuft innerhalb von schreiben() (Sperre gehalten)."""
         if daten is None:
-            kinder = [r for r in self.q("SELECT daten FROM {T}dokument WHERE sammlung='orte' AND NOT geloescht", all=True)
+            kinder = [r for r in self.q("SELECT daten FROM {T}dokument WHERE sammlung='orte' AND NOT ist_geloescht", all=True)
                       if self.lade(r[0]).get("eltern") == i]
             if kinder:
                 raise ValueError(f"Ort {i} hat noch {len(kinder)} Unterorte")
@@ -505,21 +537,21 @@ class DB:
             if e in gesehen:
                 raise ValueError(f"Ort {i}: Kreis in der Ortsstruktur")
             gesehen.add(e)
-            r = self.q("SELECT daten,geloescht FROM {T}dokument WHERE sammlung='orte' AND id=?", (e,), one=True)
+            r = self.q("SELECT daten,ist_geloescht FROM {T}dokument WHERE sammlung='orte' AND id=?", (e,), one=True)
             if not r or r[1]:
                 raise ValueError(f"übergeordneter Ort {e} fehlt")
             e = self.lade(r[0]).get("eltern")
 
     def hole(self, c, i):
         with self.lock:
-            r = self.q("SELECT daten,version,geloescht FROM {T}dokument WHERE sammlung=? AND id=?", (c, i), one=True)
+            r = self.q("SELECT daten,version,ist_geloescht FROM {T}dokument WHERE sammlung=? AND id=?", (c, i), one=True)
             self.con.commit()
         return (self.lade(r[0]), r[1]) if r and not r[2] else (None, None)
 
     def finde(self, c, pred):
         """IDs aller (nicht gelöschten) Dokumente einer Sammlung, für die pred(daten) gilt."""
         with self.lock:
-            rows = self.q("SELECT id,daten FROM {T}dokument WHERE sammlung=? AND NOT geloescht", (c,), all=True)
+            rows = self.q("SELECT id,daten FROM {T}dokument WHERE sammlung=? AND NOT ist_geloescht", (c,), all=True)
             self.con.commit()
         return [r[0] for r in rows if pred(self.lade(r[1]))]
 
@@ -540,7 +572,7 @@ class DB:
     def _wintool_liste(self, ident):
         with self.lock:
             if self._wl is None:
-                rows = self.q("SELECT daten FROM {T}dokument WHERE sammlung='werkzeuglisten' AND NOT geloescht", all=True)
+                rows = self.q("SELECT daten FROM {T}dokument WHERE sammlung='werkzeuglisten' AND NOT ist_geloescht", all=True)
                 self.con.commit()
                 idx = {}
                 for d in (self.lade(r[0]) for r in rows):
@@ -562,13 +594,13 @@ class DB:
         rollen = rollen_pruefen(rolle)
         with self.lock:
             self.q("DELETE FROM {T}benutzer WHERE kuerzel=?", (kuerzel,))
-            self.q("INSERT INTO {T}benutzer(kuerzel,name,rolle,pw) VALUES(?,?,?,?)",
+            self.q("INSERT INTO {T}benutzer(kuerzel,name,rolle,passwort_hash) VALUES(?,?,?,?)",
                    (kuerzel, name, ",".join(rollen), self.pw_hash(pw)))
             self.con.commit()
 
     def benutzer_liste(self):
         with self.lock:
-            rows = self.q("SELECT kuerzel,name,rolle,aktiv FROM {T}benutzer ORDER BY kuerzel", all=True)
+            rows = self.q("SELECT kuerzel,name,rolle,ist_aktiv FROM {T}benutzer ORDER BY kuerzel", all=True)
             self.con.commit()
         return [{"kuerzel": k, "name": n, "rollen": rollen_lesen(r), "aktiv": bool(a)} for k, n, r, a in rows]
 
@@ -588,21 +620,21 @@ class DB:
             try:
                 da = self.q("SELECT 1 FROM {T}benutzer WHERE kuerzel=?", (kuerzel,), one=True)
                 if da:
-                    self.q("UPDATE {T}benutzer SET name=?, rolle=?, aktiv=? WHERE kuerzel=?",
+                    self.q("UPDATE {T}benutzer SET name=?, rolle=?, ist_aktiv=? WHERE kuerzel=?",
                            (name, ",".join(rollen), aktiv, kuerzel))
                 else:
                     if not pw:
                         raise ValueError("Neuer Benutzer braucht ein Passwort")
-                    self.q("INSERT INTO {T}benutzer(kuerzel,name,rolle,pw,aktiv) VALUES(?,?,?,?,?)",
+                    self.q("INSERT INTO {T}benutzer(kuerzel,name,rolle,passwort_hash,ist_aktiv) VALUES(?,?,?,?,?)",
                            (kuerzel, name, ",".join(rollen), self.pw_hash(pw), aktiv))
                 if pw:
-                    self.q("UPDATE {T}benutzer SET pw=? WHERE kuerzel=?", (self.pw_hash(pw), kuerzel))
-                admins = [r for r, a in self.q("SELECT rolle,aktiv FROM {T}benutzer", all=True)
+                    self.q("UPDATE {T}benutzer SET passwort_hash=? WHERE kuerzel=?", (self.pw_hash(pw), kuerzel))
+                admins = [r for r, a in self.q("SELECT rolle,ist_aktiv FROM {T}benutzer", all=True)
                           if a and "admin" in rollen_lesen(r)]
                 if not admins:
                     raise ValueError("Es muss mindestens ein aktiver Administrator bleiben")
                 if not aktiv or (pw and kuerzel != wer):   # deaktiviert oder Passwort zurückgesetzt: Sitzungen beenden
-                    self.q("DELETE FROM {T}sitzung WHERE kuerzel=?", (kuerzel,))
+                    self.q("DELETE FROM {T}sitzung WHERE benutzer_kuerzel=?", (kuerzel,))
                 self.con.commit()
             except Exception:
                 self.con.rollback()
@@ -613,24 +645,24 @@ class DB:
         if len(neu or "") < 8:
             raise ValueError("Neues Passwort: mindestens 8 Zeichen")
         with self.lock:
-            r = self.q("SELECT pw FROM {T}benutzer WHERE kuerzel=?", (kuerzel,), one=True)
+            r = self.q("SELECT passwort_hash FROM {T}benutzer WHERE kuerzel=?", (kuerzel,), one=True)
             if not r or not hmac.compare_digest(self.pw_hash(alt or "", r[0].split("$")[1]), r[0]):
                 self.con.commit()
                 raise PermissionError("Altes Passwort falsch")
-            self.q("UPDATE {T}benutzer SET pw=? WHERE kuerzel=?", (self.pw_hash(neu), kuerzel))
+            self.q("UPDATE {T}benutzer SET passwort_hash=? WHERE kuerzel=?", (self.pw_hash(neu), kuerzel))
             self.con.commit()
 
     def login(self, kuerzel, pw):
         with self.lock:
-            r = self.q("SELECT pw,aktiv FROM {T}benutzer WHERE kuerzel=?", (kuerzel,), one=True)
+            r = self.q("SELECT passwort_hash,ist_aktiv FROM {T}benutzer WHERE kuerzel=?", (kuerzel,), one=True)
             if not r or not r[1]:
                 self.con.commit(); return None
             _, salz, h = r[0].split("$")
             if not hmac.compare_digest(self.pw_hash(pw, salz), r[0]):
                 self.con.commit(); return None
             tok = secrets.token_urlsafe(32)
-            self.q("DELETE FROM {T}sitzung WHERE bis<?", (time.time(),))
-            self.q("INSERT INTO {T}sitzung(token,kuerzel,bis) VALUES(?,?,?)", (tok, kuerzel, time.time() + SITZUNG_H * 3600))
+            self.q("DELETE FROM {T}sitzung WHERE gueltig_bis_unix<?", (time.time(),))
+            self.q("INSERT INTO {T}sitzung(token,benutzer_kuerzel,gueltig_bis_unix) VALUES(?,?,?)", (tok, kuerzel, time.time() + SITZUNG_H * 3600))
             self.con.commit()
             return tok
 
@@ -638,8 +670,8 @@ class DB:
         if not tok:
             return None
         with self.lock:
-            r = self.q("SELECT s.kuerzel,b.name,b.rolle FROM {T}sitzung s JOIN {T}benutzer b ON b.kuerzel=s.kuerzel "
-                       "WHERE s.token=? AND s.bis>? AND b.aktiv", (tok, time.time()), one=True)
+            r = self.q("SELECT s.benutzer_kuerzel,b.name,b.rolle FROM {T}sitzung s JOIN {T}benutzer b ON b.kuerzel=s.benutzer_kuerzel "
+                       "WHERE s.token=? AND s.gueltig_bis_unix>? AND b.ist_aktiv", (tok, time.time()), one=True)
             self.con.commit()
         if not r:
             return None
@@ -784,7 +816,7 @@ def zoller_auswerten(db, roh):
 
 def zoller_roh_speichern(db, txt, erg):
     with db.lock:
-        db.q("INSERT INTO {T}zoller_roh(eingang,inhalt,ergebnis) VALUES(?,?,?)", (jetzt(), txt, erg))
+        db.q("INSERT INTO {T}zoller_roh(eingegangen_am,inhalt,ergebnis) VALUES(?,?,?)", (jetzt(), txt, erg))
         db.con.commit()
 
 
@@ -792,7 +824,7 @@ def zoller_ordner_beobachten(db, ordner, takt=5, ab=0.0):
     """Ist-Daten, die der Zoller als XML in einen (Share-)Ordner legt, einlesen.
     Der Ordner wird nicht verändert; gelesene Dateien merkt sich FINDUS (Name + Änderungszeit)."""
     with db.lock:
-        db.q("CREATE TABLE IF NOT EXISTS {T}zoller_datei(name text PRIMARY KEY, mtime double precision NOT NULL, ergebnis text)")
+        db.q("CREATE TABLE IF NOT EXISTS {T}zoller_datei(datei text PRIMARY KEY, geaendert_unix double precision NOT NULL, ergebnis text)")
         db.con.commit()
     while True:
         try:
@@ -807,8 +839,8 @@ def zoller_ordner_beobachten(db, ordner, takt=5, ab=0.0):
                     continue
                 schluessel = os.path.join(ordner, n)
                 with db.lock:
-                    r = (db.q("SELECT mtime FROM {T}zoller_datei WHERE name=?", (schluessel,), one=True)
-                         or db.q("SELECT mtime FROM {T}zoller_datei WHERE name=?", (n,), one=True))  # Einträge vor 13.12.2026: nur Dateiname
+                    r = (db.q("SELECT geaendert_unix FROM {T}zoller_datei WHERE datei=?", (schluessel,), one=True)
+                         or db.q("SELECT geaendert_unix FROM {T}zoller_datei WHERE datei=?", (n,), one=True))  # Einträge vor 13.12.2026: nur Dateiname
                     db.con.commit()
                 if r and abs(r[0] - mt) < 0.001:
                     continue
@@ -817,8 +849,8 @@ def zoller_ordner_beobachten(db, ordner, takt=5, ab=0.0):
                 erg = zoller_auswerten(db, txt)
                 zoller_roh_speichern(db, txt, f"[Datei {n}] {erg}")
                 with db.lock:
-                    db.q("DELETE FROM {T}zoller_datei WHERE name=? OR name=?", (n, schluessel))
-                    db.q("INSERT INTO {T}zoller_datei(name,mtime,ergebnis) VALUES(?,?,?)", (schluessel, mt, erg))
+                    db.q("DELETE FROM {T}zoller_datei WHERE datei=? OR datei=?", (n, schluessel))
+                    db.q("INSERT INTO {T}zoller_datei(datei,geaendert_unix,ergebnis) VALUES(?,?,?)", (schluessel, mt, erg))
                     db.con.commit()
                 sys.stderr.write(f"{jetzt()} Zoller-Datei {n}: {erg}\n")
         except Exception as e:  # Share kurz weg o. Ä. – weiter versuchen

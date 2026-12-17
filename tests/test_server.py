@@ -135,7 +135,7 @@ def test_cookie_secure_hinter_https(srv):
 
 def test_passwort_nur_als_hash_gespeichert(srv):
     db, _ = srv
-    pw = db.q("SELECT pw FROM benutzer WHERE kuerzel='wr'", one=True)[0]
+    pw = db.q("SELECT passwort_hash FROM benutzer WHERE kuerzel='wr'", one=True)[0]
     assert "geheim-wr" not in pw and pw.startswith("pbkdf2$")
 
 
@@ -151,7 +151,7 @@ def test_abmelden_beendet_sitzung(srv):
 def test_abgelaufene_sitzung(srv):
     db, port = srv
     c = angemeldet(port)
-    db.q("UPDATE sitzung SET bis=?", (time.time() - 1,))
+    db.q("UPDATE sitzung SET gueltig_bis_unix=?", (time.time() - 1,))
     db.con.commit()
     assert c.get("/api/me")[0] == 401
 
@@ -159,7 +159,7 @@ def test_abgelaufene_sitzung(srv):
 def test_deaktivierter_benutzer(srv):
     db, port = srv
     c = angemeldet(port)
-    db.q("UPDATE {T}benutzer SET aktiv=? WHERE kuerzel='wr'", (False,))
+    db.q("UPDATE {T}benutzer SET ist_aktiv=? WHERE kuerzel='wr'", (False,))
     db.con.commit()
     assert c.get("/api/me")[0] == 401                       # laufende Sitzung endet sofort
     assert Client(port).anmelden("wr", "geheim-wr")[0] == 401

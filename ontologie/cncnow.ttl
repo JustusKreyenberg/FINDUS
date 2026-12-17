@@ -3609,3 +3609,15 @@ cnc:Zoller_Adapter_7229 a owl:NamedIndividual, cnc:Datenschnittstelle ;
     cnc:bedeutung "1 HSK63, 2 BBT30, 10 HSK63, 11 BMT55, 12 BBT30, 13 BMT55 85 mm, 14 BMT55 100 mm, 20 VDI-D25, 60 VDI-30. FINDUS wählt den Adapter aus der Aufnahme des KPW (WinTool-Maschinentyp, z. B. '01 HSK-A-063' → HSK63 → 1), abweichend über FINDUS_ZOLLER_ADAPTER (auch je Zoller)." ;
     cnc:status "Vorschlag"@de ;
     rdfs:comment "Liste vom Anwender 17.12.2026. Offen: Unterschied 1/10 und 2/12, Wahl zwischen 11/13/14; Feldname AdapterId an einer VF-Soll-Datei bestätigen."@de .
+
+cnc:Regel_Feldbenennung a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Einheitliche Feldnamen in der FINDUS-Datenbank"@de ;
+    cnc:regel "Alle Spalten und Felder folgen FELD_REGELN (FN01–FN11): deutsch, snake_case, Wörter aus dem Wortschatz, Endungen nach Typ (_am, _unix, _dauer, ist_/hat_, Einheit), ein Begriff ein Name. Verzeichnis: FELDER, Soll-Schema: TABELLEN/SICHTEN, Zuordnung der Dokumentfelder: DOKUMENTFELDER. Die automatische Prüfung vergleicht die echte Datenbank damit." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Entscheidung Anwender 17.12.2026: Tabellen und Sichten sofort (Migration 0009), Dokumentfelder nach dem Pilot; Verzeichnis in der Ontologie. Prüfung: db/feldnamen.py, tests/test_feldnamen.py."@de .
+
+cnc:Regel_UmbauMigration a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Umbenennen nur als Umbau-Migration mit Rückfall auf die Sicherung"@de ;
+    cnc:regel "Migrationen ergänzen nur – außer Umbau-Migrationen (Dateiname enthält _umbau_). Sie dürfen umbenennen; scheitert das Einspielen danach, spielt das Aktualisieren den alten Programmstand UND die Sicherung von unmittelbar vor der Migration zurück (db/sicherung_einspielen.py). server.py stellt alte Datenbanken beim Start genauso um, damit SQLite und PostgreSQL gleich bleiben." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "17.12.2026, erste Umbau-Migration: 0009_umbau_feldnamen.sql."@de .

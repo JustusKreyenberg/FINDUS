@@ -71,6 +71,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 | Fahrplan bis zur Ablösung WinTool/VF, Abweichung vom Zeitplan | `docs/FAHRPLAN.md` (Arbeitsansicht: Claude-Sheet „FINDUS Lückenanalyse WinTool und Fahrplan“, https://claude.ai/artifact/KBnMuuaDRjZ5TwdKH8Hzmz) |
 | Roadmap / Featureliste | Claude-Sheet „FINDUS Roadmap – Featureliste“ (https://claude.ai/artifact/LSLxSsFViXoZRDTN6BdbXQ; Blätter Übersicht, Features, Maschinen) |
 | Rollen und Rechte (Brainstorming) | `docs/ROLLEN.md` |
+| Datenbank: Feldnamen, Verzeichnis aller Spalten und Felder | `ontologie/quelle.py` (`FELDER` …), `ONTOLOGIE.md` „Datenbank: Feldnamen“, Prüfung `db/feldnamen.py` |
 | Werkzeugraum: Bereitstellung, Rüstkisten, Lagerorte, Etiketten | `docs/WERKZEUGRAUM-BEREITSTELLUNG.md`, `findus/server/etiketten.py` |
 | Rüstfotos, Hinweise, Vorrichtungen, QR-Codes | `docs/RUESTFOTOS.md`, `findus/server/fotos.py` |
 | Zeiss-Taster (Idee) | `findus/zeiss-taster.md` |
@@ -130,6 +131,12 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
     - Nachtlauf im Haus (`nachtlauf.py`, siehe Bereich 3).
     - Regel: Jeder Befund wird ein Test (`Regel_BefundWirdTest`).
     - Erster Fund der PostgreSQL-Tests: Unter PostgreSQL schloss ein Ausbau keinen Einsatz, zählte keinen Abbau und legte keine Freigabezeile an (jsonb kam als dasselbe dict). Behoben in `DB.lade`.
+  - **Feldnamen einheitlich (17.12.2026, `Regel_Feldbenennung`):**
+    - Konvention FN01–FN11: deutsch, snake_case, Wörter aus dem Wortschatz, Endungen nach Typ (`_am`, `_unix`, `_dauer`, `ist_`/`hat_`, Einheit wie `_mm`, `_min`, `_prozent`), ein Begriff ein Name.
+    - Verzeichnis in der Ontologie (`ontologie/quelle.py`: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER`), lesbar in `ONTOLOGIE.md` Abschnitt „Datenbank: Feldnamen“ und als Tabellen `ontologie.feld*`.
+    - Entscheidung Anwender: Tabellen und Sichten jetzt umgebaut (Migration `0009_umbau_feldnamen.sql`, `server.py` stellt alte Datenbanken beim Start um). Dokumentfelder nach dem Pilot; bis dahin nur neue Felder nach der Konvention.
+    - Prüfung: `db/feldnamen.py --dsn …` nach den Migrationen (alle Tabellen/Sichten, Typen), `tests/test_feldnamen.py` (Verzeichnis schlüssig, SQLite und PostgreSQL, Umstellung alter Datenbanken), Dokumentfelder aller Tests am Ende des Laufs (`tests/conftest.py`).
+    - Umbau-Migrationen (`_umbau_` im Namen) dürfen umbenennen; bei Fehler spielt das Aktualisieren die Sicherung von vorher zurück (`db/sicherung_einspielen.py`, `Regel_UmbauMigration`).
 - **Offen:**
   - Fehlende Dateien einchecken: Lato-Schriften (optional), `export/assets/kreyenberg_logo.png`, `portal/PARAMETER_MAIN_V2.SPF`.
   - Abschnitt „Noch nicht im Repo“ in `README.md` ist veraltet (Server-Paket ist seit 12.12. drin) → bereinigen.
@@ -137,6 +144,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Entwicklungsstandards schriftlich festhalten (Benennung, Kommentarsprache, Tests je neuer Funktion). Teil „Tests“ steht: `Regel_BefundWirdTest`, README „Arbeitsweise“.
   - Beispieldateien: je Format ein bis zwei anonymisierte echte Dateien nach `tests/beispiele/` legen (Heidenhain .H, Siemens .MPF, Zoller Hyperion/Venturion, die drei Werkzeugtabellen aus „VF Drop“). Anleitung in `tests/beispiele/README.md`.
   - Browser-Test auf weitere Rollen ausdehnen (Werkzeugraum, Bediener, Zoller) – je Regressionstest einer Rolle.
+  - Feldnamen Teil 2 (nach dem Pilot): Dokumentfelder umbenennen nach `DOKUMENTFELDER` (Umbau-Migration für die Daten, `server.py`, `index.html`, App, API-Felder von `/api/datenqualitaet`). Zeitpunkte in Tabellen als timestamptz statt ISO-Text?
   - `prodat_lager_struktur_4.sql` gibt die Texte aus `l_azutx` aus (Personennamen). Als Ausnahme in `datenschutz.py` eingetragen, weil es eine Analyse im Haus ist; das Ergebnis darf nicht an Claude. Datei löschen, wenn nicht mehr gebraucht?
 
 ## 3. Server-Struktur und Betrieb
@@ -173,6 +181,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Datenqualität Teil 3: Grafana-Dashboard „Datenqualität“ auf den Sichten; Befunde in der App je Rolle (→ Bereich 4)
   - Erster echter Lauf: `wintool_laden.bat` u. a. einmal mit `--probe`, danach `server.py --pruefen` und die Befundzahlen ansehen; Regeln mit zu viel Rauschen nachschärfen
   - **Nachtlauf (16.12.2026, aus Bereich 2):** Aufgabe „FINDUS\Nachtlauf“ legt das Aktualisieren selbst an (03:40). Auf dem Test-PC noch die Sperrliste anlegen und `FINDUS_SPERRLISTE`, `FINDUS_NACHT_URL` in der `.env` setzen (`docs/WINDOWS-TESTSERVER.md`). Migration 0008 (ein Platz je Maschine und Magazin) stellt den Index zurück, falls der Test-PC schon doppelt belegte Plätze hat – dann DQ26 ansehen. Befund 6 (Import öffnet Übertragungen) ist damit erledigt: Import an Maschinen = Altbestand (`Regel_Altbestand`).
+  - **Aus Bereich 2 (17.12.2026):** Migration `0009_umbau_feldnamen.sql` benennt Spalten um und legt alle Sichten neu an (neue Spaltennamen, z. B. `kpw_nr`, `maschine_nr`, `beginn_am`). Grafana-Abfragen auf die Sichten anpassen. Erste Umbau-Migration: scheitert das Einspielen, spielt das Aktualisieren die Sicherung von vorher zurück – auf dem Test-PC muss dafür `pg_restore` neben `psql` liegen.
 
 ## 4. UI und Workflow
 - **Umfang:** Web-Oberfläche (Artifact „FINDUS Prototyp“ = `static/index.html`), Abläufe aus Sicht des Bedieners: Montieren, Einmessen, Buchen, Ausbau, Einlagern, Zerlegen.
@@ -385,6 +394,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 17.12.2026 (Feldnamen): Einheitliche Feldnamen – Konvention und Verzeichnis in der Ontologie, Tabellen und Sichten umgebaut (Migration 0009), Prüfung in der automatischen Prüfung, Umbau-Migration mit Rückfall auf die Sicherung (Bereich 2, Zeile in 3).
 - 17.12.2026: Lückenanalyse WinTool/VF gegen FINDUS und Fahrplan bis zur Ablösung (`docs/FAHRPLAN.md`, Sheet mit Blättern „Lücken“ und „Fahrplan“); Pilot-Meilenstein 29.01.2027, Termine sind Vorschlag (Bereich 15).
 - 17.12.2026 (2): PC-/Browser-Ansicht der Oberfläche – Seitenleiste, breites Layout, zwei Spalten für NC-Programme, Zoller, Datenqualität und KPW, Lesezeichen `/#ansicht-…` für feste Arbeitsplätze (Bereich 4, Hinweis für Zoller in Bereich 6).
 - 17.12.2026: Zoller-Test am Hyperion 500 ohne VF – FINDUS-Einrichteblatt geladen, gemessen, Ist-Daten zugeordnet. TFK1 bestätigt, GUID = LongComment (FINDUS schreibt dort jetzt die Messauftragsnummer), Schneidenform Pflicht, Adapter aus der Aufnahme, kein `SollDatenTest`, Rückweg über die Pilot-Maschine (Bereich 6, Zeile in 10).

@@ -109,6 +109,9 @@ jobs:
           python db/migrate.py luna
           python db/migrate.py findus --status
 
+      - name: Feldnamen der Datenbank nach der Konvention (Verzeichnis in ontologie/quelle.py, alle Tabellen und Sichten)
+        run: python db/feldnamen.py --dsn postgresql://findus:PASSWORT@localhost:5432/findus
+
       - name: Migrationen mit Daten (Stand vorher → jetzt, alle Grafana-Sichten abfragen)
         env:
           FINDUS_UPGRADE_DB: postgresql://findus:PASSWORT@localhost:5432/findus_upgrade

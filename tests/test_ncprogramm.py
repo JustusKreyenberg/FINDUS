@@ -232,7 +232,7 @@ def test_kopf_abgleich_mit_auftrag(db):
     assert r["stand"]["kopf"]["zeichnungsindex"] == "C" and db.hole("ncprogramme", "AU00001")[0]["kopf"]["artikel"] == "ZN999001"
     assert any(b.get("kopf") and "Artikel ZN999001" in b["text"] for b in r["stand"]["befunde"])
     dq.pruefen(db)
-    assert any(x[0] == "DQ24" for x in db.q("SELECT regel FROM {T}befund WHERE erledigt IS NULL", all=True))
+    assert any(x[0] == "DQ24" for x in db.q("SELECT regel FROM {T}befund WHERE erledigt_am IS NULL", all=True))
     # neue Fassung mit anderem Zeichnungsindex wird gemeldet
     r2 = nc.ablegen(db, ARC.replace("INDEX: c", "INDEX: D"), "AU00001.MPF")
     assert "Zeichnungsindex C → D" in r2["meldungen"]
@@ -347,7 +347,7 @@ def test_dq25_kinematische_gruppe(db):
                   {"op": "set", "c": "auftraege", "id": "702-10",                     # ähnliche Gruppe: kein Befund
                    "d": {"abk": "702", "ag": "10", "m": "7087", "nc": "AR00001", "kin_gruppe": "AE"}}], wer="t")
     dq.pruefen(db)
-    ids = [x[0] for x in db.q("SELECT id FROM {T}befund WHERE regel='DQ25' AND erledigt IS NULL", all=True)]
+    ids = [x[0] for x in db.q("SELECT dokument_id FROM {T}befund WHERE regel='DQ25' AND erledigt_am IS NULL", all=True)]
     assert ids == ["700-10"]
     # Prüfbericht beim Ablegen nennt den Gruppenfehler auch
     r = nc.ablegen(db, HH_DMU, "AC00154.H")

@@ -27,6 +27,8 @@ Die Dateien sind wiederholbar geschrieben (`IF NOT EXISTS`). Sie passen deshalb 
 - Erst auf der Testdatenbank einspielen, dann auf der echten.
 - Legt `server.py` eine neue Tabelle an, gehört sie auch als Migration hierher. Der Test `tests/test_migrationen.py` prüft das.
 - Die automatische Prüfung spielt bei jedem Push alle Migrationen zweimal in eine leere PostgreSQL ein.
+- **Feldnamen** (Regel_Feldbenennung, 17.12.2026): Jede Tabelle, Sicht und Spalte steht mit Typ und Bedeutung im Verzeichnis `ontologie/quelle.py` (`FELDER`, `TABELLEN`, `SICHTEN`) und folgt den Regeln FN01–FN11 (deutsch, snake_case, Zeitpunkte `_am`, Ja/Nein `ist_`/`hat_`, Einheit als Endung, ein Begriff ein Name). Die Prüfung `db/feldnamen.py --dsn …` vergleicht nach dem Einspielen die echte Datenbank damit. Neue Spalte: erst ins Verzeichnis, dann in die Migration.
+- **Nur ergänzen – außer Umbau-Migrationen.** Eine Migration, die umbenennt, löscht oder einen Typ ändert, trägt `_umbau_` im Namen (`tests/test_feldnamen.py` prüft das). Scheitert danach das Einspielen, spielt das automatische Aktualisieren auch die Sicherung von unmittelbar vor der Migration zurück (`db/sicherung_einspielen.py`). Alle Schritte prüfen selbst, ob sie schon gemacht sind; `server.py` stellt alte Datenbanken beim Start genauso um (`DB.UMBENENNUNG`).
 - Außerdem **mit Daten** (`db/upgrade_pruefen.py`): Migrationen vom Stand `main`, Bestand aus einem Arbeitstag mit dem echten Server-Code, neue Migrationen darüber, jede Sicht `v_*` abfragen. Eine Migration, die an vorhandenen Daten scheitern kann (z. B. eindeutiger Index), muss das selbst abfangen – sonst bricht das automatische Aktualisieren auf dem Test-PC ab und spielt den alten Stand zurück.
 
 ## Stand
@@ -40,5 +42,6 @@ Die Dateien sind wiederholbar geschrieben (`IF NOT EXISTS`). Sie passen deshalb 
 | `findus/0005_einsatz_controlling.sql` | Controlling-Sichten über Einsätze, Rückmeldungen, Preise und Lagerbelege (`v_einsatz`, `v_einsatz_je_kpw`, `v_werkzeugkosten`, `v_werkzeugkosten_je_abk`); keine neuen Tabellen (14.12.2026) |
 | `findus/0006_aufnahme_zyklen.sql` | Auf- und Abbauten je Aufnahme, Wartungsstand (`v_aufnahme_zyklen`, `v_aufnahme_zyklen_je_typ`); keine neuen Tabellen (15.12.2026) |
 | `findus/0007_ersatzanforderung.sql` | Ersatzanforderungen für Grafana (`v_ersatzanforderung`, `v_ersatzanforderung_je_kpw`); keine neuen Tabellen (15.12.2026) |
+| `findus/0009_umbau_feldnamen.sql` | **Umbau:** Spalten der Tabellen nach der Feldnamen-Konvention umbenannt (`geloescht` → `ist_geloescht`, `start` → `beginn_am`, `neu` → `anzahl_neu` …), alle Sichten mit einheitlichen Namen neu (`kpw` → `kpw_nr`, `maschine` → `maschine_nr`, `*_pct` → `*_prozent`, `*_avg` → `mittel_*`); `v_einsatz_je_kpw` ohne Altbestand (17.12.2026). Grafana-Abfragen auf die Sichten müssen die neuen Spaltennamen nehmen. |
 | `findus/0008_platz_eindeutig.sql` | Eindeutiger Index „ein Platz je Maschine und Magazin“ (wird bei doppelt belegten Plätzen nur gewarnt und zurückgestellt, DQ26); Sicht `v_uebertragung` (16.12.2026) |
 | `luna/0001_grundschema.sql` | LUNA-Grundschema (aus `export/luna_schema.sql`) |
