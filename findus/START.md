@@ -68,6 +68,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 | Begriffe, Regeln, offene Punkte | `ontologie/ONTOLOGIE.md` (Quelle `quelle.py`) |
 | Schaubild | `docs/SCHAUBILD.md` → Artifact „FINDUS Schaubild“ (https://claude.ai/artifact/FjubNw5yi7jpPLz7vDFmnV) |
 | **Hilfe** für Anwender (Knopf „?“ in der App, druckbar) | Quelle `docs/hilfe/texte.json` → `index.html` + `docs/HILFE.md` |
+| Fahrplan bis zur Ablösung WinTool/VF, Abweichung vom Zeitplan | `docs/FAHRPLAN.md` (Arbeitsansicht: Claude-Sheet „FINDUS Lückenanalyse WinTool und Fahrplan“, https://claude.ai/artifact/KBnMuuaDRjZ5TwdKH8Hzmz) |
 | Roadmap / Featureliste | Claude-Sheet „FINDUS Roadmap – Featureliste“ (https://claude.ai/artifact/LSLxSsFViXoZRDTN6BdbXQ; Blätter Übersicht, Features, Maschinen) |
 | Rollen und Rechte (Brainstorming) | `docs/ROLLEN.md` |
 | Werkzeugraum: Bereitstellung, Rüstkisten, Lagerorte, Etiketten | `docs/WERKZEUGRAUM-BEREITSTELLUNG.md`, `findus/server/etiketten.py` |
@@ -384,6 +385,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 17.12.2026: Lückenanalyse WinTool/VF gegen FINDUS und Fahrplan bis zur Ablösung (`docs/FAHRPLAN.md`, Sheet mit Blättern „Lücken“ und „Fahrplan“); Pilot-Meilenstein 29.01.2027, Termine sind Vorschlag (Bereich 15).
 - 17.12.2026 (2): PC-/Browser-Ansicht der Oberfläche – Seitenleiste, breites Layout, zwei Spalten für NC-Programme, Zoller, Datenqualität und KPW, Lesezeichen `/#ansicht-…` für feste Arbeitsplätze (Bereich 4, Hinweis für Zoller in Bereich 6).
 - 17.12.2026: Zoller-Test am Hyperion 500 ohne VF – FINDUS-Einrichteblatt geladen, gemessen, Ist-Daten zugeordnet. TFK1 bestätigt, GUID = LongComment (FINDUS schreibt dort jetzt die Messauftragsnummer), Schneidenform Pflicht, Adapter aus der Aufnahme, kein `SollDatenTest`, Rückweg über die Pilot-Maschine (Bereich 6, Zeile in 10).
 - 16.12.2026 (3): Automatische Prüfung ausgebaut – Tests mit SQLite und PostgreSQL, Selbsttest, Migrationen mit Daten, Datenschutz-Prüfung, Befunde als Tests, Browser-Test Einrichter, Zufallseingaben, Beispieldateien; Nachtlauf im Haus. Behoben: Ausbau unter PostgreSQL schloss keinen Einsatz; Befunde 2, 3, 6 (Bereich 2, Zeilen in 3, 4, 7).
