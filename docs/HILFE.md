@@ -16,7 +16,7 @@ Von hier aus erreichst du alle Funktionen von FINDUS. Oben links führt ‹ imme
 
 **Chip scannen:** Ein Scan auf der Startseite öffnet den Werkzeugpass. Ist der Chip noch keiner Aufnahme zugeordnet, bietet FINDUS „Chip initialisieren“ an; ist die Aufnahme leer, „Werkzeug zusammenbauen“.
 
-> Welche Kacheln oben stehen, hängt von deinen Rollen ab (vergibt der Administrator). Admins können mit „Startseite ansehen als“ prüfen, wie die Startseite einer anderen Rolle aussieht; die Rechte bleiben dabei die eigenen.
+> Welche Kacheln oben stehen, hängt von deinen Rollen ab (vergibt der Administrator). Admins können mit „Startseite ansehen als“ prüfen, wie die Startseite einer anderen Rolle aussieht; die Rechte bleiben dabei die eigenen. Am PC (Browser ab 1024 px Breite) steht links eine Seitenleiste mit denselben Funktionen; Lesezeichen für feste Arbeitsplätze: Adresse des Servers + #ansicht-zoller (Zoller-PC) oder #ansicht-nc (NC-Programme).
 
 ### Chip scannen
 

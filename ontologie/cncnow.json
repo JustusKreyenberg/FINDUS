@@ -6882,6 +6882,20 @@
    "notiz": null
   },
   {
+   "id": "Regel_PCAnsicht",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Eine Oberfläche für Handy und PC",
+   "props": [
+    [
+     "regel",
+     "Es gibt eine Oberfläche (index.html), keine zweite für den PC. Ab 1024 px Breite zeigt sie links eine Seitenleiste mit den Funktionen der eigenen Rollen (gleiche Quelle wie die Kacheln der Startseite), einen breiten Inhalt und in Programmierer-, Zoller- und Admin-Ansichten zwei Spalten; darunter bleibt es die Handyansicht. Feste Arbeitsplätze (z. B. Zoller-PC) bekommen ein Lesezeichen /#ansicht-<Ansicht>. Am PC ohne NFC-Leser wird das Werkzeug aus der Liste gewählt; ein USB-Leser, der wie eine Tastatur tippt, wird erkannt. Die PC-Ansicht ersetzt keine Rechte.",
+     false
+    ]
+   ],
+   "status": "Vorschlag",
+   "notiz": null
+  },
+  {
    "id": "Regel_NeuEinmessen",
    "klasse": "Plausibilitaetspruefung",
    "label": "Wann ein wiederverwendetes Exemplar neu gemessen wird",
