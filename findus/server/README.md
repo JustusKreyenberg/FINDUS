@@ -272,8 +272,8 @@ Andere Formate werden nicht verarbeitet (Rohdaten bleiben in `zoller_roh`). Es g
 
 **Mehrere Zoller:** `--zoller-ein` und `--zoller-aus` je Zoller einmal angeben, Messauftragsordner als `KST=Ordner`; der erste ist der Standard.
 ```
-python server.py --zoller-ein \\server\zoller7229\IstDatenProduktiv\Archive --zoller-aus 7229=\\server\zoller7229\SollDatenTest ^
-                 --zoller-ein \\server\zoller7202\IstDatenProduktiv\Archive --zoller-aus 7202=\\server\zoller7202\SollDatenTest
+python server.py --zoller-ein \\server\zoller7229\IstDatenProduktiv\Archive --zoller-aus 7229=\\server\zoller7229\SollDaten ^
+                 --zoller-ein \\server\zoller7202\IstDatenProduktiv\Archive --zoller-aus 7202=\\server\zoller7202\SollDaten
 ```
 Ohne Angabe gelten `FINDUS_ZOLLER_EIN` / `FINDUS_ZOLLER_AUS` aus der `.env` (mehrere mit `;` getrennt). `starten.bat` übernimmt sie so automatisch.
 
@@ -281,9 +281,17 @@ Ohne Angabe gelten `FINDUS_ZOLLER_EIN` / `FINDUS_ZOLLER_AUS` aus der `.env` (meh
 - Ausgelöst wird er **beim Scan am Zoller**, nicht beim Zusammenbau: Werkzeugpass → „Am Zoller einmessen“ (`POST /api/zoller/einmessen` mit `uid`, `geraet`). Welcher Zoller, stellt jedes Tablet/Handy einmal ein („Dieses Gerät steht am“); `GET /api/zoller` liefert die eingerichteten Geräte.
 - Je Exemplar höchstens ein offener Auftrag (Sammlung `messauftraege`, Status offen / ersetzt / erledigt; am Exemplar das Feld `zoller`). Erneuter Scan am selben Zoller schreibt keine zweite Datei, ein anderer Zoller ersetzt den Auftrag. Die eingehende Messung schließt ihn ab.
 - Ist der Zoller-Ordner nicht erreichbar, meldet die App das und FINDUS bleibt unverändert.
-- SettingSheetId kommt aus einem eigenen Nummernkreis 9xxxxxxx und kollidiert nicht mit VF.
-- Chip-UID steht in LongComment und TFK1, Sollwerte aus der WinTool-Messvorgabe.
-- **Vor dem Produktivbetrieb im Test-Ordner (SollDatenTest/IstDatenTest) am Zoller prüfen:** Ob der Zoller TFK1 zurückspiegelt und ob er ohne AdapterId/Messprogramm aus seinem eigenen Werkzeugdatensatz misst, ist noch nicht bestätigt.
+- SettingSheetId kommt aus einem eigenen Nummernkreis 9xxxxxxx und kollidiert nicht mit VF. Dieselbe Nummer steht in `LongComment` und `TFK3`.
+- Chip-UID steht in TFK1, Sollwerte aus der WinTool-Messvorgabe, Schneidenform (`CES`) aus dem WinTool-Fokus.
+- **Ohne Schneidenform kein Messauftrag:** Fehlt der Fokus in der Messvorgabe, meldet FINDUS das (am Zoller würde das Messprogramm nicht starten). Notlösung: `FINDUS_ZOLLER_SCHNEIDENFORM=21`.
+- **Adapter** aus der Aufnahme des KPW (WinTool-Maschinentyp, z. B. `01 HSK-A-063` → HSK63): Hyperion 7229 – 1 HSK63, 2 BBT30, 11 BMT55, 20 VDI-D25, 60 VDI-30 (`ZOLLER_ADAPTER` in `server.py`). Abweichend `FINDUS_ZOLLER_ADAPTER=HSK63=10;7202:VDI30=60`. Unbekannte Aufnahme → kein Adapter in der Datei, der Bediener wählt am Zoller. Der Feldname `AdapterId` ist noch an einer VF-Soll-Datei zu bestätigen.
+
+**Test am Hyperion (17.12.2026), Ergebnis:**
+- Am Gerät gibt es `SollDaten`, `IstDatenProduktiv`, `IstDatenTest` und `Etikettdateien`, aber **kein `SollDatenTest`**. Pilot holt neue Einrichteblätter aus `SollDaten` ab; im DNC-Betrieb lädt man sie über die ERB-Nr. (= SettingSheetId).
+- **Der Rückweg hängt an der Maschine in Pilot**, nicht am Ordner: Maschine „ValueFacturing“ (Postprozessor ValueFacturing XML, Kommunikation ValueFacturing) schreibt nach `IstDatenProduktiv`. Zum Testen ohne VF: Testmaschine M-2010 mit Postprozessor „ValueFacturing XML“ und Kommunikation „Lokale Festplatte“. Für den Pilot eine Maschine „FINDUS“ mit Ausgabe in den Ordner anlegen, den `--zoller-ein` liest.
+- `LongComment` kommt als `Auftrag GUID` zurück, TFK1 (Chip-UID) und TFK3 werden zurückgespiegelt, leere TFK-Felder als `Leer`. Bei Ausgabe über eine Testmaschine ist `HostName` leer; FINDUS nimmt den Zoller dann aus dem Messauftrag.
+- Pilot legt einen unbekannten Werkzeugdatensatz aus dem Einrichteblatt selbst an (Gruppe „ohne Gruppenzugehörigkeit“).
+- Beispiel der Ist-Daten (anonymisiert): `tests/beispiele/zoller/findus_rundweg_m2010.xml`.
 
 **Messvorgabe aus WinTool:** Je Komplettwerkzeug bis zu 3 Messpunkte (Tools.Z1/X1/R1, Z2/X2 …) mit Toleranzen
 (Z1Min/Max, X1Min/Max), Messfokus (Focus1: 21 = Durchmesser + Länge, 05 = Länge an der Spitze) und Messprogramm (Prog1).

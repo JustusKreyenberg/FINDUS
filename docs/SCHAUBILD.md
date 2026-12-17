@@ -1,6 +1,6 @@
 # FINDUS – Schaubild: Funktionen und Ablauf
 
-Stand: 16.12.2026
+Stand: 17.12.2026
 
 **Pflege:** Diese Datei ist die einzige Quelle des Schaubilds. Ändert ein Thread eine Funktion der App oder einen Ablauf, passt er sie hier an. Danach `python3 docs/schaubild/build.py` ausführen und das Artifact „FINDUS Schaubild“ neu veröffentlichen. Die Prüfung auf GitHub meldet, wenn die HTML-Seite nicht neu gebaut wurde.
 
@@ -16,8 +16,8 @@ Stand: 16.12.2026
 flowchart TD
     A["Chip an Aufnahme initialisieren<br/>(Chip-UID fest an der Aufnahme)"]:::fertig
     B["Komplettwerkzeug (KPW) aufbauen<br/>nur passende Aufnahme, Aufnahme frei"]:::fertig
-    C["Chip am Zoller scannen → „Am Zoller einmessen“<br/>Messauftrag an diesen Zoller (Station je Gerät)<br/>SettingSheet 9xxxxxxx, UID in TFK1, ein Auftrag je Exemplar"]:::prototyp
-    D["Zoller misst"]:::wartet
+    C["Chip am Zoller scannen → „Am Zoller einmessen“<br/>Messauftrag an diesen Zoller (Station je Gerät)<br/>SettingSheet 9xxxxxxx, UID in TFK1, Adapter und Schneidenform"]:::prototyp
+    D["Zoller misst<br/>Rundweg ohne VF am Hyperion getestet (17.12.)<br/>Pilot-Maschine „FINDUS“ für den Rückweg fehlt noch"]:::prototyp
     E["Ist-Daten einlesen (alle 5 s)<br/>Messwert anhängen, messen = ok"]:::prototyp
     F["Für Maschine bereitstellen<br/>Aufträge aus Prodat, Filter Bereich/KST<br/>noch kein Einbau, nur Ziel vermerkt"]:::fertig
     F2["In Rüstkiste legen<br/>Chip + Kisten-QR, Kiste an Auftrag/AG gebunden"]:::prototyp
@@ -187,3 +187,4 @@ flowchart LR
 | 15.12.2026 | Ersatzanforderung: Einrichter/Bediener fordern mit Grund an, Werkzeugraum arbeitet nach Priorität ab (Maschine steht zuerst), Banner in der App, Webhook; Einbau per Scan erledigt sie |
 | 16.12.2026 | NC-Programmkopf auch im Klammerformat der Fräsprogramme (DMU, Hermle) mit Programmierer-Kürzel; Maschine über die kinematische Gruppe aus Prodat geprüft (DQ25) |
 | 16.12.2026 | Automatische Prüfung ausgebaut (PostgreSQL, Upgrade mit Daten, Browser-Test Einrichter, Datenschutz, Zufallseingaben, Beispieldateien); Nachtlauf im Haus; Ausbau auf andere Maschine mit Einbau-Prüfung, Vorschlag „einlagern“ statt „zerlegen“; ein Platz je Maschine und Magazin (DQ26) |
+| 17.12.2026 | Zoller: Rundweg FINDUS → Hyperion → FINDUS ohne VF getestet (TFK1 kommt zurück); Messauftrag mit Adapter aus der Aufnahme, nur mit Schneidenform, Messauftragsnummer im LongComment |

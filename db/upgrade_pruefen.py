@@ -120,19 +120,25 @@ def main():
             con.execute("INSERT INTO findus.dokument(sammlung,id,daten,version,nr,geloescht,geaendert) VALUES(%s,%s,%s::jsonb,%s,%s,%s,%s)",
                         (s, i, d, v, nr, bool(g), ts))
         n = max(r[4] for r in rows)
-        for k, uid in enumerate(("E0:04:01:00:00:00:03:01", "E0:04:01:00:00:00:03:02")):    # alte Daten: zwei Werkzeuge auf T5
+        # Alte Daten: zwei Werkzeuge auf T5. Hat der Basisstand Migration 0008 schon, verhindert der Index das – dann
+        # liegt der zweite auf T6 (die Prüfung des zurückgestellten Index entfällt, weil 0008 nicht erneut läuft).
+        schon_0008 = con.execute("SELECT 1 FROM pg_indexes WHERE schemaname='findus' AND indexname='exemplar_platz_eindeutig'").fetchone()
+        for k, uid in enumerate(("E0:04:01:00:00:00:03:01", "E0:04:01:00:00:00:03:02")):
+            t = str(5 + k) if schon_0008 else "5"
             con.execute("INSERT INTO findus.dokument(sammlung,id,daten,version,nr,geloescht,geaendert) VALUES('exemplare',%s,%s::jsonb,1,%s,false,'2026-12-01')",
-                        (uid, json.dumps({"uid": uid, "kw": f"1150{k}", "ort": "7137", "t": "5", "aktiv": True}), n + 1 + k))
+                        (uid, json.dumps({"uid": uid, "kw": f"1150{k}", "ort": "7137", "t": t, "aktiv": True}), n + 1 + k))
         con.execute("UPDATE findus.zaehler SET wert=%s WHERE name='nr'", (n + 2,))
+        basis_hat_0008 = bool(schon_0008)
     print(f"    {len(rows) + 2} Dokumente übernommen")
 
     schritt("3. Neue Migrationen darüber, zweimal")
     aus = migrieren(os.path.join(HIER, "migrate.py"), a.dsn)
     with psycopg.connect(a.dsn) as con:
         idx = con.execute("SELECT 1 FROM pg_indexes WHERE schemaname='findus' AND indexname='exemplar_platz_eindeutig'").fetchone()
-    if idx and "0008_platz_eindeutig" in aus:
+    if idx and not basis_hat_0008 and "0008_platz_eindeutig" in aus:
         sys.exit("Migration 0008 hat den Index trotz doppelt belegtem Platz angelegt – der Schutz greift nicht")
-    print("    doppelt belegter Platz im Altbestand: Migration läuft durch, Index " + ("vorhanden" if idx else "zurückgestellt (DQ26)"))
+    print("    Basisstand hat 0008 schon – doppelter Platz entfällt" if basis_hat_0008 else
+          "    doppelt belegter Platz im Altbestand: Migration läuft durch, Index " + ("vorhanden" if idx else "zurückgestellt (DQ26)"))
     zweit = migrieren(os.path.join(HIER, "migrate.py"), a.dsn)
     if "neuesten Stand" not in zweit:
         sys.exit("Zweiter Lauf hat noch etwas eingespielt")
@@ -161,7 +167,7 @@ def main():
     db.init()
     offen = dq.pruefen(db)
     print("    Datenqualität:", ", ".join(f"{r} {n}" for r, n in offen.items()) or "keine Befunde")
-    if offen.get("DQ26") != 2:
+    if (offen.get("DQ26") or 0) != (0 if basis_hat_0008 else 2):
         fehler.append(f"DQ26 sollte die zwei Altdaten-Werkzeuge auf #7137 T5 melden, meldet {offen.get('DQ26')}")
     if len(db.sync(0)["docs"]) < len(rows):
         fehler.append("Abgleich (sync) liefert weniger Dokumente als übernommen")
