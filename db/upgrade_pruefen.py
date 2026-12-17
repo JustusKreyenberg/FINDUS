@@ -120,9 +120,13 @@ def main():
             con.execute("INSERT INTO findus.dokument(sammlung,id,daten,version,nr,geloescht,geaendert) VALUES(%s,%s,%s::jsonb,%s,%s,%s,%s)",
                         (s, i, d, v, nr, bool(g), ts))
         n = max(r[4] for r in rows)
-        for k, uid in enumerate(("E0:04:01:00:00:00:03:01", "E0:04:01:00:00:00:03:02")):    # alte Daten: zwei Werkzeuge auf T5
+        # Alte Daten: zwei Werkzeuge auf T5. Hat der Basisstand Migration 0008 schon, verhindert der Index das – dann
+        # liegt der zweite auf T6 (die Prüfung des zurückgestellten Index entfällt, weil 0008 nicht erneut läuft).
+        schon_0008 = con.execute("SELECT 1 FROM pg_indexes WHERE schemaname='findus' AND indexname='exemplar_platz_eindeutig'").fetchone()
+        for k, uid in enumerate(("E0:04:01:00:00:00:03:01", "E0:04:01:00:00:00:03:02")):
+            t = str(5 + k) if schon_0008 else "5"
             con.execute("INSERT INTO findus.dokument(sammlung,id,daten,version,nr,geloescht,geaendert) VALUES('exemplare',%s,%s::jsonb,1,%s,false,'2026-12-01')",
-                        (uid, json.dumps({"uid": uid, "kw": f"1150{k}", "ort": "7137", "t": "5", "aktiv": True}), n + 1 + k))
+                        (uid, json.dumps({"uid": uid, "kw": f"1150{k}", "ort": "7137", "t": t, "aktiv": True}), n + 1 + k))
         con.execute("UPDATE findus.zaehler SET wert=%s WHERE name='nr'", (n + 2,))
     print(f"    {len(rows) + 2} Dokumente übernommen")
 
