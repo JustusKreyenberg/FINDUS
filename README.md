@@ -32,6 +32,7 @@ Der Name „FINDUS“ steht für das größte Teilprojekt, die Werkzeugverwaltun
    - JSON-Dateien sind gültig.
    - Die Ontologie und das Schaubild sind neu gebaut.
    - Es stehen keine Passwörter in Verbindungszeichenfolgen.
+   - **Feldnamen** (`db/feldnamen.py`, Regel_Feldbenennung): Jede Tabelle, Sicht und Spalte der Datenbank steht im Verzeichnis `ontologie/quelle.py` und folgt der einheitlichen Syntax (deutsch, snake_case, Endungen nach Typ, ein Begriff ein Name). Felder, die während der Tests in Dokumente geschrieben werden, müssen ebenfalls dort stehen.
    - **Datenschutz** (`findus/server/datenschutz.py`): keine IP- oder MAC-Adressen, keine Personenfelder aus Prodat/WinTool in Abfragen und Code, keine `.env` oder Schlüssel.
    - Die Tests laufen durch – **zweimal: mit SQLite und mit PostgreSQL** (`FINDUS_TEST_PG`, siehe `tests/conftest.py`). Dazu gehören:
      - die Befunde der Regressionstests als feste Tests (`tests/test_regression_befunde.py`),

@@ -7606,6 +7606,34 @@
    ],
    "status": "Vorschlag",
    "notiz": "Liste vom Anwender 17.12.2026. Offen: Unterschied 1/10 und 2/12, Wahl zwischen 11/13/14; Feldname AdapterId an einer VF-Soll-Datei bestätigen."
+  },
+  {
+   "id": "Regel_Feldbenennung",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Einheitliche Feldnamen in der FINDUS-Datenbank",
+   "props": [
+    [
+     "regel",
+     "Alle Spalten und Felder folgen FELD_REGELN (FN01–FN11): deutsch, snake_case, Wörter aus dem Wortschatz, Endungen nach Typ (_am, _unix, _dauer, ist_/hat_, Einheit), ein Begriff ein Name. Verzeichnis: FELDER, Soll-Schema: TABELLEN/SICHTEN, Zuordnung der Dokumentfelder: DOKUMENTFELDER. Die automatische Prüfung vergleicht die echte Datenbank damit.",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "Entscheidung Anwender 17.12.2026: Tabellen und Sichten sofort (Migration 0009), Dokumentfelder nach dem Pilot; Verzeichnis in der Ontologie. Prüfung: db/feldnamen.py, tests/test_feldnamen.py."
+  },
+  {
+   "id": "Regel_UmbauMigration",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Umbenennen nur als Umbau-Migration mit Rückfall auf die Sicherung",
+   "props": [
+    [
+     "regel",
+     "Migrationen ergänzen nur – außer Umbau-Migrationen (Dateiname enthält _umbau_). Sie dürfen umbenennen; scheitert das Einspielen danach, spielt das Aktualisieren den alten Programmstand UND die Sicherung von unmittelbar vor der Migration zurück (db/sicherung_einspielen.py). server.py stellt alte Datenbanken beim Start genauso um, damit SQLite und PostgreSQL gleich bleiben.",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "17.12.2026, erste Umbau-Migration: 0009_umbau_feldnamen.sql."
   }
  ],
  "begriffsfallen": [
@@ -7790,6 +7818,2375 @@
   "Controlling: Einsätze aus dem Import (altbestand) in v_einsatz herausfiltern?",
   "Zoller: Feldname und Wert des Adapters in der Soll-Datei an einer VF-Datei bestätigen (VF-Einrichteblatt mit KPW 10165 erzeugen lassen).",
   "Zoller-Adapter: Unterschied zwischen 1 und 10 (HSK63) bzw. 2 und 12 (BBT30); wann 11, 13 oder 14 (BMT55)?",
-  "Zoller: Zielordner der Kommunikation 'Lokale Festplatte' finden; für den Pilot eine Pilot-Maschine 'FINDUS' mit Ausgabe in einen Freigabeordner anlegen."
- ]
+  "Zoller: Zielordner der Kommunikation 'Lokale Festplatte' finden; für den Pilot eine Pilot-Maschine 'FINDUS' mit Ausgabe in einen Freigabeordner anlegen.",
+  "Dokumentfelder nach dem Pilot umbenennen (DOKUMENTFELDER): Umbau-Migration für die Daten, server.py, Oberfläche (index.html), App; API-Felder (/api/datenqualitaet: start/ende/neu …) dabei mit umstellen.",
+  "Zeitpunkte in Tabellen sind ISO-Text; prüfen, ob sie nach dem Pilot als timestamptz gespeichert werden sollen."
+ ],
+ "datenbank": {
+  "regeln": [
+   [
+    "FN01",
+    "Kleinbuchstaben, Ziffern und Unterstrich (snake_case), beginnt mit einem Buchstaben, höchstens 40 Zeichen; ä/ö/ü/ß als ae/oe/ue/ss."
+   ],
+   [
+    "FN02",
+    "Deutsch. Jedes Wort steht im WORTSCHATZ; Abkürzungen nur aus dem FELD_GLOSSAR (kpw, abk, ag, kst, nc, uid, Einheiten)."
+   ],
+   [
+    "FN03",
+    "Ein Begriff, ein Name: Jeder Name steht einmal in FELDER mit Typ, Einheit und Bedeutung und heißt in jeder Tabelle, Sicht und Sammlung dasselbe."
+   ],
+   [
+    "FN04",
+    "Zeitpunkte enden auf _am (Tabellen: ISO-8601-Text in UTC, Sichten: timestamptz), Unix-Sekunden auf _unix, Zeitspannen (interval) auf _dauer."
+   ],
+   [
+    "FN05",
+    "Ja/Nein-Felder beginnen mit ist_ oder hat_."
+   ],
+   [
+    "FN06",
+    "Mengen mit Einheit enden auf die Einheit: _mm, _min, _h, _s, _eur, _prozent, _stueck, _px, _byte, _grad. „min“ heißt immer Minuten; Grenzen heißen _untergrenze/_obergrenze."
+   ],
+   [
+    "FN07",
+    "Zählungen beginnen mit anzahl_, Mittelwerte mit mittel_, Summen mit summe_."
+   ],
+   [
+    "FN08",
+    "id und nr nur als Schlüssel der eigenen Tabelle; als Verweis <gegenstand>_id bzw. <gegenstand>_nr (dokument_id, importlauf_nr, kpw_nr, maschine_nr). Sichten haben kein nacktes id/nr."
+   ],
+   [
+    "FN09",
+    "Tabellen heißen in der Einzahl (befund, importlauf), Sichten v_<gegenstand>[_je_<gegenstand>], Dokument-Sammlungen in der Mehrzahl."
+   ],
+   [
+    "FN10",
+    "Fremdformate behalten die Namen des fremden Systems und stehen gesammelt in einem Feld, das nach dem System heißt (lagerbelege.prodat, uebertragungen.zeile). Systemfelder beginnen mit _ (_herkunft)."
+   ],
+   [
+    "FN11",
+    "Umbenennen ist eine Umbau-Migration (…_umbau_….sql): Beim Rückfall spielt das Aktualisieren die Sicherung von vor der Migration zurück."
+   ]
+  ],
+  "glossar": {
+   "abk": "Arbeitsbegleitkarte (Fertigungsauftrag in Prodat)",
+   "ag": "Arbeitsgang",
+   "kst": "Kostenstelle (Prodat)",
+   "kpw": "Komplettwerkzeug (nie KW)",
+   "nc": "Numerical Control: NC-Programm",
+   "uid": "UID des NFC-Chips",
+   "id": "Schlüssel (Text)",
+   "nr": "Nummer",
+   "cam": "CAM-System",
+   "eur": "Euro",
+   "mm": "Millimeter",
+   "min": "Minuten (nie Minimum)",
+   "h": "Stunden",
+   "s": "Sekunden",
+   "px": "Bildpunkte",
+   "unix": "Unix-Zeit in Sekunden",
+   "byte": "Byte",
+   "grad": "Winkelgrad",
+   "prozent": "Prozent",
+   "v": "Sicht (Präfix vor dem Namen einer Sicht)"
+  },
+  "wortschatz": [
+   "abbau",
+   "abbauten",
+   "abgeglichen",
+   "abgelegt",
+   "abgelehnt",
+   "adapter",
+   "aeltester",
+   "aenderungsart",
+   "aktiv",
+   "aktueller",
+   "alle",
+   "altbestand",
+   "alter",
+   "am",
+   "anforderung",
+   "anforderungen",
+   "angefordert",
+   "angelegt",
+   "anwahlwert",
+   "anzahl",
+   "artikel",
+   "aufbau",
+   "aufbauten",
+   "aufgenommen",
+   "aufnahme",
+   "aufnahmen",
+   "aufspannung",
+   "auftrag",
+   "aus",
+   "ausgebaut",
+   "auskraglaenge",
+   "ausschuss",
+   "basis",
+   "bauform",
+   "bauteile",
+   "bedarf",
+   "befund",
+   "befunde",
+   "beginn",
+   "beleg",
+   "benutzer",
+   "benutzt",
+   "bereich",
+   "bereit",
+   "beschaedigt",
+   "bestand",
+   "bestell",
+   "bevorzugt",
+   "bewegt",
+   "bezeichnung",
+   "bis",
+   "breite",
+   "da",
+   "datei",
+   "daten",
+   "dauer",
+   "dokument",
+   "duplo",
+   "durch",
+   "durchmesser",
+   "effektivzeit",
+   "eingebaut",
+   "eingegangen",
+   "eingespielt",
+   "einsaetze",
+   "einsatz",
+   "eltern",
+   "ende",
+   "entfallen",
+   "erfasst",
+   "ergebnis",
+   "erkannt",
+   "erledigt",
+   "ersatz",
+   "ersatzanforderung",
+   "ersetzt",
+   "erstellt",
+   "erstmals",
+   "faellig",
+   "felder",
+   "fertig",
+   "fokus",
+   "fuer",
+   "geaendert",
+   "gebucht",
+   "gebunden",
+   "geloescht",
+   "gemessen",
+   "geometrie",
+   "geraet",
+   "gesendet",
+   "gesperrt",
+   "gewartet",
+   "groesse",
+   "grund",
+   "gruppe",
+   "gueltig",
+   "haenel",
+   "hash",
+   "hat",
+   "hauptfoto",
+   "herkunft",
+   "hersteller",
+   "hoechste",
+   "hoehe",
+   "import",
+   "importaenderung",
+   "importlauf",
+   "index",
+   "inhalt",
+   "inventar",
+   "ist",
+   "je",
+   "kennungen",
+   "kinematik",
+   "klasse",
+   "komponente",
+   "komponenten",
+   "kosten",
+   "kuehlung",
+   "kuerzel",
+   "kunden",
+   "kurzname",
+   "laenge",
+   "laengenkorrektur",
+   "lagerort",
+   "lauf",
+   "letzte",
+   "letzter",
+   "lieferant",
+   "liste",
+   "loesung",
+   "loesungsart",
+   "magazin",
+   "maschine",
+   "maschinen",
+   "meldung",
+   "meldungsart",
+   "menge",
+   "messauftrag",
+   "messpflicht",
+   "messprogramm",
+   "messpunkt",
+   "messstatus",
+   "messvorgaben",
+   "messwerte",
+   "mit",
+   "mittel",
+   "nachgezaehlt",
+   "nachschliff",
+   "name",
+   "neu",
+   "notiz",
+   "obergrenze",
+   "oder",
+   "offen",
+   "ohne",
+   "ort",
+   "ortsart",
+   "passwort",
+   "phase",
+   "platz",
+   "position",
+   "positionen",
+   "postprozessor",
+   "preis",
+   "prioritaet",
+   "prodat",
+   "programmierer",
+   "programmkopf",
+   "pruefsumme",
+   "push",
+   "quelle",
+   "radius",
+   "radiuskorrektur",
+   "regel",
+   "reststandzeit",
+   "richtung",
+   "roh",
+   "rolle",
+   "rueckmeldung",
+   "rueckmeldungen",
+   "ruesten",
+   "sammlung",
+   "schema",
+   "schlagworte",
+   "schneide",
+   "schwere",
+   "seit",
+   "sitzung",
+   "soll",
+   "sorte",
+   "staende",
+   "stand",
+   "standardwerkzeug",
+   "standmenge",
+   "standort",
+   "standzeit",
+   "status",
+   "steuerung",
+   "stichwort",
+   "stillstand",
+   "storniert",
+   "stueck",
+   "summe",
+   "systeme",
+   "teilename",
+   "text",
+   "token",
+   "traeger",
+   "typ",
+   "uebernommen",
+   "uebertragung",
+   "untergrenze",
+   "unveraendert",
+   "veraltet",
+   "verbrauch",
+   "verlauf",
+   "verschleiss",
+   "verschlissen",
+   "version",
+   "verwendung",
+   "vorgang",
+   "vorrichtung",
+   "vorschau",
+   "waermezyklen",
+   "wartung",
+   "wartungen",
+   "werkzeuge",
+   "werkzeugkosten",
+   "wert",
+   "wieder",
+   "winkel1",
+   "winkel2",
+   "wintool",
+   "zaehler",
+   "zaehne",
+   "zeichnung",
+   "zeichnungsindex",
+   "zeile",
+   "zeiten",
+   "zerlegt",
+   "ziel",
+   "zoller",
+   "zuletzt",
+   "zusammengebaut",
+   "zustand",
+   "zyklen"
+  ],
+  "felder": {
+   "id": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Schlüssel des Datensatzes in seiner eigenen Tabelle oder Sammlung (nur dort; als Verweis heißt er <gegenstand>_id)"
+   },
+   "nr": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Laufende Nummer des Datensatzes in seiner eigenen Tabelle (nur dort; als Verweis heißt sie <gegenstand>_nr)"
+   },
+   "sammlung": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Name der Dokument-Sammlung (exemplare, auftraege …)"
+   },
+   "daten": {
+    "typ": "json",
+    "einheit": "",
+    "bedeutung": "Inhalt eines Dokuments als JSON"
+   },
+   "version": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Versionszähler eines Dokuments, steigt mit jeder Änderung (Konfliktprüfung)"
+   },
+   "dokument_id": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Verweis auf ein Dokument (zusammen mit sammlung)"
+   },
+   "ist_geloescht": {
+    "typ": "wahr",
+    "einheit": "",
+    "bedeutung": "Datensatz ist gelöscht (bleibt für den Abgleich der Geräte stehen)"
+   },
+   "geaendert_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Letzte Änderung des Datensatzes"
+   },
+   "angelegt_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Anlage des Datensatzes"
+   },
+   "erfasst_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Zeitpunkt, zu dem ein Eintrag (Buchung, Verlauf, Beleg) erfasst wurde"
+   },
+   "name": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Name des Gegenstands der Tabelle (Zähler, Benutzer, Ort, Migration …)"
+   },
+   "wert": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Stand eines Zählers"
+   },
+   "_herkunft": {
+    "typ": "objekt",
+    "einheit": "",
+    "bedeutung": "Systemfeld: woher ein importierter Datensatz stammt (Quelle, Importlauf, Prüfsumme)"
+   },
+   "abgeglichen_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Letzter Importabgleich, der den Datensatz geliefert hat"
+   },
+   "entfallen_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Seit wann der Datensatz in der Quelle fehlt (nicht gelöscht, nur markiert)"
+   },
+   "entfallen_importlauf_nr": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Importlauf, in dem der Datensatz zuerst fehlte"
+   },
+   "importlauf_nr": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Verweis auf einen Importlauf"
+   },
+   "pruefsumme": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Prüfsumme eines Inhalts (Datei, Datensatz, Migration)"
+   },
+   "quelle": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Herkunft eines Werts oder Datensatzes (prodat, wintool, zoller, hand …)"
+   },
+   "eingespielt_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Zeitpunkt, zu dem eine Migration eingespielt wurde"
+   },
+   "kuerzel": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Anmeldekürzel eines Benutzers (eigene Tabelle benutzer)"
+   },
+   "benutzer_kuerzel": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Verweis auf einen Benutzer über sein Anmeldekürzel"
+   },
+   "rolle": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Fachrolle(n) eines Benutzers, kommagetrennt"
+   },
+   "passwort_hash": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Passwort als gesalzener Hash, nie im Klartext"
+   },
+   "ist_aktiv": {
+    "typ": "wahr",
+    "einheit": "",
+    "bedeutung": "Datensatz ist in Gebrauch (Benutzer nicht gesperrt, Werkzeug nicht zerlegt, Aufnahme nicht ausgemustert)"
+   },
+   "token": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Sitzungsschlüssel nach der Anmeldung"
+   },
+   "gueltig_bis_unix": {
+    "typ": "unix",
+    "einheit": "s",
+    "bedeutung": "Ablauf einer Sitzung in Unix-Sekunden"
+   },
+   "datei": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Dateiname (ohne Ordner, wo nicht anders gesagt)"
+   },
+   "beginn_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Beginn (Importlauf, Einsatz, Rückmeldung, geplanter Auftragsbeginn)"
+   },
+   "ende_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Ende (Importlauf, Einsatz, Rückmeldung, geplantes Auftragsende)"
+   },
+   "status": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Bearbeitungsstand des Datensatzes; erlaubte Werte je Tabelle in der Ontologie"
+   },
+   "meldung": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Meldung eines Laufs für Menschen"
+   },
+   "anzahl_neu": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Anzahl neuer Datensätze in einem Importlauf"
+   },
+   "anzahl_geaendert": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Anzahl geänderter Datensätze in einem Importlauf"
+   },
+   "anzahl_unveraendert": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Anzahl unveränderter Datensätze in einem Importlauf"
+   },
+   "anzahl_entfallen": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Anzahl Datensätze, die in der Quelle fehlen"
+   },
+   "anzahl_wieder_da": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Anzahl Datensätze, die nach dem Fehlen wieder geliefert wurden"
+   },
+   "anzahl_abgelehnt": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Anzahl abgelehnter Datensätze in einem Importlauf"
+   },
+   "aenderungsart": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Art einer Änderung im Importlauf: neu, geaendert, entfallen, wieder_da"
+   },
+   "felder": {
+    "typ": "json",
+    "einheit": "",
+    "bedeutung": "Geänderte Felder mit altem und neuem Wert"
+   },
+   "regel": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Kennung einer Datenqualitätsregel (DQ01 …)"
+   },
+   "schwere": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Schwere eines Befunds: fehler, warnung, hinweis"
+   },
+   "text": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Beschreibung für Menschen"
+   },
+   "erstmals_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Erstes Auftreten eines Befunds"
+   },
+   "zuletzt_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Letztes Auftreten bzw. letzter Vorgang"
+   },
+   "erledigt_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Erledigung (Befund, Messauftrag, Ersatzanforderung)"
+   },
+   "eingegangen_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Eingang einer Lieferung (Zoller-Datei, REST-Aufruf)"
+   },
+   "inhalt": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Unveränderter Inhalt einer Lieferung"
+   },
+   "ergebnis": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Ergebnis der Verarbeitung für Menschen"
+   },
+   "geaendert_unix": {
+    "typ": "unix",
+    "einheit": "s",
+    "bedeutung": "Änderungszeit einer Datei in Unix-Sekunden"
+   },
+   "offen_dauer": {
+    "typ": "dauer",
+    "einheit": "",
+    "bedeutung": "Wie lange ein Befund schon offen ist"
+   },
+   "aeltester_befund_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Erstes Auftreten des ältesten offenen Befunds"
+   },
+   "anzahl_offen": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Anzahl offener Befunde"
+   },
+   "letzter_lauf_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Ende des letzten erfolgreichen Importlaufs"
+   },
+   "alter_dauer": {
+    "typ": "dauer",
+    "einheit": "",
+    "bedeutung": "Alter der Daten seit dem letzten erfolgreichen Importlauf"
+   },
+   "abk": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Arbeitsbegleitkarte (Fertigungsauftrag in Prodat)"
+   },
+   "ag": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Arbeitsgang innerhalb der ABK"
+   },
+   "kst": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Prodat-Kostenstelle, auf die gebucht wird (bei Maschinen = Maschinennummer)"
+   },
+   "maschine_nr": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Maschine, angegeben mit ihrer Kostenstellen-Nummer (z. B. 7044)"
+   },
+   "maschine_name": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Bezeichnung der Maschine aus Prodat"
+   },
+   "maschine_text": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Maschinenangabe, wie sie im NC-Programm steht"
+   },
+   "maschinen": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "Mehrere Maschinennummern"
+   },
+   "bereich": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Fertigungsbereich (z. B. Werk 2)"
+   },
+   "artikel_nr": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Artikelnummer (Prodat ak_nr); nie die Bezeichnung"
+   },
+   "artikel_text": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Kurzer Artikeltext zur Anzeige, ohne Artikelbezeichnung (Regel 1.3)"
+   },
+   "menge": {
+    "typ": "zahl",
+    "einheit": "",
+    "bedeutung": "Menge in der Einheit des Artikels bzw. Auftragsmenge"
+   },
+   "stueck": {
+    "typ": "zahl",
+    "einheit": "stueck",
+    "bedeutung": "Gefertigte Gutteile"
+   },
+   "ausschuss_stueck": {
+    "typ": "zahl",
+    "einheit": "stueck",
+    "bedeutung": "Ausschussteile"
+   },
+   "phase": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Stand eines Auftrags im Rüstablauf (FINDUS führt)"
+   },
+   "prioritaet": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Priorität (1 = höchste)"
+   },
+   "nc_nr": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Nummer eines NC-Programms (zwei Buchstaben = kinematische Gruppe, dann Ziffern)"
+   },
+   "ist_nc_fertig": {
+    "typ": "wahr",
+    "einheit": "",
+    "bedeutung": "NC-Programm ist laut Prodat fertig"
+   },
+   "programmierer_kuerzel": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Kürzel des Programmierers (Entscheidung 16.12.2026: „Programmiert von“)"
+   },
+   "kinematik_gruppe": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Kinematische Gruppe von Maschinen, auf denen ein NC-Programm 1:1 läuft (AA, AE …)"
+   },
+   "zeichnungsindex": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Index der Zeichnung"
+   },
+   "zeichnung_nr": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Zeichnungsnummer"
+   },
+   "kunden_nr": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Kundennummer (nie der Kundenname)"
+   },
+   "werkzeuge": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "Werkzeuge eines Auftrags bzw. NC-Programms"
+   },
+   "rueckmeldung_id": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Kennung einer Prodat-Rückmeldung"
+   },
+   "ist_ruesten": {
+    "typ": "wahr",
+    "einheit": "",
+    "bedeutung": "Rückmeldung betrifft das Rüsten, nicht die Fertigung"
+   },
+   "ist_ag_fertig": {
+    "typ": "wahr",
+    "einheit": "",
+    "bedeutung": "Arbeitsgang ist fertig gemeldet"
+   },
+   "effektivzeit_h": {
+    "typ": "zahl",
+    "einheit": "h",
+    "bedeutung": "Gebuchte Effektivzeit"
+   },
+   "kpw_nr": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Nummer eines Komplettwerkzeugs (KPW)"
+   },
+   "kpw_nr_liste": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "Mehrere KPW-Nummern"
+   },
+   "uid": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "UID des NFC-Chips; der Chip ist fest an der Aufnahme"
+   },
+   "uid_ersetzt": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "UID des Werkzeugs, das ersetzt werden soll"
+   },
+   "bezeichnung": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Bezeichnung des Gegenstands (Werkzeug, Aufnahme, Vorrichtung …), nie eine Artikelbezeichnung von Kundenteilen"
+   },
+   "typ": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Bauart des Gegenstands der Tabelle (Aufnahme-, Komponenten-, Buchungstyp)"
+   },
+   "ort": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Aktueller Ort: Maschinennummer, Lagerort oder Rüstkiste"
+   },
+   "ortsart": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Art eines Lagerorts: bereich, regal, fach"
+   },
+   "eltern_id": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Übergeordneter Lagerort"
+   },
+   "lagerort": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Lagerplatz als Text (z. B. Hänel-Tableau und Fach)"
+   },
+   "standort": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Werk/Standort (HU = Henstedt-Ulzburg)"
+   },
+   "platz": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Platz im Werkzeugmagazin der Maschine (T-Nummer)"
+   },
+   "magazin": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Magazin bzw. Revolver der Maschine (1, 2)"
+   },
+   "duplo_nr": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Nummer des Schwesterwerkzeugs (Heidenhain DUPLO)"
+   },
+   "ersatz_fuer_platz": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Platz des Werkzeugs, das ein Schwesterwerkzeug ersetzt"
+   },
+   "einsatz_id": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Verweis auf den offenen Einsatz an einer Maschine"
+   },
+   "ziel": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Wohin ein Werkzeug soll bzw. ging (Maschine mit Auftrag, Lager, zerlegt)"
+   },
+   "zustand": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Zustand beim Ausbau: in_ordnung, verschlissen, beschaedigt"
+   },
+   "messstatus": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Messstand des Werkzeugs: offen, gemessen"
+   },
+   "messwerte": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "Messwerte des Werkzeugs (Zoller, Hand, Ausbau)"
+   },
+   "gemessen_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Zeitpunkt der Messung"
+   },
+   "laenge_mm": {
+    "typ": "zahl",
+    "einheit": "mm",
+    "bedeutung": "Länge (Z)"
+   },
+   "laenge_untergrenze_mm": {
+    "typ": "zahl",
+    "einheit": "mm",
+    "bedeutung": "Untere Toleranzgrenze der Länge"
+   },
+   "laenge_obergrenze_mm": {
+    "typ": "zahl",
+    "einheit": "mm",
+    "bedeutung": "Obere Toleranzgrenze der Länge"
+   },
+   "durchmesser_mm": {
+    "typ": "zahl",
+    "einheit": "mm",
+    "bedeutung": "Durchmesser (X als Ø)"
+   },
+   "durchmesser_untergrenze_mm": {
+    "typ": "zahl",
+    "einheit": "mm",
+    "bedeutung": "Untere Toleranzgrenze des Durchmessers"
+   },
+   "durchmesser_obergrenze_mm": {
+    "typ": "zahl",
+    "einheit": "mm",
+    "bedeutung": "Obere Toleranzgrenze des Durchmessers"
+   },
+   "radius_mm": {
+    "typ": "zahl",
+    "einheit": "mm",
+    "bedeutung": "Schneidenradius"
+   },
+   "radius_untergrenze_mm": {
+    "typ": "zahl",
+    "einheit": "mm",
+    "bedeutung": "Untere Toleranzgrenze des Radius"
+   },
+   "radius_obergrenze_mm": {
+    "typ": "zahl",
+    "einheit": "mm",
+    "bedeutung": "Obere Toleranzgrenze des Radius"
+   },
+   "winkel1_grad": {
+    "typ": "zahl",
+    "einheit": "grad",
+    "bedeutung": "Winkel 1 der Schneide"
+   },
+   "winkel2_grad": {
+    "typ": "zahl",
+    "einheit": "grad",
+    "bedeutung": "Winkel 2 der Schneide"
+   },
+   "verschleiss_laenge_mm": {
+    "typ": "zahl",
+    "einheit": "mm",
+    "bedeutung": "Verschleiß in der Länge (DL)"
+   },
+   "verschleiss_radius_mm": {
+    "typ": "zahl",
+    "einheit": "mm",
+    "bedeutung": "Verschleiß im Radius (DR)"
+   },
+   "auskraglaenge_mm": {
+    "typ": "zahl",
+    "einheit": "mm",
+    "bedeutung": "Auskraglänge des Werkzeugs"
+   },
+   "reststandzeit_prozent": {
+    "typ": "zahl",
+    "einheit": "prozent",
+    "bedeutung": "Reststandzeit des Werkzeugs"
+   },
+   "reststandzeit_beginn_prozent": {
+    "typ": "zahl",
+    "einheit": "prozent",
+    "bedeutung": "Reststandzeit zu Beginn eines Einsatzes"
+   },
+   "reststandzeit_ende_prozent": {
+    "typ": "zahl",
+    "einheit": "prozent",
+    "bedeutung": "Reststandzeit am Ende eines Einsatzes"
+   },
+   "standzeit_soll_min": {
+    "typ": "zahl",
+    "einheit": "min",
+    "bedeutung": "Soll-Standzeit"
+   },
+   "standzeit_verbrauch_prozent": {
+    "typ": "zahl",
+    "einheit": "prozent",
+    "bedeutung": "Verbrauchte Standzeit in einem Einsatz"
+   },
+   "standmenge_stueck": {
+    "typ": "ganzzahl",
+    "einheit": "stueck",
+    "bedeutung": "Teile bis zum Ausfall des Werkzeugs"
+   },
+   "zusammengebaut_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Zusammenbau des Werkzeugs"
+   },
+   "zerlegt_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Zerlegen des Werkzeugs"
+   },
+   "ausgebaut_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Letzter Ausbau aus einer Maschine"
+   },
+   "ist_altbestand": {
+    "typ": "wahr",
+    "einheit": "",
+    "bedeutung": "Stammt aus einem Import (Werkzeug stand schon an der Maschine); nichts an die Steuerung"
+   },
+   "ist_standardwerkzeug": {
+    "typ": "wahr",
+    "einheit": "",
+    "bedeutung": "KPW bleibt montiert (Standardwerkzeug)"
+   },
+   "ist_wintool_gesperrt": {
+    "typ": "wahr",
+    "einheit": "",
+    "bedeutung": "In WinTool gesperrt (Locked, Bedeutung offen)"
+   },
+   "ist_bevorzugt": {
+    "typ": "wahr",
+    "einheit": "",
+    "bedeutung": "In WinTool als bevorzugt markiert"
+   },
+   "anzahl_aufnahmen": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Anzahl Aufnahmen"
+   },
+   "anzahl_bauteile": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Anzahl Bauteile eines KPW"
+   },
+   "anzahl_zaehne": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Anzahl Schneiden/Zähne"
+   },
+   "traeger": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Aufnahme-Schnittstelle des KPW (z. B. HSK-A63)"
+   },
+   "klasse": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Werkzeugklasse aus WinTool"
+   },
+   "sorte": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Werkzeugsorte aus WinTool"
+   },
+   "bauform": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Bauform aus WinTool"
+   },
+   "stichwort": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Stichwort aus WinTool"
+   },
+   "kuehlung": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Kühlungsart (WinTool-Code)"
+   },
+   "cam_systeme": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "CAM-Systeme, in die das KPW übertragen ist"
+   },
+   "komponenten": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "Komponenten (Stückliste) eines KPW"
+   },
+   "komponente_nr": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Nummer einer Werkzeugkomponente"
+   },
+   "position": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Position in einer Stückliste oder Liste"
+   },
+   "positionen": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "Positionen eines Belegs oder einer Liste"
+   },
+   "ist_schneide": {
+    "typ": "wahr",
+    "einheit": "",
+    "bedeutung": "Komponente ist eine Schneide (Verbrauchswerkzeug)"
+   },
+   "ist_adapter": {
+    "typ": "wahr",
+    "einheit": "",
+    "bedeutung": "Komponente ist ein Adapter"
+   },
+   "ist_benutzt": {
+    "typ": "wahr",
+    "einheit": "",
+    "bedeutung": "Komponente kommt in mindestens einem KPW vor"
+   },
+   "geometrie": {
+    "typ": "objekt",
+    "einheit": "",
+    "bedeutung": "Maße einer Komponente"
+   },
+   "hersteller_nr": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Bestellnummer des Herstellers"
+   },
+   "wintool_id": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Schlüssel in WinTool"
+   },
+   "wintool_nr": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Nummer in WinTool"
+   },
+   "messvorgaben": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "Messpunkte mit Soll und Toleranz für das Einstellgerät"
+   },
+   "messpunkt_nr": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Nummer des Messpunkts (1–3)"
+   },
+   "fokus": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Fokus-Code am Zoller (WinTool Focus)"
+   },
+   "messprogramm": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Messprogramm am Zoller"
+   },
+   "anwahlwert": {
+    "typ": "zahl",
+    "einheit": "",
+    "bedeutung": "Anwahlwert (WinTool AWV)"
+   },
+   "radiuskorrektur_nr": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Nummer der Radiuskorrektur (D) aus der Werkzeugliste"
+   },
+   "laengenkorrektur_nr": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Nummer der Längenkorrektur (H) aus der Werkzeugliste"
+   },
+   "inventar_nr": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Inventarnummer einer Aufnahme"
+   },
+   "zyklen": {
+    "typ": "objekt",
+    "einheit": "",
+    "bedeutung": "Zähler der Auf- und Abbauten einer Aufnahme"
+   },
+   "anzahl_aufbauten": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Anzahl Aufbauten (Werkzeug montiert)"
+   },
+   "anzahl_abbauten": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Anzahl Abbauten (Werkzeug zerlegt)"
+   },
+   "anzahl_waermezyklen": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Erwärmungszyklen eines Schrumpffutters (Auf- + Abbauten)"
+   },
+   "anzahl_aufbauten_seit_wartung": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Aufbauten seit der letzten Wartung"
+   },
+   "wartung_alle_aufbauten": {
+    "typ": "ganzzahl",
+    "einheit": "aufbauten",
+    "bedeutung": "Wartungsintervall in Aufbauten"
+   },
+   "wartung_status": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Wartungsstand: ok, bald, fällig"
+   },
+   "wartungen": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "Erfasste Wartungen"
+   },
+   "gewartet_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Zeitpunkt der Wartung"
+   },
+   "letzter_aufbau_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Letzter Aufbau"
+   },
+   "letzter_abbau_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Letzter Abbau"
+   },
+   "letzte_wartung_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Letzte Wartung"
+   },
+   "ist_nachgezaehlt": {
+    "typ": "wahr",
+    "einheit": "",
+    "bedeutung": "Zähler wurde aus dem Archiv nachgezählt"
+   },
+   "anzahl_wartung_faellig": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Anzahl Aufnahmen mit fälliger Wartung"
+   },
+   "summe_aufbauten": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Summe der Aufbauten"
+   },
+   "mittel_aufbauten": {
+    "typ": "zahl",
+    "einheit": "",
+    "bedeutung": "Mittlere Anzahl Aufbauten"
+   },
+   "hoechste_aufbauten": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Höchste Anzahl Aufbauten"
+   },
+   "dauer_min": {
+    "typ": "zahl",
+    "einheit": "min",
+    "bedeutung": "Dauer"
+   },
+   "ist_offen": {
+    "typ": "wahr",
+    "einheit": "",
+    "bedeutung": "Vorgang ist noch nicht abgeschlossen"
+   },
+   "anzahl_rueckmeldungen": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Anzahl Rückmeldungen"
+   },
+   "anzahl_einsaetze": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Anzahl Einsätze"
+   },
+   "mittel_dauer_min": {
+    "typ": "zahl",
+    "einheit": "min",
+    "bedeutung": "Mittlere Dauer"
+   },
+   "mittel_stueck": {
+    "typ": "zahl",
+    "einheit": "stueck",
+    "bedeutung": "Mittlere Stückzahl"
+   },
+   "mittel_standzeit_verbrauch_prozent": {
+    "typ": "zahl",
+    "einheit": "prozent",
+    "bedeutung": "Mittlerer Standzeitverbrauch"
+   },
+   "mittel_standzeit_soll_min": {
+    "typ": "zahl",
+    "einheit": "min",
+    "bedeutung": "Mittlere Soll-Standzeit"
+   },
+   "anzahl_verschlissen_oder_beschaedigt": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Anzahl Einsätze, die verschlissen oder beschädigt endeten"
+   },
+   "letzter_einsatz_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Ende des letzten Einsatzes"
+   },
+   "uebertragung_id": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Kennung einer Zeile für die Werkzeugtabelle der Steuerung"
+   },
+   "vorgang": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Art der Übertragung: einbau, ausbau"
+   },
+   "zeile": {
+    "typ": "objekt",
+    "einheit": "",
+    "bedeutung": "Fremdformat: Zeile der Werkzeugtabelle in den Spaltennamen der Steuerung (T, NAME, L, R, DL, DR …)"
+   },
+   "preis_eur": {
+    "typ": "zahl",
+    "einheit": "eur",
+    "bedeutung": "Preis je Einheit"
+   },
+   "preis_am": {
+    "typ": "datum",
+    "einheit": "",
+    "bedeutung": "Datum des Preises (Bestellung)"
+   },
+   "lieferant": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Lieferant (Firma, keine Person)"
+   },
+   "bestell_nr": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Bestellnummer in Prodat"
+   },
+   "beleg_nr": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Nummer eines FINDUS-Lagerbelegs (FINDUS-00001)"
+   },
+   "gebucht_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Buchung eines Belegs"
+   },
+   "kosten_eur": {
+    "typ": "zahl",
+    "einheit": "eur",
+    "bedeutung": "Kosten"
+   },
+   "werkzeugkosten_eur": {
+    "typ": "zahl",
+    "einheit": "eur",
+    "bedeutung": "Werkzeugkosten"
+   },
+   "werkzeugkosten_je_stueck_eur": {
+    "typ": "zahl",
+    "einheit": "eur",
+    "bedeutung": "Werkzeugkosten je Gutteil"
+   },
+   "anzahl_positionen_ohne_preis": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Belegpositionen, für die kein Preis bekannt ist"
+   },
+   "richtung": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Buchungsrichtung: - Abgang, + Zugang"
+   },
+   "haenel_nr": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Hänel-Artikelnummer (art.ak_nrhl)"
+   },
+   "haenel_auftrag": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Inhalt der .job-Datei für den Hänel-Lift"
+   },
+   "prodat": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "Fremdformat: Buchungssätze in den Spaltennamen von Prodat (l_aknr, l_abgg …)"
+   },
+   "prodat_artikel_nr": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Artikelnummer in Prodat, wo sie von der Hänel-Nummer abweicht"
+   },
+   "bestand": {
+    "typ": "zahl",
+    "einheit": "",
+    "bedeutung": "Lagerbestand"
+   },
+   "bestand_prodat": {
+    "typ": "zahl",
+    "einheit": "",
+    "bedeutung": "Lagerbestand laut Prodat"
+   },
+   "erkannt_aus": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Woher die Einordnung stammt: WinTool oder Text"
+   },
+   "ist_nachschliff": {
+    "typ": "wahr",
+    "einheit": "",
+    "bedeutung": "Artikel ist ein Nachschliff"
+   },
+   "kurzname": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Kurzname aus WinTool"
+   },
+   "anforderung_nr": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Nummer einer Ersatzanforderung (EA-00001)"
+   },
+   "grund": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Grund einer Ersatzanforderung (Liste aus dem Werkzeugraum-Konzept)"
+   },
+   "ist_stillstand": {
+    "typ": "wahr",
+    "einheit": "",
+    "bedeutung": "Die Maschine steht"
+   },
+   "loesung": {
+    "typ": "objekt",
+    "einheit": "",
+    "bedeutung": "Gewählte Lösung einer Ersatzanforderung"
+   },
+   "loesungsart": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Art der Lösung: exemplar, neu_bauen"
+   },
+   "ist_gemessen": {
+    "typ": "wahr",
+    "einheit": "",
+    "bedeutung": "Werkzeug ist gemessen"
+   },
+   "hat_messpflicht": {
+    "typ": "wahr",
+    "einheit": "",
+    "bedeutung": "Ersatz muss vor dem Einbau gemessen werden"
+   },
+   "bedarf_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Ab wann der Ersatz gebraucht wird"
+   },
+   "notiz": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Freie Notiz"
+   },
+   "push": {
+    "typ": "objekt",
+    "einheit": "",
+    "bedeutung": "Stand der Benachrichtigung (Banner, Webhook)"
+   },
+   "meldungsart": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Art der Benachrichtigung"
+   },
+   "gesendet_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Versand einer Benachrichtigung"
+   },
+   "verlauf": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "Verlauf eines Vorgangs"
+   },
+   "zeiten": {
+    "typ": "objekt",
+    "einheit": "",
+    "bedeutung": "Zeitpunkte der Stationen eines Vorgangs"
+   },
+   "angefordert_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Anforderung"
+   },
+   "uebernommen_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Übernahme durch den Werkzeugraum"
+   },
+   "bereit_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Ersatz steht bereit"
+   },
+   "storniert_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Storno"
+   },
+   "dauer_bis_uebernommen_min": {
+    "typ": "zahl",
+    "einheit": "min",
+    "bedeutung": "Dauer von der Anforderung bis zur Übernahme"
+   },
+   "dauer_bis_bereit_min": {
+    "typ": "zahl",
+    "einheit": "min",
+    "bedeutung": "Dauer von der Anforderung bis zur Bereitstellung"
+   },
+   "dauer_bis_eingebaut_min": {
+    "typ": "zahl",
+    "einheit": "min",
+    "bedeutung": "Dauer von der Anforderung bis zum Einbau"
+   },
+   "anzahl_anforderungen": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Anzahl Ersatzanforderungen"
+   },
+   "anzahl_mit_stillstand": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Anzahl Anforderungen, bei denen die Maschine stand"
+   },
+   "mittel_standmenge_stueck": {
+    "typ": "zahl",
+    "einheit": "stueck",
+    "bedeutung": "Mittlere Standmenge"
+   },
+   "mittel_dauer_bis_eingebaut_min": {
+    "typ": "zahl",
+    "einheit": "min",
+    "bedeutung": "Mittlere Dauer bis zum Einbau"
+   },
+   "messauftrag": {
+    "typ": "objekt",
+    "einheit": "",
+    "bedeutung": "Offener Messauftrag am Einstellgerät"
+   },
+   "messauftrag_nr": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Nummer eines Messauftrags (9xxxxxxx)"
+   },
+   "geraet_nr": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Einstellgerät, angegeben mit seiner Kostenstelle (z. B. 7229)"
+   },
+   "ersetzt_durch_nr": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Messauftrag, der diesen ersetzt"
+   },
+   "programmkopf": {
+    "typ": "objekt",
+    "einheit": "",
+    "bedeutung": "Angaben aus dem Kopf des NC-Programms"
+   },
+   "erstellt_am": {
+    "typ": "datum",
+    "einheit": "",
+    "bedeutung": "Erstellungsdatum laut Programmkopf"
+   },
+   "postprozessor": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Postprozessor laut Programmkopf"
+   },
+   "aufspannung": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Aufspannung laut Programmkopf (z. B. 2/2)"
+   },
+   "teilename": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Teilename laut Programmkopf (bleibt im Haus, nie an Claude)"
+   },
+   "aktueller_index": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Interner Index der aktuellen Fassung"
+   },
+   "index_je_maschine": {
+    "typ": "objekt",
+    "einheit": "",
+    "bedeutung": "Interner Index je Maschine"
+   },
+   "staende": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "Abgelegte Fassungen eines NC-Programms"
+   },
+   "index": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Interner Index einer Fassung"
+   },
+   "basis_index": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Fassung, auf der eine zurückgesicherte Fassung beruht"
+   },
+   "befunde": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "Befunde des Prüfberichts"
+   },
+   "steuerung": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Steuerung: heidenhain, siemens …"
+   },
+   "abgelegt_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Ablage einer Fassung"
+   },
+   "breite_px": {
+    "typ": "ganzzahl",
+    "einheit": "px",
+    "bedeutung": "Bildbreite"
+   },
+   "hoehe_px": {
+    "typ": "ganzzahl",
+    "einheit": "px",
+    "bedeutung": "Bildhöhe"
+   },
+   "groesse_byte": {
+    "typ": "ganzzahl",
+    "einheit": "byte",
+    "bedeutung": "Dateigröße"
+   },
+   "ist_hauptfoto": {
+    "typ": "wahr",
+    "einheit": "",
+    "bedeutung": "Hauptfoto für Artikel + AG"
+   },
+   "schlagworte": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "Schlagworte (in der Oberfläche „Tags“)"
+   },
+   "aufgenommen_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Aufnahme eines Fotos"
+   },
+   "veraltet_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Seit wann ein Foto veraltet ist"
+   },
+   "vorrichtung_nr": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Artikelnummer einer Vorrichtung"
+   },
+   "vorschau_datei": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Dateiname des Vorschaubilds"
+   },
+   "auftrag": {
+    "typ": "objekt",
+    "einheit": "",
+    "bedeutung": "Gebundener Auftrag (ABK, AG, Maschine)"
+   },
+   "gebunden_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Bindung an einen Auftrag"
+   },
+   "kennungen": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "QR- oder RFID-Kennungen"
+   },
+   "bewegt_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Letzte Umlagerung"
+   },
+   "verwendung": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "Wo eine Vorrichtung verwendet wird (Artikel + AG)"
+   }
+  },
+  "tabellen": {
+   "dokument": [
+    "sammlung",
+    "id",
+    "daten",
+    "version",
+    "nr",
+    "ist_geloescht",
+    "geaendert_am"
+   ],
+   "zaehler": [
+    "name",
+    "wert"
+   ],
+   "benutzer": [
+    "kuerzel",
+    "name",
+    "rolle",
+    "passwort_hash",
+    "ist_aktiv"
+   ],
+   "sitzung": [
+    "token",
+    "benutzer_kuerzel",
+    "gueltig_bis_unix"
+   ],
+   "zoller_roh": [
+    "nr",
+    "eingegangen_am",
+    "inhalt",
+    "ergebnis"
+   ],
+   "zoller_datei": [
+    "datei",
+    "geaendert_unix",
+    "ergebnis"
+   ],
+   "importlauf": [
+    "nr",
+    "quelle",
+    "datei",
+    "beginn_am",
+    "ende_am",
+    "status",
+    "anzahl_neu",
+    "anzahl_geaendert",
+    "anzahl_unveraendert",
+    "anzahl_entfallen",
+    "anzahl_wieder_da",
+    "anzahl_abgelehnt",
+    "meldung"
+   ],
+   "importaenderung": [
+    "importlauf_nr",
+    "sammlung",
+    "dokument_id",
+    "aenderungsart",
+    "felder"
+   ],
+   "befund": [
+    "regel",
+    "sammlung",
+    "dokument_id",
+    "schwere",
+    "text",
+    "erstmals_am",
+    "zuletzt_am",
+    "erledigt_am"
+   ],
+   "schema_version": [
+    "nr",
+    "name",
+    "pruefsumme",
+    "eingespielt_am"
+   ]
+  },
+  "sichten": {
+   "v_befund_offen": [
+    "regel",
+    "sammlung",
+    "dokument_id",
+    "schwere",
+    "text",
+    "erstmals_am",
+    "zuletzt_am",
+    "offen_dauer"
+   ],
+   "v_befund_je_regel": [
+    "regel",
+    "schwere",
+    "anzahl_offen",
+    "aeltester_befund_am"
+   ],
+   "v_importlauf": [
+    "importlauf_nr",
+    "quelle",
+    "datei",
+    "beginn_am",
+    "ende_am",
+    "status",
+    "anzahl_neu",
+    "anzahl_geaendert",
+    "anzahl_unveraendert",
+    "anzahl_entfallen",
+    "anzahl_wieder_da",
+    "anzahl_abgelehnt",
+    "meldung"
+   ],
+   "v_import_stand": [
+    "quelle",
+    "letzter_lauf_am",
+    "alter_dauer"
+   ],
+   "v_rueckmeldung": [
+    "rueckmeldung_id",
+    "abk",
+    "ag",
+    "kst",
+    "beginn_am",
+    "ende_am",
+    "stueck",
+    "ausschuss_stueck",
+    "ist_ruesten"
+   ],
+   "v_einsatz": [
+    "einsatz_id",
+    "uid",
+    "kpw_nr",
+    "maschine_nr",
+    "platz",
+    "abk",
+    "ag",
+    "beginn_am",
+    "ende_am",
+    "reststandzeit_beginn_prozent",
+    "reststandzeit_ende_prozent",
+    "standzeit_soll_min",
+    "verschleiss_laenge_mm",
+    "verschleiss_radius_mm",
+    "zustand",
+    "ziel",
+    "ist_altbestand",
+    "ist_offen",
+    "dauer_min",
+    "standzeit_verbrauch_prozent",
+    "stueck",
+    "ausschuss_stueck",
+    "anzahl_rueckmeldungen"
+   ],
+   "v_einsatz_je_kpw": [
+    "kpw_nr",
+    "anzahl_einsaetze",
+    "mittel_dauer_min",
+    "mittel_stueck",
+    "mittel_standzeit_verbrauch_prozent",
+    "mittel_standzeit_soll_min",
+    "anzahl_verschlissen_oder_beschaedigt",
+    "letzter_einsatz_am"
+   ],
+   "v_preis": [
+    "artikel_nr",
+    "preis_eur",
+    "preis_am",
+    "lieferant"
+   ],
+   "v_werkzeugkosten": [
+    "beleg_nr",
+    "gebucht_am",
+    "kst",
+    "abk",
+    "status",
+    "artikel_nr",
+    "menge",
+    "preis_eur",
+    "kosten_eur"
+   ],
+   "v_werkzeugkosten_je_abk": [
+    "abk",
+    "werkzeugkosten_eur",
+    "anzahl_positionen_ohne_preis",
+    "stueck",
+    "werkzeugkosten_je_stueck_eur"
+   ],
+   "v_aufnahme_zyklen": [
+    "uid",
+    "bezeichnung",
+    "typ",
+    "inventar_nr",
+    "anzahl_aufbauten",
+    "anzahl_abbauten",
+    "anzahl_waermezyklen",
+    "anzahl_aufbauten_seit_wartung",
+    "wartung_alle_aufbauten",
+    "wartung_status",
+    "letzter_aufbau_am",
+    "letzte_wartung_am",
+    "ist_nachgezaehlt"
+   ],
+   "v_aufnahme_zyklen_je_typ": [
+    "bezeichnung",
+    "typ",
+    "anzahl_aufnahmen",
+    "summe_aufbauten",
+    "mittel_aufbauten",
+    "hoechste_aufbauten",
+    "anzahl_wartung_faellig"
+   ],
+   "v_ersatzanforderung": [
+    "anforderung_nr",
+    "status",
+    "kpw_nr",
+    "maschine_nr",
+    "platz",
+    "abk",
+    "ag",
+    "grund",
+    "ist_stillstand",
+    "standmenge_stueck",
+    "loesungsart",
+    "angefordert_am",
+    "uebernommen_am",
+    "bereit_am",
+    "erledigt_am",
+    "dauer_bis_uebernommen_min",
+    "dauer_bis_bereit_min",
+    "dauer_bis_eingebaut_min"
+   ],
+   "v_ersatzanforderung_je_kpw": [
+    "kpw_nr",
+    "grund",
+    "anzahl_anforderungen",
+    "anzahl_mit_stillstand",
+    "mittel_standmenge_stueck",
+    "mittel_dauer_bis_eingebaut_min",
+    "zuletzt_am"
+   ],
+   "v_uebertragung": [
+    "uebertragung_id",
+    "angelegt_am",
+    "maschine_nr",
+    "kpw_nr",
+    "vorgang",
+    "status",
+    "platz",
+    "magazin"
+   ]
+  },
+  "fremdformate": {
+   "lagerbelege": [
+    "prodat"
+   ],
+   "uebertragungen": [
+    "zeile"
+   ]
+  },
+  "synonyme_verboten": {
+   "m": "maschine_nr",
+   "maschine": "maschine_nr",
+   "mname": "maschine_name",
+   "nc_maschine": "kinematik_gruppe",
+   "kw": "kpw_nr",
+   "kpw": "kpw_nr",
+   "t": "platz",
+   "mw": "messwerte",
+   "st": "reststandzeit_prozent",
+   "ts": "erfasst_am",
+   "bez": "bezeichnung",
+   "art": "artikel_nr / vorgang / ortsart / aenderungsart",
+   "pw": "passwort_hash",
+   "aktiv": "ist_aktiv",
+   "mtime": "geaendert_unix",
+   "start": "beginn_am",
+   "von": "beginn_am",
+   "bis": "ende_am",
+   "anf": "beginn_am",
+   "stk": "stueck",
+   "auss": "ausschuss_stueck",
+   "doc": "id",
+   "avg": "mittel_…",
+   "pct": "…_prozent",
+   "zeit": "…_am",
+   "datum": "…_am",
+   "geloescht": "ist_geloescht",
+   "lauf": "importlauf_nr",
+   "inv": "inventar_nr",
+   "efftime_h": "effektivzeit_h"
+  },
+  "dokumentfelder": {
+   "anforderungen": {
+    "id": "id",
+    "abk": "abk",
+    "ag": "ag",
+    "bedarf_ab": "bedarf_am",
+    "bez": "bezeichnung",
+    "grund": "grund",
+    "kw": "kpw_nr",
+    "loesung": "loesung",
+    "loesung.art": "loesung.loesungsart",
+    "loesung.gemessen": "loesung.ist_gemessen",
+    "loesung.ort": "loesung.ort",
+    "loesung.uid": "loesung.uid",
+    "m": "maschine_nr",
+    "magazin": "magazin",
+    "messpflicht": "hat_messpflicht",
+    "notiz": "notiz",
+    "push": "push",
+    "push.art": "push.meldungsart",
+    "push.status": "push.status",
+    "push.ts": "push.gesendet_am",
+    "standmenge": "standmenge_stueck",
+    "status": "status",
+    "steht": "ist_stillstand",
+    "t": "platz",
+    "ts": "angefordert_am",
+    "uid_alt": "uid_ersetzt",
+    "verlauf": "verlauf",
+    "verlauf[].text": "verlauf[].text",
+    "verlauf[].ts": "verlauf[].erfasst_am",
+    "zeiten": "zeiten",
+    "zeiten.angefordert": "zeiten.angefordert_am",
+    "zeiten.bereit": "zeiten.bereit_am",
+    "zeiten.erledigt": "zeiten.erledigt_am",
+    "zeiten.storniert": "zeiten.storniert_am",
+    "zeiten.uebernommen": "zeiten.uebernommen_am"
+   },
+   "aufnahmen": {
+    "aktiv": "ist_aktiv",
+    "bez": "bezeichnung",
+    "inv": "inventar_nr",
+    "typ": "typ",
+    "uid": "uid",
+    "wartung_alle": "wartung_alle_aufbauten",
+    "wartungen": "wartungen",
+    "wartungen[].bei_aufbau": "wartungen[].anzahl_aufbauten",
+    "wartungen[].notiz": "wartungen[].notiz",
+    "wartungen[].ts": "wartungen[].gewartet_am",
+    "zyklen": "zyklen",
+    "zyklen.abbau": "zyklen.anzahl_abbauten",
+    "zyklen.aufbau": "zyklen.anzahl_aufbauten",
+    "zyklen.letzte_wartung": "zyklen.letzte_wartung_am",
+    "zyklen.letzter_abbau": "zyklen.letzter_abbau_am",
+    "zyklen.letzter_aufbau": "zyklen.letzter_aufbau_am",
+    "zyklen.nachgezaehlt": "zyklen.ist_nachgezaehlt",
+    "zyklen.seit_wartung": "zyklen.anzahl_aufbauten_seit_wartung"
+   },
+   "auftraege": {
+    "_herkunft": "_herkunft",
+    "_herkunft.am": "_herkunft.abgeglichen_am",
+    "_herkunft.entfallen": "_herkunft.entfallen_am",
+    "_herkunft.hash": "_herkunft.pruefsumme",
+    "_herkunft.lauf": "_herkunft.importlauf_nr",
+    "_herkunft.lauf_entfallen": "_herkunft.entfallen_importlauf_nr",
+    "_herkunft.quelle": "_herkunft.quelle",
+    "abk": "abk",
+    "ag": "ag",
+    "art": "artikel_text",
+    "artikel": "artikel_nr",
+    "bereich": "bereich",
+    "doc": "id",
+    "ende": "ende_am",
+    "kin_gruppe": "kinematik_gruppe",
+    "m": "maschine_nr",
+    "menge": "menge",
+    "mname": "maschine_name",
+    "nc": "nc_nr",
+    "nc_von": "programmierer_kuerzel",
+    "ncdone": "ist_nc_fertig",
+    "phase": "phase",
+    "prio": "prioritaet",
+    "quelle": "quelle",
+    "start": "beginn_am",
+    "wkz": "werkzeuge",
+    "wkz[].kw": "werkzeuge[].kpw_nr",
+    "wkz[].standzeit": "werkzeuge[].standzeit_soll_min",
+    "zeichnungsindex": "zeichnungsindex"
+   },
+   "buchungen": {
+    "text": "text",
+    "ts": "erfasst_am",
+    "typ": "typ",
+    "wer": "benutzer_kuerzel"
+   },
+   "einsaetze": {
+    "id": "id",
+    "abk": "abk",
+    "ag": "ag",
+    "altbestand": "ist_altbestand",
+    "bis": "ende_am",
+    "kw": "kpw_nr",
+    "m": "maschine_nr",
+    "st_bis": "reststandzeit_ende_prozent",
+    "st_von": "reststandzeit_beginn_prozent",
+    "standzeit_soll_min": "standzeit_soll_min",
+    "t": "platz",
+    "uid": "uid",
+    "von": "beginn_am",
+    "vx": "verschleiss_radius_mm",
+    "vz": "verschleiss_laenge_mm",
+    "ziel": "ziel",
+    "zustand": "zustand"
+   },
+   "exemplare": {
+    "aktiv": "ist_aktiv",
+    "altbestand": "ist_altbestand",
+    "ausgebaut": "ausgebaut_am",
+    "bez": "bezeichnung",
+    "duplo": "duplo_nr",
+    "einsatz": "einsatz_id",
+    "ersatz_fuer": "ersatz_fuer_platz",
+    "kw": "kpw_nr",
+    "magazin": "magazin",
+    "messen": "messstatus",
+    "mw": "messwerte",
+    "mw[].auftrag": "messwerte[].messauftrag_nr",
+    "mw[].geraet": "messwerte[].geraet_nr",
+    "mw[].q": "messwerte[].quelle",
+    "mw[].r": "messwerte[].radius_mm",
+    "mw[].ts": "messwerte[].gemessen_am",
+    "mw[].vx": "messwerte[].verschleiss_radius_mm",
+    "mw[].vz": "messwerte[].verschleiss_laenge_mm",
+    "mw[].w1": "messwerte[].winkel1_grad",
+    "mw[].w2": "messwerte[].winkel2_grad",
+    "mw[].x": "messwerte[].durchmesser_mm",
+    "mw[].z": "messwerte[].laenge_mm",
+    "mw[].zustand": "messwerte[].zustand",
+    "ort": "ort",
+    "st": "reststandzeit_prozent",
+    "t": "platz",
+    "uid": "uid",
+    "ziel": "ziel",
+    "ziel.abk": "ziel.abk",
+    "ziel.ag": "ziel.ag",
+    "ziel.anf": "ziel.anforderung_nr",
+    "ziel.m": "ziel.maschine_nr",
+    "ziel.magazin": "ziel.magazin",
+    "ziel.t": "ziel.platz",
+    "zoller": "messauftrag",
+    "zoller.geraet": "messauftrag.geraet_nr",
+    "zoller.sid": "messauftrag.messauftrag_nr",
+    "zoller.ts": "messauftrag.angelegt_am",
+    "zusammengebaut": "zusammengebaut_am",
+    "zustand": "zustand"
+   },
+   "fotos": {
+    "id": "id",
+    "abk": "abk",
+    "ag": "ag",
+    "artikel": "artikel_nr",
+    "breite": "breite_px",
+    "bytes": "groesse_byte",
+    "datei": "datei",
+    "geaendert": "geaendert_am",
+    "haupt": "ist_hauptfoto",
+    "hoehe": "hoehe_px",
+    "m": "maschine_nr",
+    "notiz": "notiz",
+    "status": "status",
+    "tags": "schlagworte",
+    "ts": "aufgenommen_am",
+    "veraltet_seit": "veraltet_am",
+    "vorrichtung": "vorrichtung_nr",
+    "vorschau": "vorschau_datei"
+   },
+   "kisten": {
+    "angelegt": "angelegt_am",
+    "auftrag": "auftrag",
+    "auftrag.abk": "auftrag.abk",
+    "auftrag.ag": "auftrag.ag",
+    "auftrag.m": "auftrag.maschine_nr",
+    "gebunden": "gebunden_am",
+    "kennungen": "kennungen",
+    "nr": "nr",
+    "ort": "ort",
+    "status": "status"
+   },
+   "komponenten": {
+    "nr": "komponente_nr",
+    "wt_id": "wintool_id",
+    "bez": "bezeichnung",
+    "typ": "typ",
+    "adapter": "ist_adapter",
+    "schneide": "ist_schneide",
+    "hersteller_nr": "hersteller_nr",
+    "dmc": "durchmesser_mm",
+    "len": "laenge_mm",
+    "benutzt": "ist_benutzt"
+   },
+   "kpw": {
+    "_herkunft": "_herkunft",
+    "_herkunft.am": "_herkunft.abgeglichen_am",
+    "_herkunft.entfallen": "_herkunft.entfallen_am",
+    "_herkunft.hash": "_herkunft.pruefsumme",
+    "_herkunft.lauf": "_herkunft.importlauf_nr",
+    "_herkunft.lauf_entfallen": "_herkunft.entfallen_importlauf_nr",
+    "_herkunft.quelle": "_herkunft.quelle",
+    "id": "id",
+    "a": "anzahl_aufnahmen",
+    "al": "auskraglaenge_mm",
+    "b": "anzahl_bauteile",
+    "bez": "bezeichnung",
+    "d": "durchmesser_mm",
+    "laenge": "laenge_mm",
+    "r": "radius_mm",
+    "zaehne": "anzahl_zaehne",
+    "traeger": "traeger",
+    "klasse": "klasse",
+    "sorte": "sorte",
+    "bauform": "bauform",
+    "stichwort": "stichwort",
+    "kuehlung": "kuehlung",
+    "standzeit": "standzeit_soll_min",
+    "wt_locked": "ist_wintool_gesperrt",
+    "bevorzugt": "ist_bevorzugt",
+    "cam": "cam_systeme",
+    "angelegt": "angelegt_am",
+    "geaendert": "geaendert_am",
+    "kw": "kpw_nr",
+    "standard": "ist_standardwerkzeug",
+    "komp": "komponenten",
+    "komp[].pos": "komponenten[].position",
+    "komp[].nr": "komponenten[].komponente_nr",
+    "komp[].bez": "komponenten[].bezeichnung",
+    "komp[].menge": "komponenten[].menge",
+    "komp[].schneide": "komponenten[].ist_schneide",
+    "komp[].adapter": "komponenten[].ist_adapter",
+    "komp[].typ": "komponenten[].typ",
+    "komp[].g": "komponenten[].geometrie",
+    "mess": "messvorgaben",
+    "mess[].nr": "messvorgaben[].messpunkt_nr",
+    "mess[].z": "messvorgaben[].laenge_mm",
+    "mess[].x": "messvorgaben[].durchmesser_mm",
+    "mess[].r": "messvorgaben[].radius_mm",
+    "mess[].fokus": "messvorgaben[].fokus",
+    "mess[].prog": "messvorgaben[].messprogramm",
+    "mess[].awv": "messvorgaben[].anwahlwert",
+    "mess[].zmin": "messvorgaben[].laenge_untergrenze_mm",
+    "mess[].zmax": "messvorgaben[].laenge_obergrenze_mm",
+    "mess[].xmin": "messvorgaben[].durchmesser_untergrenze_mm",
+    "mess[].xmax": "messvorgaben[].durchmesser_obergrenze_mm",
+    "mess[].rmin": "messvorgaben[].radius_untergrenze_mm",
+    "mess[].rmax": "messvorgaben[].radius_obergrenze_mm"
+   },
+   "lagerbelege": {
+    "abk": "abk",
+    "job": "haenel_auftrag",
+    "kennung": "beleg_nr",
+    "kst": "kst",
+    "pos": "positionen",
+    "pos[].art": "positionen[].artikel_nr",
+    "pos[].prodat": "positionen[].prodat_artikel_nr",
+    "pos[].hl": "positionen[].haenel_nr",
+    "pos[].menge": "positionen[].menge",
+    "richtung": "richtung",
+    "status": "status",
+    "ts": "erfasst_am",
+    "wer": "benutzer_kuerzel",
+    "prodat": "prodat"
+   },
+   "messauftraege": {
+    "datei": "datei",
+    "erledigt": "erledigt_am",
+    "ersetzt_durch": "ersetzt_durch_nr",
+    "geraet": "geraet_nr",
+    "pos": "positionen",
+    "pos[].duplo": "positionen[].duplo_nr",
+    "pos[].kw": "positionen[].kpw_nr",
+    "pos[].uid": "positionen[].uid",
+    "sid": "messauftrag_nr",
+    "status": "status",
+    "ts": "angelegt_am"
+   },
+   "montagen": {
+    "aktiv": "ist_aktiv",
+    "bez": "bezeichnung",
+    "kw": "kpw_nr",
+    "mw": "messwerte",
+    "ort": "ort",
+    "st": "reststandzeit_prozent",
+    "uid": "uid",
+    "zerlegt": "zerlegt_am",
+    "zusammengebaut": "zusammengebaut_am"
+   },
+   "ncmaschinen": {
+    "code": "kinematik_gruppe",
+    "name": "name",
+    "wt_nr": "wintool_nr"
+   },
+   "ncprogramme": {
+    "aktuell": "aktueller_index",
+    "kopf": "programmkopf",
+    "kopf.artikel": "programmkopf.artikel_nr",
+    "kopf.autor": "programmkopf.programmierer_kuerzel",
+    "kopf.erstellt": "programmkopf.erstellt_am",
+    "kopf.kundennummer": "programmkopf.kunden_nr",
+    "kopf.maschine": "programmkopf.maschine_nr",
+    "kopf.maschine_text": "programmkopf.maschine_text",
+    "kopf.maschinen": "programmkopf.maschinen",
+    "kopf.postprozessor": "programmkopf.postprozessor",
+    "kopf.spannung": "programmkopf.aufspannung",
+    "kopf.teilename": "programmkopf.teilename",
+    "kopf.zeichnung": "programmkopf.zeichnung_nr",
+    "kopf.zeichnungsindex": "programmkopf.zeichnungsindex",
+    "maschinen": "index_je_maschine",
+    "nc_maschine": "kinematik_gruppe",
+    "nr": "nc_nr",
+    "staende": "staende",
+    "staende[].basis": "staende[].basis_index",
+    "staende[].befunde": "staende[].befunde",
+    "staende[].datei": "staende[].datei",
+    "staende[].index": "staende[].index",
+    "staende[].kopf": "staende[].programmkopf",
+    "staende[].maschine": "staende[].maschine_nr",
+    "staende[].pruefsumme": "staende[].pruefsumme",
+    "staende[].quelle": "staende[].quelle",
+    "staende[].steuerung": "staende[].steuerung",
+    "staende[].ts": "staende[].abgelegt_am",
+    "staende[].werkzeuge": "staende[].werkzeuge"
+   },
+   "orte": {
+    "id": "id",
+    "art": "ortsart",
+    "eltern": "eltern_id",
+    "name": "name"
+   },
+   "preise": {
+    "_herkunft": "_herkunft",
+    "_herkunft.am": "_herkunft.abgeglichen_am",
+    "_herkunft.entfallen": "_herkunft.entfallen_am",
+    "_herkunft.hash": "_herkunft.pruefsumme",
+    "_herkunft.lauf": "_herkunft.importlauf_nr",
+    "_herkunft.lauf_entfallen": "_herkunft.entfallen_importlauf_nr",
+    "_herkunft.quelle": "_herkunft.quelle",
+    "art": "artikel_nr",
+    "bestellung": "bestell_nr",
+    "datum": "preis_am",
+    "lieferant": "lieferant",
+    "preis": "preis_eur",
+    "quelle": "quelle"
+   },
+   "rueckmeldungen": {
+    "_herkunft": "_herkunft",
+    "_herkunft.am": "_herkunft.abgeglichen_am",
+    "_herkunft.entfallen": "_herkunft.entfallen_am",
+    "_herkunft.hash": "_herkunft.pruefsumme",
+    "_herkunft.lauf": "_herkunft.importlauf_nr",
+    "_herkunft.lauf_entfallen": "_herkunft.entfallen_importlauf_nr",
+    "_herkunft.quelle": "_herkunft.quelle",
+    "id": "id",
+    "abk": "abk",
+    "ag": "ag",
+    "ag_fertig": "ist_ag_fertig",
+    "anf": "beginn_am",
+    "auss": "ausschuss_stueck",
+    "efftime_h": "effektivzeit_h",
+    "ende": "ende_am",
+    "kst": "kst",
+    "ruest": "ist_ruesten",
+    "stk": "stueck"
+   },
+   "uebertragungen": {
+    "id": "id",
+    "art": "vorgang",
+    "kw": "kpw_nr",
+    "m": "maschine_nr",
+    "status": "status",
+    "ts": "angelegt_am",
+    "uid": "uid",
+    "zeile": "zeile"
+   },
+   "verbrauch": {
+    "art": "artikel_nr",
+    "bez": "bezeichnung",
+    "typ": "typ",
+    "lagerort": "lagerort",
+    "bestand": "bestand",
+    "bestand_prodat": "bestand_prodat",
+    "standort": "standort",
+    "erkannt": "erkannt_aus",
+    "nachschliff": "ist_nachschliff",
+    "kurz": "kurzname",
+    "komp": "komponente_nr",
+    "hersteller_nr": "hersteller_nr",
+    "dmc": "durchmesser_mm",
+    "len": "laenge_mm",
+    "kpw": "kpw_nr_liste",
+    "prodat": "prodat_artikel_nr",
+    "hl": "haenel_nr"
+   },
+   "vorrichtungen": {
+    "angelegt": "angelegt_am",
+    "artnr": "artikel_nr",
+    "bewegt": "bewegt_am",
+    "bez": "bezeichnung",
+    "kennungen": "kennungen",
+    "ort": "ort",
+    "verwendung": "verwendung",
+    "verwendung[].ag": "verwendung[].ag",
+    "verwendung[].artikel": "verwendung[].artikel_nr"
+   },
+   "werkzeuglisten": {
+    "_herkunft": "_herkunft",
+    "_herkunft.am": "_herkunft.abgeglichen_am",
+    "_herkunft.entfallen": "_herkunft.entfallen_am",
+    "_herkunft.hash": "_herkunft.pruefsumme",
+    "_herkunft.lauf": "_herkunft.importlauf_nr",
+    "_herkunft.lauf_entfallen": "_herkunft.entfallen_importlauf_nr",
+    "_herkunft.quelle": "_herkunft.quelle",
+    "id": "id",
+    "ident": "nc_nr",
+    "nc_maschine": "kinematik_gruppe",
+    "bez": "bezeichnung",
+    "angelegt": "angelegt_am",
+    "geaendert": "geaendert_am",
+    "pos": "positionen",
+    "pos[].kw": "positionen[].kpw_nr",
+    "pos[].t": "positionen[].platz",
+    "pos[].d": "positionen[].radiuskorrektur_nr",
+    "pos[].h": "positionen[].laengenkorrektur_nr"
+   }
+  }
+ }
 }

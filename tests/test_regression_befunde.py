@@ -68,7 +68,7 @@ def test_datenbank_sichert_den_platz_selbst(db):
     """Letzte Sicherung: der eindeutige Index greift auch, wenn jemand an server.py vorbei schreibt."""
     js = db.dump({"uid": U3, "kw": "10081", "ort": "7044", "t": "1", "aktiv": True})
     with pytest.raises(Exception) as fehler:
-        db.q("INSERT INTO {T}dokument(sammlung,id,daten,version,nr,geloescht,geaendert) "
+        db.q("INSERT INTO {T}dokument(sammlung,id,daten,version,nr,ist_geloescht,geaendert_am) "
              "VALUES('exemplare',?,CAST(? AS {J}),1,999,?,?)", (U3 + "X", js, False, "jetzt"))
     db.con.rollback()
     assert "unique" in str(fehler.value).lower() or "exemplar_platz_eindeutig" in str(fehler.value)

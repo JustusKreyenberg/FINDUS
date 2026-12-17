@@ -93,7 +93,7 @@ def bestand_erzeugen(tmp):
                         ("preise", [{"art": "100200", "preis": "18,50", "datum": "01.12.2026"}])):
         docs = (ki.rueckmeldungen if art == "rueckmeldungen" else ki.preise)(zeilen)[art]
         db.schreiben([{"op": "set", "c": art, "id": i, "d": d} for i, d in docs.items()], wer="import:prodat_" + art)
-    rows = db.q("SELECT sammlung,id,daten,version,nr,geloescht,geaendert FROM dokument ORDER BY nr", all=True)
+    rows = db.q("SELECT sammlung,id,daten,version,nr,ist_geloescht,geaendert_am FROM dokument ORDER BY nr", all=True)
     db.con.close()
     return rows
 
@@ -116,17 +116,21 @@ def main():
     schritt("2. Bestand aus einem Arbeitstag mit dem echten Server-Code (+ doppelt belegter Platz im Altbestand)")
     rows = bestand_erzeugen(tmp)
     with psycopg.connect(a.dsn) as con:
+        # Spaltennamen des Basisstands (vor Migration 0009 noch geloescht/geaendert)
+        sp = {r[0] for r in con.execute("SELECT column_name FROM information_schema.columns "
+                                        "WHERE table_schema='findus' AND table_name='dokument'").fetchall()}
+        gel, gea = ("ist_geloescht", "geaendert_am") if "ist_geloescht" in sp else ("geloescht", "geaendert")
+        einfuegen = f"INSERT INTO findus.dokument(sammlung,id,daten,version,nr,{gel},{gea}) VALUES(%s,%s,%s::jsonb,%s,%s,%s,%s)"
         for s, i, d, v, nr, g, ts in rows:
-            con.execute("INSERT INTO findus.dokument(sammlung,id,daten,version,nr,geloescht,geaendert) VALUES(%s,%s,%s::jsonb,%s,%s,%s,%s)",
-                        (s, i, d, v, nr, bool(g), ts))
+            con.execute(einfuegen, (s, i, d, v, nr, bool(g), ts))
         n = max(r[4] for r in rows)
         # Alte Daten: zwei Werkzeuge auf T5. Hat der Basisstand Migration 0008 schon, verhindert der Index das – dann
         # liegt der zweite auf T6 (die Prüfung des zurückgestellten Index entfällt, weil 0008 nicht erneut läuft).
         schon_0008 = con.execute("SELECT 1 FROM pg_indexes WHERE schemaname='findus' AND indexname='exemplar_platz_eindeutig'").fetchone()
         for k, uid in enumerate(("E0:04:01:00:00:00:03:01", "E0:04:01:00:00:00:03:02")):
             t = str(5 + k) if schon_0008 else "5"
-            con.execute("INSERT INTO findus.dokument(sammlung,id,daten,version,nr,geloescht,geaendert) VALUES('exemplare',%s,%s::jsonb,1,%s,false,'2026-12-01')",
-                        (uid, json.dumps({"uid": uid, "kw": f"1150{k}", "ort": "7137", "t": t, "aktiv": True}), n + 1 + k))
+            con.execute(einfuegen, ("exemplare", uid, json.dumps({"uid": uid, "kw": f"1150{k}", "ort": "7137", "t": t, "aktiv": True}),
+                                    1, n + 1 + k, False, "2026-12-01"))
         con.execute("UPDATE findus.zaehler SET wert=%s WHERE name='nr'", (n + 2,))
         basis_hat_0008 = bool(schon_0008)
     print(f"    {len(rows) + 2} Dokumente übernommen")

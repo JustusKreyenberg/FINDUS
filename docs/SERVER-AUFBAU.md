@@ -191,7 +191,7 @@ sudo systemctl disable --now findus-update.timer   # … und den Timer anhalten,
 
 **Zeitpunkt:** Im Testbetrieb alle 15 Minuten. **Für den Live-Betrieb** (Entscheidung 14.12.2026) in `/etc/systemd/system/findus-update.timer` `OnCalendar=*-*-* 03:00` und `Persistent=false` setzen, dann `sudo systemctl daemon-reload && sudo systemctl restart findus-update.timer`. `Persistent=false` verhindert, dass ein Server, der um 03:00 aus war, das Update beim Hochfahren mitten in der Schicht nachholt. Die Sicherung um 02:30 läuft vorher. Wer ein Update sofort braucht, startet `sudo /opt/findus/aktualisieren.sh` von Hand.
 
-**Wichtig für Entwickler:** Migrationen dürfen nur ergänzen (neue Tabellen, neue Spalten). Beim Zurückrollen bleibt die Datenbank auf dem neuen Stand, der alte Programmstand muss damit weiterlaufen.
+**Wichtig für Entwickler:** Migrationen dürfen nur ergänzen (neue Tabellen, neue Spalten). Beim Zurückrollen bleibt die Datenbank auf dem neuen Stand, der alte Programmstand muss damit weiterlaufen. **Ausnahme Umbau-Migration** (Dateiname enthält `_umbau_`, z. B. `0009_umbau_feldnamen.sql`): Scheitert das Einspielen danach, hält das Skript den Dienst an, spielt die Sicherung von unmittelbar vor der Migration zurück (`db/sicherung_einspielen.py`, nur Schema `findus`) und erst dann den alten Programmstand. Daten, die zwischen Migration und Fehler geschrieben wurden (Sekunden), gehen dabei verloren.
 
 ## Prüfliste nach dem Aufbau
 

@@ -47,8 +47,13 @@ def umgebung(tmp_path):
     protokoll = tmp_path / "protokoll.txt"
     protokoll.write_text("")
     stub(str(tmp_path / "systemctl"), "neustart")
-    stub(str(tmp_path / "sicherung"), "sicherung")
-    stub(str(tmp_path / "python"), "migration")
+    schreiben(str(tmp_path / "systemctl"), '#!/bin/sh\ncase "$1" in stop) echo stopp ;; *) echo neustart ;; esac >> "$PROTOKOLL"\n')
+    schreiben(str(tmp_path / "sicherung"), f'#!/bin/sh\necho sicherung >> "$PROTOKOLL"\necho x > {tmp_path}/s.dump\n'
+                                           f'echo "Sicherung: {tmp_path}/s.dump (4,0K)"\n')
+    schreiben(str(tmp_path / "python"), '#!/bin/sh\ncase "$1" in *sicherung_einspielen.py) echo "zurueckspielen $3" ;; '
+                                        '*) echo migration ;; esac >> "$PROTOKOLL"\n')
+    for s in ("systemctl", "sicherung", "python"):
+        os.chmod(str(tmp_path / s), 0o755)
     env = {k: v for k, v in os.environ.items() if k != "FINDUS_DB"}
     env.update({
         "FINDUS_REPO": str(spiegel), "FINDUS_ZIEL": str(ziel), "FINDUS_STAND_DIR": str(tmp_path / "stand"),
@@ -129,6 +134,28 @@ def test_sicherung_vor_migration(umgebung):
     umgebung.commit("db/migrations/findus/0002_neu.sql", "SELECT 2;\n")
     umgebung.lauf()
     assert umgebung.aufrufe() == ["sicherung", "migration", "neustart"]
+
+
+def test_umbau_migration_spielt_bei_fehler_die_sicherung_zurueck(umgebung, tmp_path):
+    """Regel_UmbauMigration: _umbau_-Migration + Server antwortet nicht → Dienst anhalten, Sicherung zurück, alter Stand."""
+    umgebung.env["FINDUS_DB"] = "postgresql://findus:PASSWORT@localhost/findus"
+    umgebung.lauf()
+    umgebung.protokoll.write_text("")
+    schreiben(str(umgebung.quelle / "db/migrations/findus/0002_umbau_namen.sql"), "ALTER TABLE x RENAME COLUMN a TO b;\n")
+    umgebung.commit("findus/server/server.py", "kaputt\n")
+    out = umgebung.lauf(ok=False)
+    assert umgebung.aufrufe() == ["sicherung", "migration", "neustart", "stopp", "zurueckspielen", f"{tmp_path}/s.dump", "neustart"]
+    assert "Sicherung von vor der Umbau-Migration" in out and umgebung.server() == "gut 1\n"
+
+
+def test_normale_migration_spielt_keine_sicherung_zurueck(umgebung):
+    umgebung.env["FINDUS_DB"] = "postgresql://findus:PASSWORT@localhost/findus"
+    umgebung.lauf()
+    umgebung.protokoll.write_text("")
+    schreiben(str(umgebung.quelle / "db/migrations/findus/0002_neu.sql"), "CREATE TABLE y(a int);\n")
+    umgebung.commit("findus/server/server.py", "kaputt\n")
+    umgebung.lauf(ok=False)
+    assert "zurueckspielen" not in umgebung.aufrufe()
 
 
 def test_umgeschriebenes_main_wird_abgelehnt(umgebung):

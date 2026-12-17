@@ -274,7 +274,7 @@ def werkzeugliste(aufrufe):
 # ------------------------------------------------------------------ Prüfbericht (mit Datenbank)
 def _sammlung(db, c):
     with db.lock:
-        rows = db.q("SELECT id,daten FROM {T}dokument WHERE sammlung=? AND NOT geloescht", (c,), all=True)
+        rows = db.q("SELECT id,daten FROM {T}dokument WHERE sammlung=? AND NOT ist_geloescht", (c,), all=True)
         db.con.commit()
     return {r[0]: db.lade(r[1]) for r in rows}
 

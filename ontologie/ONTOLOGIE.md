@@ -11,7 +11,7 @@ Gemeinsames Vokabular für alle Projekte rund um Werk 2 (Henstedt-Ulzburg): Rüs
 - **Status:** bestätigt · dokumentiert · Annahme · Vorschlag · offen. Nur „bestätigt“ ist an der Maschine/im Test verifiziert.
 - **Personen:** keine Namen und keine einzelnen MA-Nummern in der Ontologie, nur Rollen und Fähigkeiten (Betriebsrat).
 
-Umfang: 146 Begriffe (Klassen), 121 Beziehungen/Merkmale, 313 konkrete Einträge (Maschinen, Parameter, Regeln …).
+Umfang: 146 Begriffe (Klassen), 121 Beziehungen/Merkmale, 315 konkrete Einträge (Maschinen, Parameter, Regeln …).
 
 ## Kernzusammenhang
 
@@ -678,6 +678,8 @@ flowchart LR
 | `Pruefung_Automatisch` | Automatische Prüfung bei jedem Push | regel: GitHub Actions (.github/workflows/pruefen.yml): Python übersetzbar, JSON gültig, Ontologie/Schaubild/Hilfe aktuell, Datenschutz (datenschutz.py: IP/MAC, Personenfelder, Zugangsdaten), alle Tests mit SQLite und mit PostgreSQL (FINDUS_TEST_PG), Selbsttest gegen PostgreSQL, Migrationen leer zweimal, Migrationen mit Daten vom Stand main (db/upgrade_pruefen.py, alle Grafana-Sichten abgefragt), Oberfläche im Browser (Playwright, Rolle Einrichter, 412 px), Tests mit Zufallseingaben (hypothesis), Beispieldateien gegen Sollstand (tests/beispiele/), Android-App bauen. — Ausgebaut 16.12.2026. Die PostgreSQL-Tests fanden sofort einen Fehler: jsonb kam als dict, Ausbau schloss unter PostgreSQL keinen Einsatz (DB.lade kopiert jetzt). | bestätigt |
 | `Pruefung_Nachtlauf` | Nächtliche Prüfung mit echten Daten im Haus | regel: nachtlauf.py, Aufgabe FINDUS\Nachtlauf (Standard 03:40, FINDUS_NACHTLAUF_UM): Probe-Import der neuesten Lieferungen (schreibt nichts), Datenqualität mit Vergleich zur Vornacht (Alarm ab +20 % und +10 Befunden oder neuer Fehler-Regel), Selbsttest gegen findus_test, Datenschutz-Prüfung des Repos mit der Sperrliste FINDUS_SPERRLISTE (nur auf dem PC). Bericht <Daten>\nachtlauf\, Alarm an FINDUS_NACHT_URL. — 16.12.2026. Echte Daten verlassen das Haus nicht; deshalb läuft dieser Teil nicht auf GitHub. | Vorschlag |
 | `Regel_ZollerSchneidenform` | Messauftrag nur mit Schneidenform | regel: Ohne Schneidenform (CES, = WinTool-Fokus, z. B. 21 = Durchmesser + Länge) startet das Messprogramm am Zoller nicht. FINDUS schreibt keinen Messauftrag für ein KPW ohne Fokus in der Messvorgabe, sondern meldet es (Ersatz nur über FINDUS_ZOLLER_SCHNEIDENFORM). — Test am Hyperion 17.12.2026; server.zoller_messauftrag. | bestätigt |
+| `Regel_Feldbenennung` | Einheitliche Feldnamen in der FINDUS-Datenbank | regel: Alle Spalten und Felder folgen FELD_REGELN (FN01–FN11): deutsch, snake_case, Wörter aus dem Wortschatz, Endungen nach Typ (_am, _unix, _dauer, ist_/hat_, Einheit), ein Begriff ein Name. Verzeichnis: FELDER, Soll-Schema: TABELLEN/SICHTEN, Zuordnung der Dokumentfelder: DOKUMENTFELDER. Die automatische Prüfung vergleicht die echte Datenbank damit. — Entscheidung Anwender 17.12.2026: Tabellen und Sichten sofort (Migration 0009), Dokumentfelder nach dem Pilot; Verzeichnis in der Ontologie. Prüfung: db/feldnamen.py, tests/test_feldnamen.py. | bestätigt |
+| `Regel_UmbauMigration` | Umbenennen nur als Umbau-Migration mit Rückfall auf die Sicherung | regel: Migrationen ergänzen nur – außer Umbau-Migrationen (Dateiname enthält _umbau_). Sie dürfen umbenennen; scheitert das Einspielen danach, spielt das Aktualisieren den alten Programmstand UND die Sicherung von unmittelbar vor der Migration zurück (db/sicherung_einspielen.py). server.py stellt alte Datenbanken beim Start genauso um, damit SQLite und PostgreSQL gleich bleiben. — 17.12.2026, erste Umbau-Migration: 0009_umbau_feldnamen.sql. | bestätigt |
 
 ### Hauptprogramm (.MPF)
 
@@ -951,6 +953,607 @@ flowchart LR
 | `DQ_DQ23` | DQ23 Werkzeugliste aus dem NC-Programm weicht von WinTool ab | schwere: hinweis; zustaendig: NC-Programmierer (KS 5001) | dokumentiert |
 | `DQ_DQ26` | DQ26 Platz an einer Maschine doppelt belegt | schwere: fehler; zustaendig: Werkzeugraum/Voreinstellung | dokumentiert |
 
+## Datenbank: Feldnamen
+
+Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`. Die automatische Prüfung (`db/feldnamen.py`) vergleicht die echte Datenbank damit.
+
+### Regeln
+
+- **FN01** Kleinbuchstaben, Ziffern und Unterstrich (snake_case), beginnt mit einem Buchstaben, höchstens 40 Zeichen; ä/ö/ü/ß als ae/oe/ue/ss.
+- **FN02** Deutsch. Jedes Wort steht im WORTSCHATZ; Abkürzungen nur aus dem FELD_GLOSSAR (kpw, abk, ag, kst, nc, uid, Einheiten).
+- **FN03** Ein Begriff, ein Name: Jeder Name steht einmal in FELDER mit Typ, Einheit und Bedeutung und heißt in jeder Tabelle, Sicht und Sammlung dasselbe.
+- **FN04** Zeitpunkte enden auf _am (Tabellen: ISO-8601-Text in UTC, Sichten: timestamptz), Unix-Sekunden auf _unix, Zeitspannen (interval) auf _dauer.
+- **FN05** Ja/Nein-Felder beginnen mit ist_ oder hat_.
+- **FN06** Mengen mit Einheit enden auf die Einheit: _mm, _min, _h, _s, _eur, _prozent, _stueck, _px, _byte, _grad. „min“ heißt immer Minuten; Grenzen heißen _untergrenze/_obergrenze.
+- **FN07** Zählungen beginnen mit anzahl_, Mittelwerte mit mittel_, Summen mit summe_.
+- **FN08** id und nr nur als Schlüssel der eigenen Tabelle; als Verweis <gegenstand>_id bzw. <gegenstand>_nr (dokument_id, importlauf_nr, kpw_nr, maschine_nr). Sichten haben kein nacktes id/nr.
+- **FN09** Tabellen heißen in der Einzahl (befund, importlauf), Sichten v_<gegenstand>[_je_<gegenstand>], Dokument-Sammlungen in der Mehrzahl.
+- **FN10** Fremdformate behalten die Namen des fremden Systems und stehen gesammelt in einem Feld, das nach dem System heißt (lagerbelege.prodat, uebertragungen.zeile). Systemfelder beginnen mit _ (_herkunft).
+- **FN11** Umbenennen ist eine Umbau-Migration (…_umbau_….sql): Beim Rückfall spielt das Aktualisieren die Sicherung von vor der Migration zurück.
+
+### Abkürzungen
+
+`abk` Arbeitsbegleitkarte (Fertigungsauftrag in Prodat), `ag` Arbeitsgang, `kst` Kostenstelle (Prodat), `kpw` Komplettwerkzeug (nie KW), `nc` Numerical Control: NC-Programm, `uid` UID des NFC-Chips, `id` Schlüssel (Text), `nr` Nummer, `cam` CAM-System, `eur` Euro, `mm` Millimeter, `min` Minuten (nie Minimum), `h` Stunden, `s` Sekunden, `px` Bildpunkte, `unix` Unix-Zeit in Sekunden, `byte` Byte, `grad` Winkelgrad, `prozent` Prozent, `v` Sicht (Präfix vor dem Namen einer Sicht)
+
+### Tabellen und Sichten (Schema findus)
+
+| Tabelle/Sicht | Spalten |
+|---|---|
+| `dokument` | sammlung, id, daten, version, nr, ist_geloescht, geaendert_am |
+| `zaehler` | name, wert |
+| `benutzer` | kuerzel, name, rolle, passwort_hash, ist_aktiv |
+| `sitzung` | token, benutzer_kuerzel, gueltig_bis_unix |
+| `zoller_roh` | nr, eingegangen_am, inhalt, ergebnis |
+| `zoller_datei` | datei, geaendert_unix, ergebnis |
+| `importlauf` | nr, quelle, datei, beginn_am, ende_am, status, anzahl_neu, anzahl_geaendert, anzahl_unveraendert, anzahl_entfallen, anzahl_wieder_da, anzahl_abgelehnt, meldung |
+| `importaenderung` | importlauf_nr, sammlung, dokument_id, aenderungsart, felder |
+| `befund` | regel, sammlung, dokument_id, schwere, text, erstmals_am, zuletzt_am, erledigt_am |
+| `schema_version` | nr, name, pruefsumme, eingespielt_am |
+| `v_befund_offen` | regel, sammlung, dokument_id, schwere, text, erstmals_am, zuletzt_am, offen_dauer |
+| `v_befund_je_regel` | regel, schwere, anzahl_offen, aeltester_befund_am |
+| `v_importlauf` | importlauf_nr, quelle, datei, beginn_am, ende_am, status, anzahl_neu, anzahl_geaendert, anzahl_unveraendert, anzahl_entfallen, anzahl_wieder_da, anzahl_abgelehnt, meldung |
+| `v_import_stand` | quelle, letzter_lauf_am, alter_dauer |
+| `v_rueckmeldung` | rueckmeldung_id, abk, ag, kst, beginn_am, ende_am, stueck, ausschuss_stueck, ist_ruesten |
+| `v_einsatz` | einsatz_id, uid, kpw_nr, maschine_nr, platz, abk, ag, beginn_am, ende_am, reststandzeit_beginn_prozent, reststandzeit_ende_prozent, standzeit_soll_min, verschleiss_laenge_mm, verschleiss_radius_mm, zustand, ziel, ist_altbestand, ist_offen, dauer_min, standzeit_verbrauch_prozent, stueck, ausschuss_stueck, anzahl_rueckmeldungen |
+| `v_einsatz_je_kpw` | kpw_nr, anzahl_einsaetze, mittel_dauer_min, mittel_stueck, mittel_standzeit_verbrauch_prozent, mittel_standzeit_soll_min, anzahl_verschlissen_oder_beschaedigt, letzter_einsatz_am |
+| `v_preis` | artikel_nr, preis_eur, preis_am, lieferant |
+| `v_werkzeugkosten` | beleg_nr, gebucht_am, kst, abk, status, artikel_nr, menge, preis_eur, kosten_eur |
+| `v_werkzeugkosten_je_abk` | abk, werkzeugkosten_eur, anzahl_positionen_ohne_preis, stueck, werkzeugkosten_je_stueck_eur |
+| `v_aufnahme_zyklen` | uid, bezeichnung, typ, inventar_nr, anzahl_aufbauten, anzahl_abbauten, anzahl_waermezyklen, anzahl_aufbauten_seit_wartung, wartung_alle_aufbauten, wartung_status, letzter_aufbau_am, letzte_wartung_am, ist_nachgezaehlt |
+| `v_aufnahme_zyklen_je_typ` | bezeichnung, typ, anzahl_aufnahmen, summe_aufbauten, mittel_aufbauten, hoechste_aufbauten, anzahl_wartung_faellig |
+| `v_ersatzanforderung` | anforderung_nr, status, kpw_nr, maschine_nr, platz, abk, ag, grund, ist_stillstand, standmenge_stueck, loesungsart, angefordert_am, uebernommen_am, bereit_am, erledigt_am, dauer_bis_uebernommen_min, dauer_bis_bereit_min, dauer_bis_eingebaut_min |
+| `v_ersatzanforderung_je_kpw` | kpw_nr, grund, anzahl_anforderungen, anzahl_mit_stillstand, mittel_standmenge_stueck, mittel_dauer_bis_eingebaut_min, zuletzt_am |
+| `v_uebertragung` | uebertragung_id, angelegt_am, maschine_nr, kpw_nr, vorgang, status, platz, magazin |
+
+### Feldverzeichnis
+
+| Name | Typ | Einheit | Bedeutung |
+|---|---|---|---|
+| `_herkunft` | objekt |  | Systemfeld: woher ein importierter Datensatz stammt (Quelle, Importlauf, Prüfsumme) |
+| `abgeglichen_am` | zeitpunkt |  | Letzter Importabgleich, der den Datensatz geliefert hat |
+| `abgelegt_am` | zeitpunkt |  | Ablage einer Fassung |
+| `abk` | text |  | Arbeitsbegleitkarte (Fertigungsauftrag in Prodat) |
+| `aeltester_befund_am` | zeitpunkt |  | Erstes Auftreten des ältesten offenen Befunds |
+| `aenderungsart` | text |  | Art einer Änderung im Importlauf: neu, geaendert, entfallen, wieder_da |
+| `ag` | text |  | Arbeitsgang innerhalb der ABK |
+| `aktueller_index` | ganzzahl |  | Interner Index der aktuellen Fassung |
+| `alter_dauer` | dauer |  | Alter der Daten seit dem letzten erfolgreichen Importlauf |
+| `anforderung_nr` | text |  | Nummer einer Ersatzanforderung (EA-00001) |
+| `angefordert_am` | zeitpunkt |  | Anforderung |
+| `angelegt_am` | zeitpunkt |  | Anlage des Datensatzes |
+| `anwahlwert` | zahl |  | Anwahlwert (WinTool AWV) |
+| `anzahl_abbauten` | ganzzahl |  | Anzahl Abbauten (Werkzeug zerlegt) |
+| `anzahl_abgelehnt` | ganzzahl |  | Anzahl abgelehnter Datensätze in einem Importlauf |
+| `anzahl_anforderungen` | ganzzahl |  | Anzahl Ersatzanforderungen |
+| `anzahl_aufbauten` | ganzzahl |  | Anzahl Aufbauten (Werkzeug montiert) |
+| `anzahl_aufbauten_seit_wartung` | ganzzahl |  | Aufbauten seit der letzten Wartung |
+| `anzahl_aufnahmen` | ganzzahl |  | Anzahl Aufnahmen |
+| `anzahl_bauteile` | ganzzahl |  | Anzahl Bauteile eines KPW |
+| `anzahl_einsaetze` | ganzzahl |  | Anzahl Einsätze |
+| `anzahl_entfallen` | ganzzahl |  | Anzahl Datensätze, die in der Quelle fehlen |
+| `anzahl_geaendert` | ganzzahl |  | Anzahl geänderter Datensätze in einem Importlauf |
+| `anzahl_mit_stillstand` | ganzzahl |  | Anzahl Anforderungen, bei denen die Maschine stand |
+| `anzahl_neu` | ganzzahl |  | Anzahl neuer Datensätze in einem Importlauf |
+| `anzahl_offen` | ganzzahl |  | Anzahl offener Befunde |
+| `anzahl_positionen_ohne_preis` | ganzzahl |  | Belegpositionen, für die kein Preis bekannt ist |
+| `anzahl_rueckmeldungen` | ganzzahl |  | Anzahl Rückmeldungen |
+| `anzahl_unveraendert` | ganzzahl |  | Anzahl unveränderter Datensätze in einem Importlauf |
+| `anzahl_verschlissen_oder_beschaedigt` | ganzzahl |  | Anzahl Einsätze, die verschlissen oder beschädigt endeten |
+| `anzahl_waermezyklen` | ganzzahl |  | Erwärmungszyklen eines Schrumpffutters (Auf- + Abbauten) |
+| `anzahl_wartung_faellig` | ganzzahl |  | Anzahl Aufnahmen mit fälliger Wartung |
+| `anzahl_wieder_da` | ganzzahl |  | Anzahl Datensätze, die nach dem Fehlen wieder geliefert wurden |
+| `anzahl_zaehne` | ganzzahl |  | Anzahl Schneiden/Zähne |
+| `artikel_nr` | text |  | Artikelnummer (Prodat ak_nr); nie die Bezeichnung |
+| `artikel_text` | text |  | Kurzer Artikeltext zur Anzeige, ohne Artikelbezeichnung (Regel 1.3) |
+| `aufgenommen_am` | zeitpunkt |  | Aufnahme eines Fotos |
+| `aufspannung` | text |  | Aufspannung laut Programmkopf (z. B. 2/2) |
+| `auftrag` | objekt |  | Gebundener Auftrag (ABK, AG, Maschine) |
+| `ausgebaut_am` | zeitpunkt |  | Letzter Ausbau aus einer Maschine |
+| `auskraglaenge_mm` | zahl | mm | Auskraglänge des Werkzeugs |
+| `ausschuss_stueck` | zahl | stueck | Ausschussteile |
+| `basis_index` | ganzzahl |  | Fassung, auf der eine zurückgesicherte Fassung beruht |
+| `bauform` | text |  | Bauform aus WinTool |
+| `bedarf_am` | zeitpunkt |  | Ab wann der Ersatz gebraucht wird |
+| `befunde` | liste |  | Befunde des Prüfberichts |
+| `beginn_am` | zeitpunkt |  | Beginn (Importlauf, Einsatz, Rückmeldung, geplanter Auftragsbeginn) |
+| `beleg_nr` | text |  | Nummer eines FINDUS-Lagerbelegs (FINDUS-00001) |
+| `benutzer_kuerzel` | text |  | Verweis auf einen Benutzer über sein Anmeldekürzel |
+| `bereich` | text |  | Fertigungsbereich (z. B. Werk 2) |
+| `bereit_am` | zeitpunkt |  | Ersatz steht bereit |
+| `bestand` | zahl |  | Lagerbestand |
+| `bestand_prodat` | zahl |  | Lagerbestand laut Prodat |
+| `bestell_nr` | text |  | Bestellnummer in Prodat |
+| `bewegt_am` | zeitpunkt |  | Letzte Umlagerung |
+| `bezeichnung` | text |  | Bezeichnung des Gegenstands (Werkzeug, Aufnahme, Vorrichtung …), nie eine Artikelbezeichnung von Kundenteilen |
+| `breite_px` | ganzzahl | px | Bildbreite |
+| `cam_systeme` | liste |  | CAM-Systeme, in die das KPW übertragen ist |
+| `datei` | text |  | Dateiname (ohne Ordner, wo nicht anders gesagt) |
+| `daten` | json |  | Inhalt eines Dokuments als JSON |
+| `dauer_bis_bereit_min` | zahl | min | Dauer von der Anforderung bis zur Bereitstellung |
+| `dauer_bis_eingebaut_min` | zahl | min | Dauer von der Anforderung bis zum Einbau |
+| `dauer_bis_uebernommen_min` | zahl | min | Dauer von der Anforderung bis zur Übernahme |
+| `dauer_min` | zahl | min | Dauer |
+| `dokument_id` | text |  | Verweis auf ein Dokument (zusammen mit sammlung) |
+| `duplo_nr` | text |  | Nummer des Schwesterwerkzeugs (Heidenhain DUPLO) |
+| `durchmesser_mm` | zahl | mm | Durchmesser (X als Ø) |
+| `durchmesser_obergrenze_mm` | zahl | mm | Obere Toleranzgrenze des Durchmessers |
+| `durchmesser_untergrenze_mm` | zahl | mm | Untere Toleranzgrenze des Durchmessers |
+| `effektivzeit_h` | zahl | h | Gebuchte Effektivzeit |
+| `eingegangen_am` | zeitpunkt |  | Eingang einer Lieferung (Zoller-Datei, REST-Aufruf) |
+| `eingespielt_am` | zeitpunkt |  | Zeitpunkt, zu dem eine Migration eingespielt wurde |
+| `einsatz_id` | text |  | Verweis auf den offenen Einsatz an einer Maschine |
+| `eltern_id` | text |  | Übergeordneter Lagerort |
+| `ende_am` | zeitpunkt |  | Ende (Importlauf, Einsatz, Rückmeldung, geplantes Auftragsende) |
+| `entfallen_am` | zeitpunkt |  | Seit wann der Datensatz in der Quelle fehlt (nicht gelöscht, nur markiert) |
+| `entfallen_importlauf_nr` | ganzzahl |  | Importlauf, in dem der Datensatz zuerst fehlte |
+| `erfasst_am` | zeitpunkt |  | Zeitpunkt, zu dem ein Eintrag (Buchung, Verlauf, Beleg) erfasst wurde |
+| `ergebnis` | text |  | Ergebnis der Verarbeitung für Menschen |
+| `erkannt_aus` | text |  | Woher die Einordnung stammt: WinTool oder Text |
+| `erledigt_am` | zeitpunkt |  | Erledigung (Befund, Messauftrag, Ersatzanforderung) |
+| `ersatz_fuer_platz` | text |  | Platz des Werkzeugs, das ein Schwesterwerkzeug ersetzt |
+| `ersetzt_durch_nr` | text |  | Messauftrag, der diesen ersetzt |
+| `erstellt_am` | datum |  | Erstellungsdatum laut Programmkopf |
+| `erstmals_am` | zeitpunkt |  | Erstes Auftreten eines Befunds |
+| `felder` | json |  | Geänderte Felder mit altem und neuem Wert |
+| `fokus` | text |  | Fokus-Code am Zoller (WinTool Focus) |
+| `geaendert_am` | zeitpunkt |  | Letzte Änderung des Datensatzes |
+| `geaendert_unix` | unix | s | Änderungszeit einer Datei in Unix-Sekunden |
+| `gebucht_am` | zeitpunkt |  | Buchung eines Belegs |
+| `gebunden_am` | zeitpunkt |  | Bindung an einen Auftrag |
+| `gemessen_am` | zeitpunkt |  | Zeitpunkt der Messung |
+| `geometrie` | objekt |  | Maße einer Komponente |
+| `geraet_nr` | text |  | Einstellgerät, angegeben mit seiner Kostenstelle (z. B. 7229) |
+| `gesendet_am` | zeitpunkt |  | Versand einer Benachrichtigung |
+| `gewartet_am` | zeitpunkt |  | Zeitpunkt der Wartung |
+| `groesse_byte` | ganzzahl | byte | Dateigröße |
+| `grund` | text |  | Grund einer Ersatzanforderung (Liste aus dem Werkzeugraum-Konzept) |
+| `gueltig_bis_unix` | unix | s | Ablauf einer Sitzung in Unix-Sekunden |
+| `haenel_auftrag` | text |  | Inhalt der .job-Datei für den Hänel-Lift |
+| `haenel_nr` | text |  | Hänel-Artikelnummer (art.ak_nrhl) |
+| `hat_messpflicht` | wahr |  | Ersatz muss vor dem Einbau gemessen werden |
+| `hersteller_nr` | text |  | Bestellnummer des Herstellers |
+| `hoechste_aufbauten` | ganzzahl |  | Höchste Anzahl Aufbauten |
+| `hoehe_px` | ganzzahl | px | Bildhöhe |
+| `id` | text |  | Schlüssel des Datensatzes in seiner eigenen Tabelle oder Sammlung (nur dort; als Verweis heißt er <gegenstand>_id) |
+| `importlauf_nr` | ganzzahl |  | Verweis auf einen Importlauf |
+| `index` | ganzzahl |  | Interner Index einer Fassung |
+| `index_je_maschine` | objekt |  | Interner Index je Maschine |
+| `inhalt` | text |  | Unveränderter Inhalt einer Lieferung |
+| `inventar_nr` | text |  | Inventarnummer einer Aufnahme |
+| `ist_adapter` | wahr |  | Komponente ist ein Adapter |
+| `ist_ag_fertig` | wahr |  | Arbeitsgang ist fertig gemeldet |
+| `ist_aktiv` | wahr |  | Datensatz ist in Gebrauch (Benutzer nicht gesperrt, Werkzeug nicht zerlegt, Aufnahme nicht ausgemustert) |
+| `ist_altbestand` | wahr |  | Stammt aus einem Import (Werkzeug stand schon an der Maschine); nichts an die Steuerung |
+| `ist_benutzt` | wahr |  | Komponente kommt in mindestens einem KPW vor |
+| `ist_bevorzugt` | wahr |  | In WinTool als bevorzugt markiert |
+| `ist_geloescht` | wahr |  | Datensatz ist gelöscht (bleibt für den Abgleich der Geräte stehen) |
+| `ist_gemessen` | wahr |  | Werkzeug ist gemessen |
+| `ist_hauptfoto` | wahr |  | Hauptfoto für Artikel + AG |
+| `ist_nachgezaehlt` | wahr |  | Zähler wurde aus dem Archiv nachgezählt |
+| `ist_nachschliff` | wahr |  | Artikel ist ein Nachschliff |
+| `ist_nc_fertig` | wahr |  | NC-Programm ist laut Prodat fertig |
+| `ist_offen` | wahr |  | Vorgang ist noch nicht abgeschlossen |
+| `ist_ruesten` | wahr |  | Rückmeldung betrifft das Rüsten, nicht die Fertigung |
+| `ist_schneide` | wahr |  | Komponente ist eine Schneide (Verbrauchswerkzeug) |
+| `ist_standardwerkzeug` | wahr |  | KPW bleibt montiert (Standardwerkzeug) |
+| `ist_stillstand` | wahr |  | Die Maschine steht |
+| `ist_wintool_gesperrt` | wahr |  | In WinTool gesperrt (Locked, Bedeutung offen) |
+| `kennungen` | liste |  | QR- oder RFID-Kennungen |
+| `kinematik_gruppe` | text |  | Kinematische Gruppe von Maschinen, auf denen ein NC-Programm 1:1 läuft (AA, AE …) |
+| `klasse` | text |  | Werkzeugklasse aus WinTool |
+| `komponente_nr` | text |  | Nummer einer Werkzeugkomponente |
+| `komponenten` | liste |  | Komponenten (Stückliste) eines KPW |
+| `kosten_eur` | zahl | eur | Kosten |
+| `kpw_nr` | text |  | Nummer eines Komplettwerkzeugs (KPW) |
+| `kpw_nr_liste` | liste |  | Mehrere KPW-Nummern |
+| `kst` | text |  | Prodat-Kostenstelle, auf die gebucht wird (bei Maschinen = Maschinennummer) |
+| `kuehlung` | ganzzahl |  | Kühlungsart (WinTool-Code) |
+| `kuerzel` | text |  | Anmeldekürzel eines Benutzers (eigene Tabelle benutzer) |
+| `kunden_nr` | text |  | Kundennummer (nie der Kundenname) |
+| `kurzname` | text |  | Kurzname aus WinTool |
+| `laenge_mm` | zahl | mm | Länge (Z) |
+| `laenge_obergrenze_mm` | zahl | mm | Obere Toleranzgrenze der Länge |
+| `laenge_untergrenze_mm` | zahl | mm | Untere Toleranzgrenze der Länge |
+| `laengenkorrektur_nr` | ganzzahl |  | Nummer der Längenkorrektur (H) aus der Werkzeugliste |
+| `lagerort` | text |  | Lagerplatz als Text (z. B. Hänel-Tableau und Fach) |
+| `letzte_wartung_am` | zeitpunkt |  | Letzte Wartung |
+| `letzter_abbau_am` | zeitpunkt |  | Letzter Abbau |
+| `letzter_aufbau_am` | zeitpunkt |  | Letzter Aufbau |
+| `letzter_einsatz_am` | zeitpunkt |  | Ende des letzten Einsatzes |
+| `letzter_lauf_am` | zeitpunkt |  | Ende des letzten erfolgreichen Importlaufs |
+| `lieferant` | text |  | Lieferant (Firma, keine Person) |
+| `loesung` | objekt |  | Gewählte Lösung einer Ersatzanforderung |
+| `loesungsart` | text |  | Art der Lösung: exemplar, neu_bauen |
+| `magazin` | text |  | Magazin bzw. Revolver der Maschine (1, 2) |
+| `maschine_name` | text |  | Bezeichnung der Maschine aus Prodat |
+| `maschine_nr` | text |  | Maschine, angegeben mit ihrer Kostenstellen-Nummer (z. B. 7044) |
+| `maschine_text` | text |  | Maschinenangabe, wie sie im NC-Programm steht |
+| `maschinen` | liste |  | Mehrere Maschinennummern |
+| `meldung` | text |  | Meldung eines Laufs für Menschen |
+| `meldungsart` | text |  | Art der Benachrichtigung |
+| `menge` | zahl |  | Menge in der Einheit des Artikels bzw. Auftragsmenge |
+| `messauftrag` | objekt |  | Offener Messauftrag am Einstellgerät |
+| `messauftrag_nr` | text |  | Nummer eines Messauftrags (9xxxxxxx) |
+| `messprogramm` | text |  | Messprogramm am Zoller |
+| `messpunkt_nr` | ganzzahl |  | Nummer des Messpunkts (1–3) |
+| `messstatus` | text |  | Messstand des Werkzeugs: offen, gemessen |
+| `messvorgaben` | liste |  | Messpunkte mit Soll und Toleranz für das Einstellgerät |
+| `messwerte` | liste |  | Messwerte des Werkzeugs (Zoller, Hand, Ausbau) |
+| `mittel_aufbauten` | zahl |  | Mittlere Anzahl Aufbauten |
+| `mittel_dauer_bis_eingebaut_min` | zahl | min | Mittlere Dauer bis zum Einbau |
+| `mittel_dauer_min` | zahl | min | Mittlere Dauer |
+| `mittel_standmenge_stueck` | zahl | stueck | Mittlere Standmenge |
+| `mittel_standzeit_soll_min` | zahl | min | Mittlere Soll-Standzeit |
+| `mittel_standzeit_verbrauch_prozent` | zahl | prozent | Mittlerer Standzeitverbrauch |
+| `mittel_stueck` | zahl | stueck | Mittlere Stückzahl |
+| `name` | text |  | Name des Gegenstands der Tabelle (Zähler, Benutzer, Ort, Migration …) |
+| `nc_nr` | text |  | Nummer eines NC-Programms (zwei Buchstaben = kinematische Gruppe, dann Ziffern) |
+| `notiz` | text |  | Freie Notiz |
+| `nr` | ganzzahl |  | Laufende Nummer des Datensatzes in seiner eigenen Tabelle (nur dort; als Verweis heißt sie <gegenstand>_nr) |
+| `offen_dauer` | dauer |  | Wie lange ein Befund schon offen ist |
+| `ort` | text |  | Aktueller Ort: Maschinennummer, Lagerort oder Rüstkiste |
+| `ortsart` | text |  | Art eines Lagerorts: bereich, regal, fach |
+| `passwort_hash` | text |  | Passwort als gesalzener Hash, nie im Klartext |
+| `phase` | text |  | Stand eines Auftrags im Rüstablauf (FINDUS führt) |
+| `platz` | text |  | Platz im Werkzeugmagazin der Maschine (T-Nummer) |
+| `position` | ganzzahl |  | Position in einer Stückliste oder Liste |
+| `positionen` | liste |  | Positionen eines Belegs oder einer Liste |
+| `postprozessor` | text |  | Postprozessor laut Programmkopf |
+| `preis_am` | datum |  | Datum des Preises (Bestellung) |
+| `preis_eur` | zahl | eur | Preis je Einheit |
+| `prioritaet` | ganzzahl |  | Priorität (1 = höchste) |
+| `prodat` | liste |  | Fremdformat: Buchungssätze in den Spaltennamen von Prodat (l_aknr, l_abgg …) |
+| `prodat_artikel_nr` | text |  | Artikelnummer in Prodat, wo sie von der Hänel-Nummer abweicht |
+| `programmierer_kuerzel` | text |  | Kürzel des Programmierers (Entscheidung 16.12.2026: „Programmiert von“) |
+| `programmkopf` | objekt |  | Angaben aus dem Kopf des NC-Programms |
+| `pruefsumme` | text |  | Prüfsumme eines Inhalts (Datei, Datensatz, Migration) |
+| `push` | objekt |  | Stand der Benachrichtigung (Banner, Webhook) |
+| `quelle` | text |  | Herkunft eines Werts oder Datensatzes (prodat, wintool, zoller, hand …) |
+| `radius_mm` | zahl | mm | Schneidenradius |
+| `radius_obergrenze_mm` | zahl | mm | Obere Toleranzgrenze des Radius |
+| `radius_untergrenze_mm` | zahl | mm | Untere Toleranzgrenze des Radius |
+| `radiuskorrektur_nr` | ganzzahl |  | Nummer der Radiuskorrektur (D) aus der Werkzeugliste |
+| `regel` | text |  | Kennung einer Datenqualitätsregel (DQ01 …) |
+| `reststandzeit_beginn_prozent` | zahl | prozent | Reststandzeit zu Beginn eines Einsatzes |
+| `reststandzeit_ende_prozent` | zahl | prozent | Reststandzeit am Ende eines Einsatzes |
+| `reststandzeit_prozent` | zahl | prozent | Reststandzeit des Werkzeugs |
+| `richtung` | text |  | Buchungsrichtung: - Abgang, + Zugang |
+| `rolle` | text |  | Fachrolle(n) eines Benutzers, kommagetrennt |
+| `rueckmeldung_id` | text |  | Kennung einer Prodat-Rückmeldung |
+| `sammlung` | text |  | Name der Dokument-Sammlung (exemplare, auftraege …) |
+| `schlagworte` | liste |  | Schlagworte (in der Oberfläche „Tags“) |
+| `schwere` | text |  | Schwere eines Befunds: fehler, warnung, hinweis |
+| `sorte` | text |  | Werkzeugsorte aus WinTool |
+| `staende` | liste |  | Abgelegte Fassungen eines NC-Programms |
+| `standmenge_stueck` | ganzzahl | stueck | Teile bis zum Ausfall des Werkzeugs |
+| `standort` | text |  | Werk/Standort (HU = Henstedt-Ulzburg) |
+| `standzeit_soll_min` | zahl | min | Soll-Standzeit |
+| `standzeit_verbrauch_prozent` | zahl | prozent | Verbrauchte Standzeit in einem Einsatz |
+| `status` | text |  | Bearbeitungsstand des Datensatzes; erlaubte Werte je Tabelle in der Ontologie |
+| `steuerung` | text |  | Steuerung: heidenhain, siemens … |
+| `stichwort` | text |  | Stichwort aus WinTool |
+| `storniert_am` | zeitpunkt |  | Storno |
+| `stueck` | zahl | stueck | Gefertigte Gutteile |
+| `summe_aufbauten` | ganzzahl |  | Summe der Aufbauten |
+| `teilename` | text |  | Teilename laut Programmkopf (bleibt im Haus, nie an Claude) |
+| `text` | text |  | Beschreibung für Menschen |
+| `token` | text |  | Sitzungsschlüssel nach der Anmeldung |
+| `traeger` | text |  | Aufnahme-Schnittstelle des KPW (z. B. HSK-A63) |
+| `typ` | text |  | Bauart des Gegenstands der Tabelle (Aufnahme-, Komponenten-, Buchungstyp) |
+| `uebernommen_am` | zeitpunkt |  | Übernahme durch den Werkzeugraum |
+| `uebertragung_id` | text |  | Kennung einer Zeile für die Werkzeugtabelle der Steuerung |
+| `uid` | text |  | UID des NFC-Chips; der Chip ist fest an der Aufnahme |
+| `uid_ersetzt` | text |  | UID des Werkzeugs, das ersetzt werden soll |
+| `veraltet_am` | zeitpunkt |  | Seit wann ein Foto veraltet ist |
+| `verlauf` | liste |  | Verlauf eines Vorgangs |
+| `verschleiss_laenge_mm` | zahl | mm | Verschleiß in der Länge (DL) |
+| `verschleiss_radius_mm` | zahl | mm | Verschleiß im Radius (DR) |
+| `version` | ganzzahl |  | Versionszähler eines Dokuments, steigt mit jeder Änderung (Konfliktprüfung) |
+| `verwendung` | liste |  | Wo eine Vorrichtung verwendet wird (Artikel + AG) |
+| `vorgang` | text |  | Art der Übertragung: einbau, ausbau |
+| `vorrichtung_nr` | text |  | Artikelnummer einer Vorrichtung |
+| `vorschau_datei` | text |  | Dateiname des Vorschaubilds |
+| `wartung_alle_aufbauten` | ganzzahl | aufbauten | Wartungsintervall in Aufbauten |
+| `wartung_status` | text |  | Wartungsstand: ok, bald, fällig |
+| `wartungen` | liste |  | Erfasste Wartungen |
+| `werkzeuge` | liste |  | Werkzeuge eines Auftrags bzw. NC-Programms |
+| `werkzeugkosten_eur` | zahl | eur | Werkzeugkosten |
+| `werkzeugkosten_je_stueck_eur` | zahl | eur | Werkzeugkosten je Gutteil |
+| `wert` | ganzzahl |  | Stand eines Zählers |
+| `winkel1_grad` | zahl | grad | Winkel 1 der Schneide |
+| `winkel2_grad` | zahl | grad | Winkel 2 der Schneide |
+| `wintool_id` | text |  | Schlüssel in WinTool |
+| `wintool_nr` | text |  | Nummer in WinTool |
+| `zeichnung_nr` | text |  | Zeichnungsnummer |
+| `zeichnungsindex` | text |  | Index der Zeichnung |
+| `zeile` | objekt |  | Fremdformat: Zeile der Werkzeugtabelle in den Spaltennamen der Steuerung (T, NAME, L, R, DL, DR …) |
+| `zeiten` | objekt |  | Zeitpunkte der Stationen eines Vorgangs |
+| `zerlegt_am` | zeitpunkt |  | Zerlegen des Werkzeugs |
+| `ziel` | text |  | Wohin ein Werkzeug soll bzw. ging (Maschine mit Auftrag, Lager, zerlegt) |
+| `zuletzt_am` | zeitpunkt |  | Letztes Auftreten bzw. letzter Vorgang |
+| `zusammengebaut_am` | zeitpunkt |  | Zusammenbau des Werkzeugs |
+| `zustand` | text |  | Zustand beim Ausbau: in_ordnung, verschlissen, beschaedigt |
+| `zyklen` | objekt |  | Zähler der Auf- und Abbauten einer Aufnahme |
+
+### Dokumentfelder: heute → nach der Konvention (Umbau nach dem Pilot)
+
+| Sammlung | heute | neu |
+|---|---|---|
+| anforderungen | `bedarf_ab` | `bedarf_am` |
+| anforderungen | `bez` | `bezeichnung` |
+| anforderungen | `kw` | `kpw_nr` |
+| anforderungen | `loesung.art` | `loesung.loesungsart` |
+| anforderungen | `loesung.gemessen` | `loesung.ist_gemessen` |
+| anforderungen | `m` | `maschine_nr` |
+| anforderungen | `messpflicht` | `hat_messpflicht` |
+| anforderungen | `push.art` | `push.meldungsart` |
+| anforderungen | `push.ts` | `push.gesendet_am` |
+| anforderungen | `standmenge` | `standmenge_stueck` |
+| anforderungen | `steht` | `ist_stillstand` |
+| anforderungen | `t` | `platz` |
+| anforderungen | `ts` | `angefordert_am` |
+| anforderungen | `uid_alt` | `uid_ersetzt` |
+| anforderungen | `verlauf[].ts` | `verlauf[].erfasst_am` |
+| anforderungen | `zeiten.angefordert` | `zeiten.angefordert_am` |
+| anforderungen | `zeiten.bereit` | `zeiten.bereit_am` |
+| anforderungen | `zeiten.erledigt` | `zeiten.erledigt_am` |
+| anforderungen | `zeiten.storniert` | `zeiten.storniert_am` |
+| anforderungen | `zeiten.uebernommen` | `zeiten.uebernommen_am` |
+| aufnahmen | `aktiv` | `ist_aktiv` |
+| aufnahmen | `bez` | `bezeichnung` |
+| aufnahmen | `inv` | `inventar_nr` |
+| aufnahmen | `wartung_alle` | `wartung_alle_aufbauten` |
+| aufnahmen | `wartungen[].bei_aufbau` | `wartungen[].anzahl_aufbauten` |
+| aufnahmen | `wartungen[].ts` | `wartungen[].gewartet_am` |
+| aufnahmen | `zyklen.abbau` | `zyklen.anzahl_abbauten` |
+| aufnahmen | `zyklen.aufbau` | `zyklen.anzahl_aufbauten` |
+| aufnahmen | `zyklen.letzte_wartung` | `zyklen.letzte_wartung_am` |
+| aufnahmen | `zyklen.letzter_abbau` | `zyklen.letzter_abbau_am` |
+| aufnahmen | `zyklen.letzter_aufbau` | `zyklen.letzter_aufbau_am` |
+| aufnahmen | `zyklen.nachgezaehlt` | `zyklen.ist_nachgezaehlt` |
+| aufnahmen | `zyklen.seit_wartung` | `zyklen.anzahl_aufbauten_seit_wartung` |
+| auftraege | `_herkunft.am` | `_herkunft.abgeglichen_am` |
+| auftraege | `_herkunft.entfallen` | `_herkunft.entfallen_am` |
+| auftraege | `_herkunft.hash` | `_herkunft.pruefsumme` |
+| auftraege | `_herkunft.lauf` | `_herkunft.importlauf_nr` |
+| auftraege | `_herkunft.lauf_entfallen` | `_herkunft.entfallen_importlauf_nr` |
+| auftraege | `art` | `artikel_text` |
+| auftraege | `artikel` | `artikel_nr` |
+| auftraege | `doc` | `id` |
+| auftraege | `ende` | `ende_am` |
+| auftraege | `kin_gruppe` | `kinematik_gruppe` |
+| auftraege | `m` | `maschine_nr` |
+| auftraege | `mname` | `maschine_name` |
+| auftraege | `nc` | `nc_nr` |
+| auftraege | `nc_von` | `programmierer_kuerzel` |
+| auftraege | `ncdone` | `ist_nc_fertig` |
+| auftraege | `prio` | `prioritaet` |
+| auftraege | `start` | `beginn_am` |
+| auftraege | `wkz` | `werkzeuge` |
+| auftraege | `wkz[].kw` | `werkzeuge[].kpw_nr` |
+| auftraege | `wkz[].standzeit` | `werkzeuge[].standzeit_soll_min` |
+| buchungen | `ts` | `erfasst_am` |
+| buchungen | `wer` | `benutzer_kuerzel` |
+| einsaetze | `altbestand` | `ist_altbestand` |
+| einsaetze | `bis` | `ende_am` |
+| einsaetze | `kw` | `kpw_nr` |
+| einsaetze | `m` | `maschine_nr` |
+| einsaetze | `st_bis` | `reststandzeit_ende_prozent` |
+| einsaetze | `st_von` | `reststandzeit_beginn_prozent` |
+| einsaetze | `t` | `platz` |
+| einsaetze | `von` | `beginn_am` |
+| einsaetze | `vx` | `verschleiss_radius_mm` |
+| einsaetze | `vz` | `verschleiss_laenge_mm` |
+| exemplare | `aktiv` | `ist_aktiv` |
+| exemplare | `altbestand` | `ist_altbestand` |
+| exemplare | `ausgebaut` | `ausgebaut_am` |
+| exemplare | `bez` | `bezeichnung` |
+| exemplare | `duplo` | `duplo_nr` |
+| exemplare | `einsatz` | `einsatz_id` |
+| exemplare | `ersatz_fuer` | `ersatz_fuer_platz` |
+| exemplare | `kw` | `kpw_nr` |
+| exemplare | `messen` | `messstatus` |
+| exemplare | `mw` | `messwerte` |
+| exemplare | `mw[].auftrag` | `messwerte[].messauftrag_nr` |
+| exemplare | `mw[].geraet` | `messwerte[].geraet_nr` |
+| exemplare | `mw[].q` | `messwerte[].quelle` |
+| exemplare | `mw[].r` | `messwerte[].radius_mm` |
+| exemplare | `mw[].ts` | `messwerte[].gemessen_am` |
+| exemplare | `mw[].vx` | `messwerte[].verschleiss_radius_mm` |
+| exemplare | `mw[].vz` | `messwerte[].verschleiss_laenge_mm` |
+| exemplare | `mw[].w1` | `messwerte[].winkel1_grad` |
+| exemplare | `mw[].w2` | `messwerte[].winkel2_grad` |
+| exemplare | `mw[].x` | `messwerte[].durchmesser_mm` |
+| exemplare | `mw[].z` | `messwerte[].laenge_mm` |
+| exemplare | `mw[].zustand` | `messwerte[].zustand` |
+| exemplare | `st` | `reststandzeit_prozent` |
+| exemplare | `t` | `platz` |
+| exemplare | `ziel.anf` | `ziel.anforderung_nr` |
+| exemplare | `ziel.m` | `ziel.maschine_nr` |
+| exemplare | `ziel.t` | `ziel.platz` |
+| exemplare | `zoller` | `messauftrag` |
+| exemplare | `zoller.geraet` | `messauftrag.geraet_nr` |
+| exemplare | `zoller.sid` | `messauftrag.messauftrag_nr` |
+| exemplare | `zoller.ts` | `messauftrag.angelegt_am` |
+| exemplare | `zusammengebaut` | `zusammengebaut_am` |
+| fotos | `artikel` | `artikel_nr` |
+| fotos | `breite` | `breite_px` |
+| fotos | `bytes` | `groesse_byte` |
+| fotos | `geaendert` | `geaendert_am` |
+| fotos | `haupt` | `ist_hauptfoto` |
+| fotos | `hoehe` | `hoehe_px` |
+| fotos | `m` | `maschine_nr` |
+| fotos | `tags` | `schlagworte` |
+| fotos | `ts` | `aufgenommen_am` |
+| fotos | `veraltet_seit` | `veraltet_am` |
+| fotos | `vorrichtung` | `vorrichtung_nr` |
+| fotos | `vorschau` | `vorschau_datei` |
+| kisten | `angelegt` | `angelegt_am` |
+| kisten | `auftrag.m` | `auftrag.maschine_nr` |
+| kisten | `gebunden` | `gebunden_am` |
+| komponenten | `nr` | `komponente_nr` |
+| komponenten | `wt_id` | `wintool_id` |
+| komponenten | `bez` | `bezeichnung` |
+| komponenten | `adapter` | `ist_adapter` |
+| komponenten | `schneide` | `ist_schneide` |
+| komponenten | `dmc` | `durchmesser_mm` |
+| komponenten | `len` | `laenge_mm` |
+| komponenten | `benutzt` | `ist_benutzt` |
+| kpw | `_herkunft.am` | `_herkunft.abgeglichen_am` |
+| kpw | `_herkunft.entfallen` | `_herkunft.entfallen_am` |
+| kpw | `_herkunft.hash` | `_herkunft.pruefsumme` |
+| kpw | `_herkunft.lauf` | `_herkunft.importlauf_nr` |
+| kpw | `_herkunft.lauf_entfallen` | `_herkunft.entfallen_importlauf_nr` |
+| kpw | `a` | `anzahl_aufnahmen` |
+| kpw | `al` | `auskraglaenge_mm` |
+| kpw | `b` | `anzahl_bauteile` |
+| kpw | `bez` | `bezeichnung` |
+| kpw | `d` | `durchmesser_mm` |
+| kpw | `laenge` | `laenge_mm` |
+| kpw | `r` | `radius_mm` |
+| kpw | `zaehne` | `anzahl_zaehne` |
+| kpw | `standzeit` | `standzeit_soll_min` |
+| kpw | `wt_locked` | `ist_wintool_gesperrt` |
+| kpw | `bevorzugt` | `ist_bevorzugt` |
+| kpw | `cam` | `cam_systeme` |
+| kpw | `angelegt` | `angelegt_am` |
+| kpw | `geaendert` | `geaendert_am` |
+| kpw | `kw` | `kpw_nr` |
+| kpw | `standard` | `ist_standardwerkzeug` |
+| kpw | `komp` | `komponenten` |
+| kpw | `komp[].pos` | `komponenten[].position` |
+| kpw | `komp[].nr` | `komponenten[].komponente_nr` |
+| kpw | `komp[].bez` | `komponenten[].bezeichnung` |
+| kpw | `komp[].menge` | `komponenten[].menge` |
+| kpw | `komp[].schneide` | `komponenten[].ist_schneide` |
+| kpw | `komp[].adapter` | `komponenten[].ist_adapter` |
+| kpw | `komp[].typ` | `komponenten[].typ` |
+| kpw | `komp[].g` | `komponenten[].geometrie` |
+| kpw | `mess` | `messvorgaben` |
+| kpw | `mess[].nr` | `messvorgaben[].messpunkt_nr` |
+| kpw | `mess[].z` | `messvorgaben[].laenge_mm` |
+| kpw | `mess[].x` | `messvorgaben[].durchmesser_mm` |
+| kpw | `mess[].r` | `messvorgaben[].radius_mm` |
+| kpw | `mess[].fokus` | `messvorgaben[].fokus` |
+| kpw | `mess[].prog` | `messvorgaben[].messprogramm` |
+| kpw | `mess[].awv` | `messvorgaben[].anwahlwert` |
+| kpw | `mess[].zmin` | `messvorgaben[].laenge_untergrenze_mm` |
+| kpw | `mess[].zmax` | `messvorgaben[].laenge_obergrenze_mm` |
+| kpw | `mess[].xmin` | `messvorgaben[].durchmesser_untergrenze_mm` |
+| kpw | `mess[].xmax` | `messvorgaben[].durchmesser_obergrenze_mm` |
+| kpw | `mess[].rmin` | `messvorgaben[].radius_untergrenze_mm` |
+| kpw | `mess[].rmax` | `messvorgaben[].radius_obergrenze_mm` |
+| lagerbelege | `job` | `haenel_auftrag` |
+| lagerbelege | `kennung` | `beleg_nr` |
+| lagerbelege | `pos` | `positionen` |
+| lagerbelege | `pos[].art` | `positionen[].artikel_nr` |
+| lagerbelege | `pos[].prodat` | `positionen[].prodat_artikel_nr` |
+| lagerbelege | `pos[].hl` | `positionen[].haenel_nr` |
+| lagerbelege | `pos[].menge` | `positionen[].menge` |
+| lagerbelege | `ts` | `erfasst_am` |
+| lagerbelege | `wer` | `benutzer_kuerzel` |
+| messauftraege | `erledigt` | `erledigt_am` |
+| messauftraege | `ersetzt_durch` | `ersetzt_durch_nr` |
+| messauftraege | `geraet` | `geraet_nr` |
+| messauftraege | `pos` | `positionen` |
+| messauftraege | `pos[].duplo` | `positionen[].duplo_nr` |
+| messauftraege | `pos[].kw` | `positionen[].kpw_nr` |
+| messauftraege | `pos[].uid` | `positionen[].uid` |
+| messauftraege | `sid` | `messauftrag_nr` |
+| messauftraege | `ts` | `angelegt_am` |
+| montagen | `aktiv` | `ist_aktiv` |
+| montagen | `bez` | `bezeichnung` |
+| montagen | `kw` | `kpw_nr` |
+| montagen | `mw` | `messwerte` |
+| montagen | `st` | `reststandzeit_prozent` |
+| montagen | `zerlegt` | `zerlegt_am` |
+| montagen | `zusammengebaut` | `zusammengebaut_am` |
+| ncmaschinen | `code` | `kinematik_gruppe` |
+| ncmaschinen | `wt_nr` | `wintool_nr` |
+| ncprogramme | `aktuell` | `aktueller_index` |
+| ncprogramme | `kopf` | `programmkopf` |
+| ncprogramme | `kopf.artikel` | `programmkopf.artikel_nr` |
+| ncprogramme | `kopf.autor` | `programmkopf.programmierer_kuerzel` |
+| ncprogramme | `kopf.erstellt` | `programmkopf.erstellt_am` |
+| ncprogramme | `kopf.kundennummer` | `programmkopf.kunden_nr` |
+| ncprogramme | `kopf.maschine` | `programmkopf.maschine_nr` |
+| ncprogramme | `kopf.maschine_text` | `programmkopf.maschine_text` |
+| ncprogramme | `kopf.maschinen` | `programmkopf.maschinen` |
+| ncprogramme | `kopf.postprozessor` | `programmkopf.postprozessor` |
+| ncprogramme | `kopf.spannung` | `programmkopf.aufspannung` |
+| ncprogramme | `kopf.teilename` | `programmkopf.teilename` |
+| ncprogramme | `kopf.zeichnung` | `programmkopf.zeichnung_nr` |
+| ncprogramme | `kopf.zeichnungsindex` | `programmkopf.zeichnungsindex` |
+| ncprogramme | `maschinen` | `index_je_maschine` |
+| ncprogramme | `nc_maschine` | `kinematik_gruppe` |
+| ncprogramme | `nr` | `nc_nr` |
+| ncprogramme | `staende[].basis` | `staende[].basis_index` |
+| ncprogramme | `staende[].kopf` | `staende[].programmkopf` |
+| ncprogramme | `staende[].maschine` | `staende[].maschine_nr` |
+| ncprogramme | `staende[].ts` | `staende[].abgelegt_am` |
+| orte | `art` | `ortsart` |
+| orte | `eltern` | `eltern_id` |
+| preise | `_herkunft.am` | `_herkunft.abgeglichen_am` |
+| preise | `_herkunft.entfallen` | `_herkunft.entfallen_am` |
+| preise | `_herkunft.hash` | `_herkunft.pruefsumme` |
+| preise | `_herkunft.lauf` | `_herkunft.importlauf_nr` |
+| preise | `_herkunft.lauf_entfallen` | `_herkunft.entfallen_importlauf_nr` |
+| preise | `art` | `artikel_nr` |
+| preise | `bestellung` | `bestell_nr` |
+| preise | `datum` | `preis_am` |
+| preise | `preis` | `preis_eur` |
+| rueckmeldungen | `_herkunft.am` | `_herkunft.abgeglichen_am` |
+| rueckmeldungen | `_herkunft.entfallen` | `_herkunft.entfallen_am` |
+| rueckmeldungen | `_herkunft.hash` | `_herkunft.pruefsumme` |
+| rueckmeldungen | `_herkunft.lauf` | `_herkunft.importlauf_nr` |
+| rueckmeldungen | `_herkunft.lauf_entfallen` | `_herkunft.entfallen_importlauf_nr` |
+| rueckmeldungen | `ag_fertig` | `ist_ag_fertig` |
+| rueckmeldungen | `anf` | `beginn_am` |
+| rueckmeldungen | `auss` | `ausschuss_stueck` |
+| rueckmeldungen | `efftime_h` | `effektivzeit_h` |
+| rueckmeldungen | `ende` | `ende_am` |
+| rueckmeldungen | `ruest` | `ist_ruesten` |
+| rueckmeldungen | `stk` | `stueck` |
+| uebertragungen | `art` | `vorgang` |
+| uebertragungen | `kw` | `kpw_nr` |
+| uebertragungen | `m` | `maschine_nr` |
+| uebertragungen | `ts` | `angelegt_am` |
+| verbrauch | `art` | `artikel_nr` |
+| verbrauch | `bez` | `bezeichnung` |
+| verbrauch | `erkannt` | `erkannt_aus` |
+| verbrauch | `nachschliff` | `ist_nachschliff` |
+| verbrauch | `kurz` | `kurzname` |
+| verbrauch | `komp` | `komponente_nr` |
+| verbrauch | `dmc` | `durchmesser_mm` |
+| verbrauch | `len` | `laenge_mm` |
+| verbrauch | `kpw` | `kpw_nr_liste` |
+| verbrauch | `prodat` | `prodat_artikel_nr` |
+| verbrauch | `hl` | `haenel_nr` |
+| vorrichtungen | `angelegt` | `angelegt_am` |
+| vorrichtungen | `artnr` | `artikel_nr` |
+| vorrichtungen | `bewegt` | `bewegt_am` |
+| vorrichtungen | `bez` | `bezeichnung` |
+| vorrichtungen | `verwendung[].artikel` | `verwendung[].artikel_nr` |
+| werkzeuglisten | `_herkunft.am` | `_herkunft.abgeglichen_am` |
+| werkzeuglisten | `_herkunft.entfallen` | `_herkunft.entfallen_am` |
+| werkzeuglisten | `_herkunft.hash` | `_herkunft.pruefsumme` |
+| werkzeuglisten | `_herkunft.lauf` | `_herkunft.importlauf_nr` |
+| werkzeuglisten | `_herkunft.lauf_entfallen` | `_herkunft.entfallen_importlauf_nr` |
+| werkzeuglisten | `ident` | `nc_nr` |
+| werkzeuglisten | `nc_maschine` | `kinematik_gruppe` |
+| werkzeuglisten | `bez` | `bezeichnung` |
+| werkzeuglisten | `angelegt` | `angelegt_am` |
+| werkzeuglisten | `geaendert` | `geaendert_am` |
+| werkzeuglisten | `pos` | `positionen` |
+| werkzeuglisten | `pos[].kw` | `positionen[].kpw_nr` |
+| werkzeuglisten | `pos[].t` | `positionen[].platz` |
+| werkzeuglisten | `pos[].d` | `positionen[].radiuskorrektur_nr` |
+| werkzeuglisten | `pos[].h` | `positionen[].laengenkorrektur_nr` |
+
+### Verbotene Namen
+
+`m` → `maschine_nr`, `maschine` → `maschine_nr`, `mname` → `maschine_name`, `nc_maschine` → `kinematik_gruppe`, `kw` → `kpw_nr`, `kpw` → `kpw_nr`, `t` → `platz`, `mw` → `messwerte`, `st` → `reststandzeit_prozent`, `ts` → `erfasst_am`, `bez` → `bezeichnung`, `art` → `artikel_nr / vorgang / ortsart / aenderungsart`, `pw` → `passwort_hash`, `aktiv` → `ist_aktiv`, `mtime` → `geaendert_unix`, `start` → `beginn_am`, `von` → `beginn_am`, `bis` → `ende_am`, `anf` → `beginn_am`, `stk` → `stueck`, `auss` → `ausschuss_stueck`, `doc` → `id`, `avg` → `mittel_…`, `pct` → `…_prozent`, `zeit` → `…_am`, `datum` → `…_am`, `geloescht` → `ist_geloescht`, `lauf` → `importlauf_nr`, `inv` → `inventar_nr`, `efftime_h` → `effektivzeit_h`
+
 ## Offene Punkte (Ontologie-relevant)
 
 - RG[30]–RG[35] an allen Portalmaschinen frei?
@@ -1009,6 +1612,8 @@ flowchart LR
 - Zoller: Feldname und Wert des Adapters in der Soll-Datei an einer VF-Datei bestätigen (VF-Einrichteblatt mit KPW 10165 erzeugen lassen).
 - Zoller-Adapter: Unterschied zwischen 1 und 10 (HSK63) bzw. 2 und 12 (BBT30); wann 11, 13 oder 14 (BMT55)?
 - Zoller: Zielordner der Kommunikation 'Lokale Festplatte' finden; für den Pilot eine Pilot-Maschine 'FINDUS' mit Ausgabe in einen Freigabeordner anlegen.
+- Dokumentfelder nach dem Pilot umbenennen (DOKUMENTFELDER): Umbau-Migration für die Daten, server.py, Oberfläche (index.html), App; API-Felder (/api/datenqualitaet: start/ende/neu …) dabei mit umstellen.
+- Zeitpunkte in Tabellen sind ISO-Text; prüfen, ob sie nach dem Pilot als timestamptz gespeichert werden sollen.
 
 ## Pflege
 

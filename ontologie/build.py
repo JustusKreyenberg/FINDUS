@@ -128,7 +128,11 @@ open(os.path.join(aus, "cncnow.ttl"), "w", encoding="utf-8").write("\n".join(T))
 # ------------------------------------------------------------ JSON
 json.dump(dict(version=Q.VERSION, stand=Q.STAND, basis=Q.BASIS, module=Q.MODULE, klassen=Q.K, eigenschaften=Q.P_,
                instanzen=[dict(i, props=[[p, (v[1] if isinstance(v, tuple) else v), isinstance(v, tuple)] for p, v in i["props"]]) for i in Q.I_],
-               begriffsfallen=Q.BEGRIFFSFALLEN, offen=Q.OFFEN),
+               begriffsfallen=Q.BEGRIFFSFALLEN, offen=Q.OFFEN,
+               datenbank=dict(regeln=Q.FELD_REGELN, glossar=Q.FELD_GLOSSAR, wortschatz=Q.WORTSCHATZ,
+                              felder={n: dict(typ=t, einheit=e, bedeutung=b) for n, (t, e, b) in Q.FELDER.items()},
+                              tabellen=Q.TABELLEN, sichten=Q.SICHTEN, fremdformate=Q.FREMDFORMATE,
+                              synonyme_verboten=Q.FELD_SYNONYME_VERBOTEN, dokumentfelder=Q.DOKUMENTFELDER)),
           open(os.path.join(aus, "cncnow.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 # ------------------------------------------------------------ Markdown
@@ -212,6 +216,19 @@ for k in Q.K:
         if i["notiz"]: ang += (" — " if ang else "") + i["notiz"]
         M.append(f"| `{i['id']}` | {esc(i['label'])} | {esc(ang)} | {i['status'] or 'dokumentiert'} |\n")
 
+# Datenbank: Konvention und Feldverzeichnis
+M.append("\n## Datenbank: Feldnamen\n\nEinzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`. "
+         "Die automatische Prüfung (`db/feldnamen.py`) vergleicht die echte Datenbank damit.\n\n### Regeln\n\n"
+         + "".join(f"- **{i}** {t}\n" for i, t in Q.FELD_REGELN)
+         + "\n### Abkürzungen\n\n" + ", ".join(f"`{k}` {v}" for k, v in Q.FELD_GLOSSAR.items()) + "\n"
+         + "\n### Tabellen und Sichten (Schema findus)\n\n| Tabelle/Sicht | Spalten |\n|---|---|\n"
+         + "".join(f"| `{t}` | {', '.join(sp)} |\n" for t, sp in {**Q.TABELLEN, **Q.SICHTEN}.items())
+         + "\n### Feldverzeichnis\n\n| Name | Typ | Einheit | Bedeutung |\n|---|---|---|---|\n"
+         + "".join(f"| `{n}` | {t} | {e} | {esc(b)} |\n" for n, (t, e, b) in sorted(Q.FELDER.items()))
+         + "\n### Dokumentfelder: heute → nach der Konvention (Umbau nach dem Pilot)\n\n| Sammlung | heute | neu |\n|---|---|---|\n"
+         + "".join(f"| {c} | `{a}` | `{b}` |\n" for c, m in sorted(Q.DOKUMENTFELDER.items()) for a, b in m.items() if a != b)
+         + "\n### Verbotene Namen\n\n" + ", ".join(f"`{a}` → `{b}`" for a, b in Q.FELD_SYNONYME_VERBOTEN.items()) + "\n")
+
 M.append("\n## Offene Punkte (Ontologie-relevant)\n\n" + "".join(f"- {o}\n" for o in Q.OFFEN))
 M.append("""
 ## Pflege
@@ -253,8 +270,19 @@ CREATE TABLE ontologie.aussage (
   wert text);       -- Literal (bei dat)
 CREATE INDEX ON ontologie.aussage (eigenschaft, objekt);
 CREATE TABLE ontologie.begriffsfalle (begriff text PRIMARY KEY, erklaerung text, klassen text[]);
+-- Feldverzeichnis der FINDUS-Datenbank (Regel_Feldbenennung)
+CREATE TABLE ontologie.feld (name text PRIMARY KEY, typ text NOT NULL, einheit text, bedeutung text NOT NULL);
+CREATE TABLE ontologie.feld_spalte (objekt text NOT NULL, art text NOT NULL CHECK (art IN ('tabelle','sicht')),
+  position integer NOT NULL, spalte text NOT NULL REFERENCES ontologie.feld(name), PRIMARY KEY (objekt, position));
+CREATE TABLE ontologie.feld_dokument (sammlung text NOT NULL, heute text NOT NULL, neu text NOT NULL, PRIMARY KEY (sammlung, heute));
 """]
 for m, b in Q.MODULE.items(): S.append(f"INSERT INTO ontologie.modul VALUES ({q(m)},{q(b)});\n")
+for n, (t, e, b) in Q.FELDER.items(): S.append(f"INSERT INTO ontologie.feld VALUES ({q(n)},{q(t)},{q(e or None)},{q(b)});\n")
+for art, objekte in (("tabelle", Q.TABELLEN), ("sicht", Q.SICHTEN)):
+    for o, sp in objekte.items():
+        S += [f"INSERT INTO ontologie.feld_spalte VALUES ({q(o)},{q(art)},{i + 1},{q(x)});\n" for i, x in enumerate(sp)]
+for c, m in Q.DOKUMENTFELDER.items():
+    S += [f"INSERT INTO ontologie.feld_dokument VALUES ({q(c)},{q(a)},{q(b)});\n" for a, b in m.items()]
 # Klassen in Reihenfolge Oberklasse vor Unterklasse
 fertig, rest = set(), list(Q.K)
 while rest:

@@ -16,6 +16,8 @@
 #   6. Dienst neu starten und prüfen, ob die Startseite antwortet.
 #   7. Antwortet sie nicht: alten Stand wieder einspielen, neu starten, mit Fehler beenden.
 #      Migrationen werden dabei NICHT zurückgenommen – sie dürfen deshalb nur ergänzen (neue Tabellen/Spalten).
+#      Ausnahme Umbau-Migration (Dateiname enthält _umbau_, benennt z. B. Spalten um): Dann wird zusätzlich die Sicherung
+#      aus Schritt 2 zurückgespielt (db/sicherung_einspielen.py), damit der alte Programmstand zur Datenbank passt.
 #
 # Auf main kommt nur, was die Prüfung auf GitHub bestanden hat; dieses Skript holt nichts anderes.
 # Meldungen: journalctl -u findus-update   Verlauf: /var/lib/findus-update/verlauf.log
@@ -151,10 +153,18 @@ if [ -r "$ENV_DATEI" ]; then set -a; . "$ENV_DATEI"; set +a; fi
 POSTGRES=""
 case "${FINDUS_DB:-}" in postgres://*|postgresql://*) POSTGRES="ja" ;; esac
 
+UMBAU=""
+DUMP=""
+if [ -n "$ALT" ] && printf '%s\n' "$GEAENDERT" | grep -q '^db/migrations/findus/.*_umbau_.*\.sql$'; then UMBAU="ja"; fi
 if [ -n "$POSTGRES" ] && printf '%s\n' "$GEAENDERT" | grep -q -e '^db/migrations/findus/' -e '^(erster'; then
   if [ -x "$SICHERUNG" ]; then
     meldung "Migrationen ändern sich – Sicherung vorher."
-    "$SICHERUNG" || { meldung "FEHLER: Sicherung fehlgeschlagen – nichts eingespielt."; exit 1; }
+    AUSGABE="$("$SICHERUNG")" || { meldung "FEHLER: Sicherung fehlgeschlagen – nichts eingespielt."; exit 1; }
+    printf '%s\n' "$AUSGABE"
+    DUMP="$(printf '%s\n' "$AUSGABE" | sed -n 's/^Sicherung: \([^ ]*\).*/\1/p' | tail -n 1)"
+    if [ -n "$UMBAU" ] && [ ! -s "$DUMP" ]; then
+      meldung "FEHLER: Umbau-Migration, aber die Sicherungsdatei ist nicht zu finden – nichts eingespielt."; exit 1
+    fi
   else
     meldung "FEHLER: Migrationen ändern sich, aber $SICHERUNG fehlt – nichts eingespielt."; exit 1
   fi
@@ -170,6 +180,15 @@ fi
 
 zurueckrollen() {
   meldung "FEHLER: $1 – spiele $(kurz "$ALT") wieder ein."
+  if [ -n "$UMBAU" ] && [ -n "$POSTGRES" ]; then
+    # Umbau-Migration: Der alte Programmstand passt nicht zur umgebauten Datenbank → Sicherung von vorher zurück
+    $SYSTEMCTL stop "$DIENST" || true
+    if "$PYTHON" "$TMP/db/sicherung_einspielen.py" --datei "$DUMP"; then
+      meldung "Datenbank auf die Sicherung von vor der Umbau-Migration zurückgesetzt ($DUMP)."
+    else
+      meldung "FEHLER: Sicherung $DUMP ließ sich nicht zurückspielen – Datenbank hat den neuen Stand, bitte sofort von Hand prüfen."
+    fi
+  fi
   local t; t="$(dateien_einspielen "$ALT")"; rm -rf "$t"
   neu_starten || true
   if gesund; then meldung "Zurück auf $(kurz "$ALT") – läuft wieder."; else meldung "FEHLER: Auch $(kurz "$ALT") antwortet nicht – bitte sofort von Hand prüfen."; fi

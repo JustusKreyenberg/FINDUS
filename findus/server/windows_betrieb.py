@@ -554,7 +554,7 @@ def sicherung(a=None):
     except OSError as e:
         log("sicherung.log", f"FEHLER: Rüstfotos nicht gesichert: {e}")
         return False
-    return True
+    return datei                     # Pfad der Sicherung (wahr); aktualisieren() braucht ihn für eine Umbau-Migration
 
 
 def fotos_sichern(ziel, quelle=None):
@@ -609,6 +609,8 @@ def aktualisieren(a):
         return 1
     dateien = git("diff", "--name-only", alt, neu).splitlines()
     mig = any(d.startswith("db/migrations/findus/") for d in dateien)
+    # Umbau-Migration (_umbau_ im Namen, benennt um): bei Fehler auch die Sicherung zurückspielen (Regel_UmbauMigration)
+    umbau = any(d.startswith("db/migrations/findus/") and "_umbau_" in d and d.endswith(".sql") for d in dateien)
     server = any(d.startswith(("findus/server/", "db/")) for d in dateien)
     req = "findus/server/requirements.txt" in dateien
     titel = git("log", "-1", "--format=%s", neu)
@@ -617,9 +619,13 @@ def aktualisieren(a):
         print(f"  {len(dateien)} Dateien; Server betroffen: {'ja' if server else 'nein'}; "
               f"Migrationen: {'ja' if mig else 'nein'}; Pakete: {'ja' if req else 'nein'}")
         return 0
-    if mig and os.environ.get("FINDUS_DB", "").startswith("postgres") and not sicherung():
-        L("FEHLER: Sicherung vor der Migration fehlgeschlagen – nichts eingespielt")
-        return 1
+    pg = os.environ.get("FINDUS_DB", "").startswith("postgres")
+    dump = None
+    if mig and pg:
+        dump = sicherung()
+        if not dump:
+            L("FEHLER: Sicherung vor der Migration fehlgeschlagen – nichts eingespielt")
+            return 1
     try:
         git("merge", "-q", "--ff-only", neu)
     except RuntimeError as e:
@@ -640,6 +646,15 @@ def aktualisieren(a):
     if not fehler and not (neustart() if not a.ohne_neustart else True):
         fehler = "Server antwortet nach dem Neustart nicht"
     if fehler:
+        if umbau and pg and dump:
+            # Umbau-Migration: der alte Programmstand passt nicht zur umgebauten Datenbank → Sicherung von vorher zurück
+            if not a.ohne_neustart:
+                stopp()
+            r = run([PY, os.path.join(REPO, "db", "sicherung_einspielen.py"), "--datei", dump,
+                     "--bin", os.path.dirname(pg_bin("pg_restore") or pg_bin("psql") or "") or "."])
+            L(f"Datenbank auf die Sicherung von vor der Umbau-Migration zurückgesetzt ({dump})" if r.returncode == 0 else
+              f"FEHLER: Sicherung {dump} ließ sich nicht zurückspielen – Datenbank hat den neuen Stand, bitte sofort prüfen: "
+              f"{(r.stderr or r.stdout).strip()[-300:]}")
         git("reset", "-q", "--hard", alt)        # nur versionierte Dateien; .env, logs, Daten bleiben
         os.makedirs(LOGS, exist_ok=True)
         with open(SPERRE, "w") as f:

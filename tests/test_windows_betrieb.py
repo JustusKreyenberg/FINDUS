@@ -187,6 +187,29 @@ def test_aktualisieren_fehler_zurueck_und_sperre(klon):
 
 
 @pytestmark_git
+def test_aktualisieren_umbau_migration_spielt_sicherung_zurueck(klon, monkeypatch):
+    """Regel_UmbauMigration: Umbau-Migration und Server antwortet nicht → Sicherung von vorher zurück, alter Stand, Sperre."""
+    quelle, ziel, aufrufe, zustand = klon
+    alt = kopf(ziel)
+    monkeypatch.setenv("FINDUS_DB", "postgresql://findus:PASSWORT@localhost/findus")
+    monkeypatch.setattr(wb, "sicherung", lambda a=None: "C:/FINDUS-Sicherung/findus_vorher.dump")
+    monkeypatch.setattr(wb, "stopp", lambda a=None: aufrufe.append("stopp"))
+    echt, gerufen = wb.run, []
+
+    def run(args, **kw):
+        if any(str(x).endswith(("migrate.py", "sicherung_einspielen.py")) for x in args):
+            gerufen.append([os.path.basename(str(x)) for x in args if str(x).endswith(".py")][0])
+            return subprocess.CompletedProcess(args, 0, "", "")
+        return echt(args, **kw)
+    monkeypatch.setattr(wb, "run", run)
+    commit(quelle, "db/migrations/findus/0002_umbau_namen.sql", "ALTER TABLE x RENAME COLUMN a TO b;\n", "umbau")
+    zustand["ok"] = False
+    assert wb.aktualisieren(args()) == 1
+    assert gerufen == ["migrate.py", "sicherung_einspielen.py"] and "stopp" in aufrufe
+    assert kopf(ziel) == alt
+
+
+@pytestmark_git
 def test_aktualisieren_umgeschriebenes_main(klon):
     quelle, ziel, aufrufe, zustand = klon
     git(quelle, "commit", "-q", "--amend", "-m", "umgeschrieben")
