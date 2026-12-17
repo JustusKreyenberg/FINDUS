@@ -72,6 +72,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 | Roadmap / Featureliste | Claude-Sheet „FINDUS Roadmap – Featureliste“ (https://claude.ai/artifact/LSLxSsFViXoZRDTN6BdbXQ; Blätter Übersicht, Features, Maschinen) |
 | Rollen und Rechte (Brainstorming) | `docs/ROLLEN.md` |
 | Datenbank: Feldnamen, Verzeichnis aller Spalten und Felder | `ontologie/quelle.py` (`FELDER` …), `ONTOLOGIE.md` „Datenbank: Feldnamen“, Prüfung `db/feldnamen.py` |
+| Datenmodell (ER): Entitäten und Verweise | `ontologie/quelle.py` (`ENTITAETEN`, `BEZIEHUNGEN`), Bild `ontologie/ER-MODELL.md`, Schaubild Teil 4, Regel DQ27 |
 | Werkzeugraum: Bereitstellung, Rüstkisten, Lagerorte, Etiketten | `docs/WERKZEUGRAUM-BEREITSTELLUNG.md`, `findus/server/etiketten.py` |
 | Rüstfotos, Hinweise, Vorrichtungen, QR-Codes | `docs/RUESTFOTOS.md`, `findus/server/fotos.py` |
 | Zeiss-Taster (Idee) | `findus/zeiss-taster.md` |
@@ -131,6 +132,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
     - Nachtlauf im Haus (`nachtlauf.py`, siehe Bereich 3).
     - Regel: Jeder Befund wird ein Test (`Regel_BefundWirdTest`).
     - Erster Fund der PostgreSQL-Tests: Unter PostgreSQL schloss ein Ausbau keinen Einsatz, zählte keinen Abbau und legte keine Freigabezeile an (jsonb kam als dasselbe dict). Behoben in `DB.lade`.
+  - **ER-Modell (17.12.2026, `Regel_Verweise`):** Logisches Datenmodell in der Ontologie – 27 Entitäten mit Schlüssel, 4 Prodat-Dinge, 57 Verweise mit Art (1:n …), Pflicht und Bedeutung. `ontologie/build.py` erzeugt daraus `ontologie/ER-MODELL.md` (Übersicht + ein Diagramm je Bereich), Teil 4 im Schaubild, Tabellen `ontologie.entitaet`/`ontologie.beziehung` und `findus/server/datenmodell.json` für den Server. Die automatische Prüfung verlangt: jedes Feld auf `_id`/`_nr`/`uid` hat einen Verweis oder ist ausdrücklich Fremdschlüssel (`EXTERNE_SCHLUESSEL`). Neue Regel **DQ27 Verweis ins Leere** prüft die als prüfbar markierten Verweise in den echten Daten (auch im Nachtlauf), Felder heute noch mit alten Namen über die Zuordnung in `DOKUMENTFELDER`.
   - **Feldnamen einheitlich (17.12.2026, `Regel_Feldbenennung`):**
     - Konvention FN01–FN11: deutsch, snake_case, Wörter aus dem Wortschatz, Endungen nach Typ (`_am`, `_unix`, `_dauer`, `ist_`/`hat_`, Einheit wie `_mm`, `_min`, `_prozent`), ein Begriff ein Name.
     - Verzeichnis in der Ontologie (`ontologie/quelle.py`: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER`), lesbar in `ONTOLOGIE.md` Abschnitt „Datenbank: Feldnamen“ und als Tabellen `ontologie.feld*`.
@@ -144,6 +146,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Entwicklungsstandards schriftlich festhalten (Benennung, Kommentarsprache, Tests je neuer Funktion). Teil „Tests“ steht: `Regel_BefundWirdTest`, README „Arbeitsweise“.
   - Beispieldateien: je Format ein bis zwei anonymisierte echte Dateien nach `tests/beispiele/` legen (Heidenhain .H, Siemens .MPF, Zoller Hyperion/Venturion, die drei Werkzeugtabellen aus „VF Drop“). Anleitung in `tests/beispiele/README.md`.
   - Browser-Test auf weitere Rollen ausdehnen (Werkzeugraum, Bediener, Zoller) – je Regressionstest einer Rolle.
+  - ER-Modell: Feld `ort` bei Exemplaren ist mehrdeutig (Lagerort-ID oder Maschinennummer) – vor Feldnamen Teil 2 trennen, dann DQ27 auch dafür.
   - Feldnamen Teil 2 (nach dem Pilot): Dokumentfelder umbenennen nach `DOKUMENTFELDER` (Umbau-Migration für die Daten, `server.py`, `index.html`, App, API-Felder von `/api/datenqualitaet`). Zeitpunkte in Tabellen als timestamptz statt ISO-Text?
   - `prodat_lager_struktur_4.sql` gibt die Texte aus `l_azutx` aus (Personennamen). Als Ausnahme in `datenschutz.py` eingetragen, weil es eine Analyse im Haus ist; das Ergebnis darf nicht an Claude. Datei löschen, wenn nicht mehr gebraucht?
 
@@ -394,6 +397,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 17.12.2026 (ER-Modell): Logisches Datenmodell (Entitäten, Verweise) in der Ontologie, Diagramme in `ontologie/ER-MODELL.md` und im Schaubild, Prüfung jedes Verweisfelds in der CI, Regel DQ27 „Verweis ins Leere“ (Bereich 2).
 - 17.12.2026 (Feldnamen): Einheitliche Feldnamen – Konvention und Verzeichnis in der Ontologie, Tabellen und Sichten umgebaut (Migration 0009), Prüfung in der automatischen Prüfung, Umbau-Migration mit Rückfall auf die Sicherung (Bereich 2, Zeile in 3).
 - 17.12.2026: Lückenanalyse WinTool/VF gegen FINDUS und Fahrplan bis zur Ablösung (`docs/FAHRPLAN.md`, Sheet mit Blättern „Lücken“ und „Fahrplan“); Pilot-Meilenstein 29.01.2027, Termine sind Vorschlag (Bereich 15).
 - 17.12.2026 (2): PC-/Browser-Ansicht der Oberfläche – Seitenleiste, breites Layout, zwei Spalten für NC-Programme, Zoller, Datenqualität und KPW, Lesezeichen `/#ansicht-…` für feste Arbeitsplätze (Bereich 4, Hinweis für Zoller in Bereich 6).

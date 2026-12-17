@@ -189,3 +189,4 @@ flowchart LR
 | 16.12.2026 | Automatische Prüfung ausgebaut (PostgreSQL, Upgrade mit Daten, Browser-Test Einrichter, Datenschutz, Zufallseingaben, Beispieldateien); Nachtlauf im Haus; Ausbau auf andere Maschine mit Einbau-Prüfung, Vorschlag „einlagern“ statt „zerlegen“; ein Platz je Maschine und Magazin (DQ26) |
 | 17.12.2026 | Zoller: Rundweg FINDUS → Hyperion → FINDUS ohne VF getestet (TFK1 kommt zurück); Messauftrag mit Adapter aus der Aufnahme, nur mit Schneidenform, Messauftragsnummer im LongComment |
 | 17.12.2026 | Oberfläche: PC-/Browser-Ansicht ab 1024 px (Seitenleiste mit den Funktionen der Rolle, breiter Inhalt, zwei Spalten für NC-Programme, Zoller, Datenqualität, KPW); Lesezeichen `/#ansicht-zoller` für feste Arbeitsplätze wie den Zoller-PC (Prototyp) |
+| 17.12.2026 | Teil 4 Datenmodell (ER) – wird von `docs/schaubild/build.py` aus `ontologie/ER-MODELL.md` übernommen |

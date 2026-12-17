@@ -11,7 +11,7 @@ Gemeinsames Vokabular für alle Projekte rund um Werk 2 (Henstedt-Ulzburg): Rüs
 - **Status:** bestätigt · dokumentiert · Annahme · Vorschlag · offen. Nur „bestätigt“ ist an der Maschine/im Test verifiziert.
 - **Personen:** keine Namen und keine einzelnen MA-Nummern in der Ontologie, nur Rollen und Fähigkeiten (Betriebsrat).
 
-Umfang: 146 Begriffe (Klassen), 121 Beziehungen/Merkmale, 315 konkrete Einträge (Maschinen, Parameter, Regeln …).
+Umfang: 146 Begriffe (Klassen), 121 Beziehungen/Merkmale, 317 konkrete Einträge (Maschinen, Parameter, Regeln …).
 
 ## Kernzusammenhang
 
@@ -680,6 +680,7 @@ flowchart LR
 | `Regel_ZollerSchneidenform` | Messauftrag nur mit Schneidenform | regel: Ohne Schneidenform (CES, = WinTool-Fokus, z. B. 21 = Durchmesser + Länge) startet das Messprogramm am Zoller nicht. FINDUS schreibt keinen Messauftrag für ein KPW ohne Fokus in der Messvorgabe, sondern meldet es (Ersatz nur über FINDUS_ZOLLER_SCHNEIDENFORM). — Test am Hyperion 17.12.2026; server.zoller_messauftrag. | bestätigt |
 | `Regel_Feldbenennung` | Einheitliche Feldnamen in der FINDUS-Datenbank | regel: Alle Spalten und Felder folgen FELD_REGELN (FN01–FN11): deutsch, snake_case, Wörter aus dem Wortschatz, Endungen nach Typ (_am, _unix, _dauer, ist_/hat_, Einheit), ein Begriff ein Name. Verzeichnis: FELDER, Soll-Schema: TABELLEN/SICHTEN, Zuordnung der Dokumentfelder: DOKUMENTFELDER. Die automatische Prüfung vergleicht die echte Datenbank damit. — Entscheidung Anwender 17.12.2026: Tabellen und Sichten sofort (Migration 0009), Dokumentfelder nach dem Pilot; Verzeichnis in der Ontologie. Prüfung: db/feldnamen.py, tests/test_feldnamen.py. | bestätigt |
 | `Regel_UmbauMigration` | Umbenennen nur als Umbau-Migration mit Rückfall auf die Sicherung | regel: Migrationen ergänzen nur – außer Umbau-Migrationen (Dateiname enthält _umbau_). Sie dürfen umbenennen; scheitert das Einspielen danach, spielt das Aktualisieren den alten Programmstand UND die Sicherung von unmittelbar vor der Migration zurück (db/sicherung_einspielen.py). server.py stellt alte Datenbanken beim Start genauso um, damit SQLite und PostgreSQL gleich bleiben. — 17.12.2026, erste Umbau-Migration: 0009_umbau_feldnamen.sql. | bestätigt |
+| `Regel_Verweise` | Verweise zwischen Sammlungen (ER-Modell) | regel: Jeder Verweis zwischen Sammlungen steht in BEZIEHUNGEN (quelle.py) mit Ziel, Kardinalität und Bedeutung. Daraus entstehen das ER-Diagramm und die Regel DQ27 „Verweis ins Leere“. Jedes Feld …_id, …_nr oder uid ist eigener Schlüssel, Verweis oder externer Schlüssel (EXTERNE_SCHLUESSEL); die automatische Prüfung erzwingt das. — 17.12.2026 (Bereich 2/3). Grundlage für echte Fremdschlüssel, wenn FINDUS Prodat ablöst. | bestätigt |
 
 ### Hauptprogramm (.MPF)
 
@@ -952,6 +953,7 @@ flowchart LR
 | `DQ_DQ22` | DQ22 Maschine fährt nicht den neuesten Programmstand | schwere: hinweis; zustaendig: NC-Programmierer (KS 5001) | dokumentiert |
 | `DQ_DQ23` | DQ23 Werkzeugliste aus dem NC-Programm weicht von WinTool ab | schwere: hinweis; zustaendig: NC-Programmierer (KS 5001) | dokumentiert |
 | `DQ_DQ26` | DQ26 Platz an einer Maschine doppelt belegt | schwere: fehler; zustaendig: Werkzeugraum/Voreinstellung | dokumentiert |
+| `DQ_DQ27` | DQ27 Verweis ins Leere | schwere: warnung; zustaendig: Administrator / IT | dokumentiert |
 
 ## Datenbank: Feldnamen
 
@@ -1554,6 +1556,103 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 
 `m` → `maschine_nr`, `maschine` → `maschine_nr`, `mname` → `maschine_name`, `nc_maschine` → `kinematik_gruppe`, `kw` → `kpw_nr`, `kpw` → `kpw_nr`, `t` → `platz`, `mw` → `messwerte`, `st` → `reststandzeit_prozent`, `ts` → `erfasst_am`, `bez` → `bezeichnung`, `art` → `artikel_nr / vorgang / ortsart / aenderungsart`, `pw` → `passwort_hash`, `aktiv` → `ist_aktiv`, `mtime` → `geaendert_unix`, `start` → `beginn_am`, `von` → `beginn_am`, `bis` → `ende_am`, `anf` → `beginn_am`, `stk` → `stueck`, `auss` → `ausschuss_stueck`, `doc` → `id`, `avg` → `mittel_…`, `pct` → `…_prozent`, `zeit` → `…_am`, `datum` → `…_am`, `geloescht` → `ist_geloescht`, `lauf` → `importlauf_nr`, `inv` → `inventar_nr`, `efftime_h` → `effektivzeit_h`
 
+### ER-Modell (logisch)
+
+Übersicht; je Bereich mit Schlüsseln und Verweisfeldern in `ER-MODELL.md`.
+
+```mermaid
+erDiagram
+    kpw
+    komponenten
+    verbrauch
+    werkzeuglisten
+    ncmaschinen
+    ncprogramme
+    auftraege
+    aufnahmen
+    exemplare
+    montagen
+    einsaetze
+    uebertragungen
+    anforderungen
+    messauftraege
+    orte
+    kisten
+    vorrichtungen
+    fotos
+    lagerbelege
+    buchungen
+    rueckmeldungen
+    preise
+    benutzer
+    sitzung
+    importlauf
+    importaenderung
+    befund
+    dokument
+    prodat_abk
+    prodat_artikel
+    prodat_kostenstelle
+    prodat_maschine
+    kpw ||--o{ exemplare : "kpw_nr"
+    aufnahmen ||--o| exemplare : "uid"
+    einsaetze |o--o| exemplare : "einsatz_id"
+    anforderungen |o--o{ exemplare : "ziel.anforderung_nr"
+    prodat_maschine |o--o{ exemplare : "ziel.maschine_nr"
+    prodat_abk |o--o{ exemplare : "ziel.abk+ziel.ag"
+    orte |o--o{ exemplare : "ort"
+    messauftraege |o--o| exemplare : "messauftrag.messauftrag_nr"
+    messauftraege |o--o{ exemplare : "messwerte[].messauftrag_nr"
+    kpw ||--o{ montagen : "kpw_nr"
+    aufnahmen ||--o{ montagen : "uid"
+    exemplare ||--o{ einsaetze : "uid"
+    kpw ||--o{ einsaetze : "kpw_nr"
+    prodat_maschine ||--o{ einsaetze : "maschine_nr"
+    prodat_abk |o--o{ einsaetze : "abk+ag"
+    exemplare ||--o{ uebertragungen : "uid"
+    kpw ||--o{ uebertragungen : "kpw_nr"
+    prodat_maschine ||--o{ uebertragungen : "maschine_nr"
+    kpw ||--o{ anforderungen : "kpw_nr"
+    exemplare |o--o{ anforderungen : "uid_ersetzt"
+    exemplare |o--o{ anforderungen : "loesung.uid"
+    prodat_maschine ||--o{ anforderungen : "maschine_nr"
+    prodat_abk |o--o{ anforderungen : "abk+ag"
+    exemplare ||--o{ messauftraege : "positionen[].uid"
+    kpw ||--o{ messauftraege : "positionen[].kpw_nr"
+    prodat_maschine ||--o{ messauftraege : "geraet_nr"
+    messauftraege |o--o| messauftraege : "ersetzt_durch_nr"
+    komponenten ||--o{ kpw : "komponenten[].komponente_nr"
+    komponenten |o--o| verbrauch : "komponente_nr"
+    kpw |o--o{ verbrauch : "kpw_nr_liste[]"
+    kpw ||--o{ werkzeuglisten : "positionen[].kpw_nr"
+    ncprogramme ||--o{ werkzeuglisten : "nc_nr"
+    ncmaschinen |o--o{ werkzeuglisten : "kinematik_gruppe"
+    ncmaschinen |o--o{ ncprogramme : "kinematik_gruppe"
+    prodat_abk ||--o| auftraege : "abk+ag"
+    prodat_maschine ||--o{ auftraege : "maschine_nr"
+    ncprogramme |o--o{ auftraege : "nc_nr"
+    kpw ||--o{ auftraege : "werkzeuge[].kpw_nr"
+    prodat_artikel |o--o{ auftraege : "artikel_nr"
+    prodat_abk |o--o| kisten : "auftrag.abk+auftrag.ag"
+    orte |o--o{ kisten : "ort"
+    orte |o--o{ orte : "eltern_id"
+    orte |o--o{ vorrichtungen : "ort"
+    vorrichtungen |o--o{ fotos : "vorrichtung_nr"
+    prodat_maschine |o--o{ fotos : "maschine_nr"
+    prodat_artikel ||--o{ fotos : "artikel_nr"
+    verbrauch ||--o{ lagerbelege : "positionen[].artikel_nr"
+    prodat_kostenstelle |o--o{ lagerbelege : "kst"
+    benutzer ||--o{ lagerbelege : "benutzer_kuerzel"
+    benutzer |o--o{ buchungen : "benutzer_kuerzel"
+    prodat_abk ||--o{ rueckmeldungen : "abk+ag"
+    prodat_kostenstelle ||--o{ rueckmeldungen : "kst"
+    verbrauch ||--o| preise : "artikel_nr"
+    benutzer ||--o{ sitzung : "benutzer_kuerzel"
+    importlauf ||--o{ importaenderung : "importlauf_nr"
+    dokument ||--o{ importaenderung : "dokument_id"
+    dokument ||--o{ befund : "dokument_id"
+```
+
 ## Offene Punkte (Ontologie-relevant)
 
 - RG[30]–RG[35] an allen Portalmaschinen frei?
@@ -1614,6 +1713,7 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 - Zoller: Zielordner der Kommunikation 'Lokale Festplatte' finden; für den Pilot eine Pilot-Maschine 'FINDUS' mit Ausgabe in einen Freigabeordner anlegen.
 - Dokumentfelder nach dem Pilot umbenennen (DOKUMENTFELDER): Umbau-Migration für die Daten, server.py, Oberfläche (index.html), App; API-Felder (/api/datenqualitaet: start/ende/neu …) dabei mit umstellen.
 - Zeitpunkte in Tabellen sind ISO-Text; prüfen, ob sie nach dem Pilot als timestamptz gespeichert werden sollen.
+- ER-Modell: Feld „ort“ ist mehrdeutig (Lagerort, Rüstkiste oder Maschinennummer) – beim Umbau der Dokumentfelder trennen (ort_id / kiste_nr / maschine_nr) oder als Typ + Kennung speichern.
 
 ## Pflege
 

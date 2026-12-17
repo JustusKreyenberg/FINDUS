@@ -127,6 +127,62 @@ def verzeichnis_pruefen(q=None):
     return f
 
 
+VERWEIS_RE = re.compile(r"(_id|_nr)$|^uid")
+
+
+def _ziele(q, von):
+    """Feldpfade einer Sammlung bzw. Spalten einer Tabelle nach der Konvention."""
+    if von in q.TABELLEN:
+        return set(q.TABELLEN[von])
+    return {p.replace("[]", "") for p in q.DOKUMENTFELDER.get(von, {}).values()}
+
+
+def beziehungen_pruefen(q=None):
+    """ER-Modell (BEZIEHUNGEN, ENTITAETEN, EXTERNE_SCHLUESSEL) in sich und gegen die Felder. → Liste der Fehler."""
+    q = q or quelle()
+    f = []
+    ziele_ok = set(q.ENTITAETEN) | set(q.EXTERNE_ENTITAETEN) | {"*"}
+    for c in q.DOKUMENTFELDER:
+        if c not in q.ENTITAETEN:
+            f.append(f"ENTITAETEN: Sammlung {c} fehlt (Schlüssel und Bedeutung eintragen)")
+    for e, (schluessel, text) in q.ENTITAETEN.items():
+        if e not in q.DOKUMENTFELDER and e not in q.TABELLEN:
+            f.append(f"ENTITAETEN: {e} ist weder Sammlung noch Tabelle")
+        elif schluessel not in q.FELDER:
+            f.append(f"ENTITAETEN: Schlüssel {e}.{schluessel} steht nicht in FELDER")
+    for n in q.EXTERNE_SCHLUESSEL:
+        if n not in q.FELDER:
+            f.append(f"EXTERNE_SCHLUESSEL: {n} steht nicht in FELDER")
+    gedeckt = {}
+    for von, feld, nach, art, pflicht, pruefen, text in q.BEZIEHUNGEN:
+        wo = f"BEZIEHUNGEN {von}.{feld} → {nach}"
+        if von not in q.ENTITAETEN:
+            f.append(f"{wo}: {von} steht nicht in ENTITAETEN")
+        if nach not in ziele_ok:
+            f.append(f"{wo}: Ziel {nach} unbekannt")
+        if art not in ("n:1", "1:1"):
+            f.append(f"{wo}: Art {art!r} – erlaubt n:1 oder 1:1")
+        if not (pruefen in (True, False) or re.fullmatch(r"DQ\d\d", str(pruefen))):
+            f.append(f"{wo}: pruefen muss True, False oder eine Regel DQxx sein")
+        if pruefen is True and nach in q.EXTERNE_ENTITAETEN:
+            f.append(f"{wo}: Verweise in fremde Systeme kann FINDUS nicht prüfen (pruefen=False)")
+        for teil in feld.split("+"):
+            pfad = teil.replace("[]", "")
+            if pfad not in _ziele(q, von):
+                f.append(f"{wo}: Feld {teil} gibt es in {von} nicht (DOKUMENTFELDER/TABELLEN, Namen nach der Konvention)")
+            gedeckt.setdefault(von, set()).add(pfad)
+    for c in list(q.DOKUMENTFELDER) + list(q.TABELLEN):
+        schluessel = q.ENTITAETEN.get(c, ("",))[0]
+        for pfad in sorted(_ziele(q, c)):
+            letzter = pfad.split(".")[-1]
+            if pfad.startswith("_") or not VERWEIS_RE.search(letzter) or pfad in ("id", "nr"):
+                continue
+            if pfad == schluessel or pfad in gedeckt.get(c, ()) or letzter in q.EXTERNE_SCHLUESSEL:
+                continue
+            f.append(f"Verweisfeld {c}.{pfad} hat keinen Eintrag in BEZIEHUNGEN (oder EXTERNE_SCHLUESSEL, wenn es auf ein fremdes System zeigt)")
+    return f
+
+
 def schema_pruefen(ist, q=None, sqlite=False, nur_tabellen=False, ohne=()):
     """ist = {objekt: (art, [(spalte, datentyp), …])}, art 'tabelle' oder 'sicht'. → Liste der Abweichungen.
     nur_tabellen: Sichten nicht verlangen (die legen nur die Migrationen an, nicht server.py).
@@ -212,7 +268,7 @@ def main(argv=None):
     ap.add_argument("--dsn", help="postgresql://… – zusätzlich die echte Datenbank prüfen (nach den Migrationen)")
     a = ap.parse_args(argv)
     q = quelle()
-    fehler = verzeichnis_pruefen(q)
+    fehler = verzeichnis_pruefen(q) + beziehungen_pruefen(q)
     if a.dsn:
         fehler += schema_pruefen(ist_postgres(a.dsn), q)
     for x in fehler:

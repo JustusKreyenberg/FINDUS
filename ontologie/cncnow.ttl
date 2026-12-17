@@ -3621,3 +3621,15 @@ cnc:Regel_UmbauMigration a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     cnc:regel "Migrationen ergänzen nur – außer Umbau-Migrationen (Dateiname enthält _umbau_). Sie dürfen umbenennen; scheitert das Einspielen danach, spielt das Aktualisieren den alten Programmstand UND die Sicherung von unmittelbar vor der Migration zurück (db/sicherung_einspielen.py). server.py stellt alte Datenbanken beim Start genauso um, damit SQLite und PostgreSQL gleich bleiben." ;
     cnc:status "bestätigt"@de ;
     rdfs:comment "17.12.2026, erste Umbau-Migration: 0009_umbau_feldnamen.sql."@de .
+
+cnc:DQ_DQ27 a owl:NamedIndividual, cnc:Datenqualitaetsregel ;
+    rdfs:label "DQ27 Verweis ins Leere"@de ;
+    cnc:schwere "warnung" ;
+    cnc:zustaendig cnc:Rolle_Admin ;
+    cnc:status "dokumentiert"@de .
+
+cnc:Regel_Verweise a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Verweise zwischen Sammlungen (ER-Modell)"@de ;
+    cnc:regel "Jeder Verweis zwischen Sammlungen steht in BEZIEHUNGEN (quelle.py) mit Ziel, Kardinalität und Bedeutung. Daraus entstehen das ER-Diagramm und die Regel DQ27 „Verweis ins Leere“. Jedes Feld …_id, …_nr oder uid ist eigener Schlüssel, Verweis oder externer Schlüssel (EXTERNE_SCHLUESSEL); die automatische Prüfung erzwingt das." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "17.12.2026 (Bereich 2/3). Grundlage für echte Fremdschlüssel, wenn FINDUS Prodat ablöst."@de .

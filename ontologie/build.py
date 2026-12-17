@@ -132,8 +132,81 @@ json.dump(dict(version=Q.VERSION, stand=Q.STAND, basis=Q.BASIS, module=Q.MODULE,
                datenbank=dict(regeln=Q.FELD_REGELN, glossar=Q.FELD_GLOSSAR, wortschatz=Q.WORTSCHATZ,
                               felder={n: dict(typ=t, einheit=e, bedeutung=b) for n, (t, e, b) in Q.FELDER.items()},
                               tabellen=Q.TABELLEN, sichten=Q.SICHTEN, fremdformate=Q.FREMDFORMATE,
-                              synonyme_verboten=Q.FELD_SYNONYME_VERBOTEN, dokumentfelder=Q.DOKUMENTFELDER)),
+                              synonyme_verboten=Q.FELD_SYNONYME_VERBOTEN, dokumentfelder=Q.DOKUMENTFELDER,
+                              entitaeten={e: dict(schluessel=k, bedeutung=t) for e, (k, t) in Q.ENTITAETEN.items()},
+                              externe_entitaeten=Q.EXTERNE_ENTITAETEN, externe_schluessel=Q.EXTERNE_SCHLUESSEL,
+                              beziehungen=[dict(von=v, feld=f, nach=n, art=a, pflicht=p, pruefen=pr, bedeutung=t)
+                                           for v, f, n, a, p, pr, t in Q.BEZIEHUNGEN])),
           open(os.path.join(aus, "cncnow.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+# ------------------------------------------------------------ ER-Modell (logisch)
+def er_mermaid(bereich=None):
+    """Mermaid-erDiagram aus ENTITAETEN/BEZIEHUNGEN. Mit bereich: dessen Entitäten mit Schlüssel (PK) und Verweisfeldern
+    (FK), dazu die Ziele in anderen Bereichen als leere Kästen. Ohne bereich: Übersicht aller Entitäten ohne Felder."""
+    drin = set(Q.ER_BEREICHE[bereich]) if bereich else set(Q.ENTITAETEN)
+    fk = defaultdict(list)
+    for von, feld, nach, *_ in Q.BEZIEHUNGEN:
+        for teil in feld.split("+"):
+            n, blatt = teil.replace("[]", "").replace(".", "_"), teil.replace("[]", "").split(".")[-1]
+            if (n, blatt) not in fk[von]:
+                fk[von].append((n, blatt))
+    z, leer = ["erDiagram"], set()
+    linien = []
+    for von, feld, nach, art, pflicht, pruefen, text in Q.BEZIEHUNGEN:
+        ziel = "dokument" if nach == "*" else nach
+        if von not in drin:
+            continue
+        if ziel not in drin:
+            leer.add(ziel)
+        rechts = "o|" if art == "1:1" else "o{"
+        links = "||" if pflicht else "|o"
+        linien.append(f'    {ziel} {links}--{rechts} {von} : "{feld}"')
+    for e in [x for x in Q.ENTITAETEN if x in drin]:
+        schl = Q.ENTITAETEN[e][0]
+        if not bereich:
+            z.append(f"    {e}")
+            continue
+        attr = [f"        {Q.FELDER.get(schl, ('text',))[0]} {schl} PK"]
+        for n, blatt in fk.get(e, []):
+            if n != schl:
+                attr.append(f"        {Q.FELDER.get(blatt, ('text',))[0]} {n} FK")
+            elif attr[0].endswith(" PK"):
+                attr[0] += ", FK"
+        z.append(f"    {e} {{\n" + "\n".join(attr) + "\n    }")
+    for e in sorted(leer):
+        z.append(f"    {e}")
+    return "\n".join(z + linien) + "\n"
+
+
+ER = er_mermaid()
+ER_BEREICHE = {b: er_mermaid(b) for b in Q.ER_BEREICHE}
+ER_MD = ("# FINDUS – ER-Modell (logisch)\n\n"
+         f"Erzeugt aus `ontologie/quelle.py` (ENTITAETEN, BEZIEHUNGEN, ER_BEREICHE) – nicht von Hand ändern.\n\n"
+         "FINDUS speichert fast alles als JSON in der Tabelle `dokument`; die Struktur steckt in den Verweisen zwischen den "
+         "Sammlungen. Feldnamen in der Zielform nach der Konvention (Regel_Feldbenennung); die heutigen Namen stehen in "
+         "`DOKUMENTFELDER`. Kästen `prodat_…` sind Dinge in Prodat, `dokument` ist ein beliebiger Datensatz. "
+         "`||` = Verweis muss gesetzt sein, `|o` = darf fehlen; `o{` = viele, `o|` = höchstens einer. "
+         "Leere Kästen gehören zu einem anderen Bereich.\n\n"
+         "## Übersicht\n\n```mermaid\n" + ER + "```\n\n"
+         + "".join(f"## {b}\n\n```mermaid\n{d}```\n\n" for b, d in ER_BEREICHE.items())
+         + "## Verweise\n\n| von | Feld | nach | Art | Pflicht | Geprüft | Bedeutung |\n|---|---|---|---|---|---|---|\n"
+         + "".join(f"| {v} | `{f}` | {n if n != '*' else 'Dokument (Sammlung im Datensatz)'} | {a} | {'ja' if p else 'nein'} | "
+                   f"{'DQ27' if pr is True else (pr or '–')} | {t} |\n" for v, f, n, a, p, pr, t in Q.BEZIEHUNGEN)
+         + "\n## Entitäten\n\n| Sammlung/Tabelle | Schlüssel | Bedeutung |\n|---|---|---|\n"
+         + "".join(f"| {e} | `{k}` | {t} |\n" for e, (k, t) in Q.ENTITAETEN.items())
+         + "".join(f"| {e} | – | {t} |\n" for e, t in Q.EXTERNE_ENTITAETEN.items()))
+open(os.path.join(aus, "ER-MODELL.md"), "w", encoding="utf-8").write(ER_MD)
+
+# Für den Server (läuft ohne ontologie/): Verweise und die Zuordnung Zielname → heutiger Feldpfad (DQ27)
+_server = os.path.join(os.path.dirname(aus), "findus", "server")
+if os.path.isdir(_server):
+    json.dump({"hinweis": "Erzeugt aus ontologie/quelle.py (build.py) – nicht von Hand ändern.",
+               "entitaeten": {e: k for e, (k, _) in Q.ENTITAETEN.items()},
+               "beziehungen": [dict(von=v, feld=f, nach=n, art=a, pflicht=p, pruefen=pr, bedeutung=t)
+                               for v, f, n, a, p, pr, t in Q.BEZIEHUNGEN],
+               "heute": {c: {neu.replace("[]", ""): alt.replace("[]", "") for alt, neu in m.items()}
+                         for c, m in Q.DOKUMENTFELDER.items()}},
+              open(os.path.join(_server, "datenmodell.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 # ------------------------------------------------------------ Markdown
 def esc(s): return str(s or "").replace("|", "\\|").replace("\n", " ")
@@ -227,7 +300,8 @@ M.append("\n## Datenbank: Feldnamen\n\nEinzige Quelle: `FELDER`, `TABELLEN`, `SI
          + "".join(f"| `{n}` | {t} | {e} | {esc(b)} |\n" for n, (t, e, b) in sorted(Q.FELDER.items()))
          + "\n### Dokumentfelder: heute → nach der Konvention (Umbau nach dem Pilot)\n\n| Sammlung | heute | neu |\n|---|---|---|\n"
          + "".join(f"| {c} | `{a}` | `{b}` |\n" for c, m in sorted(Q.DOKUMENTFELDER.items()) for a, b in m.items() if a != b)
-         + "\n### Verbotene Namen\n\n" + ", ".join(f"`{a}` → `{b}`" for a, b in Q.FELD_SYNONYME_VERBOTEN.items()) + "\n")
+         + "\n### Verbotene Namen\n\n" + ", ".join(f"`{a}` → `{b}`" for a, b in Q.FELD_SYNONYME_VERBOTEN.items()) + "\n"
+         + "\n### ER-Modell (logisch)\n\nÜbersicht; je Bereich mit Schlüsseln und Verweisfeldern in `ER-MODELL.md`.\n\n```mermaid\n" + ER + "```\n")
 
 M.append("\n## Offene Punkte (Ontologie-relevant)\n\n" + "".join(f"- {o}\n" for o in Q.OFFEN))
 M.append("""
@@ -275,6 +349,9 @@ CREATE TABLE ontologie.feld (name text PRIMARY KEY, typ text NOT NULL, einheit t
 CREATE TABLE ontologie.feld_spalte (objekt text NOT NULL, art text NOT NULL CHECK (art IN ('tabelle','sicht')),
   position integer NOT NULL, spalte text NOT NULL REFERENCES ontologie.feld(name), PRIMARY KEY (objekt, position));
 CREATE TABLE ontologie.feld_dokument (sammlung text NOT NULL, heute text NOT NULL, neu text NOT NULL, PRIMARY KEY (sammlung, heute));
+CREATE TABLE ontologie.entitaet (name text PRIMARY KEY, schluessel text, bedeutung text, extern boolean NOT NULL);
+CREATE TABLE ontologie.beziehung (nr serial PRIMARY KEY, von text NOT NULL, feld text NOT NULL, nach text NOT NULL,
+  art text NOT NULL, pflicht boolean NOT NULL, pruefen text, bedeutung text);
 """]
 for m, b in Q.MODULE.items(): S.append(f"INSERT INTO ontologie.modul VALUES ({q(m)},{q(b)});\n")
 for n, (t, e, b) in Q.FELDER.items(): S.append(f"INSERT INTO ontologie.feld VALUES ({q(n)},{q(t)},{q(e or None)},{q(b)});\n")
@@ -283,6 +360,10 @@ for art, objekte in (("tabelle", Q.TABELLEN), ("sicht", Q.SICHTEN)):
         S += [f"INSERT INTO ontologie.feld_spalte VALUES ({q(o)},{q(art)},{i + 1},{q(x)});\n" for i, x in enumerate(sp)]
 for c, m in Q.DOKUMENTFELDER.items():
     S += [f"INSERT INTO ontologie.feld_dokument VALUES ({q(c)},{q(a)},{q(b)});\n" for a, b in m.items()]
+S += [f"INSERT INTO ontologie.entitaet VALUES ({q(e)},{q(k)},{q(t)},false);\n" for e, (k, t) in Q.ENTITAETEN.items()]
+S += [f"INSERT INTO ontologie.entitaet VALUES ({q(e)},NULL,{q(t)},true);\n" for e, t in Q.EXTERNE_ENTITAETEN.items()]
+S += [f"INSERT INTO ontologie.beziehung(von,feld,nach,art,pflicht,pruefen,bedeutung) VALUES ({q(v)},{q(f)},{q(n)},{q(a)},"
+      f"{'true' if p else 'false'},{q(str(pr))},{q(t)});\n" for v, f, n, a, p, pr, t in Q.BEZIEHUNGEN]
 # Klassen in Reihenfolge Oberklasse vor Unterklasse
 fertig, rest = set(), list(Q.K)
 while rest:
