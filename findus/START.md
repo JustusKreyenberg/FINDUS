@@ -1,4 +1,4 @@
-# CNCnow / FINDUS – Einstieg für neue Threads (Stand 16.12.2026, 2)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 17.12.2026)
 
 **Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
@@ -228,13 +228,24 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - WinTool X1 ist der Ø, FINDUS rechnet um. CES = WinTool-Fokus.
   - FINDUS-Messauftrag: eigener Nummernkreis 9xxxxxxx; Chip-UID in LongComment/TFK1.
   - **Einmessen per Scan (umgesetzt 13.12.2026):** Der Messauftrag entsteht nicht mehr beim Zusammenbau. Chip scannen → Werkzeugpass schlägt bei „nicht gemessen“ „Am Zoller einmessen“ vor (ein Tipp, kein QR-Code). Station je Gerät (Auswahl „Dieses Gerät steht am“, im Browser gemerkt; bei nur einem Zoller entfällt sie). Je Exemplar höchstens ein offener Auftrag: erneuter Scan am selben Zoller nutzt ihn, am anderen Zoller wird er ersetzt. Die Messung schließt den Auftrag ab. Bereits gemessene Werkzeuge: „Am Zoller nachmessen“. Server: `/api/zoller`, `/api/zoller/einmessen`; Tests in `tests/test_zoller.py`.
+  - **Test am Hyperion 500 (17.12.2026), Rundweg ohne VF:** FINDUS-Einrichteblatt `90000001_10165.xml` von Hand nach `SollDaten` gelegt, am Zoller im DNC-Betrieb über die ERB-Nr. geladen, gemessen, über Testmaschine M-2010 ausgegeben; die Ist-Daten hat `server.zoller_auswerten` richtig zugeordnet. Ergebnisse:
+    - Am Gerät gibt es **kein `SollDatenTest`**, nur `SollDaten` (Pilot holt ab), `IstDatenProduktiv`, `IstDatenTest` (seit 2021 ungenutzt), `Etikettdateien`. `--zoller-aus` zeigt daher auf `SollDaten`.
+    - **Rückweg hängt an der Pilot-Maschine** (Postprozessor + Kommunikation): „ValueFacturing“ → `IstDatenProduktiv`; M-2010 jetzt mit Postprozessor „ValueFacturing XML“ und „Lokale Festplatte“ zum Testen ohne VF (`Zoller_Pilot_Maschine`).
+    - **TFK1 (Chip-UID) und TFK3 kommen zurück.** `LongComment` kommt als `Auftrag GUID` zurück → FINDUS schreibt dort jetzt die Messauftragsnummer. `HostName` ist bei Testmaschinen leer → Zoller aus dem Messauftrag.
+    - **Schneidenform (`CES` = WinTool-Fokus) ist Pflicht**, sonst startet das Messprogramm nicht → kein Messauftrag ohne Fokus (`Regel_ZollerSchneidenform`, Notlösung `FINDUS_ZOLLER_SCHNEIDENFORM`). Z-Soll kam mangels Messvorgabe nicht mit.
+    - **Pilot legt einen unbekannten Werkzeugdatensatz selbst an** (10165, „ohne Gruppenzugehörigkeit“) → die Frage nach der Pflege der Zoller-Datensätze nach VF ist damit weitgehend beantwortet.
+    - **Adapter** musste von Hand gewählt werden. Liste Hyperion: 1 HSK63, 2 BBT30, 10 HSK63, 11 BMT55, 12 BBT30, 13 BMT55 85 mm, 14 BMT55 100 mm, 20 VDI-D25, 60 VDI-30. FINDUS wählt ihn jetzt aus der Aufnahme des KPW (`zoller_adapter`, `FINDUS_ZOLLER_ADAPTER`) und schreibt `<AdapterId>` – Feldname noch unbestätigt.
+    - Beispiel `tests/beispiele/zoller/findus_rundweg_m2010.xml`, Tests in `tests/test_zoller.py`.
 - **Offen:**
-  - Test am Zoller über `SollDatenTest`/`IstDatenTest`: Spiegelt der Zoller TFK1 zurück? Misst er ohne AdapterId?
+  - **VF-Soll-Datei mit KPW 10165** (Programmierer erzeugt sie, sofort aus `SollDaten` kopieren, weil Pilot sie abholt): Feldname/Wert des Adapters bestätigen, Z-Soll und Toleranzen vergleichen. Dazu die passende Ist-Datei aus `IstDatenProduktiv\Archive`.
+  - Adapter: Unterschied 1/10 (HSK63) und 2/12 (BBT30), wann 11/13/14 (BMT55)? Liste des Venturion 7202.
+  - Zielordner von „Lokale Festplatte“ an M-2010 finden (Ausgabe hat geklappt, Datei noch nicht gefunden; neben der Maschine steht „ValueFacturing XML 8773371“). Für den Pilot eine Pilot-Maschine „FINDUS“ mit Ausgabe in einen Freigabeordner anlegen, den `--zoller-ein` liest.
+  - Zweiter Test mit echtem Exemplar (Chip auf der Aufnahme), sobald der Test-PC Netz zum Zoller hat; Messvorgabe aus WinTool (Z-Soll, Fokus) mitschicken.
   - Parallelbetrieb: `IstDatenProduktiv\Archive` lesend mit `--zoller-ab`
   - Etiketten (VF-Crystal-Report)
   - Bleiben die Zoller-Werkzeugdatensätze (Messschritte, AdapterId) nach VF-Abschaltung erhalten, wer pflegt neue?
   - WinTool-Fokus (Focus1 21/05/04) und AWV1 am Zoller bestätigen
-  - Test am Zoller zusätzlich: Öffnet Pilot ein neu eingetroffenes Einrichteblatt selbst bzw. wie findet der Bediener es (Suche per Scanner-Eingabe)?
+  - ~~Öffnet Pilot ein neu eingetroffenes Einrichteblatt selbst?~~ Nein: Der Bediener gibt im DNC-Betrieb die ERB-Nr. ein (17.12.2026). Offen: ERB-Nr. per Scanner (QR im Werkzeugpass?).
   - Einmessen per Scan am Zoller ausprobieren (Tablet/Handy an jedem Zoller, Station einstellen); „Am Zoller einmessen“ geht nur mit dem eigenen Server, nicht in der Claude-Vorschau.
 
 ## 7. Maschinenanbindung OPC UA / LSV2
@@ -303,6 +314,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - **`;VFSTART;` / `;VFENDE;`** = Trigger an VF für Zyklusbeginn/-ende (Stückzählung in VF), für FINDUS ohne Bedeutung (`VFZyklusTrigger`, `docs/analysen/VF-DROP-BEFUND.md` 8a).
   - Zeichnungsindex in `prodat_auftraege.sql` aufnehmen (welche Prodat-Spalte?); in den Fräsprogrammen ist das Feld oft leer oder „-“.
   - Weitere ähnliche Gruppen in `GRUPPEN_AEHNLICH` eintragen, sobald bekannt.
+  - **Aus Bereich 6 (17.12.2026):** Der Aufträge-Export enthält Kundennamen in einzelnen Artikelnummern und in KST-Bezeichnungen (in Klammern). In der FINDUS-DB erlaubt, aber für Exporte an Claude die KST-Bezeichnung kürzen bzw. nur die KST-Nummer ausgeben.
   - Ersten Export mit `kin_gruppe` prüfen: Enthält `ks_kinematic_group` wirklich die zwei Buchstaben der NC-Nummer (AB, AC …) für alle Maschinen? Danach DQ25-Befunde ansehen.
   - Zykluszählung nach VF-Abschaltung: Wird die Stückzahl je Zyklus weiter gebraucht (Stück je Werkzeugeinsatz)? Dann aus der Steuerung lesen (→ 7) oder bei den Prodat-Rückmeldungen bleiben (→ 16).
   - Unterprogramme wie `TNC:\WORK\BEST.H` (Bestücker) und `TWISTER.H`: rufen sie eigene Werkzeuge auf? Sonst fehlen sie in der Werkzeugliste.
@@ -369,6 +381,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 17.12.2026: Zoller-Test am Hyperion 500 ohne VF – FINDUS-Einrichteblatt geladen, gemessen, Ist-Daten zugeordnet. TFK1 bestätigt, GUID = LongComment (FINDUS schreibt dort jetzt die Messauftragsnummer), Schneidenform Pflicht, Adapter aus der Aufnahme, kein `SollDatenTest`, Rückweg über die Pilot-Maschine (Bereich 6, Zeile in 10).
 - 16.12.2026 (3): Automatische Prüfung ausgebaut – Tests mit SQLite und PostgreSQL, Selbsttest, Migrationen mit Daten, Datenschutz-Prüfung, Befunde als Tests, Browser-Test Einrichter, Zufallseingaben, Beispieldateien; Nachtlauf im Haus. Behoben: Ausbau unter PostgreSQL schloss keinen Einsatz; Befunde 2, 3, 6 (Bereich 2, Zeilen in 3, 4, 7).
 - 16.12.2026 (2): Programmkopf im Klammerformat der Heidenhain-Fräsprogramme mit Programmierer-Kürzel (Entscheidung Anwender, Ausnahme in 1.3), Maschine über die kinematische Gruppe aus Prodat (DQ25), VF-Zyklustrigger erklärt; DQ25 nur Warnung, ähnliche Gruppen (MillTap/DMP) ohne Befund; `a2w_ncby` als „Programmiert von“ übernommen, Sperre in 1.3 aufgehoben (Bereich 10, Zeile in 1.3). Davor: Programmkopf im Klammerformat der Heidenhain-Fräsprogramme (DMU, Hermle) wird gelesen, mehrere Kostenstellen im Kopf, `TOOL CALL 0` zählt nicht; Werkzeugname = KPW an echten Programmen bestätigt (Bereich 10, Zeile in 7).
 - 16.12.2026: Umzug ins Firmenkonto – Projekt „FINDUS“ führend, Artifacts „FINDUS Prototyp“ und „FINDUS Schaubild“ sowie Sheet „FINDUS Roadmap – Featureliste“ neu veröffentlicht (Adressen in 1.1/1.4); Projekt-Kopie unter `claude/…` entfällt (1.1 Punkt 5 gestrichen, Bereich 2 erledigt); Zeile in Bereich 5 (Bereich 15).

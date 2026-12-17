@@ -2737,7 +2737,7 @@ cnc:Sys_Zoller a owl:NamedIndividual, cnc:ITSystem ;
     cnc:angebundenUeber cnc:SS_ZollerDbService ;
     cnc:angebundenUeber cnc:SS_ZollerAustausch ;
     cnc:status "dokumentiert"@de ;
-    rdfs:comment "Die Übertragung an die Maschine übernimmt FINDUS, nicht der Zoller (Abschnitt Maschinenanbindung). Die Chip-UID läuft über LongComment/TFK1; ob der Zoller TFK1 zurückspiegelt, wird am Gerät getestet (siehe Offen)."@de .
+    rdfs:comment "Die Übertragung an die Maschine übernimmt FINDUS, nicht der Zoller. Am Hyperion geprüft (17.12.2026): TFK1 (Chip-UID) und TFK3 kommen zurück, LongComment kommt als Auftrag-GUID zurück, Pilot legt einen unbekannten Werkzeugdatensatz selbst an."@de .
 
 cnc:Sys_Esprit a owl:NamedIndividual, cnc:ITSystem ;
     rdfs:label "Esprit (CAM)"@de ;
@@ -2793,13 +2793,13 @@ cnc:SS_ZollerAustausch a owl:NamedIndividual, cnc:Datenschnittstelle ;
     rdfs:label "Zoller Austauschverzeichnis (XML über UNC-Freigabe)"@de ;
     cnc:bedeutung "Soll-Daten als XML in TargetData-Ordner, Montagegrafiken in ToolGraphics; Ist-Daten zurück über Pilot-Ausgabe 'Ausgabe der Daten zur Maschine' (PostProcessorId Zoller.Dnc.StandardFormatter.PilotXmlFormatter), zyklisch abgefragt" ;
     cnc:status "dokumentiert"@de ;
-    rdfs:comment "Einfachster Weg für FINDUS ohne VF. Ordner je Gerät: IstDatenProduktiv (VF verschiebt nach Archive/Error), IstDatenTest, SollDaten, SollDatenTest. Echte Dateien liegen seit 11.12.2026 vor."@de .
+    rdfs:comment "Einfachster Weg für FINDUS ohne VF. Ordner am Hyperion (17.12.2026): SollDaten (Pilot holt neue Einrichteblätter ab und entfernt sie), IstDatenProduktiv (VF verschiebt nach Archive/Error), IstDatenTest (seit 2021 ungenutzt), Etikettdateien. Einen Ordner SollDatenTest gibt es nicht. Der Rückweg hängt an der Maschine in Pilot (Postprozessor + Kommunikation), nicht am Ordner."@de .
 
 cnc:ZF_LongComment a owl:NamedIndividual, cnc:Datenschnittstelle ;
     rdfs:label "Zoller-Feld LongComment"@de ;
     cnc:zollerFeld "LongComment" ;
-    cnc:bedeutung "Freitext, wird in der Standard-XML-Ausgabe zurückgegeben; VF legt dort eigene Felder als JSON ab → Träger für Chip-UID" ;
-    cnc:status "Vorschlag"@de .
+    cnc:bedeutung "Freitext im Einrichteblatt; kommt in den Ist-Daten als KopfDaten/Auftrag@GUID zurück. VF schreibt seine Auftragsnummer hinein, FINDUS die Messauftragsnummer (9xxxxxxx)." ;
+    cnc:status "bestätigt"@de .
 
 cnc:ZF_DuploNo a owl:NamedIndividual, cnc:Datenschnittstelle ;
     rdfs:label "Zoller-Feld DuploNo"@de ;
@@ -3049,7 +3049,7 @@ cnc:Zoller_VF_Format a owl:NamedIndividual, cnc:Datenschnittstelle ;
     rdfs:label "Zoller-Dateiformat (ValueFacturing-Schnittstelle)"@de ;
     cnc:bedeutung "Ist: EinstellSystemIstDaten/KopfDaten/Auftrag@GUID; WerkzeugDaten/KomplettWerkzeug@Id (= KPW) @DuploNr; EinstellSchneide: Laenge1 = Z, Quer = X als RADIUS, Radius = Schneidenradius, Winkel1/2; ValueFacturingTFK1–5 aus dem Auftrag zurückgespiegelt; mehrere Werkzeuge je Datei. Soll: Data/SettingSheet (SettingSheetId, LongComment, ToolList/ToolInList/Tool mit ToolId/TNo = KPW, Steps mit ZNominal/XNominal/Toleranzen, CES = WinTool-Fokus). WinTool X1 = Durchmesser, Zoller X = Radius (XNominal = X1/2). Ablage KST 7229: IstDatenProduktiv (VF verschiebt nach Archive/Error), IstDatenTest, SollDaten(Test), Etikettdateien (Crystal-Report-Etikett)." ;
     cnc:status "bestätigt"@de ;
-    rdfs:comment "Geprüft an echten Dateien KST 7229 Zoller-Hyp-1 und KST 7202 Zoller-Vent-1 (Venturion 450), 11.12.2026. FINDUS: eigener Nummernkreis 9xxxxxxx für SettingSheetId, Chip-UID in LongComment/TFK1 (Rückspiegelung noch am Zoller testen)."@de .
+    rdfs:comment "Geprüft an echten Dateien KST 7229 Zoller-Hyp-1 und KST 7202 Zoller-Vent-1, 11.12.2026; Rundweg mit FINDUS-Einrichteblatt 90000001 am Hyperion 17.12.2026: GUID = LongComment, TFK1/TFK3 zurückgespiegelt, CES = Schneidenform (Pflicht), leere TFK-Felder kommen als 'Leer', HostName leer bei Ausgabe über eine Testmaschine."@de .
 
 cnc:Regel_ProdatLagerabgangHaenel a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     rdfs:label "Prodat-Lagerabgang steuert den Hänel"@de ;
@@ -3586,3 +3586,21 @@ cnc:Pruefung_Nachtlauf a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     cnc:regel "nachtlauf.py, Aufgabe FINDUS\\Nachtlauf (Standard 03:40, FINDUS_NACHTLAUF_UM): Probe-Import der neuesten Lieferungen (schreibt nichts), Datenqualität mit Vergleich zur Vornacht (Alarm ab +20 % und +10 Befunden oder neuer Fehler-Regel), Selbsttest gegen findus_test, Datenschutz-Prüfung des Repos mit der Sperrliste FINDUS_SPERRLISTE (nur auf dem PC). Bericht <Daten>\\nachtlauf\\, Alarm an FINDUS_NACHT_URL." ;
     cnc:status "Vorschlag"@de ;
     rdfs:comment "16.12.2026. Echte Daten verlassen das Haus nicht; deshalb läuft dieser Teil nicht auf GitHub."@de .
+
+cnc:Zoller_Pilot_Maschine a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "Pilot-Maschine = Ziel der Ist-Daten"@de ;
+    cnc:bedeutung "In Pilot bestimmt die gewählte Maschine (Datenausgabe) Postprozessor und Kommunikation der Ist-Daten. Hyperion 7229: 'ValueFacturing' (Postprozessor ValueFacturing XML, Kommunikation ValueFacturing → IstDatenProduktiv), Testmaschinen M-2009/M-2010 (Kommunikation Lokale Festplatte; M-2010 seit 17.12.2026 mit Postprozessor ValueFacturing XML für Tests ohne VF), M-001 Hermle C 20 U." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Für den Pilot eine eigene Maschine 'FINDUS' mit Ausgabe in den Freigabeordner anlegen, den server.py liest (--zoller-ein)."@de .
+
+cnc:Regel_ZollerSchneidenform a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Messauftrag nur mit Schneidenform"@de ;
+    cnc:regel "Ohne Schneidenform (CES, = WinTool-Fokus, z. B. 21 = Durchmesser + Länge) startet das Messprogramm am Zoller nicht. FINDUS schreibt keinen Messauftrag für ein KPW ohne Fokus in der Messvorgabe, sondern meldet es (Ersatz nur über FINDUS_ZOLLER_SCHNEIDENFORM)." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Test am Hyperion 17.12.2026; server.zoller_messauftrag."@de .
+
+cnc:Zoller_Adapter_7229 a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "Spindeladapter am Hyperion 500 (KST 7229)"@de ;
+    cnc:bedeutung "1 HSK63, 2 BBT30, 10 HSK63, 11 BMT55, 12 BBT30, 13 BMT55 85 mm, 14 BMT55 100 mm, 20 VDI-D25, 60 VDI-30. FINDUS wählt den Adapter aus der Aufnahme des KPW (WinTool-Maschinentyp, z. B. '01 HSK-A-063' → HSK63 → 1), abweichend über FINDUS_ZOLLER_ADAPTER (auch je Zoller)." ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Liste vom Anwender 17.12.2026. Offen: Unterschied 1/10 und 2/12, Wahl zwischen 11/13/14; Feldname AdapterId an einer VF-Soll-Datei bestätigen."@de .

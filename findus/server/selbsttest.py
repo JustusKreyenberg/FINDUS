@@ -183,7 +183,7 @@ def p_nummern(db):
 @pruefung("Zoller: Messauftrag schreiben, Ist-Daten zurück, Messwert am Exemplar")
 def p_zoller(db):
     uid = "E0:04:01:5A:3C:21:7F:09"
-    db.schreiben([{"op": "set", "c": "kpw", "id": "10067", "d": {"bez": "FR-D10", "mess": [{"z": 123.4, "x": 10}]}},
+    db.schreiben([{"op": "set", "c": "kpw", "id": "10067", "d": {"bez": "FR-D10", "mess": [{"z": 123.4, "x": 10, "fokus": "21"}]}},
                   {"op": "set", "c": "exemplare", "id": uid, "d": {"kw": "10067", "messen": "offen", "aktiv": True}}])
     ordner = tempfile.mkdtemp()
     try:

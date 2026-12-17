@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<EinstellSystemIstDaten>
+  <KopfDaten>
+    <Auftrag GUID="E004015A3C217F09" />
+    <EinstellSystem HostName="" />
+  </KopfDaten>
+  <WerkzeugDaten>
+    <KomplettWerkzeug Id="10165" DuploNr="1">
+      <ValueFacturingTFK1>E004015A3C217F09</ValueFacturingTFK1>
+      <ValueFacturingTFK2>1|1</ValueFacturingTFK2>
+      <ValueFacturingTFK3>90000001</ValueFacturingTFK3>
+      <ValueFacturingTFK4>Leer</ValueFacturingTFK4>
+      <ValueFacturingTFK5>Leer</ValueFacturingTFK5>
+      <EinstellSchneiden>
+        <EinstellSchneide Nr="1">
+          <Laenge1 Wert="143.844" />
+          <Quer Wert="3.893" />
+          <YHoehe Wert="NULL" />
+          <Radius Wert="0.187" />
+          <Winkel1 Wert="2.53" />
+          <Winkel2 Wert="1.49" />
+          <SchneidenBreite Wert="NULL" />
+          <SchneidenBreiteZwei Wert="NULL" />
+          <Anstellwinkel Wert="NULL" />
+          <Schneidenwinkel Wert="NULL" />
+          <ValueFacturingTFS1>Leer</ValueFacturingTFS1>
+          <ValueFacturingTFS2>Leer</ValueFacturingTFS2>
+          <ValueFacturingTFS3>Leer</ValueFacturingTFS3>
+          <ValueFacturingTFS4>Leer</ValueFacturingTFS4>
+          <ValueFacturingTFS5>Leer</ValueFacturingTFS5>
+        </EinstellSchneide>
+      </EinstellSchneiden>
+    </KomplettWerkzeug>
+  </WerkzeugDaten>
+</EinstellSystemIstDaten>

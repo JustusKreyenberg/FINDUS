@@ -149,3 +149,64 @@ def test_messauftrag_zurueckziehen(tmp_path):
     assert server.zoller_zurueckziehen(db, UID)["text"] == "kein offener Messauftrag"
     r2 = server.zoller_einmessen(db, aus, UID, "7229")               # danach neuer Auftrag möglich
     assert r2["neu"] and r2["sid"] != r["sid"]
+
+
+def test_aufnahme_und_adapter(monkeypatch):
+    """Adapterliste Hyperion 7229 (17.12.2026): 1 HSK63, 2 BBT30, 11 BMT55, 20 VDI-D25, 60 VDI-30."""
+    monkeypatch.delenv("FINDUS_ZOLLER_ADAPTER", raising=False)
+    assert server.aufnahme_kurz("01 HSK-A-063") == "HSK63"
+    assert server.aufnahme_kurz("HSK-A100") == "HSK100"
+    assert server.aufnahme_kurz("BBT 30") == "BBT30" and server.aufnahme_kurz("VDI-D25") == "VDI25"
+    assert server.zoller_adapter("01 HSK-A-063") == "1" and server.zoller_adapter("BMT55") == "11"
+    assert server.zoller_adapter("Sonderaufnahme") == ""
+    monkeypatch.setenv("FINDUS_ZOLLER_ADAPTER", "HSK63=10;7202:VDI30=61")
+    assert server.zoller_adapter("01 HSK-A-063") == "10"
+    assert server.zoller_adapter("VDI 30", "7202") == "61" and server.zoller_adapter("VDI 30", "7229") == "60"
+
+
+def test_messauftrag_wie_am_hyperion_geprueft(tmp_path, monkeypatch):
+    """Test am Hyperion 17.12.2026: LongComment kommt als GUID zurück → dort steht die Messauftragsnummer;
+    Adapter aus der Aufnahme des KPW; ohne Schneidenform (CES) kein Messauftrag."""
+    monkeypatch.delenv("FINDUS_ZOLLER_ADAPTER", raising=False)
+    monkeypatch.delenv("FINDUS_ZOLLER_SCHNEIDENFORM", raising=False)
+    db = neue_db(tmp_path)
+    db.schreiben([{"op": "update", "c": "kpw", "id": "10067", "d": {"traeger": "01 HSK-A-063"}}], wer="test")
+    aus = tmp_path / "soll"
+    aus.mkdir()
+    sid = server.zoller_messauftrag(db, str(aus), UID, "7229")
+    inhalt = (aus / f"{sid}_10067.xml").read_text(encoding="utf-8-sig")
+    assert f"<LongComment>{sid}</LongComment>" in inhalt and "<AdapterId>1</AdapterId>" in inhalt
+    assert "<CES>21</CES>" in inhalt and f"<ValueFacturingTFK3>{sid}</ValueFacturingTFK3>" in inhalt
+
+    db.schreiben([{"op": "set", "c": "kpw", "id": "10068", "d": {"bez": "FR-D8", "mess": [{"x": 8}]}},
+                  {"op": "set", "c": "exemplare", "id": "E0:04:01:00:00:00:00:02",
+                   "d": {"kw": "10068", "messen": "offen", "aktiv": True}}], wer="test")
+    leer = tmp_path / "leer"
+    leer.mkdir()
+    try:
+        server.zoller_messauftrag(db, str(leer), "E0:04:01:00:00:00:00:02")
+        assert False, "ohne Schneidenform darf kein Messauftrag entstehen"
+    except ValueError as e:
+        assert "Schneidenform" in str(e)
+    assert os.listdir(leer) == []
+    monkeypatch.setenv("FINDUS_ZOLLER_SCHNEIDENFORM", "21")
+    sid2 = server.zoller_messauftrag(db, str(leer), "E0:04:01:00:00:00:00:02")
+    inhalt2 = (leer / f"{sid2}_10068.xml").read_text(encoding="utf-8-sig")
+    assert "<CES>21</CES>" in inhalt2 and "<AdapterId>" not in inhalt2   # Aufnahme unbekannt → Bediener wählt
+
+
+def test_rueckweg_ohne_hostname_und_uid_als_guid(tmp_path):
+    """Ist-Datei wie am 17.12.2026 über die Testmaschine M-2010: GUID = Chip-UID (alter FINDUS-Auftrag),
+    HostName leer. Zuordnung über TFK1, Messauftrag über TFK3, Zoller aus dem Messauftrag."""
+    db = neue_db(tmp_path)
+    aus = tmp_path / "soll"
+    aus.mkdir()
+    sid = server.zoller_messauftrag(db, str(aus), UID, "7229")
+    ist = ist_daten("10067", guid="E004015A3C217F09", tfk1="E004015A3C217F09").replace(
+        'HostName="Zoller-Test"', 'HostName=""').replace(
+        "</ValueFacturingTFK1>", f"</ValueFacturingTFK1><ValueFacturingTFK3>{sid}</ValueFacturingTFK3>")
+    erg = server.zoller_auswerten(db, ist)
+    assert erg.startswith("ok"), erg
+    e, _ = db.hole("exemplare", UID)
+    assert e["mw"][-1]["geraet"] == "7229" and e["mw"][-1]["auftrag"] == sid
+    assert db.hole("messauftraege", str(int(sid)))[0]["status"] == "erledigt"

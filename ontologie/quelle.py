@@ -1280,3 +1280,42 @@ OFFEN += [
     "Nachtlauf: Sperrliste (Personen, Kunden, Artikelbezeichnungen) auf dem Test-PC anlegen und FINDUS_SPERRLISTE / FINDUS_NACHT_URL setzen.",
     "Controlling: Einsätze aus dem Import (altbestand) in v_einsatz herausfiltern?",
 ]
+
+# =================================================================== 17.12.2026: Zoller-Test am Hyperion 500 (KST 7229)
+for i in I_:
+    if i["id"] == "SS_ZollerAustausch":
+        i["notiz"] = ("Einfachster Weg für FINDUS ohne VF. Ordner am Hyperion (17.12.2026): SollDaten (Pilot holt neue Einrichteblätter ab "
+                      "und entfernt sie), IstDatenProduktiv (VF verschiebt nach Archive/Error), IstDatenTest (seit 2021 ungenutzt), Etikettdateien. "
+                      "Einen Ordner SollDatenTest gibt es nicht. Der Rückweg hängt an der Maschine in Pilot (Postprozessor + Kommunikation), nicht am Ordner.")
+    if i["id"] == "Sys_Zoller":
+        i["notiz"] = ("Die Übertragung an die Maschine übernimmt FINDUS, nicht der Zoller. Am Hyperion geprüft (17.12.2026): TFK1 (Chip-UID) und TFK3 "
+                      "kommen zurück, LongComment kommt als Auftrag-GUID zurück, Pilot legt einen unbekannten Werkzeugdatensatz selbst an.")
+    if i["id"] == "ZF_LongComment":
+        i["props"] = [("zollerFeld", "LongComment"), ("bedeutung", "Freitext im Einrichteblatt; kommt in den Ist-Daten als KopfDaten/Auftrag@GUID zurück. "
+                      "VF schreibt seine Auftragsnummer hinein, FINDUS die Messauftragsnummer (9xxxxxxx).")]
+        i["status"] = "bestätigt"
+    if i["id"] == "Zoller_VF_Format":
+        i["notiz"] = ("Geprüft an echten Dateien KST 7229 Zoller-Hyp-1 und KST 7202 Zoller-Vent-1, 11.12.2026; Rundweg mit FINDUS-Einrichteblatt "
+                      "90000001 am Hyperion 17.12.2026: GUID = LongComment, TFK1/TFK3 zurückgespiegelt, CES = Schneidenform (Pflicht), "
+                      "leere TFK-Felder kommen als 'Leer', HostName leer bei Ausgabe über eine Testmaschine.")
+I("Zoller_Pilot_Maschine", "Datenschnittstelle", "Pilot-Maschine = Ziel der Ist-Daten",
+  [("bedeutung", "In Pilot bestimmt die gewählte Maschine (Datenausgabe) Postprozessor und Kommunikation der Ist-Daten. Hyperion 7229: "
+                 "'ValueFacturing' (Postprozessor ValueFacturing XML, Kommunikation ValueFacturing → IstDatenProduktiv), Testmaschinen M-2009/M-2010 "
+                 "(Kommunikation Lokale Festplatte; M-2010 seit 17.12.2026 mit Postprozessor ValueFacturing XML für Tests ohne VF), M-001 Hermle C 20 U.")],
+  status="bestätigt", notiz="Für den Pilot eine eigene Maschine 'FINDUS' mit Ausgabe in den Freigabeordner anlegen, den server.py liest (--zoller-ein).")
+I("Regel_ZollerSchneidenform", "Plausibilitaetspruefung", "Messauftrag nur mit Schneidenform",
+  [("regel", "Ohne Schneidenform (CES, = WinTool-Fokus, z. B. 21 = Durchmesser + Länge) startet das Messprogramm am Zoller nicht. FINDUS schreibt "
+             "keinen Messauftrag für ein KPW ohne Fokus in der Messvorgabe, sondern meldet es (Ersatz nur über FINDUS_ZOLLER_SCHNEIDENFORM).")],
+  status="bestätigt", notiz="Test am Hyperion 17.12.2026; server.zoller_messauftrag.")
+I("Zoller_Adapter_7229", "Datenschnittstelle", "Spindeladapter am Hyperion 500 (KST 7229)",
+  [("bedeutung", "1 HSK63, 2 BBT30, 10 HSK63, 11 BMT55, 12 BBT30, 13 BMT55 85 mm, 14 BMT55 100 mm, 20 VDI-D25, 60 VDI-30. "
+                 "FINDUS wählt den Adapter aus der Aufnahme des KPW (WinTool-Maschinentyp, z. B. '01 HSK-A-063' → HSK63 → 1), "
+                 "abweichend über FINDUS_ZOLLER_ADAPTER (auch je Zoller).")],
+  status="Vorschlag", notiz="Liste vom Anwender 17.12.2026. Offen: Unterschied 1/10 und 2/12, Wahl zwischen 11/13/14; Feldname AdapterId an einer VF-Soll-Datei bestätigen.")
+OFFEN[:] = [o for o in OFFEN if not o.startswith("Zoller: spiegelt der Zoller ValueFacturingTFK1")
+            and not o.startswith("Zoller-Werkzeugdatensätze (Messschritte, AdapterId)")]
+OFFEN += [
+    "Zoller: Feldname und Wert des Adapters in der Soll-Datei an einer VF-Datei bestätigen (VF-Einrichteblatt mit KPW 10165 erzeugen lassen).",
+    "Zoller-Adapter: Unterschied zwischen 1 und 10 (HSK63) bzw. 2 und 12 (BBT30); wann 11, 13 oder 14 (BMT55)?",
+    "Zoller: Zielordner der Kommunikation 'Lokale Festplatte' finden; für den Pilot eine Pilot-Maschine 'FINDUS' mit Ausgabe in einen Freigabeordner anlegen.",
+]

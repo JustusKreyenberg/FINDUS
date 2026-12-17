@@ -726,11 +726,17 @@ def zoller_auswerten(db, roh):
     kopf = root.find("KopfDaten")
     guid = (kopf.find("Auftrag").get("GUID") if kopf is not None and kopf.find("Auftrag") is not None else "") or ""
     host = (kopf.find("EinstellSystem").get("HostName") if kopf is not None and kopf.find("EinstellSystem") is not None else "") or ""
+    # GUID = LongComment des Messauftrags (Test am Hyperion 17.12.2026). FINDUS schreibt dort die Messauftragsnummer;
+    # ältere FINDUS-Aufträge hatten die Chip-UID darin – dann hilft TFK3 (= Messauftragsnummer) weiter.
     auftrag, _ = db.hole("messauftraege", str(int(guid))) if guid.isdigit() else (None, None)
     meldungen = []
     for k in root.iter("KomplettWerkzeug"):
         kw, duplo = k.get("Id", ""), k.get("DuploNr", "1")
         tfk = {t.tag[-4:]: (t.text or "").strip() for t in k if t.tag.startswith("ValueFacturingTFK")}
+        if not auftrag and tfk.get("TFK3", "").isdigit():
+            auftrag, _ = db.hole("messauftraege", str(int(tfk["TFK3"])))
+            if auftrag and not guid.isdigit():
+                guid = tfk["TFK3"]
         uid = None
         if auftrag:
             uid = next((p["uid"] for p in auftrag.get("pos", []) if str(p.get("kw")) == kw and str(p.get("duplo", "1")) == duplo), None)
@@ -761,7 +767,9 @@ def zoller_auswerten(db, roh):
         mw = {"q": "Zoller", "ts": jetzt(), "z": _wert(s1, "Laenge1") or 0.0,
               "x": round(2 * quer, 4) if quer is not None else 0.0,   # Zoller liefert X als Radius, FINDUS führt Ø
               "r": _wert(s1, "Radius") or 0.0, "w1": _wert(s1, "Winkel1"), "w2": _wert(s1, "Winkel2"),
-              "vz": 0, "vx": 0, "auftrag": guid, "geraet": host}
+              "vz": 0, "vx": 0, "auftrag": guid,
+              # Ausgabe über eine Testmaschine (z. B. M-2010) liefert keinen HostName → Zoller aus dem Messauftrag
+              "geraet": host or (auftrag or {}).get("geraet") or (e.get("zoller") or {}).get("geraet", "")}
         erledigt = {str(int(s)) for s in (guid if guid.isdigit() else "", (e.get("zoller") or {}).get("sid", "")) if str(s).isdigit()}
         auftrags_ops = [{"op": "update", "c": "messauftraege", "id": a, "d": {"status": "erledigt", "erledigt": jetzt()}}
                         for a in sorted(erledigt) if db.hole("messauftraege", a)[0]]
@@ -832,16 +840,50 @@ def zoller_ausgaenge(angaben):
     return aus
 
 
+# Adapter am Zoller je Aufnahme (Spindeladapter, Liste am Hyperion 7229, 17.12.2026). Doppelte Aufnahmen am Gerät
+# (1/10 HSK63, 2/12 BBT30, 11/13/14 BMT55) → vorerst der erste. Anders über FINDUS_ZOLLER_ADAPTER, z. B.
+# "HSK63=1;BBT30=2;BMT55=11;VDI25=20;VDI30=60", je Gerät "7202:VDI30=60;…" (Gerät vor dem Doppelpunkt).
+ZOLLER_ADAPTER = {"HSK63": "1", "BBT30": "2", "BMT55": "11", "VDI25": "20", "VDI30": "60"}
+
+
+def aufnahme_kurz(traeger):
+    """WinTool-Maschinentyp/Aufnahme → Kürzel: '01 HSK-A-063' → 'HSK63', 'BBT 30' → 'BBT30', 'VDI-D25' → 'VDI25'."""
+    t = re.sub(r"[^A-Z0-9]", "", str(traeger or "").upper())
+    m = re.search(r"(HSK|BBT|BMT|VDI|SK)[A-Z]?0*(100|125|160|\d{2})", t)
+    return f"{m.group(1)}{m.group(2)}" if m else ""
+
+
+def zoller_adapter(traeger, geraet=""):
+    """Adapter-Nr. am Zoller für die Aufnahme des KPW, oder '' wenn unbekannt (dann wählt der Bediener am Zoller)."""
+    tabelle = dict(ZOLLER_ADAPTER)
+    for teil in _liste(os.environ.get("FINDUS_ZOLLER_ADAPTER")):
+        ger, _, paar = teil.rpartition(":")
+        if ger and ger != str(geraet):
+            continue
+        a, _, n = paar.partition("=")
+        if a.strip() and n.strip():
+            tabelle[aufnahme_kurz(a) or a.strip().upper()] = n.strip()
+    return tabelle.get(aufnahme_kurz(traeger), "")
+
+
 def zoller_messauftrag(db, ordner, uid, geraet=""):
     """Messauftrag (Soll-Daten) für den Zoller ablegen – Format wie die ValueFacturing-Solldaten
     (<Data><SettingSheet>…, Beispiel KST 7229 00010683_10683.xml). Zoller-X = Radius → WinTool-Ø / 2.
-    SettingSheetId kommt als Auftrag-GUID in den Ist-Daten zurück; TFK1 trägt die Chip-UID."""
+    Am Hyperion geprüft (17.12.2026): LongComment kommt als Auftrag-GUID in den Ist-Daten zurück (hier steht die
+    Messauftragsnummer), TFK1 (Chip-UID) und TFK3 werden zurückgespiegelt, CES = Schneidenform ist Pflicht
+    (ohne startet das Messprogramm nicht), Pilot legt einen unbekannten Werkzeugdatensatz selbst an."""
     e, _ = db.hole("exemplare", uid)
     if not e:
         return None
     kw = str(e.get("kw"))
     k, _ = db.hole("kpw", kw)
     k = k or {}
+    mess = k.get("mess") or [{}]
+    standard_form = os.environ.get("FINDUS_ZOLLER_SCHNEIDENFORM", "").strip()
+    if not any(m.get("fokus") for m in mess) and not standard_form:
+        raise ValueError(f"KPW {kw} hat keine Messvorgabe mit Fokus (Schneidenform) – am Zoller würde die Messung "
+                         "nicht starten. Bitte die Messvorgabe in WinTool pflegen.")
+    adapter = zoller_adapter(k.get("traeger"), geraet)
     from xml.sax.saxutils import escape as x
     with db.lock:
         n = db.naechster_zaehler("messauftrag")
@@ -853,11 +895,11 @@ def zoller_messauftrag(db, ordner, uid, geraet=""):
         except (TypeError, ValueError):
             return None
     schritte = []
-    for i, m in enumerate(k.get("mess") or [{}], 1):
+    for i, m in enumerate(mess, 1):
         z, d = zahl(m.get("z")), zahl(m.get("x"))
         t = [f"<Position>{i}</Position>", "<CorrectionSwitchZ>1</CorrectionSwitchZ>"]
-        if m.get("fokus"):
-            t.append(f"<CES>{x(str(m['fokus']))}</CES>")
+        if m.get("fokus") or standard_form:
+            t.append(f"<CES>{x(str(m.get('fokus') or standard_form))}</CES>")
         if z is not None:
             t.append(f"<ZNominal>{z:g}</ZNominal>")
             if zahl(m.get("zmax")) is not None: t.append(f"<ZUpperTol>{zahl(m['zmax']) - z:g}</ZUpperTol>")
@@ -870,10 +912,12 @@ def zoller_messauftrag(db, ordner, uid, geraet=""):
         schritte.append("<Step>" + "".join(t) + "</Step>")
     uidk = uid.replace(":", "")
     inhalt = ('<?xml version="1.0" encoding="utf-8" standalone="yes"?>\n<Data><SettingSheet>'
-              f'<SettingSheetId>{sid}</SettingSheetId><LongComment>{x(uidk)}</LongComment><Name>FINDUS</Name>'
+              f'<SettingSheetId>{sid}</SettingSheetId><LongComment>{sid}</LongComment><Name>FINDUS</Name>'
               '<NCProgrammNo></NCProgrammNo><ToolList><ToolInList><Position>1</Position><Tool>'
               f'<ToolId>{x(kw)}</ToolId><TNo>{x(kw)}</TNo><Description>{x(str(e.get("bez") or k.get("bez") or ""))}</Description>'
               '<LabelSelect>3</LabelSelect><ToolInv>1</ToolInv><MagazinPosition>-</MagazinPosition><DuploNo>1</DuploNo>'
+              # Feldname noch an einer VF-Soll-Datei bestätigen (START.md Abschnitt 6)
+              + (f'<AdapterId>{x(adapter)}</AdapterId>' if adapter else '') +
               '<VerifiedForMeasuring>True</VerifiedForMeasuring>'
               f'<ValueFacturingTFK1>{x(uidk)}</ValueFacturingTFK1><ValueFacturingTFK2>1|1</ValueFacturingTFK2>'
               f'<ValueFacturingTFK3>{sid}</ValueFacturingTFK3>'
@@ -1698,7 +1742,7 @@ def main():
                     help="Ordner, in den ein Zoller Ist-Daten (XML) legt – wird alle 5 s gelesen. Mehrfach angeben für mehrere Zoller. "
                          "Standard: Umgebungsvariable FINDUS_ZOLLER_EIN (mehrere mit ; getrennt)")
     ap.add_argument("--zoller-aus", metavar="[KST=]ORDNER", action="append",
-                    help="Ordner für Messaufträge (Soll-Daten) an einen Zoller, z. B. 7229=/mnt/zoller7229/SollDatenTest. "
+                    help="Ordner für Messaufträge (Soll-Daten) an einen Zoller, z. B. 7229=/mnt/zoller7229/SollDaten. "
                          "Mehrfach angeben für mehrere Zoller; der erste ist der Standard. Standard: FINDUS_ZOLLER_AUS (mit ; getrennt)")
     ap.add_argument("--zoller-ab", metavar="JJJJ-MM-TT", help="nur Ist-Dateien ab diesem Datum einlesen (Standard: heute)")
     ap.add_argument("--app-ordner", metavar="ORDNER", default=os.environ.get("FINDUS_APP_DIR") or os.path.join(HIER, "app"),
