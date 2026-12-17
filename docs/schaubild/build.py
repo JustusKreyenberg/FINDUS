@@ -22,11 +22,33 @@ def inline(t):
     return t
 
 
+ER_MODELL = os.path.join(HIER, '..', '..', 'ontologie', 'ER-MODELL.md')
+
+
+def datenmodell():
+    """Abschnitt „4. Datenmodell“ aus ontologie/ER-MODELL.md (erzeugt von ontologie/build.py): je Bereich ein ER-Diagramm."""
+    if not os.path.exists(ER_MODELL):
+        return None
+    er = open(ER_MODELL, encoding='utf-8').read()
+    teile = re.findall(r'^## (.+?)\n\n```mermaid\n(.*?)```', er, re.M | re.S)
+    rumpf = ("Welche Daten FINDUS führt und wie sie aufeinander verweisen (logisches ER-Modell, erzeugt aus der Ontologie). "
+             "Feldnamen in der Zielform nach der Konvention. Kästen `prodat_…` sind Dinge in Prodat; leere Kästen gehören zu "
+             "einem anderen Bereich. Alle Verweise mit Bedeutung: `ontologie/ER-MODELL.md`.\n")
+    for ueber, d in teile:
+        if ueber != 'Übersicht':
+            rumpf += f"\n**{ueber}**\n\n```mermaid\n{d}```\n"
+    return "4. Datenmodell (ER)\n" + rumpf
+
+
 def lesen():
     text = open(QUELLE, encoding='utf-8').read()
     titel = re.search(r'^# (.+)$', text, re.M).group(1).strip()
     stand = (re.search(r'^Stand:\s*(.+)$', text, re.M) or [None, ''])[1].strip()
     kopf, *teile = re.split(r'^## ', text, flags=re.M)
+    dm = datenmodell()
+    if dm:
+        pos = next((i for i, t in enumerate(teile) if t.startswith('Änderungen')), len(teile))
+        teile.insert(pos, dm)
     return titel, stand, kopf, teile
 
 

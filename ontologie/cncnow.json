@@ -7634,6 +7634,39 @@
    ],
    "status": "bestätigt",
    "notiz": "17.12.2026, erste Umbau-Migration: 0009_umbau_feldnamen.sql."
+  },
+  {
+   "id": "DQ_DQ27",
+   "klasse": "Datenqualitaetsregel",
+   "label": "DQ27 Verweis ins Leere",
+   "props": [
+    [
+     "schwere",
+     "warnung",
+     false
+    ],
+    [
+     "zustaendig",
+     "Rolle_Admin",
+     true
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": null
+  },
+  {
+   "id": "Regel_Verweise",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Verweise zwischen Sammlungen (ER-Modell)",
+   "props": [
+    [
+     "regel",
+     "Jeder Verweis zwischen Sammlungen steht in BEZIEHUNGEN (quelle.py) mit Ziel, Kardinalität und Bedeutung. Daraus entstehen das ER-Diagramm und die Regel DQ27 „Verweis ins Leere“. Jedes Feld …_id, …_nr oder uid ist eigener Schlüssel, Verweis oder externer Schlüssel (EXTERNE_SCHLUESSEL); die automatische Prüfung erzwingt das.",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "17.12.2026 (Bereich 2/3). Grundlage für echte Fremdschlüssel, wenn FINDUS Prodat ablöst."
   }
  ],
  "begriffsfallen": [
@@ -7820,7 +7853,8 @@
   "Zoller-Adapter: Unterschied zwischen 1 und 10 (HSK63) bzw. 2 und 12 (BBT30); wann 11, 13 oder 14 (BMT55)?",
   "Zoller: Zielordner der Kommunikation 'Lokale Festplatte' finden; für den Pilot eine Pilot-Maschine 'FINDUS' mit Ausgabe in einen Freigabeordner anlegen.",
   "Dokumentfelder nach dem Pilot umbenennen (DOKUMENTFELDER): Umbau-Migration für die Daten, server.py, Oberfläche (index.html), App; API-Felder (/api/datenqualitaet: start/ende/neu …) dabei mit umstellen.",
-  "Zeitpunkte in Tabellen sind ISO-Text; prüfen, ob sie nach dem Pilot als timestamptz gespeichert werden sollen."
+  "Zeitpunkte in Tabellen sind ISO-Text; prüfen, ob sie nach dem Pilot als timestamptz gespeichert werden sollen.",
+  "ER-Modell: Feld „ort“ ist mehrdeutig (Lagerort, Rüstkiste oder Maschinennummer) – beim Umbau der Dokumentfelder trennen (ort_id / kiste_nr / maschine_nr) oder als Typ + Kennung speichern."
  ],
  "datenbank": {
   "regeln": [
@@ -10187,6 +10221,658 @@
     "pos[].d": "positionen[].radiuskorrektur_nr",
     "pos[].h": "positionen[].laengenkorrektur_nr"
    }
-  }
+  },
+  "entitaeten": {
+   "kpw": {
+    "schluessel": "kpw_nr",
+    "bedeutung": "Komplettwerkzeug (Typ): Stückliste, Sollmaße, Messvorgabe; aus WinTool, später FINDUS führend"
+   },
+   "komponenten": {
+    "schluessel": "komponente_nr",
+    "bedeutung": "Werkzeugkomponente (Halter, Futter, Schneide) aus WinTool"
+   },
+   "verbrauch": {
+    "schluessel": "artikel_nr",
+    "bedeutung": "Verbrauchswerkzeug (schneidend) mit Lagerbestand"
+   },
+   "werkzeuglisten": {
+    "schluessel": "id",
+    "bedeutung": "Werkzeugliste eines NC-Programms aus WinTool (Übergang)"
+   },
+   "ncmaschinen": {
+    "schluessel": "kinematik_gruppe",
+    "bedeutung": "Kinematische Gruppe (WinTool-NC-Maschine, z. B. AJ)"
+   },
+   "ncprogramme": {
+    "schluessel": "nc_nr",
+    "bedeutung": "NC-Programm mit Fassungen und internem Index je Maschine"
+   },
+   "auftraege": {
+    "schluessel": "id",
+    "bedeutung": "Arbeitsgang eines Fertigungsauftrags (id = ABK-AG) aus Prodat, Rüststand in FINDUS"
+   },
+   "aufnahmen": {
+    "schluessel": "uid",
+    "bedeutung": "Aufnahme mit fest verbundenem NFC-Chip (Inventar, Spannzyklen)"
+   },
+   "exemplare": {
+    "schluessel": "uid",
+    "bedeutung": "Aufgebautes Werkzeug auf einer Aufnahme (Chip-UID), mit Messwerten und Ort"
+   },
+   "montagen": {
+    "schluessel": "id",
+    "bedeutung": "Archiv zerlegter Exemplare"
+   },
+   "einsaetze": {
+    "schluessel": "id",
+    "bedeutung": "Einsatz eines Exemplars an einer Maschine (vom Einbau bis zum Ausbau)"
+   },
+   "uebertragungen": {
+    "schluessel": "id",
+    "bedeutung": "Zeile für die Werkzeugtabelle der Steuerung (Einbau/Ausbau)"
+   },
+   "anforderungen": {
+    "schluessel": "id",
+    "bedeutung": "Ersatzanforderung (EA-00001) bei Bruch oder Verschleiß"
+   },
+   "messauftraege": {
+    "schluessel": "messauftrag_nr",
+    "bedeutung": "Messauftrag an das Einstellgerät (Zoller)"
+   },
+   "orte": {
+    "schluessel": "id",
+    "bedeutung": "Lagerort als Baum: Bereich → Regal → Fach"
+   },
+   "kisten": {
+    "schluessel": "nr",
+    "bedeutung": "Rüstkiste (RK-00001)"
+   },
+   "vorrichtungen": {
+    "schluessel": "artikel_nr",
+    "bedeutung": "Vorrichtung mit eigener Artikelnummer"
+   },
+   "fotos": {
+    "schluessel": "id",
+    "bedeutung": "Rüstfoto oder Hinweis zu Artikel + AG"
+   },
+   "lagerbelege": {
+    "schluessel": "beleg_nr",
+    "bedeutung": "Lagerbeleg (FINDUS-00001): Entnahme für Hänel und Prodat"
+   },
+   "buchungen": {
+    "schluessel": "id",
+    "bedeutung": "Buchungsjournal"
+   },
+   "rueckmeldungen": {
+    "schluessel": "id",
+    "bedeutung": "Rückmeldung aus Prodat (Stück, Zeiten)"
+   },
+   "preise": {
+    "schluessel": "artikel_nr",
+    "bedeutung": "Letzter Einkaufspreis eines Artikels aus Prodat"
+   },
+   "benutzer": {
+    "schluessel": "kuerzel",
+    "bedeutung": "Benutzer mit Rollen (Tabelle)"
+   },
+   "sitzung": {
+    "schluessel": "token",
+    "bedeutung": "Angemeldete Sitzung (Tabelle)"
+   },
+   "importlauf": {
+    "schluessel": "nr",
+    "bedeutung": "Importlauf (Tabelle)"
+   },
+   "importaenderung": {
+    "schluessel": "importlauf_nr",
+    "bedeutung": "Änderung eines Datensatzes in einem Importlauf (Tabelle)"
+   },
+   "befund": {
+    "schluessel": "regel",
+    "bedeutung": "Befund der Datenqualität (Tabelle)"
+   }
+  },
+  "externe_entitaeten": {
+   "prodat_maschine": "Maschine = Prodat-Kostenstelle (Nummer wie 7044)",
+   "prodat_abk": "Fertigungsauftrag (ABK) mit Arbeitsgang in Prodat",
+   "prodat_artikel": "Artikel in Prodat",
+   "prodat_kostenstelle": "Kostenstelle in Prodat (Maschine oder Bereich)"
+  },
+  "externe_schluessel": {
+   "abk": "prodat_abk",
+   "ag": "prodat_abk",
+   "kst": "prodat_kostenstelle",
+   "maschine_nr": "prodat_maschine",
+   "geraet_nr": "prodat_maschine",
+   "artikel_nr": "prodat_artikel",
+   "prodat_artikel_nr": "prodat_artikel",
+   "bestell_nr": "prodat_artikel",
+   "haenel_nr": "prodat_artikel",
+   "zeichnung_nr": "prodat_artikel",
+   "kunden_nr": "prodat_artikel",
+   "hersteller_nr": "prodat_artikel",
+   "wintool_id": "",
+   "wintool_nr": "",
+   "inventar_nr": "",
+   "duplo_nr": "",
+   "messpunkt_nr": "",
+   "radiuskorrektur_nr": "",
+   "laengenkorrektur_nr": ""
+  },
+  "beziehungen": [
+   {
+    "von": "exemplare",
+    "feld": "kpw_nr",
+    "nach": "kpw",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": "DQ04",
+    "bedeutung": "Exemplar ist ein Stück dieses KPW"
+   },
+   {
+    "von": "exemplare",
+    "feld": "uid",
+    "nach": "aufnahmen",
+    "art": "1:1",
+    "pflicht": true,
+    "pruefen": false,
+    "bedeutung": "Exemplar sitzt auf der Aufnahme mit diesem Chip (Aufnahme-Dokument nicht für alle Chips)"
+   },
+   {
+    "von": "exemplare",
+    "feld": "einsatz_id",
+    "nach": "einsaetze",
+    "art": "1:1",
+    "pflicht": false,
+    "pruefen": true,
+    "bedeutung": "Offener Einsatz an einer Maschine"
+   },
+   {
+    "von": "exemplare",
+    "feld": "ziel.anforderung_nr",
+    "nach": "anforderungen",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": true,
+    "bedeutung": "Bereitgestellt für eine Ersatzanforderung"
+   },
+   {
+    "von": "exemplare",
+    "feld": "ziel.maschine_nr",
+    "nach": "prodat_maschine",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": false,
+    "bedeutung": "Bereitgestellt für diese Maschine"
+   },
+   {
+    "von": "exemplare",
+    "feld": "ziel.abk+ziel.ag",
+    "nach": "prodat_abk",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": false,
+    "bedeutung": "Bereitgestellt für diesen Auftrag"
+   },
+   {
+    "von": "exemplare",
+    "feld": "ort",
+    "nach": "orte",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": false,
+    "bedeutung": "Ort: Lagerort, Rüstkiste oder Maschinennummer (mehrdeutig, nicht geprüft)"
+   },
+   {
+    "von": "exemplare",
+    "feld": "messauftrag.messauftrag_nr",
+    "nach": "messauftraege",
+    "art": "1:1",
+    "pflicht": false,
+    "pruefen": true,
+    "bedeutung": "Offener Messauftrag am Zoller"
+   },
+   {
+    "von": "exemplare",
+    "feld": "messwerte[].messauftrag_nr",
+    "nach": "messauftraege",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": false,
+    "bedeutung": "Messung stammt aus diesem Messauftrag"
+   },
+   {
+    "von": "montagen",
+    "feld": "kpw_nr",
+    "nach": "kpw",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": false,
+    "bedeutung": "Archiviertes Exemplar dieses KPW (KPW kann inzwischen entfallen sein)"
+   },
+   {
+    "von": "montagen",
+    "feld": "uid",
+    "nach": "aufnahmen",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": false,
+    "bedeutung": "Auf dieser Aufnahme montiert gewesen"
+   },
+   {
+    "von": "einsaetze",
+    "feld": "uid",
+    "nach": "exemplare",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": true,
+    "bedeutung": "Einsatz dieses Exemplars"
+   },
+   {
+    "von": "einsaetze",
+    "feld": "kpw_nr",
+    "nach": "kpw",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": false,
+    "bedeutung": "KPW zum Zeitpunkt des Einsatzes"
+   },
+   {
+    "von": "einsaetze",
+    "feld": "maschine_nr",
+    "nach": "prodat_maschine",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": false,
+    "bedeutung": "An dieser Maschine"
+   },
+   {
+    "von": "einsaetze",
+    "feld": "abk+ag",
+    "nach": "prodat_abk",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": false,
+    "bedeutung": "Für diesen Auftrag"
+   },
+   {
+    "von": "uebertragungen",
+    "feld": "uid",
+    "nach": "exemplare",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": true,
+    "bedeutung": "Zeile für dieses Exemplar"
+   },
+   {
+    "von": "uebertragungen",
+    "feld": "kpw_nr",
+    "nach": "kpw",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": false,
+    "bedeutung": "Name in der Werkzeugtabelle"
+   },
+   {
+    "von": "uebertragungen",
+    "feld": "maschine_nr",
+    "nach": "prodat_maschine",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": false,
+    "bedeutung": "Für die Steuerung dieser Maschine"
+   },
+   {
+    "von": "anforderungen",
+    "feld": "kpw_nr",
+    "nach": "kpw",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": true,
+    "bedeutung": "Ersatz für dieses KPW"
+   },
+   {
+    "von": "anforderungen",
+    "feld": "uid_ersetzt",
+    "nach": "exemplare",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": true,
+    "bedeutung": "Das defekte Exemplar"
+   },
+   {
+    "von": "anforderungen",
+    "feld": "loesung.uid",
+    "nach": "exemplare",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": true,
+    "bedeutung": "Das Ersatz-Exemplar"
+   },
+   {
+    "von": "anforderungen",
+    "feld": "maschine_nr",
+    "nach": "prodat_maschine",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": false,
+    "bedeutung": "An dieser Maschine"
+   },
+   {
+    "von": "anforderungen",
+    "feld": "abk+ag",
+    "nach": "prodat_abk",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": false,
+    "bedeutung": "Für diesen Auftrag"
+   },
+   {
+    "von": "messauftraege",
+    "feld": "positionen[].uid",
+    "nach": "exemplare",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": true,
+    "bedeutung": "Zu messendes Exemplar"
+   },
+   {
+    "von": "messauftraege",
+    "feld": "positionen[].kpw_nr",
+    "nach": "kpw",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": false,
+    "bedeutung": "KPW des zu messenden Exemplars"
+   },
+   {
+    "von": "messauftraege",
+    "feld": "geraet_nr",
+    "nach": "prodat_maschine",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": false,
+    "bedeutung": "Am Einstellgerät (Kostenstelle)"
+   },
+   {
+    "von": "messauftraege",
+    "feld": "ersetzt_durch_nr",
+    "nach": "messauftraege",
+    "art": "1:1",
+    "pflicht": false,
+    "pruefen": true,
+    "bedeutung": "Neuer Messauftrag, der diesen ersetzt"
+   },
+   {
+    "von": "kpw",
+    "feld": "komponenten[].komponente_nr",
+    "nach": "komponenten",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": "DQ14",
+    "bedeutung": "Stücklistenposition"
+   },
+   {
+    "von": "verbrauch",
+    "feld": "komponente_nr",
+    "nach": "komponenten",
+    "art": "1:1",
+    "pflicht": false,
+    "pruefen": true,
+    "bedeutung": "WinTool-Komponente des Verbrauchswerkzeugs"
+   },
+   {
+    "von": "verbrauch",
+    "feld": "kpw_nr_liste[]",
+    "nach": "kpw",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": false,
+    "bedeutung": "In diesen KPW verbaut"
+   },
+   {
+    "von": "werkzeuglisten",
+    "feld": "positionen[].kpw_nr",
+    "nach": "kpw",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": "DQ01",
+    "bedeutung": "Werkzeug in der Liste"
+   },
+   {
+    "von": "werkzeuglisten",
+    "feld": "nc_nr",
+    "nach": "ncprogramme",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": false,
+    "bedeutung": "Liste zu diesem NC-Programm (WinTool, Übergang)"
+   },
+   {
+    "von": "werkzeuglisten",
+    "feld": "kinematik_gruppe",
+    "nach": "ncmaschinen",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": true,
+    "bedeutung": "Kinematische Gruppe"
+   },
+   {
+    "von": "ncprogramme",
+    "feld": "kinematik_gruppe",
+    "nach": "ncmaschinen",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": false,
+    "bedeutung": "Kinematische Gruppe (aus der NC-Nummer)"
+   },
+   {
+    "von": "auftraege",
+    "feld": "abk+ag",
+    "nach": "prodat_abk",
+    "art": "1:1",
+    "pflicht": true,
+    "pruefen": false,
+    "bedeutung": "Arbeitsgang in Prodat"
+   },
+   {
+    "von": "auftraege",
+    "feld": "maschine_nr",
+    "nach": "prodat_maschine",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": false,
+    "bedeutung": "Geplante Maschine"
+   },
+   {
+    "von": "auftraege",
+    "feld": "nc_nr",
+    "nach": "ncprogramme",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": false,
+    "bedeutung": "NC-Programm (Ablage in FINDUS oder nur in Prodat)"
+   },
+   {
+    "von": "auftraege",
+    "feld": "werkzeuge[].kpw_nr",
+    "nach": "kpw",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": false,
+    "bedeutung": "Benötigtes Werkzeug (meist aus der Werkzeugliste, DQ01)"
+   },
+   {
+    "von": "auftraege",
+    "feld": "artikel_nr",
+    "nach": "prodat_artikel",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": false,
+    "bedeutung": "Gefertigter Artikel"
+   },
+   {
+    "von": "kisten",
+    "feld": "auftrag.abk+auftrag.ag",
+    "nach": "prodat_abk",
+    "art": "1:1",
+    "pflicht": false,
+    "pruefen": false,
+    "bedeutung": "Gebunden an diesen Auftrag"
+   },
+   {
+    "von": "kisten",
+    "feld": "ort",
+    "nach": "orte",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": false,
+    "bedeutung": "Steht an diesem Ort (oder an einer Maschine)"
+   },
+   {
+    "von": "orte",
+    "feld": "eltern_id",
+    "nach": "orte",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": true,
+    "bedeutung": "Übergeordneter Ort"
+   },
+   {
+    "von": "vorrichtungen",
+    "feld": "ort",
+    "nach": "orte",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": false,
+    "bedeutung": "Steht an diesem Ort (oder an einer Maschine)"
+   },
+   {
+    "von": "fotos",
+    "feld": "vorrichtung_nr",
+    "nach": "vorrichtungen",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": true,
+    "bedeutung": "Foto zeigt diese Vorrichtung"
+   },
+   {
+    "von": "fotos",
+    "feld": "maschine_nr",
+    "nach": "prodat_maschine",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": false,
+    "bedeutung": "Aufgenommen an dieser Maschine"
+   },
+   {
+    "von": "fotos",
+    "feld": "artikel_nr",
+    "nach": "prodat_artikel",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": false,
+    "bedeutung": "Foto zu diesem Artikel (mit AG)"
+   },
+   {
+    "von": "lagerbelege",
+    "feld": "positionen[].artikel_nr",
+    "nach": "verbrauch",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": true,
+    "bedeutung": "Entnommenes Verbrauchswerkzeug"
+   },
+   {
+    "von": "lagerbelege",
+    "feld": "kst",
+    "nach": "prodat_kostenstelle",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": false,
+    "bedeutung": "Gebucht auf diese Kostenstelle"
+   },
+   {
+    "von": "lagerbelege",
+    "feld": "benutzer_kuerzel",
+    "nach": "benutzer",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": false,
+    "bedeutung": "Gebucht von (Kürzel)"
+   },
+   {
+    "von": "buchungen",
+    "feld": "benutzer_kuerzel",
+    "nach": "benutzer",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": false,
+    "bedeutung": "Gebucht von (Kürzel, auch zoller/import)"
+   },
+   {
+    "von": "rueckmeldungen",
+    "feld": "abk+ag",
+    "nach": "prodat_abk",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": false,
+    "bedeutung": "Rückmeldung zu diesem Arbeitsgang"
+   },
+   {
+    "von": "rueckmeldungen",
+    "feld": "kst",
+    "nach": "prodat_kostenstelle",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": false,
+    "bedeutung": "Gebucht auf diese Kostenstelle"
+   },
+   {
+    "von": "preise",
+    "feld": "artikel_nr",
+    "nach": "verbrauch",
+    "art": "1:1",
+    "pflicht": true,
+    "pruefen": false,
+    "bedeutung": "Preis eines Verbrauchswerkzeugs (auch andere Artikel)"
+   },
+   {
+    "von": "sitzung",
+    "feld": "benutzer_kuerzel",
+    "nach": "benutzer",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": false,
+    "bedeutung": "Sitzung dieses Benutzers"
+   },
+   {
+    "von": "importaenderung",
+    "feld": "importlauf_nr",
+    "nach": "importlauf",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": false,
+    "bedeutung": "Änderung in diesem Lauf"
+   },
+   {
+    "von": "importaenderung",
+    "feld": "dokument_id",
+    "nach": "*",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": false,
+    "bedeutung": "Geändertes Dokument der Sammlung in importaenderung.sammlung"
+   },
+   {
+    "von": "befund",
+    "feld": "dokument_id",
+    "nach": "*",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": false,
+    "bedeutung": "Befund zu einem Dokument der Sammlung in befund.sammlung"
+   }
+  ]
  }
 }

@@ -23,6 +23,7 @@ Die Prüfung läuft außerdem stündlich im Server und auf Wunsch mit  server.py
 
 Nur Standardbibliothek. Wird von server.py benutzt, braucht dessen DB-Klasse.
 """
+import os
 import hashlib
 import json
 from collections import Counter, defaultdict
@@ -673,6 +674,54 @@ def _dq26(k):
             kws = ", ".join(sorted(str(k.d["exemplare"][i].get("kw") or "?") for i in ids))
             for i in sorted(ids):
                 yield i, f"#{m}{' Magazin ' + mag if mag != '1' else ''} T{t}: {len(ids)} Werkzeuge (KPW {kws})"
+
+
+# ---------------------------------------------------------------- DQ27: Verweise ins Leere (aus dem ER-Modell)
+DATENMODELL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "datenmodell.json")
+
+
+def _werte(d, pfad):
+    """Alle Werte unter einem Feldpfad (a.b, Listen werden durchlaufen); leere Werte fallen weg."""
+    teile = pfad.split(".")
+    stufe = [d]
+    for t in teile:
+        weiter = []
+        for x in stufe:
+            if isinstance(x, list):
+                x = [y.get(t) for y in x if isinstance(y, dict)]
+                weiter += [y for y in x if y is not None]
+            elif isinstance(x, dict) and x.get(t) is not None:
+                weiter.append(x[t])
+        stufe = [y for x in weiter for y in (x if isinstance(x, list) else [x])]
+    return [str(v) for v in stufe if v not in (None, "") and not isinstance(v, (dict, list))]
+
+
+@regel("DQ27", "Verweis ins Leere", "warnung", "*", "Admin/IT",
+       "Ein Datensatz verweist auf einen anderen, den es in FINDUS nicht gibt (z. B. Einsatz auf ein unbekanntes Exemplar, "
+       "Ersatzanforderung auf ein unbekanntes KPW, Lagerort auf einen fehlenden übergeordneten Ort). Welche Verweise geprüft "
+       "werden, steht im ER-Modell (ontologie/quelle.py BEZIEHUNGEN, pruefen=True; Bild in ontologie/ER-MODELL.md).")
+def _dq27(k):
+    import json
+    try:
+        dm = json.load(open(DATENMODELL, encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    cache = {}
+
+    def alle(c):
+        if c not in cache:
+            cache[c] = k.d[c] if c in k.d else {i: d for i, (d, _) in _alle(k.db, c).items()}
+        return cache[c]
+    for b in dm["beziehungen"]:
+        if b["pruefen"] is not True or "+" in b["feld"]:
+            continue
+        von, nach = b["von"], b["nach"]
+        heute = dm["heute"].get(von, {}).get(b["feld"].replace("[]", ""), b["feld"].replace("[]", ""))
+        ziele = alle(nach)
+        for i, d in alle(von).items():
+            for v in _werte(d, heute):
+                if v not in ziele:
+                    yield f"{von}/{i}", f"{von} {i}: {heute} = {v} – gibt es in {nach} nicht ({b['bedeutung']})"
 
 
 def pruefen(db):

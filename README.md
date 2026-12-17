@@ -32,6 +32,7 @@ Der Name „FINDUS“ steht für das größte Teilprojekt, die Werkzeugverwaltun
    - JSON-Dateien sind gültig.
    - Die Ontologie und das Schaubild sind neu gebaut.
    - Es stehen keine Passwörter in Verbindungszeichenfolgen.
+   - **ER-Modell** (`db/feldnamen.py`, `tests/test_er_modell.py`, Regel_Verweise): Jedes Feld, das auf etwas verweist (`_id`, `_nr`, `uid`), hat im Datenmodell `ontologie/quelle.py` (`BEZIEHUNGEN`) ein Ziel oder ist ausdrücklich ein Prodat-Schlüssel. `findus/server/datenmodell.json` und `ontologie/ER-MODELL.md` werden daraus erzeugt und müssen aktuell sein.
    - **Feldnamen** (`db/feldnamen.py`, Regel_Feldbenennung): Jede Tabelle, Sicht und Spalte der Datenbank steht im Verzeichnis `ontologie/quelle.py` und folgt der einheitlichen Syntax (deutsch, snake_case, Endungen nach Typ, ein Begriff ein Name). Felder, die während der Tests in Dokumente geschrieben werden, müssen ebenfalls dort stehen.
    - **Datenschutz** (`findus/server/datenschutz.py`): keine IP- oder MAC-Adressen, keine Personenfelder aus Prodat/WinTool in Abfragen und Code, keine `.env` oder Schlüssel.
    - Die Tests laufen durch – **zweimal: mit SQLite und mit PostgreSQL** (`FINDUS_TEST_PG`, siehe `tests/conftest.py`). Dazu gehören:

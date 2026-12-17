@@ -2182,3 +2182,149 @@ OFFEN += [
     "API-Felder (/api/datenqualitaet: start/ende/neu …) dabei mit umstellen.",
     "Zeitpunkte in Tabellen sind ISO-Text; prüfen, ob sie nach dem Pilot als timestamptz gespeichert werden sollen.",
 ]
+
+# ======================================================================================================================
+# Datenbank: ER-Modell (logisch, 17.12.2026, Bereich 2/3)
+# ----------------------------------------------------------------------------------------------------------------------
+# FINDUS speichert fast alles als JSON in der Tabelle dokument; die Struktur steckt in den Verweisen zwischen den
+# Sammlungen. Sie stehen hier – in der Zielform, also mit den Feldnamen nach der Konvention (DOKUMENTFELDER bildet
+# sie auf die heutigen Felder ab). Daraus erzeugt build.py das ER-Diagramm (ONTOLOGIE.md, ER-MODELL.md, Schaubild)
+# und findus/server/datenmodell.json für die Datenqualität (DQ27 „Verweis ins Leere“).
+# Die automatische Prüfung (db/feldnamen.py) verlangt: jedes Verweisfeld (…_id, …_nr, uid …) ist entweder der eigene
+# Schlüssel, ein Verweis aus BEZIEHUNGEN oder ein externer Schlüssel (EXTERNE_SCHLUESSEL).
+
+# Sammlung bzw. Tabelle → Schlüssel (Feldname nach der Konvention; bei Sammlungen = Dokument-id) und Bedeutung
+ENTITAETEN = {
+    "kpw": ("kpw_nr", "Komplettwerkzeug (Typ): Stückliste, Sollmaße, Messvorgabe; aus WinTool, später FINDUS führend"),
+    "komponenten": ("komponente_nr", "Werkzeugkomponente (Halter, Futter, Schneide) aus WinTool"),
+    "verbrauch": ("artikel_nr", "Verbrauchswerkzeug (schneidend) mit Lagerbestand"),
+    "werkzeuglisten": ("id", "Werkzeugliste eines NC-Programms aus WinTool (Übergang)"),
+    "ncmaschinen": ("kinematik_gruppe", "Kinematische Gruppe (WinTool-NC-Maschine, z. B. AJ)"),
+    "ncprogramme": ("nc_nr", "NC-Programm mit Fassungen und internem Index je Maschine"),
+    "auftraege": ("id", "Arbeitsgang eines Fertigungsauftrags (id = ABK-AG) aus Prodat, Rüststand in FINDUS"),
+    "aufnahmen": ("uid", "Aufnahme mit fest verbundenem NFC-Chip (Inventar, Spannzyklen)"),
+    "exemplare": ("uid", "Aufgebautes Werkzeug auf einer Aufnahme (Chip-UID), mit Messwerten und Ort"),
+    "montagen": ("id", "Archiv zerlegter Exemplare"),
+    "einsaetze": ("id", "Einsatz eines Exemplars an einer Maschine (vom Einbau bis zum Ausbau)"),
+    "uebertragungen": ("id", "Zeile für die Werkzeugtabelle der Steuerung (Einbau/Ausbau)"),
+    "anforderungen": ("id", "Ersatzanforderung (EA-00001) bei Bruch oder Verschleiß"),
+    "messauftraege": ("messauftrag_nr", "Messauftrag an das Einstellgerät (Zoller)"),
+    "orte": ("id", "Lagerort als Baum: Bereich → Regal → Fach"),
+    "kisten": ("nr", "Rüstkiste (RK-00001)"),
+    "vorrichtungen": ("artikel_nr", "Vorrichtung mit eigener Artikelnummer"),
+    "fotos": ("id", "Rüstfoto oder Hinweis zu Artikel + AG"),
+    "lagerbelege": ("beleg_nr", "Lagerbeleg (FINDUS-00001): Entnahme für Hänel und Prodat"),
+    "buchungen": ("id", "Buchungsjournal"),
+    "rueckmeldungen": ("id", "Rückmeldung aus Prodat (Stück, Zeiten)"),
+    "preise": ("artikel_nr", "Letzter Einkaufspreis eines Artikels aus Prodat"),
+    # Tabellen
+    "benutzer": ("kuerzel", "Benutzer mit Rollen (Tabelle)"),
+    "sitzung": ("token", "Angemeldete Sitzung (Tabelle)"),
+    "importlauf": ("nr", "Importlauf (Tabelle)"),
+    "importaenderung": ("importlauf_nr", "Änderung eines Datensatzes in einem Importlauf (Tabelle)"),
+    "befund": ("regel", "Befund der Datenqualität (Tabelle)"),
+}
+
+# Dinge außerhalb von FINDUS, auf die verwiesen wird (im Diagramm als eigene Kästen „prodat_…“)
+EXTERNE_ENTITAETEN = {
+    "prodat_maschine": "Maschine = Prodat-Kostenstelle (Nummer wie 7044)",
+    "prodat_abk": "Fertigungsauftrag (ABK) mit Arbeitsgang in Prodat",
+    "prodat_artikel": "Artikel in Prodat",
+    "prodat_kostenstelle": "Kostenstelle in Prodat (Maschine oder Bereich)",
+}
+
+# Feldnamen, die auf ein fremdes System zeigen und in FINDUS keinen Verweis haben müssen
+EXTERNE_SCHLUESSEL = {
+    "abk": "prodat_abk", "ag": "prodat_abk", "kst": "prodat_kostenstelle", "maschine_nr": "prodat_maschine",
+    "geraet_nr": "prodat_maschine", "artikel_nr": "prodat_artikel", "prodat_artikel_nr": "prodat_artikel",
+    "bestell_nr": "prodat_artikel", "haenel_nr": "prodat_artikel", "zeichnung_nr": "prodat_artikel",
+    "kunden_nr": "prodat_artikel", "hersteller_nr": "prodat_artikel", "wintool_id": "", "wintool_nr": "",
+    "inventar_nr": "", "duplo_nr": "", "messpunkt_nr": "", "radiuskorrektur_nr": "", "laengenkorrektur_nr": "",
+}
+
+# Verweise: (von, feld, nach, art, pflicht, pruefen, bedeutung)
+#   feld    Feldpfad nach der Konvention (Listen als name[].feld), bei zusammengesetzten Schlüsseln "abk+ag"
+#   nach    Sammlung/Tabelle aus ENTITAETEN oder EXTERNE_ENTITAETEN; Ziel ist deren Schlüssel
+#   art     n:1 (viele von → ein nach) oder 1:1
+#   pruefen True = DQ27 meldet Verweise ins Leere; "DQxx" = eine eigene Regel prüft das schon; False = nicht prüfen
+BEZIEHUNGEN = [
+    ("exemplare", "kpw_nr", "kpw", "n:1", True, "DQ04", "Exemplar ist ein Stück dieses KPW"),
+    ("exemplare", "uid", "aufnahmen", "1:1", True, False, "Exemplar sitzt auf der Aufnahme mit diesem Chip (Aufnahme-Dokument nicht für alle Chips)"),
+    ("exemplare", "einsatz_id", "einsaetze", "1:1", False, True, "Offener Einsatz an einer Maschine"),
+    ("exemplare", "ziel.anforderung_nr", "anforderungen", "n:1", False, True, "Bereitgestellt für eine Ersatzanforderung"),
+    ("exemplare", "ziel.maschine_nr", "prodat_maschine", "n:1", False, False, "Bereitgestellt für diese Maschine"),
+    ("exemplare", "ziel.abk+ziel.ag", "prodat_abk", "n:1", False, False, "Bereitgestellt für diesen Auftrag"),
+    ("exemplare", "ort", "orte", "n:1", False, False, "Ort: Lagerort, Rüstkiste oder Maschinennummer (mehrdeutig, nicht geprüft)"),
+    ("exemplare", "messauftrag.messauftrag_nr", "messauftraege", "1:1", False, True, "Offener Messauftrag am Zoller"),
+    ("exemplare", "messwerte[].messauftrag_nr", "messauftraege", "n:1", False, False, "Messung stammt aus diesem Messauftrag"),
+    ("montagen", "kpw_nr", "kpw", "n:1", True, False, "Archiviertes Exemplar dieses KPW (KPW kann inzwischen entfallen sein)"),
+    ("montagen", "uid", "aufnahmen", "n:1", True, False, "Auf dieser Aufnahme montiert gewesen"),
+    ("einsaetze", "uid", "exemplare", "n:1", True, True, "Einsatz dieses Exemplars"),
+    ("einsaetze", "kpw_nr", "kpw", "n:1", True, False, "KPW zum Zeitpunkt des Einsatzes"),
+    ("einsaetze", "maschine_nr", "prodat_maschine", "n:1", True, False, "An dieser Maschine"),
+    ("einsaetze", "abk+ag", "prodat_abk", "n:1", False, False, "Für diesen Auftrag"),
+    ("uebertragungen", "uid", "exemplare", "n:1", True, True, "Zeile für dieses Exemplar"),
+    ("uebertragungen", "kpw_nr", "kpw", "n:1", True, False, "Name in der Werkzeugtabelle"),
+    ("uebertragungen", "maschine_nr", "prodat_maschine", "n:1", True, False, "Für die Steuerung dieser Maschine"),
+    ("anforderungen", "kpw_nr", "kpw", "n:1", True, True, "Ersatz für dieses KPW"),
+    ("anforderungen", "uid_ersetzt", "exemplare", "n:1", False, True, "Das defekte Exemplar"),
+    ("anforderungen", "loesung.uid", "exemplare", "n:1", False, True, "Das Ersatz-Exemplar"),
+    ("anforderungen", "maschine_nr", "prodat_maschine", "n:1", True, False, "An dieser Maschine"),
+    ("anforderungen", "abk+ag", "prodat_abk", "n:1", False, False, "Für diesen Auftrag"),
+    ("messauftraege", "positionen[].uid", "exemplare", "n:1", True, True, "Zu messendes Exemplar"),
+    ("messauftraege", "positionen[].kpw_nr", "kpw", "n:1", True, False, "KPW des zu messenden Exemplars"),
+    ("messauftraege", "geraet_nr", "prodat_maschine", "n:1", True, False, "Am Einstellgerät (Kostenstelle)"),
+    ("messauftraege", "ersetzt_durch_nr", "messauftraege", "1:1", False, True, "Neuer Messauftrag, der diesen ersetzt"),
+    ("kpw", "komponenten[].komponente_nr", "komponenten", "n:1", True, "DQ14", "Stücklistenposition"),
+    ("verbrauch", "komponente_nr", "komponenten", "1:1", False, True, "WinTool-Komponente des Verbrauchswerkzeugs"),
+    ("verbrauch", "kpw_nr_liste[]", "kpw", "n:1", False, False, "In diesen KPW verbaut"),
+    ("werkzeuglisten", "positionen[].kpw_nr", "kpw", "n:1", True, "DQ01", "Werkzeug in der Liste"),
+    ("werkzeuglisten", "nc_nr", "ncprogramme", "n:1", True, False, "Liste zu diesem NC-Programm (WinTool, Übergang)"),
+    ("werkzeuglisten", "kinematik_gruppe", "ncmaschinen", "n:1", False, True, "Kinematische Gruppe"),
+    ("ncprogramme", "kinematik_gruppe", "ncmaschinen", "n:1", False, False, "Kinematische Gruppe (aus der NC-Nummer)"),
+    ("auftraege", "abk+ag", "prodat_abk", "1:1", True, False, "Arbeitsgang in Prodat"),
+    ("auftraege", "maschine_nr", "prodat_maschine", "n:1", True, False, "Geplante Maschine"),
+    ("auftraege", "nc_nr", "ncprogramme", "n:1", False, False, "NC-Programm (Ablage in FINDUS oder nur in Prodat)"),
+    ("auftraege", "werkzeuge[].kpw_nr", "kpw", "n:1", True, False, "Benötigtes Werkzeug (meist aus der Werkzeugliste, DQ01)"),
+    ("auftraege", "artikel_nr", "prodat_artikel", "n:1", False, False, "Gefertigter Artikel"),
+    ("kisten", "auftrag.abk+auftrag.ag", "prodat_abk", "1:1", False, False, "Gebunden an diesen Auftrag"),
+    ("kisten", "ort", "orte", "n:1", False, False, "Steht an diesem Ort (oder an einer Maschine)"),
+    ("orte", "eltern_id", "orte", "n:1", False, True, "Übergeordneter Ort"),
+    ("vorrichtungen", "ort", "orte", "n:1", False, False, "Steht an diesem Ort (oder an einer Maschine)"),
+    ("fotos", "vorrichtung_nr", "vorrichtungen", "n:1", False, True, "Foto zeigt diese Vorrichtung"),
+    ("fotos", "maschine_nr", "prodat_maschine", "n:1", False, False, "Aufgenommen an dieser Maschine"),
+    ("fotos", "artikel_nr", "prodat_artikel", "n:1", True, False, "Foto zu diesem Artikel (mit AG)"),
+    ("lagerbelege", "positionen[].artikel_nr", "verbrauch", "n:1", True, True, "Entnommenes Verbrauchswerkzeug"),
+    ("lagerbelege", "kst", "prodat_kostenstelle", "n:1", False, False, "Gebucht auf diese Kostenstelle"),
+    ("lagerbelege", "benutzer_kuerzel", "benutzer", "n:1", True, False, "Gebucht von (Kürzel)"),
+    ("buchungen", "benutzer_kuerzel", "benutzer", "n:1", False, False, "Gebucht von (Kürzel, auch zoller/import)"),
+    ("rueckmeldungen", "abk+ag", "prodat_abk", "n:1", True, False, "Rückmeldung zu diesem Arbeitsgang"),
+    ("rueckmeldungen", "kst", "prodat_kostenstelle", "n:1", True, False, "Gebucht auf diese Kostenstelle"),
+    ("preise", "artikel_nr", "verbrauch", "1:1", True, False, "Preis eines Verbrauchswerkzeugs (auch andere Artikel)"),
+    ("sitzung", "benutzer_kuerzel", "benutzer", "n:1", True, False, "Sitzung dieses Benutzers"),
+    ("importaenderung", "importlauf_nr", "importlauf", "n:1", True, False, "Änderung in diesem Lauf"),
+    ("importaenderung", "dokument_id", "*", "n:1", True, False, "Geändertes Dokument der Sammlung in importaenderung.sammlung"),
+    ("befund", "dokument_id", "*", "n:1", True, False, "Befund zu einem Dokument der Sammlung in befund.sammlung"),
+]
+
+# Für die Diagramme: Bereiche mit je einem eigenen ER-Diagramm (jede Entität genau einmal). Verweise in einen anderen
+# Bereich erscheinen dort mit dem Ziel als leerem Kasten.
+ER_BEREICHE = {
+    "Werkzeuge und Stammdaten": ["kpw", "komponenten", "verbrauch", "werkzeuglisten", "ncmaschinen", "ncprogramme"],
+    "Exemplar, Ersatz und Messen": ["aufnahmen", "exemplare", "anforderungen", "messauftraege"],
+    "Auftrag und Maschine": ["auftraege", "montagen", "einsaetze", "uebertragungen"],
+    "Lager, Rüsten, Controlling": ["orte", "kisten", "vorrichtungen", "fotos", "lagerbelege", "preise", "rueckmeldungen"],
+    "Verwaltung (Tabellen)": ["benutzer", "sitzung", "buchungen", "importlauf", "importaenderung", "befund"],
+}
+
+I("DQ_DQ27", "Datenqualitaetsregel", "DQ27 Verweis ins Leere",
+  [("schwere", "warnung"), ("zustaendig", R("Rolle_Admin"))], status="dokumentiert")
+I("Regel_Verweise", "Plausibilitaetspruefung", "Verweise zwischen Sammlungen (ER-Modell)",
+  [("regel", "Jeder Verweis zwischen Sammlungen steht in BEZIEHUNGEN (quelle.py) mit Ziel, Kardinalität und Bedeutung. "
+             "Daraus entstehen das ER-Diagramm und die Regel DQ27 „Verweis ins Leere“. Jedes Feld …_id, …_nr oder uid ist "
+             "eigener Schlüssel, Verweis oder externer Schlüssel (EXTERNE_SCHLUESSEL); die automatische Prüfung erzwingt das.")],
+  status="bestätigt", notiz="17.12.2026 (Bereich 2/3). Grundlage für echte Fremdschlüssel, wenn FINDUS Prodat ablöst.")
+OFFEN += [
+    "ER-Modell: Feld „ort“ ist mehrdeutig (Lagerort, Rüstkiste oder Maschinennummer) – beim Umbau der Dokumentfelder trennen "
+    "(ort_id / kiste_nr / maschine_nr) oder als Typ + Kennung speichern.",
+]

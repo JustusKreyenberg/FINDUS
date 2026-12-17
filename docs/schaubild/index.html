@@ -25,7 +25,7 @@ nav a{color:var(--ink);font-weight:500}
 .leg i{width:22px;height:14px;border:1.5px solid;display:inline-block}
 </style>
 <header><div><h1>FINDUS – Schaubild: Funktionen und Ablauf</h1><span class="stand">Stand <b>17.12.2026</b></span></div>
-<nav><a href="#teil-1">1. Lebenslauf eines Werkzeugs</a><a href="#teil-2">2. Funktionen der App</a><a href="#teil-3">3. Datenflüsse zu anderen Systemen</a><a href="#teil-4">Änderungen</a></nav></header>
+<nav><a href="#teil-1">1. Lebenslauf eines Werkzeugs</a><a href="#teil-2">2. Funktionen der App</a><a href="#teil-3">3. Datenflüsse zu anderen Systemen</a><a href="#teil-4">4. Datenmodell (ER)</a><a href="#teil-5">Änderungen</a></nav></header>
 <main>
 <div class="leg"><span><i style="background:#d3f0dc;border-color:#2f8a4c"></i>fertig im Prototyp</span><span><i style="background:#dbe8fb;border-color:#3567b5"></i>Prototyp, noch nicht erprobt</span><span><i style="background:#fde5cc;border-color:#c56a12"></i>wartet auf IT oder Test</span><span><i style="background:#f1f2f4;border-color:#8a9099;border-style:dashed"></i>geplant</span></div>
 <style>
@@ -175,7 +175,229 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     classDef prototyp fill:#dbe8fb,stroke:#3567b5,color:#0f2747
     classDef wartet fill:#fde5cc,stroke:#c56a12,color:#4a2600
     classDef geplant fill:#f1f2f4,stroke:#8a9099,color:#3a3f45,stroke-dasharray:5 4
-</pre></figure></section><section id="teil-4"><h2>Änderungen</h2><div class="scroll"><table><thead><tr><th>Datum</th><th>Was</th></tr></thead><tbody><tr><td>12.12.2026</td><td>Erste Fassung aus START.md, Server-README und Ontologie</td></tr><tr><td>13.12.2026</td><td>Zoller: Messauftrag erst beim Scan am Zoller (Station je Gerät, ein Auftrag je Exemplar)</td></tr><tr><td>13.12.2026</td><td>Hilfe: Knopf „?“ in jeder Ansicht, druckbare Fassung docs/HILFE.md</td></tr><tr><td>13.12.2026</td><td>Datenqualität: Importe als Abgleich mit Herkunft und Feldhoheit, Regelkatalog DQ01–DQ19, Grafana-Sichten</td></tr><tr><td>13.12.2026</td><td>Werkzeugraum: Rüstkisten, Lagerorte, Umlagern per Scan, Etiketten-PDF; Reservierung, Arbeitsliste, Eilanforderung, Schneiden geplant</td></tr><tr><td>13.12.2026</td><td>Android: App-Update über den FINDUS-Server, App mit festem Schlüssel signiert</td></tr><tr><td>13.12.2026</td><td>Benutzerverwaltung für Admins: Benutzer anlegen, mehrere Rollen je Person (Fachrollen aus ROLLEN.md), sperren, Passwort zurücksetzen; „Mein Konto“ mit eigenem Passwort</td></tr><tr><td>13.12.2026</td><td>Server holt neue Versionen selbst von GitHub (main), Sicherung vor Migrationen, Rückfall auf den alten Stand bei Fehler</td></tr><tr><td>14.12.2026</td><td>Einsätze: Server öffnet/schließt sie beim Ein- und Ausbau, Werkzeugpass zeigt sie; Stückzahlen und Preise aus Prodat; Controlling-Sichten in Grafana; Ist-Standzeit aus der Steuerung und Soll-Standzeit aus dem Rüstblatt offen</td></tr><tr><td>14.12.2026</td><td>Startseite je Rolle (Für dich / Weitere Funktionen), Werkzeug finden ohne KPW-Nummer, „Bestand aufnehmen“ für die Ersterfassung, Ansichten NC-Programme und Datenqualität</td></tr><tr><td>14.12.2026</td><td>Programmierung: NC-Programm ablegen (Werkzeugliste aus den Werkzeugaufrufen, Prüfbericht), interner Index je Maschine, Regeln DQ20–DQ23; Oberfläche Programmierer und Werkzeugdaten an hyperMILL/Esprit geplant</td></tr><tr><td>14.12.2026</td><td>Rüsten: Fotos und Hinweise je Artikel + AG mit Tags (Kamera der App), Vorrichtungen mit QR und Platz, QR-Scan mit der Kamera</td></tr><tr><td>15.12.2026</td><td>Buchen am Auftrag stellt nur noch bereit; Einbau, Einsatzbeginn und Zeile für die Werkzeugtabelle (vorbereitet) erst beim Scan an der Maschine</td></tr><tr><td>15.12.2026</td><td>Einbau: Platz (T) vergibt der Einrichter, Rückfrage bei Schwesterwerkzeug, Revolverwahl an den EMCO Twin</td></tr><tr><td>15.12.2026</td><td>Werkzeugraum: Bereitstellen in die Rüstkiste des Auftrags, fehlende Werkzeuge direkt aus dem Auftrag bauen</td></tr><tr><td>15.12.2026</td><td>Aufnahmen: Server zählt Auf- und Abbauten je Aufnahme (Spannzyklen, bei Schrumpffuttern Erwärmungszyklen), Wartungsintervall und Wartung erfassen, Hinweis „Wartung fällig“; Grafana-Sicht v_aufnahme_zyklen</td></tr><tr><td>15.12.2026</td><td>Zoller-Liste nach Bedarf, NC-Stand aus der FINDUS-Ablage, Auftragsstand gezählt, Messauftrag zurückziehen</td></tr><tr><td>15.12.2026</td><td>Programmkopf: FINDUS liest Artikel, Zeichnungsindex, Maschine und Spannung aus dem NC-Programm, prüft sie gegen den Auftrag (DQ24) und zeigt sie dem Einrichter im Auftrag</td></tr><tr><td>15.12.2026</td><td>Ersatzanforderung: Einrichter/Bediener fordern mit Grund an, Werkzeugraum arbeitet nach Priorität ab (Maschine steht zuerst), Banner in der App, Webhook; Einbau per Scan erledigt sie</td></tr><tr><td>16.12.2026</td><td>NC-Programmkopf auch im Klammerformat der Fräsprogramme (DMU, Hermle) mit Programmierer-Kürzel; Maschine über die kinematische Gruppe aus Prodat geprüft (DQ25)</td></tr><tr><td>16.12.2026</td><td>Automatische Prüfung ausgebaut (PostgreSQL, Upgrade mit Daten, Browser-Test Einrichter, Datenschutz, Zufallseingaben, Beispieldateien); Nachtlauf im Haus; Ausbau auf andere Maschine mit Einbau-Prüfung, Vorschlag „einlagern“ statt „zerlegen“; ein Platz je Maschine und Magazin (DQ26)</td></tr><tr><td>17.12.2026</td><td>Zoller: Rundweg FINDUS → Hyperion → FINDUS ohne VF getestet (TFK1 kommt zurück); Messauftrag mit Adapter aus der Aufnahme, nur mit Schneidenform, Messauftragsnummer im LongComment</td></tr><tr><td>17.12.2026</td><td>Oberfläche: PC-/Browser-Ansicht ab 1024 px (Seitenleiste mit den Funktionen der Rolle, breiter Inhalt, zwei Spalten für NC-Programme, Zoller, Datenqualität, KPW); Lesezeichen <code>/#ansicht-zoller</code> für feste Arbeitsplätze wie den Zoller-PC (Prototyp)</td></tr></tbody></table></div></section>
+</pre></figure></section><section id="teil-4"><h2>4. Datenmodell (ER)</h2><p>Welche Daten FINDUS führt und wie sie aufeinander verweisen (logisches ER-Modell, erzeugt aus der Ontologie). Feldnamen in der Zielform nach der Konvention. Kästen <code>prodat_…</code> sind Dinge in Prodat; leere Kästen gehören zu einem anderen Bereich. Alle Verweise mit Bedeutung: <code>ontologie/ER-MODELL.md</code>.</p><p><b>Werkzeuge und Stammdaten</b></p><figure><pre class="mermaid">erDiagram
+    kpw {
+        text kpw_nr PK
+        text komponenten_komponente_nr FK
+    }
+    komponenten {
+        text komponente_nr PK
+    }
+    verbrauch {
+        text artikel_nr PK
+        text komponente_nr FK
+        liste kpw_nr_liste FK
+    }
+    werkzeuglisten {
+        text id PK
+        text positionen_kpw_nr FK
+        text nc_nr FK
+        text kinematik_gruppe FK
+    }
+    ncmaschinen {
+        text kinematik_gruppe PK
+    }
+    ncprogramme {
+        text nc_nr PK
+        text kinematik_gruppe FK
+    }
+    komponenten ||--o{ kpw : &quot;komponenten[].komponente_nr&quot;
+    komponenten |o--o| verbrauch : &quot;komponente_nr&quot;
+    kpw |o--o{ verbrauch : &quot;kpw_nr_liste[]&quot;
+    kpw ||--o{ werkzeuglisten : &quot;positionen[].kpw_nr&quot;
+    ncprogramme ||--o{ werkzeuglisten : &quot;nc_nr&quot;
+    ncmaschinen |o--o{ werkzeuglisten : &quot;kinematik_gruppe&quot;
+    ncmaschinen |o--o{ ncprogramme : &quot;kinematik_gruppe&quot;
+</pre></figure><p><b>Exemplar, Ersatz und Messen</b></p><figure><pre class="mermaid">erDiagram
+    aufnahmen {
+        text uid PK
+    }
+    exemplare {
+        text uid PK, FK
+        text kpw_nr FK
+        text einsatz_id FK
+        text ziel_anforderung_nr FK
+        text ziel_maschine_nr FK
+        text ziel_abk FK
+        text ziel_ag FK
+        text ort FK
+        text messauftrag_messauftrag_nr FK
+        text messwerte_messauftrag_nr FK
+    }
+    anforderungen {
+        text id PK
+        text kpw_nr FK
+        text uid_ersetzt FK
+        text loesung_uid FK
+        text maschine_nr FK
+        text abk FK
+        text ag FK
+    }
+    messauftraege {
+        text messauftrag_nr PK
+        text positionen_uid FK
+        text positionen_kpw_nr FK
+        text geraet_nr FK
+        text ersetzt_durch_nr FK
+    }
+    einsaetze
+    kpw
+    orte
+    prodat_abk
+    prodat_maschine
+    kpw ||--o{ exemplare : &quot;kpw_nr&quot;
+    aufnahmen ||--o| exemplare : &quot;uid&quot;
+    einsaetze |o--o| exemplare : &quot;einsatz_id&quot;
+    anforderungen |o--o{ exemplare : &quot;ziel.anforderung_nr&quot;
+    prodat_maschine |o--o{ exemplare : &quot;ziel.maschine_nr&quot;
+    prodat_abk |o--o{ exemplare : &quot;ziel.abk+ziel.ag&quot;
+    orte |o--o{ exemplare : &quot;ort&quot;
+    messauftraege |o--o| exemplare : &quot;messauftrag.messauftrag_nr&quot;
+    messauftraege |o--o{ exemplare : &quot;messwerte[].messauftrag_nr&quot;
+    kpw ||--o{ anforderungen : &quot;kpw_nr&quot;
+    exemplare |o--o{ anforderungen : &quot;uid_ersetzt&quot;
+    exemplare |o--o{ anforderungen : &quot;loesung.uid&quot;
+    prodat_maschine ||--o{ anforderungen : &quot;maschine_nr&quot;
+    prodat_abk |o--o{ anforderungen : &quot;abk+ag&quot;
+    exemplare ||--o{ messauftraege : &quot;positionen[].uid&quot;
+    kpw ||--o{ messauftraege : &quot;positionen[].kpw_nr&quot;
+    prodat_maschine ||--o{ messauftraege : &quot;geraet_nr&quot;
+    messauftraege |o--o| messauftraege : &quot;ersetzt_durch_nr&quot;
+</pre></figure><p><b>Auftrag und Maschine</b></p><figure><pre class="mermaid">erDiagram
+    auftraege {
+        text id PK
+        text abk FK
+        text ag FK
+        text maschine_nr FK
+        text nc_nr FK
+        text werkzeuge_kpw_nr FK
+        text artikel_nr FK
+    }
+    montagen {
+        text id PK
+        text kpw_nr FK
+        text uid FK
+    }
+    einsaetze {
+        text id PK
+        text uid FK
+        text kpw_nr FK
+        text maschine_nr FK
+        text abk FK
+        text ag FK
+    }
+    uebertragungen {
+        text id PK
+        text uid FK
+        text kpw_nr FK
+        text maschine_nr FK
+    }
+    aufnahmen
+    exemplare
+    kpw
+    ncprogramme
+    prodat_abk
+    prodat_artikel
+    prodat_maschine
+    kpw ||--o{ montagen : &quot;kpw_nr&quot;
+    aufnahmen ||--o{ montagen : &quot;uid&quot;
+    exemplare ||--o{ einsaetze : &quot;uid&quot;
+    kpw ||--o{ einsaetze : &quot;kpw_nr&quot;
+    prodat_maschine ||--o{ einsaetze : &quot;maschine_nr&quot;
+    prodat_abk |o--o{ einsaetze : &quot;abk+ag&quot;
+    exemplare ||--o{ uebertragungen : &quot;uid&quot;
+    kpw ||--o{ uebertragungen : &quot;kpw_nr&quot;
+    prodat_maschine ||--o{ uebertragungen : &quot;maschine_nr&quot;
+    prodat_abk ||--o| auftraege : &quot;abk+ag&quot;
+    prodat_maschine ||--o{ auftraege : &quot;maschine_nr&quot;
+    ncprogramme |o--o{ auftraege : &quot;nc_nr&quot;
+    kpw ||--o{ auftraege : &quot;werkzeuge[].kpw_nr&quot;
+    prodat_artikel |o--o{ auftraege : &quot;artikel_nr&quot;
+</pre></figure><p><b>Lager, Rüsten, Controlling</b></p><figure><pre class="mermaid">erDiagram
+    orte {
+        text id PK
+        text eltern_id FK
+    }
+    kisten {
+        ganzzahl nr PK
+        text auftrag_abk FK
+        text auftrag_ag FK
+        text ort FK
+    }
+    vorrichtungen {
+        text artikel_nr PK
+        text ort FK
+    }
+    fotos {
+        text id PK
+        text vorrichtung_nr FK
+        text maschine_nr FK
+        text artikel_nr FK
+    }
+    lagerbelege {
+        text beleg_nr PK
+        text positionen_artikel_nr FK
+        text kst FK
+        text benutzer_kuerzel FK
+    }
+    rueckmeldungen {
+        text id PK
+        text abk FK
+        text ag FK
+        text kst FK
+    }
+    preise {
+        text artikel_nr PK, FK
+    }
+    benutzer
+    prodat_abk
+    prodat_artikel
+    prodat_kostenstelle
+    prodat_maschine
+    verbrauch
+    prodat_abk |o--o| kisten : &quot;auftrag.abk+auftrag.ag&quot;
+    orte |o--o{ kisten : &quot;ort&quot;
+    orte |o--o{ orte : &quot;eltern_id&quot;
+    orte |o--o{ vorrichtungen : &quot;ort&quot;
+    vorrichtungen |o--o{ fotos : &quot;vorrichtung_nr&quot;
+    prodat_maschine |o--o{ fotos : &quot;maschine_nr&quot;
+    prodat_artikel ||--o{ fotos : &quot;artikel_nr&quot;
+    verbrauch ||--o{ lagerbelege : &quot;positionen[].artikel_nr&quot;
+    prodat_kostenstelle |o--o{ lagerbelege : &quot;kst&quot;
+    benutzer ||--o{ lagerbelege : &quot;benutzer_kuerzel&quot;
+    prodat_abk ||--o{ rueckmeldungen : &quot;abk+ag&quot;
+    prodat_kostenstelle ||--o{ rueckmeldungen : &quot;kst&quot;
+    verbrauch ||--o| preise : &quot;artikel_nr&quot;
+</pre></figure><p><b>Verwaltung (Tabellen)</b></p><figure><pre class="mermaid">erDiagram
+    buchungen {
+        text id PK
+        text benutzer_kuerzel FK
+    }
+    benutzer {
+        text kuerzel PK
+    }
+    sitzung {
+        text token PK
+        text benutzer_kuerzel FK
+    }
+    importlauf {
+        ganzzahl nr PK
+    }
+    importaenderung {
+        ganzzahl importlauf_nr PK, FK
+        text dokument_id FK
+    }
+    befund {
+        text regel PK
+        text dokument_id FK
+    }
+    dokument
+    benutzer |o--o{ buchungen : &quot;benutzer_kuerzel&quot;
+    benutzer ||--o{ sitzung : &quot;benutzer_kuerzel&quot;
+    importlauf ||--o{ importaenderung : &quot;importlauf_nr&quot;
+    dokument ||--o{ importaenderung : &quot;dokument_id&quot;
+    dokument ||--o{ befund : &quot;dokument_id&quot;
+</pre></figure></section><section id="teil-5"><h2>Änderungen</h2><div class="scroll"><table><thead><tr><th>Datum</th><th>Was</th></tr></thead><tbody><tr><td>12.12.2026</td><td>Erste Fassung aus START.md, Server-README und Ontologie</td></tr><tr><td>13.12.2026</td><td>Zoller: Messauftrag erst beim Scan am Zoller (Station je Gerät, ein Auftrag je Exemplar)</td></tr><tr><td>13.12.2026</td><td>Hilfe: Knopf „?“ in jeder Ansicht, druckbare Fassung docs/HILFE.md</td></tr><tr><td>13.12.2026</td><td>Datenqualität: Importe als Abgleich mit Herkunft und Feldhoheit, Regelkatalog DQ01–DQ19, Grafana-Sichten</td></tr><tr><td>13.12.2026</td><td>Werkzeugraum: Rüstkisten, Lagerorte, Umlagern per Scan, Etiketten-PDF; Reservierung, Arbeitsliste, Eilanforderung, Schneiden geplant</td></tr><tr><td>13.12.2026</td><td>Android: App-Update über den FINDUS-Server, App mit festem Schlüssel signiert</td></tr><tr><td>13.12.2026</td><td>Benutzerverwaltung für Admins: Benutzer anlegen, mehrere Rollen je Person (Fachrollen aus ROLLEN.md), sperren, Passwort zurücksetzen; „Mein Konto“ mit eigenem Passwort</td></tr><tr><td>13.12.2026</td><td>Server holt neue Versionen selbst von GitHub (main), Sicherung vor Migrationen, Rückfall auf den alten Stand bei Fehler</td></tr><tr><td>14.12.2026</td><td>Einsätze: Server öffnet/schließt sie beim Ein- und Ausbau, Werkzeugpass zeigt sie; Stückzahlen und Preise aus Prodat; Controlling-Sichten in Grafana; Ist-Standzeit aus der Steuerung und Soll-Standzeit aus dem Rüstblatt offen</td></tr><tr><td>14.12.2026</td><td>Startseite je Rolle (Für dich / Weitere Funktionen), Werkzeug finden ohne KPW-Nummer, „Bestand aufnehmen“ für die Ersterfassung, Ansichten NC-Programme und Datenqualität</td></tr><tr><td>14.12.2026</td><td>Programmierung: NC-Programm ablegen (Werkzeugliste aus den Werkzeugaufrufen, Prüfbericht), interner Index je Maschine, Regeln DQ20–DQ23; Oberfläche Programmierer und Werkzeugdaten an hyperMILL/Esprit geplant</td></tr><tr><td>14.12.2026</td><td>Rüsten: Fotos und Hinweise je Artikel + AG mit Tags (Kamera der App), Vorrichtungen mit QR und Platz, QR-Scan mit der Kamera</td></tr><tr><td>15.12.2026</td><td>Buchen am Auftrag stellt nur noch bereit; Einbau, Einsatzbeginn und Zeile für die Werkzeugtabelle (vorbereitet) erst beim Scan an der Maschine</td></tr><tr><td>15.12.2026</td><td>Einbau: Platz (T) vergibt der Einrichter, Rückfrage bei Schwesterwerkzeug, Revolverwahl an den EMCO Twin</td></tr><tr><td>15.12.2026</td><td>Werkzeugraum: Bereitstellen in die Rüstkiste des Auftrags, fehlende Werkzeuge direkt aus dem Auftrag bauen</td></tr><tr><td>15.12.2026</td><td>Aufnahmen: Server zählt Auf- und Abbauten je Aufnahme (Spannzyklen, bei Schrumpffuttern Erwärmungszyklen), Wartungsintervall und Wartung erfassen, Hinweis „Wartung fällig“; Grafana-Sicht v_aufnahme_zyklen</td></tr><tr><td>15.12.2026</td><td>Zoller-Liste nach Bedarf, NC-Stand aus der FINDUS-Ablage, Auftragsstand gezählt, Messauftrag zurückziehen</td></tr><tr><td>15.12.2026</td><td>Programmkopf: FINDUS liest Artikel, Zeichnungsindex, Maschine und Spannung aus dem NC-Programm, prüft sie gegen den Auftrag (DQ24) und zeigt sie dem Einrichter im Auftrag</td></tr><tr><td>15.12.2026</td><td>Ersatzanforderung: Einrichter/Bediener fordern mit Grund an, Werkzeugraum arbeitet nach Priorität ab (Maschine steht zuerst), Banner in der App, Webhook; Einbau per Scan erledigt sie</td></tr><tr><td>16.12.2026</td><td>NC-Programmkopf auch im Klammerformat der Fräsprogramme (DMU, Hermle) mit Programmierer-Kürzel; Maschine über die kinematische Gruppe aus Prodat geprüft (DQ25)</td></tr><tr><td>16.12.2026</td><td>Automatische Prüfung ausgebaut (PostgreSQL, Upgrade mit Daten, Browser-Test Einrichter, Datenschutz, Zufallseingaben, Beispieldateien); Nachtlauf im Haus; Ausbau auf andere Maschine mit Einbau-Prüfung, Vorschlag „einlagern“ statt „zerlegen“; ein Platz je Maschine und Magazin (DQ26)</td></tr><tr><td>17.12.2026</td><td>Zoller: Rundweg FINDUS → Hyperion → FINDUS ohne VF getestet (TFK1 kommt zurück); Messauftrag mit Adapter aus der Aufnahme, nur mit Schneidenform, Messauftragsnummer im LongComment</td></tr><tr><td>17.12.2026</td><td>Oberfläche: PC-/Browser-Ansicht ab 1024 px (Seitenleiste mit den Funktionen der Rolle, breiter Inhalt, zwei Spalten für NC-Programme, Zoller, Datenqualität, KPW); Lesezeichen <code>/#ansicht-zoller</code> für feste Arbeitsplätze wie den Zoller-PC (Prototyp)</td></tr><tr><td>17.12.2026</td><td>Teil 4 Datenmodell (ER) – wird von <code>docs/schaubild/build.py</code> aus <code>ontologie/ER-MODELL.md</code> übernommen</td></tr></tbody></table></div></section>
 </main>
 <script>{
   const quellen = ["https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.4.1/mermaid.min.js", "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"];

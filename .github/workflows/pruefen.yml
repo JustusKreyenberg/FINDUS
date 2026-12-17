@@ -63,7 +63,7 @@ jobs:
       - name: Ontologie ist aktuell (build.py erzeugt keine Änderung)
         run: |
           cd ontologie && python build.py
-          cd .. && git diff --exit-code -- ontologie \
+          cd .. && git diff --exit-code -- ontologie findus/server/datenmodell.json \
             || { echo "quelle.py geändert, aber build.py nicht ausgeführt"; exit 1; }
 
       - name: Schaubild ist aktuell (build.py erzeugt keine Änderung)
