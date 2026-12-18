@@ -32,7 +32,7 @@ def zoller_lesen(pfad, tmp_path):
     db = server.DB(f"sqlite:{tmp_path / 'zoller.db'}")
     db.init()
     ops = []
-    for n, kw in enumerate(dict.fromkeys(re.findall(r'KomplettWerkzeug Id="(\d+)"', roh)), 1):
+    for n, kw in enumerate(dict.fromkeys(a or b for a, b in re.findall(r'KomplettWerkzeug Id="(\d+)"|<ToolId>(\d+)</ToolId>', roh)), 1):
         if kw == "99999":
             continue
         uid = "E0:04:01:5A:3C:21:7F:09" if n == 1 else f"E0:04:01:00:00:00:09:{n:02d}"

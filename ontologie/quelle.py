@@ -2328,3 +2328,12 @@ OFFEN += [
     "ER-Modell: Feld „ort“ ist mehrdeutig (Lagerort, Rüstkiste oder Maschinennummer) – beim Umbau der Dokumentfelder trennen "
     "(ort_id / kiste_nr / maschine_nr) oder als Typ + Kennung speichern.",
 ]
+
+# =================================================================== 18.12.2026: Pilot-eigenes Format (Lokale Festplatte)
+I("Zoller_Pilot_Format", "Datenschnittstelle", "Pilot-Format Data/SettingSheet (Ausgabe über Lokale Festplatte)",
+  [("bedeutung", "Komplettes Einrichteblatt wie Pilot es intern führt: SettingSheet mit Adapter (AdapterId, AdapterType, Kalibrierung), "
+                 "Machine (MachineId, PostProcessorId, CommunicationDevice), ToolList/ToolInList/Tool (ToolId, DuploNo, ValueFacturingTFK1–3, "
+                 "UsedAdapterId, UsedAdapterName) und Step (ZNominal/XNominal, ZActual/XActual als Radius, RadiusActual, Angle1/2Actual, "
+                 "MeasureStartTime/EndTime, MeasureResult mit IsToleranceOk). Postprozessor 'ValueFacturing XML' = Zoller.Dnc.Formatter.XMLReinhausen.XMLReinhausenFormatter; "
+                 "Kommunikation 'Lokale Festplatte' = File.LocalHarddisk.")],
+  status="bestätigt", notiz="Dateien XMLReinhausenFormatter_1/2.xml vom Hyperion 7229, Test 90000001 (17.12.2026); server._pilot_nach_ist liest es.")
