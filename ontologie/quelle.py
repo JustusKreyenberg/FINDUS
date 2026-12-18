@@ -2371,3 +2371,19 @@ OFFEN += [
     "Zoller: Prüfschritt (IsCheckStep) wie VF nachbauen – Herleitung von Schneidenform 57 und 2,9 mm unter der Spitze klären.",
     "Zoller: Z-Toleranzen der VF-Datei (−0,2 / +3) ohne WinTool-Min/Max – Herkunft klären.",
 ]
+
+# --- 18.12.2026: Excel-Rüstblätter EMCO ausgewertet (docs/analysen/EXCEL-RUESTBLAETTER-EMCO.md)
+I("Quelle_ExcelRuestblattEMCO", "Datenschnittstelle", "Excel-Rüstblätter der EMCO-Maschinen (Altbestand Drehen)",
+  [("bedeutung", "Zwei Vorlagen: Hyperturn (7193, 7194, 7232: Haupt-/Gegenspindel = Revolver CHAN2, Magazin 1–3 = Frässpindel CHAN1, Sonstiges, Zoller) "
+                 "und Duoturn (7158, 7159: CH1/CH2 × Haupt-/Gegenspindel). Kopf: Artikel, Zeichnung/Index, PGM, Maschine/Laufzeit, Rohteil, Spannung je Spindel. "
+                 "Tabelle: Platz, Benennung (= Esprit-Werkzeug-ID), Halter, Schneide, Operation, Ausspannlänge (Sonstiges), Bemerkung, Soll-Standzeit (Stk). "
+                 "Portal-Block, Prüfmittel, Änderungen. Blatt Zoller überall leer. Lesen: werkzeuge/ruestblatt_excel_lesen.py.")],
+  status="dokumentiert", notiz="141 von 165 anonymisierten Blättern ausgewertet, 2115 Werkzeugzeilen. Vorschlag Sammlung ruestplaene (Artikel + Zeichnungsindex + Maschine).")
+I("Regel_ExcelSchutzfelder", "Plausibilitaetspruefung", "Excel-Sammeln leert Teilename, Kunde, Autor, Namen",
+  [("regel", "excel_sammeln.py leert neben der Schwärzliste die Werte neben „Teilename:“/„Teil:“/„Kunde:“/„Erstellt von:“, bei „Autor/Datum:“ bleibt nur das Datum, "
+             "und die Spalten „Name“/„Kunde“ unter Tabellenköpfen. ruestblatt_excel_lesen.py übernimmt diese Felder nie.")],
+  status="bestätigt", notiz="Befund 18.12.2026: Teilename und Kürzel standen trotz Schwärzliste in den anonymisierten Dateien.")
+OFFEN[:] = [o for o in OFFEN if not o.startswith("Initialdaten Drehen: Excel-Rüstblätter mit werkzeuge/excel_sammeln.py")]
+OFFEN += [
+    "Excel-Rüstblätter EMCO: Fragen in docs/analysen/EXCEL-RUESTBLAETTER-EMCO.md Abschnitt 4 (KST bei „DuoTurn“/„HT65“, Bezug mit/ohne Index, Esprit-IDs einheitlich?, Excel weiter pflegen?), danach Import in Sammlung ruestplaene und KPW-Vorschläge Drehen über das Inventar.",
+]

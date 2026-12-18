@@ -3657,3 +3657,15 @@ cnc:Zoller_Pruefschritt a owl:NamedIndividual, cnc:Datenschnittstelle ;
     cnc:bedeutung "VF stellt bei Bohrern/Gewindebohrern (VF-Gruppen 1001/1004, Form nicht 4/14/104/21) eine Stufe mit IsCheckStep True voran: Ø-Kontrolle knapp hinter der Spitze (10153: Form 57, Cris 360°, Z 147,1, X 4 ±0,1, ohne Etikett). Pilot schreibt deren Z = Soll zurück; FINDUS überspringt Prüfschritte beim Einlesen." ;
     cnc:status "vorschlag"@de ;
     rdfs:comment "Herleitung von Form und Abstand fehlt (VF-Skript nicht im VF-Drop). FINDUS sendet ihn noch nicht."@de .
+
+cnc:Quelle_ExcelRuestblattEMCO a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "Excel-Rüstblätter der EMCO-Maschinen (Altbestand Drehen)"@de ;
+    cnc:bedeutung "Zwei Vorlagen: Hyperturn (7193, 7194, 7232: Haupt-/Gegenspindel = Revolver CHAN2, Magazin 1–3 = Frässpindel CHAN1, Sonstiges, Zoller) und Duoturn (7158, 7159: CH1/CH2 × Haupt-/Gegenspindel). Kopf: Artikel, Zeichnung/Index, PGM, Maschine/Laufzeit, Rohteil, Spannung je Spindel. Tabelle: Platz, Benennung (= Esprit-Werkzeug-ID), Halter, Schneide, Operation, Ausspannlänge (Sonstiges), Bemerkung, Soll-Standzeit (Stk). Portal-Block, Prüfmittel, Änderungen. Blatt Zoller überall leer. Lesen: werkzeuge/ruestblatt_excel_lesen.py." ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "141 von 165 anonymisierten Blättern ausgewertet, 2115 Werkzeugzeilen. Vorschlag Sammlung ruestplaene (Artikel + Zeichnungsindex + Maschine)."@de .
+
+cnc:Regel_ExcelSchutzfelder a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Excel-Sammeln leert Teilename, Kunde, Autor, Namen"@de ;
+    cnc:regel "excel_sammeln.py leert neben der Schwärzliste die Werte neben „Teilename:“/„Teil:“/„Kunde:“/„Erstellt von:“, bei „Autor/Datum:“ bleibt nur das Datum, und die Spalten „Name“/„Kunde“ unter Tabellenköpfen. ruestblatt_excel_lesen.py übernimmt diese Felder nie." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Befund 18.12.2026: Teilename und Kürzel standen trotz Schwärzliste in den anonymisierten Dateien."@de .
