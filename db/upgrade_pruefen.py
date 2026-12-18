@@ -12,6 +12,7 @@ Ablauf (nur gegen eine Wegwerf-Datenbank, deren Name "upgrade" oder "test" enth�
   4. Jede Sicht findus.v_* abfragen: Eine Sicht, die an echten Daten scheitert (z. B. Zahl oder Datum nicht lesbar),
      bricht die Prüfung ab, bevor Grafana es merkt. Die wichtigsten Sichten dürfen nicht leer sein.
   5. Den neuen Server auf dieser Datenbank starten (DB.init), Datenqualität prüfen, Abgleich lesen.
+  6. Jede Abfrage der Grafana-Dashboards (findus/grafana/*.json) gegen diese Daten ausführen.
 
 Läuft in der automatischen Prüfung (.github/workflows/pruefen.yml) bei jedem Push. Braucht psql und psycopg.
 """
@@ -26,6 +27,19 @@ import tempfile
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 sys.path.insert(0, os.path.join(REPO, "findus", "server"))
+
+# Dashboard-Tabellen, die mit dem Bestand dieses Arbeitstags Zeilen haben müssen (Datei, Titel)
+DASHBOARD_NICHT_LEER = (
+    ("findus_controlling.json", "Standzeit je KPW (abgeschlossene Einsätze)"),
+    ("findus_controlling.json", "Offene Einsätze"),
+    ("findus_controlling.json", "Werkzeugkosten je Auftrag und Teil"),
+    ("findus_controlling.json", "Einsätze je Maschine im Zeitraum"),
+    ("findus_betrieb.json", "Aktive Anforderungen"),
+    ("findus_betrieb.json", "Anforderungen je KPW und Grund"),
+    ("findus_betrieb.json", "Ø Aufbauten je Art der Aufnahme"),
+    ("findus_betrieb.json", "Zeilen für die Werkzeugtabelle je Status"),
+    ("findus_betrieb.json", "Vorbereitet, noch nicht übertragen (älteste zuerst)"),
+)
 
 NICHT_LEER = ("v_einsatz", "v_einsatz_je_kpw", "v_rueckmeldung", "v_uebertragung", "v_aufnahme_zyklen", "v_ersatzanforderung")
 
@@ -181,6 +195,18 @@ def main():
     if not db.q("SELECT 1 FROM pg_indexes WHERE schemaname='findus' AND indexname='exemplar_platz_eindeutig'", one=True):
         fehler.append("Index exemplar_platz_eindeutig fehlt nach dem Bereinigen")
     db.con.close()
+
+    schritt("6. Grafana-Dashboards: jede Abfrage gegen diese Daten (findus/grafana/pruefen.py)")
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("grafana_pruefen", os.path.join(REPO, "findus", "grafana", "pruefen.py"))
+    gp = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gp)
+    gfehler, gzeilen = gp.pruefen(a.dsn)
+    fehler += gfehler
+    print(f"    {len(gzeilen)} Abfragen, {len(gfehler)} mit Fehler")
+    for datei, titel in DASHBOARD_NICHT_LEER:
+        if not gfehler and gzeilen.get((datei, titel)) == 0:
+            fehler.append(f"Dashboard {datei} · {titel} ist leer, obwohl der Bestand Daten dafür hat")
 
     if fehler:
         print("\n✗ Upgrade-Prüfung fehlgeschlagen:\n  " + "\n  ".join(fehler))

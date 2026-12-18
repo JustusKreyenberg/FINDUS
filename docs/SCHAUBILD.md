@@ -199,3 +199,4 @@ flowchart LR
 | 18.12.2026 | Rüstplan: Revolver im Maßstab (Halter, Platten, Ausspannlängen), Seitenansicht der gewählten Station, Skizze für Magazinplätze |
 | 19.12.2026 | Etiketten: Maschinen-QR (FINDUS:MA:<Nr>) auf Avery L4776, Knopf in „Rüstkisten und Lagerorte“ (Prototyp) |
 | 19.12.2026 | Bereitstellen: schon bereitgestellte Werkzeuge lassen sich nachträglich in eine später gewählte Rüstkiste legen |
+| 19.12.2026 | Grafana: drei Dashboards für die FINDUS-Datenbank (Datenqualität, Controlling Werkzeuge, Betrieb) aus den Sichten `v_*`, erzeugt aus `findus/grafana/erzeugen.py` und in der Prüfung gegen PostgreSQL ausgeführt |
