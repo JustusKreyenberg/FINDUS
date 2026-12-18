@@ -1,15 +1,14 @@
 # Excel-Rüstblätter EMCO – Auswertung und Vorschlag für den Import
 
-Stand 18.12.2026. Bereich 8 (Initialdaten Drehen), Bezüge zu 4 (Rüstfotos/Hinweise), 11 (Rüstblatt-Pipeline), 16 (Soll-Standzeit).
+Stand 18.12.2026 (2). Bereich 8 (Initialdaten Drehen), Bezüge zu 4 (Rüstfotos/Hinweise), 11 (Rüstblatt-Pipeline), 16 (Soll-Standzeit).
 
 **Grundlage:** 165 Excel-Rüstblätter, vom Anwender per `werkzeuge/excel_sammeln.py` anonymisiert (`RB_00001` … `RB_00165`, Ordner „Excel-EMCO-Findus“). Ausgewertet wurden **141** (RB_00142–00165 kamen wegen eines Verbindungsabbruchs nicht an; die Auswertung ändert sich dadurch voraussichtlich nicht). Keine Duplikate, keine Lesefehler. 131 Dateien waren `.xls`, 34 `.xlsx`; 105 wurden 2026 zuletzt geändert, der Rest 2019–2025.
 
-**Leseskript:** `werkzeuge/ruestblatt_excel_lesen.py` liest Originale oder anonymisierte Dateien und schreibt `ruestblaetter.json`, `werkzeuge.csv` und `bericht.txt`. Teilename, Kunde, Autor und Namenskürzel übernimmt es nie.
+**Leseskript:** `werkzeuge/ruestblatt_excel_lesen.py` liest Originale oder anonymisierte Dateien und schreibt `ruestblaetter.json`, `werkzeuge.csv` und `bericht.txt`. Den Kunden übernimmt es nie; mit `--ziel <FINDUS_DATEN>\eingang\ruestblaetter` schreibt es direkt in den Eingang von FINDUS.
 
-## 1. Befund Datenschutz (behoben)
+## 1. Datenschutz (Entscheidung Anwender 18.12.2026)
 
-Die Schwärzliste allein reicht nicht: In den anonymisierten Dateien standen noch der **Teilename** (= Artikelbezeichnung), **Autor-Kürzel** und die **Namensspalte** der Änderungstabellen. Seit 18.12.2026 leert `excel_sammeln.py` diese Felder selbst (Wert neben „Teilename:“, „Teil:“, „Kunde:“, „Erstellt von:“; bei „Autor/Datum:“ bleibt nur das Datum; Spalten „Name“, „Kunde“ unter Tabellenköpfen). Test `tests/test_excel_sammeln.py::test_schutzfelder_teil_kunde_autor_name`.
-**Zu tun (Anwender):** Ordner „Excel-EMCO-Findus“ löschen und das Sammeln mit dem neuen Skript wiederholen.
+Teilename, Ersteller-Kürzel und die Namensspalte der Änderungen sind **interne Daten und bleiben drin**. Nur der **Kunde** wird immer geleert (Wert neben „Kunde:“, Spalte „Kunde“), auch wenn er nicht in der Schwärzliste steht. `excel_sammeln.py --streng` leert bei Bedarf zusätzlich Teilename, Autor und Namen (z. B. für eine Weitergabe nach außen). Tests: `tests/test_excel_sammeln.py`.
 
 ## 2. Aufbau der Blätter
 
@@ -43,35 +42,38 @@ Zwei feste Vorlagen (fast alle Dateien) und eine alte:
 
 Zahlen aus dem Leseskript: 2115 Werkzeugzeilen (968 Duoturn-Revolver, 536 Hyperturn-Revolver, 588 Hyperturn-Magazin), 256 angetriebene Werkzeuge (AGW mit Drehzahl und axial/radial), Ausspannlänge in 815 Zeilen erkannt, KST in 110 Dateien eindeutig.
 
-## 3. Vorschlag Datenmodell in FINDUS
+## 3. Umgesetzt: Sammlung `ruestplaene` (18.12.2026)
 
-Neue Sammlung **`ruestplaene`** (nur Server schreibt, Import über `importe.py` wie die anderen Quellen, `--quelle excel_ruestblatt`), ein Dokument je **Artikel + Zeichnungsindex + Maschine**:
+**Bezug:** Artikel + Zeichnungsindex + Maschine + NC-Programm (Schlüssel `artikel|index|maschine|nc`, „-“ bzw. „?“ wenn unbekannt). Die NC-Nummer gehört dazu, weil ein Artikel an derselben Maschine oft mehrere Aufspannungen mit eigenem Programm hat (`…_SP1_SP2` / `…_SP3_SP4`, `_1SP` / `_2SP`).
 
-```
-ruestplan
-  artikel, zeichnung_nr, zeichnung_index, programm (NC-Nummer), kst, laufzeit, rohteil, werkstoff
-  spannung[]      kanal (CH1/CH2), seite (HSP/GSP), spanndruck, backen, backenposition, distanzstuecke, reduzierbuchsen
-  portal          palette, rohteil{backen, distanzstuecke, bemerkung}, fertigteil{…}
-  werkzeuge[]     kanal, ort (revolver|magazin), seite, platz, esprit_id (= Benennung),
-                  halter_text, schneide_text, operation, ausspannlaenge, angetrieben, drehzahl_max, richtung,
-                  standzeit_soll (Stk), bemerkung, kpw (Zuordnung, anfangs leer)
-  pruefmittel[], zeiss_messprogramm (ja/nein)
-  aenderungen[]   datum, kst, grund, beschreibung, korrektur, ergebnis   (ohne Name)
-  _herkunft       quelle excel_ruestblatt, datei (RB-Nr. bzw. Originalpfad im Haus), stand
-```
+**Zwei Indizes** (Anwender: „Zeichnungsindex und internen Index unbedingt berücksichtigen“):
+- **interner Index des Rüstplans** (`aktueller_index`, `staende[]`): jede inhaltlich neue Fassung bekommt Index + 1, gleicher Inhalt keinen neuen. Bei mehreren Excel-Dateien zum selben Plan wird nach Dateidatum sortiert, die neueste wird aktuell.
+- **interner Index des NC-Programms** an der Maschine (`staende[].nc_index`, aus `ncprogramme`): Läuft an der Maschine inzwischen ein anderer NC-Index, zeigt der Rüstplan einen Hinweis „Rüstplan prüfen“.
 
-**Wofür es gebraucht wird:**
-1. **Initialdaten Drehen:** Halter + Schneide je Zeile sind die Vorlage für KPW Drehen. Freitext ist uneinheitlich (720 Halter-, 950 Schneidentexte, 1445 Paare). Zuordnung zu Komponenten über das Inventar (`Inventar_HU.xlsx`, Spalte „WinTool Syntax“) wie in `werkzeuge/komponenten.py` der Rüstblatt-Pipeline; was nicht passt, als Vorschlag zur Prüfung.
-2. **Soll-Standzeit** (`Regel_SollStandzeitRuestblatt`): `standzeit_soll` füllt `auftraege.wkz[].standzeit`, Vergleich mit `v_einsatz_je_kpw`.
-3. **Rüsten (Bereich 4):** Spannung, Portal und Änderungen erscheinen als Hinweise in „Rüsten: Fotos und Hinweise“ desselben Artikels + Maschine.
-4. **Werkzeugliste/Platz:** Platz + Esprit-ID ergänzen die Werkzeugliste aus dem NC-Programm (`ncprogramm.py`); Revolver/Magazin passt zu `MAGAZINE` (Duoturn 7158/7159 zwei Revolver).
-5. **Prüfmittel:** Grundlage für die Idee Prüfplan/Prüfmittel (1.5).
+**Weg weg von Excel** (Anwender 18.12.2026):
 
-## 4. Offene Fragen an den Anwender
+| Stufe | Wer führt | Was passiert |
+|---|---|---|
+| 1 – jetzt | Excel | Excel weiter pflegen; `ruestblatt_excel_lesen.py` → Eingang `ruestblaetter` → neue Fassung in FINDUS |
+| 2 | FINDUS (je Plan „Ab jetzt führt FINDUS“) | Excel-Importe für diesen Plan werden ignoriert; Pflege in FINDUS, Ausdruck als Tabelle („Drucken“) |
+| 3 | FINDUS | nur digital in der Rüstumgebung: Revolver als Bild, Plätze anklicken, später per Scan (Chip am Halter → Platz) |
 
-1. Welche Maschine ist gemeint, wenn nur „DuoTurn“ (7158 oder 7159?) oder „HT65 Powermill“ (7193?) eingetragen ist? 31 Dateien ohne eindeutige KST.
-2. Bezug eines Rüstplans: Artikel + Zeichnungsindex + Maschine – oder reicht Artikel + Maschine (Index fehlt in ~40 % der Köpfe)?
-3. Sind die Esprit-IDs (Benennung) über alle Teile einheitlich, d. h. ist `HSP_W` immer dasselbe Werkzeug? Dann könnte die ID direkt auf eine KPW zeigen.
-4. Standzeit ohne Einheit = Stück? (321 mal „Stk“-artig, nie Minuten gefunden)
-5. Die Excel-Pflege: Sollen die Blätter nach dem Import weiter gepflegt werden (dann regelmäßiger Abgleich) oder einmalig übernommen und danach in FINDUS gepflegt?
-6. Blatt „Zoller“ ist überall leer – kann es in der Vorlage entfallen?
+**Oberfläche:** Kachel „Rüstpläne“ (Einrichter, Programmierer), im Auftrag „Rüstplan: Revolver, Spannung, Standzeiten“. Revolver als SVG mit 12 Stationen (innen Platz 1–12, außen 13–24, grüner Punkt = angetrieben), Platz antippen → Halter, Schneide, Operation, Ausspannlänge, Soll-Standzeit. Dazu Spannung je Kanal/Spindel, Magazin als Tabelle, Portal, Prüfmittel, Änderungen, Fassungen. Hinweise bei anderem Zeichnungsindex als im Auftrag, anderer Maschine, unbekannter Maschine und neuerem NC-Index.
+
+**Ablauf heute:** `py ruestblatt_excel_lesen.py --quelle <Ordner mit den Excel-Blättern> --ziel C:\FINDUS-Daten\eingang\ruestblaetter` → der Importlauf (alle 15 min) übernimmt `ruestblaetter.json` und legt sie ins Archiv.
+
+**Esprit-Namen sind keine Werkzeug-IDs.** Antwort Anwender: „im besten Fall ja“. Befund: `HSP_W` kommt 98-mal vor, mit 65 verschiedenen Kombinationen aus Halter und Schneide; von 168 Namen, die mindestens dreimal vorkommen, sind nur 9 eindeutig. Der Name beschreibt die Rolle (W-Halter Hauptspindel), nicht das Werkzeug. KPW für das Drehen deshalb aus Halter + Schneide ableiten (über das Inventar), der Esprit-Name bleibt Zusatzangabe (`esprit_name`).
+
+**Wofür die Daten weiter gebraucht werden:**
+1. Initialdaten Drehen: Halter + Schneide → KPW-Vorschläge über das Inventar (`Inventar_HU.xlsx`, „WinTool Syntax“, `werkzeuge/komponenten.py`).
+2. Soll-Standzeit (`Regel_SollStandzeitRuestblatt`): `soll_standzeit_stueck` → `auftraege.wkz[].standzeit`, Vergleich mit `v_einsatz_je_kpw`.
+3. Prüfmittel → Idee Prüfplan/Prüfmittel (1.5).
+
+## 4. Offene Punkte
+
+1. **Maschine unbekannt** in 26 Plänen (im Excel nur „DuoTurn“, „HT65 Powermill“ …): lässt sich heute nicht klären (Anwender) → künftig beim Rüsten festhalten (Stufe 2: Maschine Pflichtfeld).
+2. Zeichnungsindex fehlt in 55 Plänen; Zeichnungsindex im Prodat-Export der Aufträge (Bereich 10) nötig, damit Auftrag und Rüstplan sicher zusammenpassen.
+3. Stufe 2: Rüstplan in FINDUS bearbeiten (Platz belegen/ändern, Spannung, Standzeit) und Druckvorlage als Tabelle wie das Excel.
+4. Stufe 3: Scan am Revolver (Chip → Platz) gegen den Rüstplan prüfen; Verbindung zum Einbau per Scan (Bereich 4/7).
+5. Blatt „Zoller“ in der Excel-Vorlage ist überall leer – kann entfallen.
+6. 24 der 165 Blätter (RB_00142–00165) noch nicht ausgewertet (Verbindungsabbruch).

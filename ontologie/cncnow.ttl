@@ -1094,6 +1094,15 @@ cnc:Ersatzanforderung a owl:Class ;
     cnc:status "dokumentiert"@de ;
     cnc:modul "findus" .
 
+cnc:Ruestplan a owl:Class ;
+    rdfs:label "Rüstplan"@de ;
+    skos:definition "Was beim Rüsten eines Artikels an einer Maschine gilt: Spannung je Kanal/Spindel, Werkzeuge je Platz (Revolver mit 12 Stationen, innen 1–12, außen 13–24; Magazin der Frässpindel), Ausspannlänge, Soll-Standzeit, Portal, Prüfmittel, Änderungen. Schlüssel Artikel + Zeichnungsindex + Maschine + NC-Programm. Fassungen mit internem Index; jede Fassung merkt sich den internen Index des NC-Programms an der Maschine. Sammlung ruestplaene (ruestplan.py)."@de ;
+    skos:altLabel "Rüstblatt (Excel)"@de ;
+    skos:altLabel "Einrichteblatt"@de ;
+    cnc:nichtVerwechselnMit cnc:Ruestblatt ;
+    cnc:status "bestätigt"@de ;
+    cnc:modul "findus" .
+
 
 # ==================================================================
 # Eigenschaften
@@ -3139,7 +3148,7 @@ cnc:Regel_KundendatenClaude a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     rdfs:label "Kundendaten nicht an Claude"@de ;
     cnc:regel "Kundennamen und Artikelbezeichnungen gehen nicht an Claude (Chats, Projektdateien, Repo, freigegebene Ordner). In der FINDUS-Datenbank im Haus sind sie erlaubt. Excel-Rüstblätter werden vorher mit werkzeuge/excel_sammeln.py anonymisiert." ;
     cnc:status "dokumentiert"@de ;
-    rdfs:comment "Klarstellung Anwender 13.12.2026."@de .
+    rdfs:comment "Klarstellung Anwender 13.12.2026. Ausnahme 18.12.2026: Teilenamen und Mitarbeiterkürzel in Rüstblättern sind interne Daten und dürfen in den Rüstblatt-Auswertungen stehen; Kundennamen weiterhin nicht."@de .
 
 cnc:FINDUS_Hilfe a owl:NamedIndividual, cnc:Dokument ;
     rdfs:label "FINDUS-Hilfe (Knopf „?“ je Ansicht)"@de ;
@@ -3665,13 +3674,31 @@ cnc:Quelle_ExcelRuestblattEMCO a owl:NamedIndividual, cnc:Datenschnittstelle ;
     rdfs:comment "141 von 165 anonymisierten Blättern ausgewertet, 2115 Werkzeugzeilen. Vorschlag Sammlung ruestplaene (Artikel + Zeichnungsindex + Maschine)."@de .
 
 cnc:Regel_ExcelSchutzfelder a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
-    rdfs:label "Excel-Sammeln leert Teilename, Kunde, Autor, Namen"@de ;
-    cnc:regel "excel_sammeln.py leert neben der Schwärzliste die Werte neben „Teilename:“/„Teil:“/„Kunde:“/„Erstellt von:“, bei „Autor/Datum:“ bleibt nur das Datum, und die Spalten „Name“/„Kunde“ unter Tabellenköpfen. ruestblatt_excel_lesen.py übernimmt diese Felder nie." ;
+    rdfs:label "Excel-Sammeln leert immer den Kunden, mit --streng auch Teilename, Autor, Namen"@de ;
+    cnc:regel "excel_sammeln.py leert neben der Schwärzliste immer den Wert neben „Kunde:“ und die Spalte „Kunde“. Teilename, Ersteller-Kürzel und Namensspalten bleiben (interne Daten); mit --streng werden auch sie geleert (bei „Autor/Datum:“ bleibt das Datum). ruestblatt_excel_lesen.py übernimmt den Kunden nie." ;
     cnc:status "bestätigt"@de ;
-    rdfs:comment "Befund 18.12.2026: Teilename und Kürzel standen trotz Schwärzliste in den anonymisierten Dateien."@de .
+    rdfs:comment "Entscheidung Anwender 18.12.2026: Kürzel, Teilename und Namen bleiben drin, „es sind ja eh interne Daten“."@de .
 
 cnc:Regel_ZollerStandardtoleranz a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     rdfs:label "Messtoleranzen ohne WinTool-Min/Max"@de ;
     cnc:regel "Wie VF (LaengenOber/UnterTol.js, QuerOber/UnterTol.js): Fräser/Scheiben/Fasen (5001/5004/5007) Z +3/−0,2, Eckmesserkopf (5002) Z +0,5/−0,3, Bohren Z −0,2, Drehen Z ±2; X ±0,3 bei 5001/5002/5004/5005. Mit WinTool-Min/Max gelten diese." ;
     cnc:status "bestätigt"@de ;
     rdfs:comment "server.zoller_toleranz_standard; VF-Dateien 18.12.2026."@de .
+
+cnc:Regel_RuestplanBezug a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Rüstplan: Zeichnungsindex und interner Index"@de ;
+    cnc:regel "Ein Rüstplan gilt für Artikel + Zeichnungsindex + Maschine + NC-Programm. Jede inhaltlich neue Fassung erhöht den internen Index des Rüstplans; jede Fassung trägt den internen Index des NC-Programms an dieser Maschine. Zeigt die Maschine heute einen anderen NC-Index oder verlangt der Auftrag einen anderen Zeichnungsindex, weist die Rüstansicht darauf hin. Unbekannte Maschine = „?“ im Schlüssel, künftig beim Rüsten festhalten." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Anwender 18.12.2026 („unbedingt Zeichnungsindex und internen Index berücksichtigen“). NC-Nummer im Schlüssel wegen mehrerer Aufspannungen je Artikel und Maschine."@de .
+
+cnc:Regel_RuestplanStufen a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Weg von Excel zum digitalen Rüstplan"@de ;
+    cnc:regel "Stufe 1: Excel führt, FINDUS übernimmt jede neue Fassung (fuehrende_quelle = excel). Stufe 2: je Plan „Ab jetzt führt FINDUS“ – Excel-Importe werden ignoriert, Pflege in FINDUS, Ausdruck als Tabelle. Stufe 3: nur digital in der Rüstumgebung (Revolver als Bild mit anklickbaren Plätzen, später per Scan)." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Zielbild Anwender 18.12.2026: „komplett von Excel weg und alles über FINDUS abbilden“."@de .
+
+cnc:Befund_EspritNameKeineID a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Esprit-Werkzeugname ist keine Werkzeug-ID"@de ;
+    cnc:regel "Die Benennung im Rüstblatt (Esprit, z. B. HSP_W) beschreibt die Rolle eines Werkzeugs, nicht ein bestimmtes Werkzeug: HSP_W kommt 98-mal mit 65 verschiedenen Halter/Schneide-Kombinationen vor, nur 9 von 168 häufigen Namen sind eindeutig. KPW Drehen daher aus Halter + Schneide ableiten; esprit_name bleibt Zusatzangabe." ;
+    cnc:status "dokumentiert"@de ;
+    rdfs:comment "Auswertung 18.12.2026, docs/analysen/EXCEL-RUESTBLAETTER-EMCO.md."@de .

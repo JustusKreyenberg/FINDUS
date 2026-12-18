@@ -66,18 +66,22 @@ def test_ziel_im_quellordner_verboten(tmp_path):
         raise AssertionError
 
 
-def test_schutzfelder_teil_kunde_autor_name():
-    """Artikelbezeichnung, Kunde, Autor und Namenskürzel gehen nicht an Claude (START.md 1.3)."""
-    z = {(1, 1): "Teilename:", (1, 3): "Gehäuse groß", (1, 7): "Zeichnungsnr./Index:", (1, 9): "0815/B",
-         (3, 1): "Kunde:", (3, 3): "Muster AG",
-         (4, 7): "Autor/Datum:", (4, 9): "XY / 09.06.2026",
-         (2, 4): "Erstellt von:", (2, 5): "A.B.",
-         (3, 20): "Name", (4, 20): "abc", (5, 20): "def",
-         (10, 9): "Kunde", (11, 9): "Kunde 1", (12, 9): "Kunde 2",
-         (6, 1): "WKZ PL.", (7, 1): 1, (7, 2): "HSP_W"}
-    n = excel_sammeln.schutz_felder(z)
-    assert z[(1, 3)] == z[(3, 3)] == z[(2, 5)] == "[ENTFERNT]"
+def test_schutzfelder_kunde_immer_rest_nur_streng():
+    """Kunde wird immer geleert; Teilename, Autor und Namen nur mit --streng (Entscheidung Anwender 18.12.2026)."""
+    def neu():
+        return {(1, 1): "Teilename:", (1, 3): "Gehäuse groß", (1, 7): "Zeichnungsnr./Index:", (1, 9): "0815/B",
+                (3, 1): "Kunde:", (3, 3): "Muster AG",
+                (4, 7): "Autor/Datum:", (4, 9): "XY / 09.06.2026",
+                (2, 4): "Erstellt von:", (2, 5): "A.B.",
+                (3, 20): "Name", (4, 20): "abc", (5, 20): "def",
+                (10, 9): "Kunde", (11, 9): "Kunde 1", (12, 9): "Kunde 2",
+                (6, 1): "WKZ PL.", (7, 1): 1, (7, 2): "HSP_W"}
+    z = neu()
+    assert excel_sammeln.schutz_felder(z) == 3
+    assert z[(3, 3)] == z[(11, 9)] == z[(12, 9)] == "[ENTFERNT]"
+    assert z[(1, 3)] == "Gehäuse groß" and z[(4, 9)] == "XY / 09.06.2026" and z[(4, 20)] == "abc"
+    z = neu()
+    assert excel_sammeln.schutz_felder(z, streng=True) == 8
+    assert z[(1, 3)] == z[(2, 5)] == z[(4, 20)] == z[(5, 20)] == "[ENTFERNT]"
     assert z[(4, 9)] == "09.06.2026"                       # Datum bleibt, Kürzel weg
-    assert z[(4, 20)] == z[(5, 20)] == z[(11, 9)] == z[(12, 9)] == "[ENTFERNT]"
     assert z[(1, 9)] == "0815/B" and z[(7, 2)] == "HSP_W"  # Zeichnung und Werkzeuge bleiben
-    assert n == 8

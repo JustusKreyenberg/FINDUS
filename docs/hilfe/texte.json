@@ -472,5 +472,27 @@
     ],
     "scan": "Hier scannt der Werkzeugraum den Chip des Ersatzwerkzeugs – das stellt es bereit.",
     "tipp": "Ein ungemessenes Exemplar bereitzustellen fragt FINDUS nach. Der Verlauf unten zeigt alle Schritte mit Uhrzeit."
+  },
+  "ruestplaene": {
+    "titel": "Rüstpläne",
+    "wozu": "Alle Rüstpläne: je Artikel, Zeichnungsindex und Maschine, was beim Rüsten gilt (Spannung, Werkzeuge je Platz, Ausspannlänge, Soll-Standzeit, Portal, Prüfmittel). Heute kommen sie aus den Excel-Rüstblättern.",
+    "schritte": [
+      "Rüstplan antippen, um Revolver, Spannung und Werkzeuge zu sehen.",
+      "„Maschine ?“: Im Excel stand keine eindeutige Maschine (z. B. nur „DuoTurn“). Beim nächsten Rüsten bitte festhalten.",
+      "Neue oder geänderte Excel-Blätter kommen mit dem nächsten Import als neue Fassung (interner Index + 1)."
+    ],
+    "tipp": "Aus dem Auftrag führt „Rüstplan: Revolver, Spannung, Standzeiten“ direkt zum passenden Plan."
+  },
+  "ruestplan": {
+    "titel": "Rüstplan",
+    "wozu": "Was beim Rüsten dieses Artikels an dieser Maschine gilt: Spannung je Spindel, Revolver mit allen Plätzen, Magazin, Portal, Prüfmittel und Änderungen.",
+    "schritte": [
+      "Oben stehen Hinweise: anderer Zeichnungsindex als im Auftrag, andere Maschine, NC-Programm inzwischen mit neuerem Index.",
+      "Im Revolver einen Platz antippen: darunter stehen Halter, Schneide, Operation, Ausspannlänge und Soll-Standzeit. Innen Plätze 1–12, außen 13–24 (zweiter Platz derselben Station), grüner Punkt = angetriebenes Werkzeug.",
+      "„Alle Plätze als Liste“ zeigt den Revolver als Tabelle, „Drucken“ druckt den Plan.",
+      "„Fassungen“ zeigt den internen Index jeder Fassung und zu welchem NC-Index sie gehört.",
+      "Einrichter, Programmierer und Meister können „Ab jetzt führt FINDUS“ wählen: Dann ändern Excel-Importe diesen Plan nicht mehr."
+    ],
+    "tipp": "Zeichnungsindex und interner Index gehören zusammen: Passt der Rüstplan nicht mehr zum NC-Programm an der Maschine, erscheint ein Hinweis."
   }
 }

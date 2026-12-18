@@ -72,6 +72,8 @@ flowchart LR
         F6["Ersatz anfordern (Bruch, Verschleiß)<br/>Grund, Maschine steht, Standmenge<br/>Liste Werkzeugraum nach Priorität, Banner, Webhook"]:::prototyp
         F10["Ersatz als Push aufs Handy<br/>(auch wenn die App geschlossen ist)"]:::geplant
         F7["Rüsten: Fotos und Hinweise<br/>je Artikel + AG, Tags, Hauptfoto, veraltet<br/>gleiche Maschine zuerst"]:::prototyp
+        F10["Rüstplan mit Revolver-SVG<br/>Plätze anklicken, Spannung, Standzeit<br/>Zeichnungsindex + interner Index"]:::prototyp
+        F11["Rüstplan in FINDUS pflegen, Druck,<br/>Scan am Revolver (Stufe 2/3)"]:::geplant
         F8["Vorrichtungen<br/>Artikelnummer, QR FINDUS:VR:…, Platz, Verwendung"]:::prototyp
         F9["QR-Scan mit der Kamera der App<br/>Kiste, Fach, Maschine, Vorrichtung"]:::prototyp
     end
@@ -137,6 +139,7 @@ flowchart LR
     NC["NC-Programme<br/>hyperMILL / Esprit, Ablage offen"]
 
     PR -- "Aufträge (CSV, lesend)" --> FI
+    XL["Excel-Rüstblätter EMCO<br/>(Stufe 1, parallel)"] -- "ruestblaetter.json<br/>(ruestblatt_excel_lesen.py)" --> FI
     PR -- "Bestand, Hänel-Nr. ak_nrhl (lesend)" --> FI
     PR -- "Rückmeldungen (Stück), Preise (CSV, lesend)" --> FI
     WT -- "Export: KPW, Werkzeuglisten, Messvorgabe" --> FI
@@ -156,6 +159,7 @@ flowchart LR
     class GH prototyp
     class GR,WT geplant
     class NC prototyp
+    class XL prototyp
     classDef fertig fill:#d3f0dc,stroke:#2f8a4c,color:#10331c
     classDef prototyp fill:#dbe8fb,stroke:#3567b5,color:#0f2747
     classDef wartet fill:#fde5cc,stroke:#c56a12,color:#4a2600
@@ -191,3 +195,4 @@ flowchart LR
 | 17.12.2026 | Oberfläche: PC-/Browser-Ansicht ab 1024 px (Seitenleiste mit den Funktionen der Rolle, breiter Inhalt, zwei Spalten für NC-Programme, Zoller, Datenqualität, KPW); Lesezeichen `/#ansicht-zoller` für feste Arbeitsplätze wie den Zoller-PC (Prototyp) |
 | 17.12.2026 | Teil 4 Datenmodell (ER) – wird von `docs/schaubild/build.py` aus `ontologie/ER-MODELL.md` übernommen |
 | 18.12.2026 | Oberfläche: Arbeitskontext Auftrag beim Zusammenbauen (neuer Chip mit vorgewähltem KPW und passender Aufnahme, danach „Weiter: nächstes Werkzeug des Auftrags“); „Am Zoller einmessen“ nennt fehlende Zoller-Einrichtung (FINDUS_ZOLLER_AUS) und steht auch in der Zoller-Liste |
+| 18.12.2026 | Rüstpläne aus den Excel-Rüstblättern (Zeichnungsindex, interner Index, NC-Index), Ansicht mit Revolver als Bild und anklickbaren Plätzen; Pflege in FINDUS und Scan geplant |

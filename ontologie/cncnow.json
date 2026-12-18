@@ -1245,6 +1245,21 @@
    "ober": null,
    "modul": "findus",
    "definition": "Anforderung eines Ersatz-KPW für eine Maschine bei Bruch oder vorzeitigem Verschleiß (ersatz.py, Sammlung anforderungen, Nummer EA-00001, schreibt nur der Server). Felder: KPW, Maschine, Platz, Revolver, ABK/AG, Grund, Maschine steht, Standmenge, Notiz, Status (offen, in Arbeit, bereitgestellt, erledigt, storniert) mit Zeiten, Lösung (Exemplar oder neu bauen), Verlauf. Ohne Personenbezug. Grafana v_ersatzanforderung, v_ersatzanforderung_je_kpw (Migration 0007)."
+  },
+  {
+   "id": "Ruestplan",
+   "label": "Rüstplan",
+   "ober": null,
+   "modul": "findus",
+   "definition": "Was beim Rüsten eines Artikels an einer Maschine gilt: Spannung je Kanal/Spindel, Werkzeuge je Platz (Revolver mit 12 Stationen, innen 1–12, außen 13–24; Magazin der Frässpindel), Ausspannlänge, Soll-Standzeit, Portal, Prüfmittel, Änderungen. Schlüssel Artikel + Zeichnungsindex + Maschine + NC-Programm. Fassungen mit internem Index; jede Fassung merkt sich den internen Index des NC-Programms an der Maschine. Sammlung ruestplaene (ruestplan.py).",
+   "synonyme": [
+    "Rüstblatt (Excel)",
+    "Einrichteblatt"
+   ],
+   "verwechsle": [
+    "Ruestblatt"
+   ],
+   "status": "bestätigt"
   }
  ],
  "eigenschaften": [
@@ -6358,7 +6373,7 @@
     ]
    ],
    "status": "dokumentiert",
-   "notiz": "Klarstellung Anwender 13.12.2026."
+   "notiz": "Klarstellung Anwender 13.12.2026. Ausnahme 18.12.2026: Teilenamen und Mitarbeiterkürzel in Rüstblättern sind interne Daten und dürfen in den Rüstblatt-Auswertungen stehen; Kundennamen weiterhin nicht."
   },
   {
    "id": "FINDUS_Hilfe",
@@ -7741,16 +7756,16 @@
   {
    "id": "Regel_ExcelSchutzfelder",
    "klasse": "Plausibilitaetspruefung",
-   "label": "Excel-Sammeln leert Teilename, Kunde, Autor, Namen",
+   "label": "Excel-Sammeln leert immer den Kunden, mit --streng auch Teilename, Autor, Namen",
    "props": [
     [
      "regel",
-     "excel_sammeln.py leert neben der Schwärzliste die Werte neben „Teilename:“/„Teil:“/„Kunde:“/„Erstellt von:“, bei „Autor/Datum:“ bleibt nur das Datum, und die Spalten „Name“/„Kunde“ unter Tabellenköpfen. ruestblatt_excel_lesen.py übernimmt diese Felder nie.",
+     "excel_sammeln.py leert neben der Schwärzliste immer den Wert neben „Kunde:“ und die Spalte „Kunde“. Teilename, Ersteller-Kürzel und Namensspalten bleiben (interne Daten); mit --streng werden auch sie geleert (bei „Autor/Datum:“ bleibt das Datum). ruestblatt_excel_lesen.py übernimmt den Kunden nie.",
      false
     ]
    ],
    "status": "bestätigt",
-   "notiz": "Befund 18.12.2026: Teilename und Kürzel standen trotz Schwärzliste in den anonymisierten Dateien."
+   "notiz": "Entscheidung Anwender 18.12.2026: Kürzel, Teilename und Namen bleiben drin, „es sind ja eh interne Daten“."
   },
   {
    "id": "Regel_ZollerStandardtoleranz",
@@ -7765,6 +7780,48 @@
    ],
    "status": "bestätigt",
    "notiz": "server.zoller_toleranz_standard; VF-Dateien 18.12.2026."
+  },
+  {
+   "id": "Regel_RuestplanBezug",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Rüstplan: Zeichnungsindex und interner Index",
+   "props": [
+    [
+     "regel",
+     "Ein Rüstplan gilt für Artikel + Zeichnungsindex + Maschine + NC-Programm. Jede inhaltlich neue Fassung erhöht den internen Index des Rüstplans; jede Fassung trägt den internen Index des NC-Programms an dieser Maschine. Zeigt die Maschine heute einen anderen NC-Index oder verlangt der Auftrag einen anderen Zeichnungsindex, weist die Rüstansicht darauf hin. Unbekannte Maschine = „?“ im Schlüssel, künftig beim Rüsten festhalten.",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "Anwender 18.12.2026 („unbedingt Zeichnungsindex und internen Index berücksichtigen“). NC-Nummer im Schlüssel wegen mehrerer Aufspannungen je Artikel und Maschine."
+  },
+  {
+   "id": "Regel_RuestplanStufen",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Weg von Excel zum digitalen Rüstplan",
+   "props": [
+    [
+     "regel",
+     "Stufe 1: Excel führt, FINDUS übernimmt jede neue Fassung (fuehrende_quelle = excel). Stufe 2: je Plan „Ab jetzt führt FINDUS“ – Excel-Importe werden ignoriert, Pflege in FINDUS, Ausdruck als Tabelle. Stufe 3: nur digital in der Rüstumgebung (Revolver als Bild mit anklickbaren Plätzen, später per Scan).",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "Zielbild Anwender 18.12.2026: „komplett von Excel weg und alles über FINDUS abbilden“."
+  },
+  {
+   "id": "Befund_EspritNameKeineID",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Esprit-Werkzeugname ist keine Werkzeug-ID",
+   "props": [
+    [
+     "regel",
+     "Die Benennung im Rüstblatt (Esprit, z. B. HSP_W) beschreibt die Rolle eines Werkzeugs, nicht ein bestimmtes Werkzeug: HSP_W kommt 98-mal mit 65 verschiedenen Halter/Schneide-Kombinationen vor, nur 9 von 168 häufigen Namen sind eindeutig. KPW Drehen daher aus Halter + Schneide ableiten; esprit_name bleibt Zusatzangabe.",
+     false
+    ]
+   ],
+   "status": "dokumentiert",
+   "notiz": "Auswertung 18.12.2026, docs/analysen/EXCEL-RUESTBLAETTER-EMCO.md."
   }
  ],
  "begriffsfallen": [
@@ -7952,7 +8009,9 @@
   "Dokumentfelder nach dem Pilot umbenennen (DOKUMENTFELDER): Umbau-Migration für die Daten, server.py, Oberfläche (index.html), App; API-Felder (/api/datenqualitaet: start/ende/neu …) dabei mit umstellen.",
   "Zeitpunkte in Tabellen sind ISO-Text; prüfen, ob sie nach dem Pilot als timestamptz gespeichert werden sollen.",
   "ER-Modell: Feld „ort“ ist mehrdeutig (Lagerort, Rüstkiste oder Maschinennummer) – beim Umbau der Dokumentfelder trennen (ort_id / kiste_nr / maschine_nr) oder als Typ + Kennung speichern.",
-  "Excel-Rüstblätter EMCO: Fragen in docs/analysen/EXCEL-RUESTBLAETTER-EMCO.md Abschnitt 4 (KST bei „DuoTurn“/„HT65“, Bezug mit/ohne Index, Esprit-IDs einheitlich?, Excel weiter pflegen?), danach Import in Sammlung ruestplaene und KPW-Vorschläge Drehen über das Inventar."
+  "Rüstplan Stufe 2: Bearbeiten in FINDUS (Platz belegen, Spannung, Standzeit, Maschine als Pflichtfeld) und Druck als Tabelle wie das Excel.",
+  "Rüstplan Stufe 3: Scan am Revolver (Chip → Platz) gegen den Rüstplan prüfen, Verbindung zum Einbau per Scan.",
+  "Rüstplan: KPW-Vorschläge Drehen aus Halter + Schneide über das Inventar (komponenten.py)."
  ],
  "datenbank": {
   "regeln": [
@@ -8031,7 +8090,9 @@
    "abgelehnt",
    "adapter",
    "aeltester",
+   "aenderungen",
    "aenderungsart",
+   "aenderungsgrund",
    "aktiv",
    "aktueller",
    "alle",
@@ -8042,6 +8103,8 @@
    "anforderungen",
    "angefordert",
    "angelegt",
+   "angetrieben",
+   "antriebsrichtung",
    "anwahlwert",
    "anzahl",
    "artikel",
@@ -8056,6 +8119,9 @@
    "ausgebaut",
    "auskraglaenge",
    "ausschuss",
+   "ausspannlaenge",
+   "backen",
+   "backenposition",
    "basis",
    "bauform",
    "bauteile",
@@ -8064,11 +8130,13 @@
    "befunde",
    "beginn",
    "beleg",
+   "bemerkung",
    "benutzer",
    "benutzt",
    "bereich",
    "bereit",
    "beschaedigt",
+   "beschreibung",
    "bestand",
    "bestell",
    "bevorzugt",
@@ -8079,7 +8147,9 @@
    "da",
    "datei",
    "daten",
+   "datum",
    "dauer",
+   "distanzstuecke",
    "dokument",
    "duplo",
    "durch",
@@ -8100,12 +8170,17 @@
    "ersatz",
    "ersatzanforderung",
    "ersetzt",
+   "ersteller",
    "erstellt",
    "erstmals",
+   "esprit",
    "faellig",
+   "fassung",
    "felder",
    "fertig",
+   "fertigteil",
    "fokus",
+   "fuehrende",
    "fuer",
    "geaendert",
    "gebucht",
@@ -8117,16 +8192,19 @@
    "gesendet",
    "gesperrt",
    "gewartet",
+   "gewindeanschnitt",
    "groesse",
    "grund",
    "gruppe",
    "gueltig",
    "haenel",
+   "halter",
    "hash",
    "hat",
    "hauptfoto",
    "herkunft",
    "hersteller",
+   "hoechstdrehzahl",
    "hoechste",
    "hoehe",
    "import",
@@ -8134,14 +8212,17 @@
    "importlauf",
    "index",
    "inhalt",
+   "initialisiert",
    "inventar",
    "ist",
    "je",
+   "kanal",
    "kennungen",
    "kinematik",
    "klasse",
    "komponente",
    "komponenten",
+   "korrektur",
    "kosten",
    "kuehlung",
    "kuerzel",
@@ -8151,6 +8232,7 @@
    "laengenkorrektur",
    "lagerort",
    "lauf",
+   "laufzeit",
    "letzte",
    "letzter",
    "lieferant",
@@ -8171,38 +8253,47 @@
    "messvorgaben",
    "messwerte",
    "mit",
+   "mitarbeiter",
    "mittel",
    "nachgezaehlt",
    "nachschliff",
    "name",
    "neu",
+   "neuester",
    "notiz",
    "obergrenze",
    "oder",
    "offen",
    "ohne",
+   "operation",
    "ort",
    "ortsart",
+   "palette",
    "passwort",
    "phase",
    "platz",
+   "portal",
    "position",
    "positionen",
    "postprozessor",
    "preis",
    "prioritaet",
    "prodat",
+   "programm",
    "programmierer",
    "programmkopf",
+   "pruefmittel",
    "pruefsumme",
    "push",
    "quelle",
    "radius",
    "radiuskorrektur",
+   "reduzierbuchsen",
    "regel",
    "reststandzeit",
    "richtung",
    "roh",
+   "rohteil",
    "rolle",
    "rueckmeldung",
    "rueckmeldungen",
@@ -8213,18 +8304,22 @@
    "schneide",
    "schwere",
    "seit",
-   "initialisiert",
+   "seite",
    "sitzung",
    "soll",
    "sorte",
+   "spannbacken",
+   "spanndruck",
+   "spannung",
+   "spannungen",
+   "spitzenwinkel",
    "staende",
    "stand",
    "standardwerkzeug",
    "standmenge",
    "standort",
-   "spitzenwinkel",
-   "gewindeanschnitt",
    "standzeit",
+   "station",
    "status",
    "steuerung",
    "stichwort",
@@ -8250,13 +8345,16 @@
    "version",
    "verwendung",
    "vorgang",
+   "vorlage",
    "vorrichtung",
    "vorschau",
    "waermezyklen",
    "wartung",
    "wartungen",
+   "werkstoff",
    "werkzeuge",
    "werkzeugkosten",
+   "werkzeugtraeger",
    "wert",
    "wieder",
    "winkel1",
@@ -8267,6 +8365,7 @@
    "zeichnung",
    "zeichnungsindex",
    "zeile",
+   "zeiss",
    "zeiten",
    "zerlegt",
    "ziel",
@@ -9505,7 +9604,7 @@
    "teilename": {
     "typ": "text",
     "einheit": "",
-    "bedeutung": "Teilename laut Programmkopf (bleibt im Haus, nie an Claude)"
+    "bedeutung": "Teilename laut Programmkopf bzw. Rüstblatt (interne Daten; in Rüstblättern darf er an Claude, Entscheidung 18.12.2026)"
    },
    "aktueller_index": {
     "typ": "ganzzahl",
@@ -9616,6 +9715,231 @@
     "typ": "liste",
     "einheit": "",
     "bedeutung": "Wo eine Vorrichtung verwendet wird (Artikel + AG)"
+   },
+   "vorlage": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Excel-Vorlage, aus der ein Rüstplan stammt (hyperturn, duoturn, alt)"
+   },
+   "fuehrende_quelle": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Wer einen Rüstplan führt: excel (Stufe 1, parallel) oder findus (Stufe 2/3)"
+   },
+   "nc_programm": {
+    "typ": "objekt",
+    "einheit": "",
+    "bedeutung": "Bezug auf das NC-Programm in der FINDUS-Ablage (nc_nr, ist_abgelegt, nc_index, neuester_index)"
+   },
+   "ist_abgelegt": {
+    "typ": "wahr",
+    "einheit": "",
+    "bedeutung": "Das NC-Programm liegt in der FINDUS-Ablage (ncprogramme)"
+   },
+   "nc_index": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Interner Index des NC-Programms an dieser Maschine (ncprogramme.index_je_maschine)"
+   },
+   "neuester_index": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Höchster interner Index eines NC-Programms über alle Maschinen"
+   },
+   "fassung": {
+    "typ": "objekt",
+    "einheit": "",
+    "bedeutung": "Inhalt einer Fassung eines Rüstplans (Spannung, Portal, Werkzeuge, Prüfmittel, Änderungen)"
+   },
+   "ersteller": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Ersteller und Datum, wie im Rüstblatt eingetragen (interne Daten, Entscheidung Anwender 18.12.2026)"
+   },
+   "laufzeit_text": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Laufzeit je Teil, wie im Rüstblatt eingetragen (z. B. „7:00 min“)"
+   },
+   "rohteil": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Rohteil (Abmessung, Werkstoff), wie im Rüstblatt eingetragen"
+   },
+   "werkstoff": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Werkstoff des Teils"
+   },
+   "spannungen": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "Spannung je Kanal und Spindelseite (Spanndruck, Backen, Position, Distanzstücke, Reduzierbuchsen)"
+   },
+   "kanal": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Kanal der Steuerung: CH1 (Frässpindel/oberer Revolver) oder CH2 (Revolver)"
+   },
+   "seite": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Spindelseite: HSP (Hauptspindel) oder GSP (Gegenspindel)"
+   },
+   "spanndruck": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Spanndruck, wie eingetragen (z. B. „22 bar“)"
+   },
+   "spannbacken": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Spannbacken bzw. Spannmittel"
+   },
+   "backenposition": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Position der Backen"
+   },
+   "distanzstuecke": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Distanzstücke"
+   },
+   "reduzierbuchsen": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Reduzierbuchsen"
+   },
+   "portal": {
+    "typ": "objekt",
+    "einheit": "",
+    "bedeutung": "Portallader: palette, rohteil_spannung, fertigteil_spannung"
+   },
+   "palette": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Palette bzw. Teileträger des Portals"
+   },
+   "rohteil_spannung": {
+    "typ": "objekt",
+    "einheit": "",
+    "bedeutung": "Spannung des Rohteils am Portal (backen, distanzstuecke, bemerkung)"
+   },
+   "fertigteil_spannung": {
+    "typ": "objekt",
+    "einheit": "",
+    "bedeutung": "Spannung des Fertigteils am Portal (backen, distanzstuecke, bemerkung)"
+   },
+   "backen": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Backen (Greifer, Spannfutter)"
+   },
+   "bemerkung": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Freitext-Bemerkung"
+   },
+   "station": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Station am Revolver (1–12); Platz 13–24 = zweiter Platz derselben Station"
+   },
+   "werkzeugtraeger": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "revolver oder magazin"
+   },
+   "esprit_name": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Werkzeugname in Esprit (Benennung im Rüstblatt, z. B. HSP_W) – beschreibt die Rolle, nicht ein bestimmtes Werkzeug"
+   },
+   "halter": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Halter, wie im Rüstblatt eingetragen (Freitext, später Komponente)"
+   },
+   "schneide": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Schneide/Wendeplatte/Bohrer, wie im Rüstblatt eingetragen (Freitext, später Komponente)"
+   },
+   "operation": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Arbeitsschritt des Werkzeugs (aussen schruppen, Bohren axial …)"
+   },
+   "ausspannlaenge_mm": {
+    "typ": "zahl",
+    "einheit": "mm",
+    "bedeutung": "Ausspannlänge"
+   },
+   "ist_angetrieben": {
+    "typ": "wahr",
+    "einheit": "",
+    "bedeutung": "Angetriebenes Werkzeug (AGW)"
+   },
+   "hoechstdrehzahl": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Höchstdrehzahl eines angetriebenen Halters in 1/min"
+   },
+   "antriebsrichtung": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "axial oder radial (angetriebenes Werkzeug)"
+   },
+   "standzeit_text": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Standzeit, wie eingetragen"
+   },
+   "soll_standzeit_stueck": {
+    "typ": "zahl",
+    "einheit": "stueck",
+    "bedeutung": "Soll-Standzeit in Stück (Regel_SollStandzeitRuestblatt)"
+   },
+   "pruefmittel": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "Mess- und Prüfmittel (Freitext je Eintrag)"
+   },
+   "hat_zeiss_messprogramm": {
+    "typ": "wahr",
+    "einheit": "",
+    "bedeutung": "Für das Teil gibt es ein Zeiss-Messprogramm"
+   },
+   "aenderungen": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "Änderungen am Rüstplan bzw. Programm (datum_text, maschine_nr, aenderungsgrund, beschreibung, korrektur, ergebnis, mitarbeiter_kuerzel)"
+   },
+   "datum_text": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Datum, wie eingetragen (nicht normiert)"
+   },
+   "aenderungsgrund": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Grund einer Änderung (Oberfläche, Maß, Laufzeit …)"
+   },
+   "beschreibung": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Beschreibung (Freitext)"
+   },
+   "korrektur": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Durchgeführte Korrektur"
+   },
+   "mitarbeiter_kuerzel": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Kürzel aus dem Rüstblatt (interne Daten, Entscheidung Anwender 18.12.2026)"
    }
   },
   "tabellen": {
@@ -10339,6 +10663,83 @@
     "pos[].t": "positionen[].platz",
     "pos[].d": "positionen[].radiuskorrektur_nr",
     "pos[].h": "positionen[].laengenkorrektur_nr"
+   },
+   "ruestplaene": {
+    "id": "id",
+    "artikel_nr": "artikel_nr",
+    "zeichnung_nr": "zeichnung_nr",
+    "zeichnungsindex": "zeichnungsindex",
+    "maschine_nr": "maschine_nr",
+    "vorlage": "vorlage",
+    "fuehrende_quelle": "fuehrende_quelle",
+    "aktueller_index": "aktueller_index",
+    "angelegt_am": "angelegt_am",
+    "geaendert_am": "geaendert_am",
+    "nc_programm": "nc_programm",
+    "nc_programm.nc_nr": "nc_programm.nc_nr",
+    "nc_programm.ist_abgelegt": "nc_programm.ist_abgelegt",
+    "nc_programm.nc_index": "nc_programm.nc_index",
+    "nc_programm.neuester_index": "nc_programm.neuester_index",
+    "staende": "staende",
+    "staende[].index": "staende[].index",
+    "staende[].pruefsumme": "staende[].pruefsumme",
+    "staende[].quelle": "staende[].quelle",
+    "staende[].datei": "staende[].datei",
+    "staende[].erfasst_am": "staende[].erfasst_am",
+    "staende[].nc_index": "staende[].nc_index",
+    "staende[].fassung": "staende[].fassung",
+    "staende[].fassung.teilename": "staende[].fassung.teilename",
+    "staende[].fassung.ersteller": "staende[].fassung.ersteller",
+    "staende[].fassung.nc_nr": "staende[].fassung.nc_nr",
+    "staende[].fassung.laufzeit_text": "staende[].fassung.laufzeit_text",
+    "staende[].fassung.rohteil": "staende[].fassung.rohteil",
+    "staende[].fassung.werkstoff": "staende[].fassung.werkstoff",
+    "staende[].fassung.maschine_text": "staende[].fassung.maschine_text",
+    "staende[].fassung.spannungen": "staende[].fassung.spannungen",
+    "staende[].fassung.portal": "staende[].fassung.portal",
+    "staende[].fassung.werkzeuge": "staende[].fassung.werkzeuge",
+    "staende[].fassung.pruefmittel": "staende[].fassung.pruefmittel",
+    "staende[].fassung.hat_zeiss_messprogramm": "staende[].fassung.hat_zeiss_messprogramm",
+    "staende[].fassung.aenderungen": "staende[].fassung.aenderungen",
+    "staende[].fassung.spannungen[].kanal": "staende[].fassung.spannungen[].kanal",
+    "staende[].fassung.spannungen[].seite": "staende[].fassung.spannungen[].seite",
+    "staende[].fassung.spannungen[].spanndruck": "staende[].fassung.spannungen[].spanndruck",
+    "staende[].fassung.spannungen[].spannbacken": "staende[].fassung.spannungen[].spannbacken",
+    "staende[].fassung.spannungen[].backenposition": "staende[].fassung.spannungen[].backenposition",
+    "staende[].fassung.spannungen[].distanzstuecke": "staende[].fassung.spannungen[].distanzstuecke",
+    "staende[].fassung.spannungen[].reduzierbuchsen": "staende[].fassung.spannungen[].reduzierbuchsen",
+    "staende[].fassung.portal.palette": "staende[].fassung.portal.palette",
+    "staende[].fassung.portal.rohteil_spannung": "staende[].fassung.portal.rohteil_spannung",
+    "staende[].fassung.portal.fertigteil_spannung": "staende[].fassung.portal.fertigteil_spannung",
+    "staende[].fassung.portal.rohteil_spannung.backen": "staende[].fassung.portal.rohteil_spannung.backen",
+    "staende[].fassung.portal.rohteil_spannung.distanzstuecke": "staende[].fassung.portal.rohteil_spannung.distanzstuecke",
+    "staende[].fassung.portal.rohteil_spannung.bemerkung": "staende[].fassung.portal.rohteil_spannung.bemerkung",
+    "staende[].fassung.portal.fertigteil_spannung.backen": "staende[].fassung.portal.fertigteil_spannung.backen",
+    "staende[].fassung.portal.fertigteil_spannung.distanzstuecke": "staende[].fassung.portal.fertigteil_spannung.distanzstuecke",
+    "staende[].fassung.portal.fertigteil_spannung.bemerkung": "staende[].fassung.portal.fertigteil_spannung.bemerkung",
+    "staende[].fassung.werkzeuge[].kanal": "staende[].fassung.werkzeuge[].kanal",
+    "staende[].fassung.werkzeuge[].werkzeugtraeger": "staende[].fassung.werkzeuge[].werkzeugtraeger",
+    "staende[].fassung.werkzeuge[].seite": "staende[].fassung.werkzeuge[].seite",
+    "staende[].fassung.werkzeuge[].platz": "staende[].fassung.werkzeuge[].platz",
+    "staende[].fassung.werkzeuge[].station": "staende[].fassung.werkzeuge[].station",
+    "staende[].fassung.werkzeuge[].esprit_name": "staende[].fassung.werkzeuge[].esprit_name",
+    "staende[].fassung.werkzeuge[].halter": "staende[].fassung.werkzeuge[].halter",
+    "staende[].fassung.werkzeuge[].schneide": "staende[].fassung.werkzeuge[].schneide",
+    "staende[].fassung.werkzeuge[].operation": "staende[].fassung.werkzeuge[].operation",
+    "staende[].fassung.werkzeuge[].bemerkung": "staende[].fassung.werkzeuge[].bemerkung",
+    "staende[].fassung.werkzeuge[].ausspannlaenge_mm": "staende[].fassung.werkzeuge[].ausspannlaenge_mm",
+    "staende[].fassung.werkzeuge[].ist_angetrieben": "staende[].fassung.werkzeuge[].ist_angetrieben",
+    "staende[].fassung.werkzeuge[].hoechstdrehzahl": "staende[].fassung.werkzeuge[].hoechstdrehzahl",
+    "staende[].fassung.werkzeuge[].antriebsrichtung": "staende[].fassung.werkzeuge[].antriebsrichtung",
+    "staende[].fassung.werkzeuge[].standzeit_text": "staende[].fassung.werkzeuge[].standzeit_text",
+    "staende[].fassung.werkzeuge[].soll_standzeit_stueck": "staende[].fassung.werkzeuge[].soll_standzeit_stueck",
+    "staende[].fassung.aenderungen[].datum_text": "staende[].fassung.aenderungen[].datum_text",
+    "staende[].fassung.aenderungen[].maschine_nr": "staende[].fassung.aenderungen[].maschine_nr",
+    "staende[].fassung.aenderungen[].aenderungsgrund": "staende[].fassung.aenderungen[].aenderungsgrund",
+    "staende[].fassung.aenderungen[].beschreibung": "staende[].fassung.aenderungen[].beschreibung",
+    "staende[].fassung.aenderungen[].korrektur": "staende[].fassung.aenderungen[].korrektur",
+    "staende[].fassung.aenderungen[].ergebnis": "staende[].fassung.aenderungen[].ergebnis",
+    "staende[].fassung.aenderungen[].mitarbeiter_kuerzel": "staende[].fassung.aenderungen[].mitarbeiter_kuerzel"
    }
   },
   "entitaeten": {
@@ -10449,6 +10850,10 @@
    "befund": {
     "schluessel": "regel",
     "bedeutung": "Befund der Datenqualität (Tabelle)"
+   },
+   "ruestplaene": {
+    "schluessel": "id",
+    "bedeutung": "Rüstplan je Artikel + Zeichnungsindex + Maschine mit Fassungen (interner Index); Stufe 1 aus Excel"
    }
   },
   "externe_entitaeten": {
@@ -10991,6 +11396,42 @@
     "pflicht": true,
     "pruefen": false,
     "bedeutung": "Befund zu einem Dokument der Sammlung in befund.sammlung"
+   },
+   {
+    "von": "ruestplaene",
+    "feld": "nc_programm.nc_nr",
+    "nach": "ncprogramme",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": false,
+    "bedeutung": "Rüstplan gehört zu diesem NC-Programm (falls abgelegt)"
+   },
+   {
+    "von": "ruestplaene",
+    "feld": "staende[].fassung.nc_nr",
+    "nach": "ncprogramme",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": false,
+    "bedeutung": "Programmnummer, wie im Rüstblatt eingetragen"
+   },
+   {
+    "von": "ruestplaene",
+    "feld": "maschine_nr",
+    "nach": "prodat_maschine",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": false,
+    "bedeutung": "Rüstplan gilt für diese Maschine („?“ = unbekannt)"
+   },
+   {
+    "von": "ruestplaene",
+    "feld": "artikel_nr",
+    "nach": "prodat_artikel",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": false,
+    "bedeutung": "Rüstplan für diesen Artikel"
    }
   ]
  }

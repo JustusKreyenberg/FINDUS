@@ -54,6 +54,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import datenqualitaet as dq  # noqa: E402  (Importabgleich, Regelkatalog, Befunde)
 import ncprogramm  # noqa: E402  (NC-Programme ablegen, Werkzeugliste, interner Index je Maschine)
 import fotos  # noqa: E402  (Rüstfotos und Hinweise zu Artikel/AG, Maschine, Vorrichtung)
+import ruestplan  # noqa: E402  (Rüstpläne je Artikel + Zeichnungsindex + Maschine, interner Index)
 import ersatz  # noqa: E402  (Ersatzanforderung bei Bruch/Verschleiß, Arbeitsliste Werkzeugraum, Push)
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -61,12 +62,13 @@ STATIC = os.path.join(HIER, "static")
 SAMMLUNGEN = {"kpw", "auftraege", "exemplare", "aufnahmen", "verbrauch", "buchungen", "montagen",
               "werkzeuglisten", "ncmaschinen", "komponenten", "lagerbelege", "messauftraege",
               "orte", "kisten", "einsaetze", "rueckmeldungen", "preise", "ncprogramme",
-              "fotos", "vorrichtungen", "uebertragungen", "anforderungen"}
+              "fotos", "vorrichtungen", "uebertragungen", "anforderungen", "ruestplaene"}
 NUR_SERVER = {"einsaetze",    # schreibt nur der Server selbst (Einsatz öffnen/schließen beim Ortswechsel)
               "ncprogramme",  # nur über ncprogramm.py / /api/ncprogramm (interner Index darf nicht von Hand springen)
               "fotos",        # nur über fotos.py / /api/foto (Bilddatei und Angaben gehören zusammen)
               "uebertragungen",  # Zeilen für die Werkzeugtabelle der Steuerung, entstehen beim Ein-/Ausbau
-              "anforderungen"}   # Ersatzanforderungen nur über ersatz.py / /api/ersatz (Status mit Zeitstempeln)
+              "anforderungen",   # Ersatzanforderungen nur über ersatz.py / /api/ersatz (Status mit Zeitstempeln)
+              "ruestplaene"}     # nur über ruestplan.py (Import aus Excel, interner Index, führend excel/findus)
 SITZUNG_H = 12  # Stunden
 UID_RE = re.compile(r"E0(?::?[0-9A-Fa-f]{2}){7}")
 
@@ -1879,6 +1881,7 @@ class H(BaseHTTPRequestHandler):
             "/api/kennung": lambda j: kennung_zuordnen(self.db, str(j.get("id", "")), j.get("kennung"), wer=me["id"]),
             "/api/aufnahme/wartung": lambda j: aufnahme_wartung(self.db, j.get("uid"), j.get("notiz"), wer=me["id"]),
             "/api/vorrichtung": lambda j: vorrichtung_anlegen(self.db, j.get("artnr"), j.get("bez"), j.get("ort"), wer=me["id"]),
+            "/api/ruestplan/fuehrend": lambda j: ruestplan.fuehrend_setzen(self.db, j.get("id"), j.get("fuehrend"), me),
             "/api/foto": lambda j: fotos.ablegen(self.db, j, H.foto_ordner),
             "/api/foto/aendern": lambda j: fotos.aendern(self.db, j.get("id"), j, me),
             "/api/ersatz": lambda j: ersatz.anfordern(self.db, j, chip=chip_aus(self.db, j.get("chip")), wer=me["id"]),

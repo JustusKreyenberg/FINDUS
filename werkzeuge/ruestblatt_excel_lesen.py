@@ -8,8 +8,11 @@ Erkannt werden die zwei Vorlagen der EMCO-Maschinen und die alte Vorlage:
   * Duoturn/Twin (7158, 7159 …): „CH1 – Hauptspindel“, „CH1 – Gegenspindel“, „CH2 – Hauptspindel“, „CH2 – Gegenspindel“
   * alt (bis ca. 2021): ein Blatt mit „WKZ PL.“-Tabelle und Spalte „Futter, Zange“
 
-Datenschutz: Teilename (Artikelbezeichnung), Kunde, Autor und Namenskürzel werden NICHT übernommen
-(dieselben Regeln wie excel_sammeln.py). Das Skript darf deshalb im Haus auch über die Originale laufen.
+Datenschutz: Der Kunde wird nie übernommen (wie excel_sammeln.py). Teilename, Autor-Kürzel und Kürzel in den
+Änderungen bleiben (interne Daten, Entscheidung Anwender 18.12.2026); mit --streng fallen auch sie weg.
+
+Für FINDUS: --ziel auf den Eingangsordner <FINDUS_DATEN>\\eingang\\ruestblaetter zeigen lassen. Der Server
+übernimmt ruestblaetter.json beim nächsten Importlauf (Sammlung ruestplaene, findus/server/ruestplan.py).
 
 Aufruf (Windows, Eingabeaufforderung):
   py ruestblatt_excel_lesen.py --quelle "C:\\…\\Excel-EMCO-Findus" --ziel "C:\\…\\Ausgabe\\ruestblaetter"
@@ -38,12 +41,12 @@ import excel_sammeln  # noqa: E402  (Lesen von .xls/.xlsx und Schutz der Felder)
 SPALTEN = [("platz", r"WKZ\s*PL"), ("benennung", r"Benennung"), ("halter", r"Bezeichnung"),
            ("schneide", r"Werkzeuge"), ("operation", r"Operation"), ("futter", r"Futter"),
            ("sonstiges", r"Sonstiges"), ("bemerkung", r"Bemerkung"), ("standzeit", r"Standzeit")]
-# Kopffelder (Beschriftung → Feld). Teilename, Kunde, Autor fehlen absichtlich.
-KOPF = [("artikel", r"Artikelnummer"), ("zeichnung", r"Zeichnung"), ("programm", r"PGM|Programmnr"),
+# Kopffelder (Beschriftung → Feld). Der Kunde fehlt absichtlich.
+KOPF = [("teil", r"Teil(ename|bezeichnung)?\s*:"), ("autor", r"Autor|Erstellt von"), ("artikel", r"Artikelnummer"), ("zeichnung", r"Zeichnung"), ("programm", r"PGM|Programmnr"),
         ("maschine", r"Maschine"), ("rohteil", r"Rohteil"), ("werkstoff", r"Werkstoff"),
         ("spanndruck", r"Spanndruck"), ("spannbacken", r"Spannbacken"), ("backenposition", r"Backenposition"),
         ("distanzstuecke", r"Distanzst"), ("reduzierbuchsen", r"Reduzierbuchsen"), ("vorrichtung", r"Vorricht")]
-GLOBAL_KOPF = {"artikel", "zeichnung", "programm", "maschine", "rohteil", "werkstoff"}
+GLOBAL_KOPF = {"teil", "autor", "artikel", "zeichnung", "programm", "maschine", "rohteil", "werkstoff"}
 
 AL_RE = re.compile(r"(?:\bAL\b|Ausspann\w*|Auskragung)\s*[=:]?\s*(\d+(?:[.,]\d+)?)\s*(?:mm)?", re.I)
 AGW_RE = re.compile(r"\bAGW\b", re.I)
@@ -204,7 +207,7 @@ def lies_sonstiges(z):
 
 def lies_aenderungen(z):
     """Blatt „aktuelle Änderung(en)“ und Änderungshistorie: Datum, Kostenstelle, Beschreibung, Korrektur, Ergebnis.
-    Die Spalte „Name“ wird nicht übernommen."""
+    Die Spalte „Name“ (Kürzel) wird als kuerzel übernommen, mit --streng ist sie schon leer."""
     kopf = None
     for (r, c), v in sorted(z.items()):
         if txt(v).lower() == "datum":
@@ -213,7 +216,7 @@ def lies_aenderungen(z):
     if not kopf:
         return []
     spalten = {txt(v).lower(): c for (r, c), v in z.items() if r == kopf and txt(v)}
-    felder = {k: spalten[k] for k in ("datum", "kostenstelle", "beschreibung", "korrektur", "ergebnis", "grund")
+    felder = {k: spalten[k] for k in ("datum", "kostenstelle", "beschreibung", "korrektur", "ergebnis", "grund", "name")
               if k in spalten}
     out = []
     for r in range(kopf + 1, kopf + 200):
@@ -221,16 +224,19 @@ def lies_aenderungen(z):
         e = {k: v for k, v in e.items() if v and not set(v) <= set("□ ")}
         if e.get("grund", "").startswith("Oberfläche Maß"):   # leere Ankreuzvorlage
             e.pop("grund")
-        if set(e) - {"grund"}:
+        if "name" in e:
+            e["kuerzel"] = e.pop("name")
+        if set(e) - {"grund", "kuerzel"}:
             out.append(e)
     return out
 
 
-def lies_datei(p: Path):
+def lies_datei(p: Path, streng=False):
     blaetter = excel_sammeln.lies_xls(p) if p.suffix.lower() == ".xls" else excel_sammeln.lies_xlsx(p)
-    erg = {"datei": p.name, "blaetter": [], "kopf": {}, "sonstiges": {}, "aenderungen": [], "nicht_erkannt": []}
+    erg = {"datei": p.name, "geaendert_am": dt.datetime.fromtimestamp(p.stat().st_mtime).isoformat(timespec="seconds"),
+           "blaetter": [], "kopf": {}, "sonstiges": {}, "aenderungen": [], "nicht_erkannt": []}
     for titel, zellen, _m, _b in blaetter:
-        excel_sammeln.schutz_felder(zellen)
+        excel_sammeln.schutz_felder(zellen, streng)
         b = lies_blatt(titel, zellen)
         if b:
             for k, v in b["kopf"].items():
@@ -267,13 +273,14 @@ def lies_datei(p: Path):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--quelle", required=True, type=Path)
-    ap.add_argument("--ziel", required=True, type=Path)
+    ap.add_argument("--ziel", required=True, type=Path, help="Ausgabeordner, für FINDUS <FINDUS_DATEN>\\eingang\\ruestblaetter")
+    ap.add_argument("--streng", action="store_true", help="auch Teilename, Autor und Kürzel weglassen")
     a = ap.parse_args(argv)
     a.ziel.mkdir(parents=True, exist_ok=True)
     alle, zeilen, fehler = [], [], []
     for p in excel_sammeln.finde_dateien(a.quelle):
         try:
-            e = lies_datei(p)
+            e = lies_datei(p, a.streng)
         except Exception as ex:  # defekt, kennwortgeschützt
             fehler.append(f"{p.name}: {type(ex).__name__}")
             continue

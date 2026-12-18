@@ -41,7 +41,8 @@ def test_duoturn_blatt_lesen(tmp_path):
     assert R.main(["--quelle", str(p.parent), "--ziel", str(tmp_path / "aus")]) == 0
     d = json.loads((tmp_path / "aus" / "ruestblaetter.json").read_text(encoding="utf-8"))[0]
     alles = json.dumps(d, ensure_ascii=False)
-    assert "Geheimes Teil" not in alles and "Muster AG" not in alles and "XY" not in alles
+    assert "Muster AG" not in alles                                    # Kunde nie
+    assert d["kopf"]["teil"] == "Geheimes Teil" and d["kopf"]["autor"] == "XY / 27.08.2024"   # interne Daten bleiben
     assert d["vorlage"] == "duoturn" and d["kopf"]["kst"] == "7158" and d["kopf"]["laufzeit"] == "7:00 min"
     assert (d["kopf"]["zeichnung_nr"], d["kopf"]["zeichnung_index"]) == ("0815", "B")
     g = d["blaetter"][0]
@@ -52,5 +53,8 @@ def test_duoturn_blatt_lesen(tmp_path):
     assert w[0]["standzeit_wert"] == 300 and w[0]["standzeit_einheit"] == "Stk"
     h = d["blaetter"][1]
     assert h["werkzeuge"][0]["ausspannlaenge"] == 28.0 and h["portal"]["rohteil"]["backen"] == "Stangenbacken"
-    assert {"datum": "06.08.2026", "beschreibung": "Platte getauscht"} in d["aenderungen"]
+    assert {"datum": "06.08.2026", "beschreibung": "Platte getauscht", "kuerzel": "XY"} in d["aenderungen"]
     assert "werkzeuge.csv" in [f.name for f in (tmp_path / "aus").iterdir()]
+    assert R.main(["--quelle", str(p.parent), "--ziel", str(tmp_path / "streng"), "--streng"]) == 0
+    alles = (tmp_path / "streng" / "ruestblaetter.json").read_text(encoding="utf-8")
+    assert "Geheimes Teil" not in alles and "XY" not in alles and "27.08.2024" in alles
