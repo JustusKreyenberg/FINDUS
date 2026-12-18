@@ -207,6 +207,7 @@ INSERT INTO ontologie.feld VALUES ('wartung_alle_aufbauten','ganzzahl','aufbaute
 INSERT INTO ontologie.feld VALUES ('wartung_status','text',NULL,'Wartungsstand: ok, bald, fällig');
 INSERT INTO ontologie.feld VALUES ('wartungen','liste',NULL,'Erfasste Wartungen');
 INSERT INTO ontologie.feld VALUES ('gewartet_am','zeitpunkt',NULL,'Zeitpunkt der Wartung');
+INSERT INTO ontologie.feld VALUES ('initialisiert_am','zeitpunkt',NULL,'Zeitpunkt, zu dem der Chip fest mit der Aufnahme verbunden wurde');
 INSERT INTO ontologie.feld VALUES ('letzter_aufbau_am','zeitpunkt',NULL,'Letzter Aufbau');
 INSERT INTO ontologie.feld VALUES ('letzter_abbau_am','zeitpunkt',NULL,'Letzter Abbau');
 INSERT INTO ontologie.feld VALUES ('letzte_wartung_am','zeitpunkt',NULL,'Letzte Wartung');
@@ -534,6 +535,7 @@ INSERT INTO ontologie.feld_dokument VALUES ('anforderungen','zeiten.storniert','
 INSERT INTO ontologie.feld_dokument VALUES ('anforderungen','zeiten.uebernommen','zeiten.uebernommen_am');
 INSERT INTO ontologie.feld_dokument VALUES ('aufnahmen','aktiv','ist_aktiv');
 INSERT INTO ontologie.feld_dokument VALUES ('aufnahmen','bez','bezeichnung');
+INSERT INTO ontologie.feld_dokument VALUES ('aufnahmen','initialisiert','initialisiert_am');
 INSERT INTO ontologie.feld_dokument VALUES ('aufnahmen','inv','inventar_nr');
 INSERT INTO ontologie.feld_dokument VALUES ('aufnahmen','typ','typ');
 INSERT INTO ontologie.feld_dokument VALUES ('aufnahmen','uid','uid');
@@ -1543,6 +1545,7 @@ INSERT INTO ontologie.instanz VALUES ('Quelle_STEPDMS','Plausibilitaetspruefung'
 INSERT INTO ontologie.instanz VALUES ('Regel_NCFuehrendFINDUS','Plausibilitaetspruefung','NC fertig = Programm in FINDUS abgelegt','bestätigt','Entscheidung Anwender 15.12.2026. index.html ncText/ncDoc.');
 INSERT INTO ontologie.instanz VALUES ('Regel_AuftragsstandZaehlen','Plausibilitaetspruefung','Auftragsstand aus den Werkzeugen gezählt','bestätigt','Regressionstest 15.12.2026, Punkt 8.');
 INSERT INTO ontologie.instanz VALUES ('Regel_ZollerNachBedarf','Plausibilitaetspruefung','Zoller-Liste nach Bedarf','bestätigt','Regressionstest 15.12.2026, Punkte 6 und 9. Punkt 9 (Hinweis bleibt stehen) ließ sich nicht nachstellen: der Server löscht den Messauftrag am Exemplar bei der Messung, die Anzeige verschwindet sofort.');
+INSERT INTO ontologie.instanz VALUES ('Regel_AuftragsKontext','Plausibilitaetspruefung','Arbeitskontext Auftrag beim Zusammenbauen','bestätigt','Befund Anwender 18.12.2026 am Test-PC im Browser; Browser-Test tests/test_e2e_auftragskontext.py.');
 INSERT INTO ontologie.instanz VALUES ('DQ_DQ26','Datenqualitaetsregel','DQ26 Platz an einer Maschine doppelt belegt','dokumentiert',NULL);
 INSERT INTO ontologie.instanz VALUES ('Regel_PlatzEindeutig','Plausibilitaetspruefung','Ein Platz je Maschine und Magazin','bestätigt','Regressionstest Einrichter 15.12.2026, Befund 2. Umgesetzt 16.12.2026, Tests tests/test_regression_befunde.py, tests/test_e2e_einrichter.py.');
 INSERT INTO ontologie.instanz VALUES ('Regel_Altbestand','Plausibilitaetspruefung','Import an Maschinen ist Altbestand','Vorschlag','Regressionstest Einrichter 15.12.2026, Befund 6. Umgesetzt 16.12.2026. Zu bestätigen: Einsätze aus dem Import im Controlling herausfiltern?');
@@ -2060,6 +2063,7 @@ INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Quelle_STEPDMS
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Regel_NCFuehrendFINDUS','regel','Ob das NC-Programm eines Auftrags fertig ist, zeigt FINDUS am abgelegten Programmstand (Sammlung ncprogramme), weil nur dann sicher eine Werkzeugliste vorhanden ist. Der Prodat-Haken a2w_ncdone steht nur als Zusatz dabei (z. B. „in Prodat noch nicht als fertig gemeldet“).');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Regel_AuftragsstandZaehlen','regel','Der Stand eines Auftrags wird aus seinen Werkzeugen gezählt: eingebaut, bereitgestellt, im Lager, zu bauen, dazu nicht gemessen. Anzeige: zu rüsten → in Vorbereitung (bereitgestellt/alle) → bereit zum Einbau → Einbau läuft (eingebaut/alle) → an Maschine; abgeschlossen setzt der Anwender.');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Regel_ZollerNachBedarf','regel','„Warten auf Messung“ steht nach Dringlichkeit: zuerst bereitgestellte, aber ungemessene Exemplare (blockieren den Einbau), dann nach dem frühesten Termin eines offenen Auftrags, der das KPW braucht, zuletzt ohne Auftrag. Offene Messaufträge lassen sich zurückziehen (/api/zoller/zurueckziehen, Datei im Zoller-Ordner bleibt liegen); älter als ein Tag wird markiert.');
+INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Regel_AuftragsKontext','regel','Wer ein Werkzeug „für einen Auftrag“ zusammenbaut (Auftrag → fehlendes Werkzeug antippen), bleibt im Kontext dieses Auftrags, bis er zur Startseite oder in ein anderes Menü geht. Ein neuer Chip (Scan oder „Neuen Chip initialisieren“) bekommt KPW und passende Aufnahme vorgewählt, das fertige Werkzeug wird für den Auftrag bereitgestellt, und der Werkzeugpass sowie die Chip-Scan-Seite schlagen „Weiter: nächstes Werkzeug des Auftrags“ vor, bis alle vorhanden sind. Ohne Kontext bleibt alles wie vorher. Ist am Server kein Zoller eingerichtet (FINDUS_ZOLLER_AUS), zeigt „Am Zoller einmessen“ das an, statt zu fehlen.');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('DQ_DQ26','schwere','fehler');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,objekt) VALUES ('DQ_DQ26','zustaendig','Rolle_Werkzeugraum');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Regel_PlatzEindeutig','regel','Ein Platz (T) an einer Maschine ist je Magazin höchstens einmal belegt. server.py prüft das bei jedem Schreiben eines Exemplars (verständliche Meldung), die Datenbank sichert es zusätzlich mit dem eindeutigen Index exemplar_platz_eindeutig (Migration 0008, auch SQLite). Ausgenommen ist Altbestand aus dem Import; doppelte Plätze dort meldet DQ26. Der Browser darf über /api/write kein Exemplar auf eine Maschine buchen – auch „Ausbau direkt auf andere Maschine“ läuft durch /api/einbau.');

@@ -17,7 +17,7 @@
     "schritte": [
       "Handy an den Chip halten, oder",
       "die UID (z. B. aus NFC Tools, Schreibweise E0:04:01:…) ins Feld einfügen und „Chip öffnen“ tippen.",
-      "Für einen ganz neuen Chip „Neuen Chip initialisieren“ wählen."
+      "Für einen ganz neuen Chip „Neuen Chip initialisieren“ wählen. Kommst du aus einem Auftrag, steht oben eine Karte „Weiter: KPW … bauen“, und der neue Chip wird gleich für dieses Werkzeug initialisiert."
     ],
     "scan": "Wie auf der Startseite: Werkzeugpass, „Chip initialisieren“ oder „Werkzeug zusammenbauen“ – je nachdem, was zum Chip schon bekannt ist.",
     "tipp": "Am PC funktioniert ein USB-Chipleser, der wie eine Tastatur arbeitet, ohne Einstellung: einfach Chip auflegen."
@@ -32,7 +32,7 @@
       "„Initialisieren“ tippen."
     ],
     "scan": "Ein Scan trägt die UID ins Feld ein. Ist der Chip schon initialisiert, meldet FINDUS das.",
-    "tipp": "Ein Chip gehört immer zu genau einer Aufnahme. Wird die Aufnahme ausgemustert, den Chip nicht einfach an eine andere kleben."
+    "tipp": "Ein Chip gehört immer zu genau einer Aufnahme. Wird die Aufnahme ausgemustert, den Chip nicht einfach an eine andere kleben. Kommst du aus einem Auftrag, ist die passende Aufnahme vorgewählt und es geht danach direkt weiter zum Zusammenbauen für diesen Auftrag."
   },
   "neu": {
     "titel": "Werkzeug zusammenbauen",
@@ -60,7 +60,7 @@
       "„Ausbauen“, wenn das Werkzeug aus der Maschine kommt."
     ],
     "scan": "Ein Scan öffnet den Pass des gescannten Werkzeugs.",
-    "tipp": "„nicht gemessen“ heißt: Das Werkzeug darf so nicht auf die Maschine. Erst einmessen."
+    "tipp": "„nicht gemessen“ heißt: Das Werkzeug darf so nicht auf die Maschine. Erst einmessen. Kommst du aus einem Auftrag, schlägt die Karte „Weiter: KPW … bauen“ das nächste fehlende Werkzeug dieses Auftrags vor."
   },
   "aufnahme": {
     "titel": "Aufnahme",
@@ -199,13 +199,13 @@
     "wozu": "Schickt Werkzeuge zum Einmessen an den Zoller. Die Ist-Werte kommen automatisch zurück in den Werkzeugpass.",
     "schritte": [
       "Gibt es mehrere Zoller: oben den Zoller wählen, an dem du stehst.",
-      "Chip am Zoller scannen und „Am Zoller einmessen“ tippen – der Messauftrag geht an diesen Zoller.",
+      "Werkzeug antippen und „Am Zoller einmessen“ wählen, oder in der Liste direkt „Einmessen“ tippen – der Messauftrag geht an diesen Zoller. (Chip scannen öffnet dasselbe Werkzeug.)",
       "Am Zoller messen wie gewohnt.",
       "Nach dem Messen verschwindet das Werkzeug aus „Warten auf Messung“ und steht unter „Zuletzt gemessen“.",
       "Die Liste „Warten auf Messung“ steht nach Dringlichkeit: rot = schon bereitgestellt, aber nicht gemessen (blockiert den Einbau), dann nach Auftragstermin, zuletzt Werkzeuge ohne Auftrag."
     ],
     "scan": "Ein Scan wählt das Werkzeug zum Einmessen aus.",
-    "tipp": "Kommt nach dem Messen nichts zurück, ist meist der Austauschordner des Zollers nicht erreichbar. Dann bitte Bescheid geben."
+    "tipp": "Kommt nach dem Messen nichts zurück, ist meist der Austauschordner des Zollers nicht erreichbar. Steht oben, dass kein Zoller eingerichtet ist, fehlt am Server die Einstellung FINDUS_ZOLLER_AUS (Austauschordner SollDaten des Zollers) – dann bitte der IT Bescheid geben."
   },
   "nach": {
     "titel": "Werkzeuge nachbuchen",

@@ -24,7 +24,7 @@ Von hier aus erreichst du alle Funktionen von FINDUS. Oben links führt ‹ imme
 
 1. Handy an den Chip halten, oder
 2. die UID (z. B. aus NFC Tools, Schreibweise E0:04:01:…) ins Feld einfügen und „Chip öffnen“ tippen.
-3. Für einen ganz neuen Chip „Neuen Chip initialisieren“ wählen.
+3. Für einen ganz neuen Chip „Neuen Chip initialisieren“ wählen. Kommst du aus einem Auftrag, steht oben eine Karte „Weiter: KPW … bauen“, und der neue Chip wird gleich für dieses Werkzeug initialisiert.
 
 **Chip scannen:** Wie auf der Startseite: Werkzeugpass, „Chip initialisieren“ oder „Werkzeug zusammenbauen“ – je nachdem, was zum Chip schon bekannt ist.
 
@@ -57,7 +57,7 @@ Verbindet einen neuen Chip einmalig und dauerhaft mit einer Aufnahme (z. B. Schr
 
 **Chip scannen:** Ein Scan trägt die UID ins Feld ein. Ist der Chip schon initialisiert, meldet FINDUS das.
 
-> Ein Chip gehört immer zu genau einer Aufnahme. Wird die Aufnahme ausgemustert, den Chip nicht einfach an eine andere kleben.
+> Ein Chip gehört immer zu genau einer Aufnahme. Wird die Aufnahme ausgemustert, den Chip nicht einfach an eine andere kleben. Kommst du aus einem Auftrag, ist die passende Aufnahme vorgewählt und es geht danach direkt weiter zum Zusammenbauen für diesen Auftrag.
 
 ### Werkzeug zusammenbauen
 
@@ -79,14 +79,14 @@ Baut ein Komplettwerkzeug (KPW) auf einer Aufnahme mit Chip auf. Danach gibt es 
 Schickt Werkzeuge zum Einmessen an den Zoller. Die Ist-Werte kommen automatisch zurück in den Werkzeugpass.
 
 1. Gibt es mehrere Zoller: oben den Zoller wählen, an dem du stehst.
-2. Chip am Zoller scannen und „Am Zoller einmessen“ tippen – der Messauftrag geht an diesen Zoller.
+2. Werkzeug antippen und „Am Zoller einmessen“ wählen, oder in der Liste direkt „Einmessen“ tippen – der Messauftrag geht an diesen Zoller. (Chip scannen öffnet dasselbe Werkzeug.)
 3. Am Zoller messen wie gewohnt.
 4. Nach dem Messen verschwindet das Werkzeug aus „Warten auf Messung“ und steht unter „Zuletzt gemessen“.
 5. Die Liste „Warten auf Messung“ steht nach Dringlichkeit: rot = schon bereitgestellt, aber nicht gemessen (blockiert den Einbau), dann nach Auftragstermin, zuletzt Werkzeuge ohne Auftrag.
 
 **Chip scannen:** Ein Scan wählt das Werkzeug zum Einmessen aus.
 
-> Kommt nach dem Messen nichts zurück, ist meist der Austauschordner des Zollers nicht erreichbar. Dann bitte Bescheid geben.
+> Kommt nach dem Messen nichts zurück, ist meist der Austauschordner des Zollers nicht erreichbar. Steht oben, dass kein Zoller eingerichtet ist, fehlt am Server die Einstellung FINDUS_ZOLLER_AUS (Austauschordner SollDaten des Zollers) – dann bitte der IT Bescheid geben.
 
 ### Werkzeugpass
 
@@ -101,7 +101,7 @@ Alles zu einem gebauten Werkzeug: KPW, Chip und Aufnahme, wo es gerade ist, aktu
 
 **Chip scannen:** Ein Scan öffnet den Pass des gescannten Werkzeugs.
 
-> „nicht gemessen“ heißt: Das Werkzeug darf so nicht auf die Maschine. Erst einmessen.
+> „nicht gemessen“ heißt: Das Werkzeug darf so nicht auf die Maschine. Erst einmessen. Kommst du aus einem Auftrag, schlägt die Karte „Weiter: KPW … bauen“ das nächste fehlende Werkzeug dieses Auftrags vor.
 
 ### Aufnahme
 

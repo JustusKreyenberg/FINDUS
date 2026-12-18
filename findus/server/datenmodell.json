@@ -585,6 +585,7 @@
   "aufnahmen": {
    "ist_aktiv": "aktiv",
    "bezeichnung": "bez",
+   "initialisiert_am": "initialisiert",
    "inventar_nr": "inv",
    "typ": "typ",
    "uid": "uid",
