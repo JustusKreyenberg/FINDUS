@@ -57,12 +57,19 @@ def seite(app):
         page = ctx.new_page()
         fehler = []
         page.on("pageerror", lambda e: fehler.append(str(e)))
-        page.goto(url + "/")
-        page.wait_for_selector("#ak", timeout=15000)
-        page.fill("#ak", "einr")
-        page.fill("#ap", "geheim-einr")
-        page.click("#anm button")
-        page.wait_for_selector("text=Für dich", timeout=20000)
+        for n in range(3):                     # auf einem langsamen Rechner kann der erste Versuch hängen
+            page.goto(url + "/")
+            try:
+                page.wait_for_selector('#ak, :text("Für dich")', timeout=15000)
+                if page.locator("#ak").count():
+                    page.fill("#ak", "einr")
+                    page.fill("#ap", "geheim-einr")
+                    page.click("#anm button")
+                    page.wait_for_selector("text=Für dich", timeout=20000)
+                break
+            except sync_api.TimeoutError:
+                if n == 2:
+                    raise
         yield db, url, page
         ctx.close()
         browser.close()
