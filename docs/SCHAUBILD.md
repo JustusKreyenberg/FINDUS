@@ -198,3 +198,4 @@ flowchart LR
 | 18.12.2026 | Rüstpläne aus den Excel-Rüstblättern (Zeichnungsindex, interner Index, NC-Index), Ansicht mit Revolver als Bild und anklickbaren Plätzen; Pflege in FINDUS und Scan geplant |
 | 18.12.2026 | Rüstplan: Revolver im Maßstab (Halter, Platten, Ausspannlängen), Seitenansicht der gewählten Station, Skizze für Magazinplätze |
 | 19.12.2026 | Etiketten: Maschinen-QR (FINDUS:MA:<Nr>) auf Avery L4776, Knopf in „Rüstkisten und Lagerorte“ (Prototyp) |
+| 19.12.2026 | Bereitstellen: schon bereitgestellte Werkzeuge lassen sich nachträglich in eine später gewählte Rüstkiste legen |

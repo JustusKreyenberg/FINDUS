@@ -178,10 +178,11 @@ Ein Arbeitsgang mit seinen Komplettwerkzeugen: was schon im Magazin ist, was im 
 Stellt die Werkzeuge eines Auftrags für die Maschine bereit oder bucht sie ins Vorbereitungslager. Bereitstellen ist noch kein Einbau: Ort, Einsatz und Werkzeugtabelle ändern sich erst beim Scan an der Maschine.
 
 1. Rüstkiste: QR der Kiste scannen oder wählen. Eine freie Kiste wird an den Auftrag gebunden, die bereitgestellten Werkzeuge landen darin. Ohne Kiste bleiben sie, wo sie sind.
-2. Die Werkzeuge auf dem Wagen nacheinander scannen – jedes gescannte wird abgehakt, eine Meldung zählt mit.
-3. Alternativ Haken von Hand setzen oder entfernen.
-4. „Auswahl bereitstellen“ bzw. „Auswahl buchen“ tippen. Nur die ausgewählten Werkzeuge zählen.
-5. An der Maschine: „Einbau an der Maschine“, Maschinen-QR und Chip scannen.
+2. Wurde schon bereitgestellt und die Kiste erst jetzt gewählt: Die Werkzeuge stehen nach der Kistenwahl wieder unter „Buchbar“ und wandern nachträglich in die Kiste.
+3. Die Werkzeuge auf dem Wagen nacheinander scannen – jedes gescannte wird abgehakt, eine Meldung zählt mit.
+4. Alternativ Haken von Hand setzen oder entfernen.
+5. „Auswahl bereitstellen“ bzw. „Auswahl buchen“ tippen. Nur die ausgewählten Werkzeuge zählen.
+6. An der Maschine: „Einbau an der Maschine“, Maschinen-QR und Chip scannen.
 
 **Chip scannen:** Ein Chip-Scan hakt das Werkzeug ab, ein Kisten-QR wählt die Rüstkiste. Gehört ein Werkzeug nicht zum Auftrag, meldet FINDUS das – nichts wird gebucht.
 
