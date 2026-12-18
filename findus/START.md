@@ -80,6 +80,11 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ### 1.5 Ideen (nur festhalten, nicht ungefragt bauen)
 - 3D-Viewer und Zeichnungen: **parallele Entwicklung** beim Anwender (Stand folgt, 15.12.2026). STEP-Modelle liegen im **DMS von Prodat** und müssen nicht erzeugt werden (`Quelle_STEPDMS`).
 - **STEP-Import der bestückten Revolverstation (Anwender 18.12.2026):** Der Programmierer exportiert Halter und Werkzeug zusammengebaut aus Esprit als STEP. Stufen: Drag and drop im Rüstplan auf die Station → Eingangsordner → Schnittstelle zu Esprit. Ersetzt dort die schematische Zeichnung mit Typmaßen; Modell gehört zur Fassung des Rüstplans. Arbeitsliste für den Programmierer liegt als Claude-Dokument beim Anwender. Offen: Kann Esprit EDGE das exportieren? Erst nach einer echten Testdatei bauen.
+- **Pick by Light an den Schubladenschränken (Anwender 18.12.2026, geplant Februar 2027 mit der Lager-Einbindung, Bereich 9):**
+  - Auftrag gebucht → Pickliste für Schneiden und Aufnahmen, jede Position wird einzeln bestätigt, ggf. auch für Ersatzwerkzeuge (Beipack).
+  - Zwei RGB-LED-Streifen je Schrank: seitlich senkrecht = Höhe der Schublade (Z), oben an der Kante waagerecht = Fachlage in der Breite (X). Nur die Tiefe im Fach (Y) sucht man selbst.
+  - Vorschlag Claude: erst Pickliste ohne Licht, dann ein Testschrank (ESP32 mit WLED, Ansteuerung per HTTP). Licht erst bei „Picken starten“, Farbe je Pickvorgang, Y zeigt die App. Lagerorte gleich als Schrank → Schublade → Fach mit Spalte (X) und Reihe (Y) erfassen; je Schublade der LED-Bereich seitlich, je Fach der LED-Bereich oben.
+  - Offen: Was liegt in den Schränken, was im Hänel? Netz für die Controller mit der IT klären.
 - Prüfplan/Prüfmittel
 - Ticketsystem
 - Bildschirm spiegeln
@@ -417,6 +422,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 18.12.2026 (13): Idee Pick by Light an den Schubladenschränken, zwei LED-Streifen für Höhe und Breite, geplant Februar 2027 (1.5).
 - 18.12.2026 (12): Idee STEP-Import der bestückten Revolverstation aus Esprit (1.5).
 - 18.12.2026 (11): Rüstplan – Revolver im Maßstab, Seitenansicht der Station, Skizze für Magazinplätze (Bereich 4).
 - 18.12.2026 (10): TOOL.CSV der TNC 640 an KST 7271 gegen Programm und VF-Regeln gelesen: Nettoliste, Feldzuordnung, Abweichungen als Entwurf (Bereich 7).
