@@ -377,3 +377,19 @@ def test_alte_rolle_maschine_wird_einrichter_und_bediener(srv):
     db.q("UPDATE benutzer SET rolle='maschine' WHERE kuerzel='ma'"); db.con.commit()   # Altbestand
     me = angemeldet(port, "ma").get("/api/me")[1]
     assert me["rollen"] == ["einrichter", "bediener"] and me["schreiben"]
+
+
+# ------------------------------------------------------------------ Ersatz: Abfrage für die Android-Hintergrundmeldung
+
+def test_ersatz_offen_fuer_app_nur_werkzeugraum(srv):
+    db, port = srv
+    ersatz_mod = sys.modules["ersatz"]
+    ersatz_mod.anfordern(db, {"kw": "10079", "m": "7044", "grund": "Bruch", "steht": True}, wer="test")
+    status, d = angemeldet(port, "wr").get("/api/ersatz/offen")
+    assert status == 200 and len(d["offen"]) == 1
+    assert d["offen"][0]["steht"] is True and "10079" in d["offen"][0]["text"] and d["offen"][0]["id"].startswith("EA-")
+    assert angemeldet(port, "ad").get("/api/ersatz/offen")[0] == 200
+    assert angemeldet(port, "le").get("/api/ersatz/offen")[0] == 403
+    assert Client(port).get("/api/ersatz/offen")[0] == 401
+    ersatz_mod.bearbeiten(db, {"id": d["offen"][0]["id"], "aktion": "uebernehmen"}, rollen=["werkzeugraum"], wer="wr")
+    assert angemeldet(port, "wr").get("/api/ersatz/offen")[1]["offen"] == []     # übernommen = nicht mehr offen

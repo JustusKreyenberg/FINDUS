@@ -1817,6 +1817,12 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/api/werkzeugliste":
             ident = (parse_qs(u.query).get("ident") or [""])[0]
             return self.antwort(200, self.db.werkzeugliste(ident))
+        if u.path == "/api/ersatz/offen":
+            # Für die Hintergrund-Abfrage der Android-App (Meldung bei neuer Ersatzanforderung, ohne Google-Dienste)
+            if not (me["admin"] or "werkzeugraum" in me["rollen"]):
+                return self.antwort(403, {"fehler": "nur Werkzeugraum"})
+            offen = [a for a in ersatz.liste(self.db) if a.get("status") == "offen"]
+            return self.antwort(200, {"offen": [{"id": a["id"], "text": ersatz.push_text(a), "steht": bool(a.get("steht"))} for a in offen]})
         if u.path == "/api/zoller":
             return self.antwort(200, {"geraete": zoller_geraete(H.zoller_aus)})
         if u.path == "/api/ncprogramm":

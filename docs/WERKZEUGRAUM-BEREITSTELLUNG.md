@@ -141,7 +141,7 @@ Muss auch in der Spätschicht ohne Werkzeugraum funktionieren.
 4. Einbau nur mit Messwert in Toleranz. Ausnahmen nach `Regel_AusnahmeEskalation`.
 5. In der Frühschicht sieht der Werkzeugraum alle Eilanforderungen der Nacht.
 
-**Umgesetzt (15.12.2026):** `findus/server/ersatz.py`, Ansichten „Ersatz anfordern“, „Ersatzanforderungen“ (Arbeitsliste nach Priorität: Maschine steht → Bedarfszeit → Eingang) und Detail. Status offen → in Arbeit → bereitgestellt → erledigt (beim Einbau per Scan) bzw. storniert, jeder Schritt mit Zeit. Push: Banner mit Vibration und Ton beim Werkzeugraum; optional Webhook `FINDUS_PUSH_URL` (Teams/Power Automate). Noch offen: Foto zur Anforderung, Push auf das Handy bei geschlossener App, Standmenge aus BDE.
+**Umgesetzt (15.12.2026):** `findus/server/ersatz.py`, Ansichten „Ersatz anfordern“, „Ersatzanforderungen“ (Arbeitsliste nach Priorität: Maschine steht → Bedarfszeit → Eingang) und Detail. Status offen → in Arbeit → bereitgestellt → erledigt (beim Einbau per Scan) bzw. storniert, jeder Schritt mit Zeit. Push: Banner mit Vibration und Ton beim Werkzeugraum; optional Webhook `FINDUS_PUSH_URL` (Teams/Power Automate). Push auf das Handy bei geschlossener App: Hintergrund-Abfrage in der Android-App (19.12.2026, `/api/ersatz/offen`, noch am Gerät zu prüfen). Noch offen: Foto zur Anforderung, Standmenge aus BDE.
 
 Dieselben Pflichtangaben gelten beim Ausbau mit Verschleiß und beim Nachbuchen von Schneiden. Die Angaben hängen an KPW, Auftrag und Maschine, nicht an der Person; ausgewertet wird nur aggregiert (DSGVO/BDSG).
 

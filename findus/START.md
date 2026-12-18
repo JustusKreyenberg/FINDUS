@@ -239,6 +239,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 - **Umfang:** App (`findus/android/`), NFC-Chips (Neosid NeoTAG, ISO 15693), Geräteauswahl, QR-Codes der Maschinen, App-Build.
 - **Stand:** NFC-Scan und Kaltstart über den Chip funktionieren. **Kamera und QR-Scan (14.12.2026):** Rüstfotos über die Kamera (Foto nur im Cache der App), QR-Codes (Kiste, Fach, Maschine, Vorrichtung) mit ZXing ohne Internet und Google-Dienste; neue Berechtigung Kamera. Erste Bibliotheken: ZXing, `androidx.core`. Quellcode im Repo (12.12.2026). GitHub baut bei jeder Änderung die Release-APK (Actions → Artifacts → `findus-app`, Version 0.3.<Laufnummer+100>); Android Studio nur noch zum Entwickeln nötig.
   - **App-Update (13.12.2026):** Die App fragt beim Start den Server (`/app/version.json`) und bietet eine neuere Version an; Android fragt vor der Installation. Server-Seite: `findus-app.zip` aus GitHub unverändert in `findus/server/app/` legen (`--app-ordner` / `FINDUS_APP_DIR`). Angeboten wird nur eine fest signierte App mit passender Prüfsumme. Anleitung `findus/android/README.md`.
+  - **Hintergrund-Meldung Ersatz (19.12.2026, nur gebaut, nicht am Gerät getestet):** `MeldeDienst.kt` (Vordergrunddienst, ohne Google-Dienste) fragt alle 20 s `GET /api/ersatz/offen` (nur Werkzeugraum/Admin) ab und meldet jede neue Anforderung einmal als Benachrichtigung („MASCHINE STEHT“ hervorgehoben); ist die App vorne, zeigt die Seite das Banner. Einschalten: ⚙ → Haken „Meldung bei neuer Ersatzanforderung …“ (Android 13+ fragt nach der Benachrichtigungs-Erlaubnis). Nach einem Neustart des Handys die App einmal öffnen. **Offen:** am Handy prüfen (Akku, Hersteller-Energiesparmodus, Meldung antippen), ob 20 s passen, Start nach Neustart ohne App-Öffnen.
 - **Rahmen:** USB zum Handy ist gesperrt → APK über GitHub laden.
   - **Fester Signierschlüssel eingerichtet (13.12.2026):** Secrets gesetzt, App 0.3.124 signiert installiert, Update über den Server erfolgreich getestet. Schlüssel im Passwort-Manager des Anwenders.
   - Play Protect warnt beim Installieren („unbekannte App“, App darf Apps installieren) → „Weitere Details“ → „Trotzdem installieren“. Play Protect nicht abschalten.
@@ -429,6 +430,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 19.12.2026 (3): Android – Hintergrund-Meldung für neue Ersatzanforderungen (Vordergrunddienst, Abfrage `/api/ersatz/offen`), noch nicht am Gerät geprüft (Bereich 5).
 - 19.12.2026 (2): Inventar der Aufnahmen (Inventar-Nr., Anschaffung, Ausmustern, Ansicht, Migration 0010 mit Grafana-Sicht); „Wartung fällig“ nur Hinweis (Bereich 9).
 - 19.12.2026: Standzeiten für gewählten Auftrag, Maschinen-QR-Etiketten, nachträgliche Kistenbuchung (Bereich 4); drei Grafana-Dashboards (Bereich 12); Entwicklungsstandards (Bereich 2); Werkzeugtabellen-Generator (TOOL.T, TOOL.CSV, WZ_Daten.MPF) braucht Beispieltabellen und Spaltenlisten aus VF, vorher nicht baubar (Bereich 7).
 - 18.12.2026 (14): Konzept permanente Inventur (alle Zählobjekte, Zählername gespeichert als Ausnahme in 1.3, Freigabe von Differenzen, Prüfexport) (Bereich 9).

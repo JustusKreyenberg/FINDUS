@@ -70,7 +70,7 @@ flowchart LR
         F4["Maschinenansicht<br/>was steckt wo"]:::prototyp
         F5["Rüstkisten<br/>Nummerngenerator RK-00001, binden, freigeben"]:::prototyp
         F6["Ersatz anfordern (Bruch, Verschleiß)<br/>Grund, Maschine steht, Standmenge<br/>Liste Werkzeugraum nach Priorität, Banner, Webhook"]:::prototyp
-        F10["Ersatz als Push aufs Handy<br/>(auch wenn die App geschlossen ist)"]:::geplant
+        F10["Ersatz als Push aufs Handy<br/>(Hintergrund-Abfrage der App, am Gerät zu prüfen)"]:::prototyp
         F7["Rüsten: Fotos und Hinweise<br/>je Artikel + AG, Tags, Hauptfoto, veraltet<br/>gleiche Maschine zuerst"]:::prototyp
         F10["Rüstplan: Revolver im Maßstab<br/>Station von der Seite, Spannung, Standzeit<br/>Zeichnungsindex + interner Index"]:::prototyp
         F11["Rüstplan in FINDUS pflegen, Druck,<br/>Scan am Revolver (Stufe 2/3)"]:::geplant
@@ -201,3 +201,4 @@ flowchart LR
 | 19.12.2026 | Bereitstellen: schon bereitgestellte Werkzeuge lassen sich nachträglich in eine später gewählte Rüstkiste legen |
 | 19.12.2026 | Grafana: drei Dashboards für die FINDUS-Datenbank (Datenqualität, Controlling Werkzeuge, Betrieb) aus den Sichten `v_*`, erzeugt aus `findus/grafana/erzeugen.py` und in der Prüfung gegen PostgreSQL ausgeführt |
 | 19.12.2026 | Inventar der Aufnahmen: Inventarnummer, Anschaffung, Ausmustern mit Grund (nur ohne aufgebautes Werkzeug, rückgängig möglich), Ansicht „Inventar Aufnahmen“, Grafana-Sicht `v_aufnahme_inventar` (Migration 0010) |
+| 19.12.2026 | Android: Hintergrund-Meldung für neue Ersatzanforderungen (Vordergrunddienst, Abfrage `/api/ersatz/offen`, ohne Google-Dienste), einschaltbar unter ⚙; noch nicht am Gerät geprüft |

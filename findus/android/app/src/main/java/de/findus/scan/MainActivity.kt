@@ -105,6 +105,8 @@ class MainActivity : Activity(), NfcAdapter.ReaderCallback {
 
     override fun onResume() {
         super.onResume()
+        MeldeDienst.appVorne = true
+        meldeDienstAbgleichen()
         // Solange die App vorne ist, liest sie jeden Chip direkt (kein Android-Auswahldialog).
         nfc?.enableReaderMode(
             this, this,
@@ -116,6 +118,7 @@ class MainActivity : Activity(), NfcAdapter.ReaderCallback {
 
     override fun onPause() {
         super.onPause()
+        MeldeDienst.appVorne = false
         nfc?.disableReaderMode(this)
     }
 
@@ -179,6 +182,10 @@ class MainActivity : Activity(), NfcAdapter.ReaderCallback {
         val feld = EditText(this).apply {
             setText(basis); inputType = InputType.TYPE_TEXT_VARIATION_URI; textSize = 14f
         }
+        val melden = CheckBox(this).apply {
+            text = "Meldung bei neuer Ersatzanforderung, auch wenn die App zu ist (nur Werkzeugraum; zeigt dauerhaft eine kleine Meldung)"
+            textSize = 13f; isChecked = prefs.getBoolean("melden", false)
+        }
         val inhalt = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(4), dp(20), 0)
             addView(feld)
@@ -187,6 +194,7 @@ class MainActivity : Activity(), NfcAdapter.ReaderCallback {
                 textSize = 13f; setTextColor(ORANGE); setPadding(0, dp(12), 0, dp(4))
                 setOnClickListener { updatePruefen(meldenWennAktuell = true) }
             })
+            addView(melden)
         }
         AlertDialog.Builder(this)
             .setTitle("Adresse von FINDUS")
@@ -196,7 +204,14 @@ class MainActivity : Activity(), NfcAdapter.ReaderCallback {
                 val u = feld.text.toString().trim()
                 if (!adresseErlaubt(u))
                     toast("Nur https:// – oder http:// mit privater Adresse (192.168.…, 10.…)")
-                else { prefs.edit().putString("base", u).apply(); web.loadUrl(basis) }
+                else {
+                    prefs.edit().putString("base", u).putBoolean("melden", melden.isChecked).apply()
+                    web.loadUrl(basis)
+                    if (melden.isChecked && Build.VERSION.SDK_INT >= 33 &&
+                        checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+                        requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_RECHT_MELDEN)
+                    meldeDienstAbgleichen()
+                }
             }
             .setNeutralButton("UID kopieren") { _, _ -> kopieren() }
             .setNegativeButton("Abbrechen", null)
@@ -212,10 +227,38 @@ class MainActivity : Activity(), NfcAdapter.ReaderCallback {
 
     // ------------------------------------------------------------------ App-Update
     /** Adresse des FINDUS-Servers (ohne Pfad) – nicht beim Prototyp auf claude.ai. */
-    private fun serverWurzel(): String? {
-        val u = Uri.parse(basis)
-        if (u.host == null || u.host == "claude.ai" || !adresseErlaubt(basis)) return null
-        return "${u.scheme}://${u.encodedAuthority}"
+    private fun serverWurzel(): String? = serverWurzelVon(basis)
+
+    // ------------------------------------------------------------------ Hintergrund-Meldung (Ersatzanforderungen)
+    private val REQ_RECHT_MELDEN = 44
+
+    /** Startet oder stoppt den Meldedienst je nach Einstellung (⚙) und Serveradresse. */
+    private fun meldeDienstAbgleichen() {
+        val i = Intent(this, MeldeDienst::class.java)
+        try {
+            if (prefs.getBoolean("melden", false) && serverWurzel() != null) startForegroundService(i) else stopService(i)
+        } catch (e: Exception) {
+            toast("Hintergrund-Meldung konnte nicht gestartet werden")
+        }
+    }
+
+    companion object {
+        /** Adresse des FINDUS-Servers (ohne Pfad); null beim Prototyp auf claude.ai oder bei ungültiger Adresse. */
+        fun serverWurzelVon(basis: String): String? {
+            val u = Uri.parse(basis.substringBefore("#"))
+            if (u.host == null || u.host == "claude.ai" || !adresseErlaubt(basis)) return null
+            return "${u.scheme}://${u.encodedAuthority}"
+        }
+
+        fun adresseErlaubt(u: String): Boolean {
+            if (u.startsWith("https://")) return true
+            if (!u.startsWith("http://")) return false
+            val host = Uri.parse(u).host ?: return false
+            if (host == "localhost") return true
+            val t = host.split(".").mapNotNull { it.toIntOrNull() }
+            if (t.size != 4) return false
+            return t[0] == 10 || (t[0] == 192 && t[1] == 168) || (t[0] == 172 && t[1] in 16..31)
+        }
     }
 
     /** Fragt den Server nach einer neueren App und bietet das Update an. */
@@ -465,13 +508,4 @@ class MainActivity : Activity(), NfcAdapter.ReaderCallback {
     }
 
     /** https immer; http nur im privaten Netz (Heim-WLAN, Emulator). */
-    private fun adresseErlaubt(u: String): Boolean {
-        if (u.startsWith("https://")) return true
-        if (!u.startsWith("http://")) return false
-        val host = Uri.parse(u).host ?: return false
-        if (host == "localhost") return true
-        val t = host.split(".").mapNotNull { it.toIntOrNull() }
-        if (t.size != 4) return false
-        return t[0] == 10 || (t[0] == 192 && t[1] == 168) || (t[0] == 172 && t[1] in 16..31)
-    }
 }
