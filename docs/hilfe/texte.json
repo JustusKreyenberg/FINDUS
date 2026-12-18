@@ -510,5 +510,15 @@
       "Der Hinweis über dem Bestand zeigt, wie viele Aufnahmen noch keine Inventarnummer haben."
     ],
     "tipp": "Wartung fällig ist nur ein Hinweis – das Zusammenbauen bleibt möglich."
+  },
+  "wrplan": {
+    "titel": "Arbeitsliste und Lagercheck",
+    "wozu": "Zeigt für die nächsten Arbeitstage, welche Werkzeuge der offenen Aufträge schon an der Maschine oder bereitgestellt sind, welche reserviert, eingemessen, umgesetzt oder gebaut werden müssen und wo ein Ersatz zum Beipack nötig ist.",
+    "schritte": [
+      "Zeitraum wählen: nächster Arbeitstag (Arbeitsliste für die Frühschicht) oder nächste 7 Arbeitstage (Lagercheck).",
+      "Oben „Bedarf mit Lücke“: KPW, die fehlen oder einen Ersatz brauchen. Darunter jeder Auftrag mit dem Vorschlag je Werkzeug.",
+      "Vorschlag je Werkzeug: an der Maschine, bereitgestellt, reservieren (gemessenes Exemplar im Lager), einmessen, umsetzen von einer anderen Maschine oder zu bauen."
+    ],
+    "tipp": "Nur eine Berechnung: Es wird nichts reserviert oder gebucht. Feiertage und Betriebsferien kennt FINDUS noch nicht."
   }
 }

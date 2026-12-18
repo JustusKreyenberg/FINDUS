@@ -246,6 +246,16 @@ Zeigt Komplettwerkzeuge, die für die offenen Aufträge knapp werden – berechn
 1. Oben stehen die dringendsten Engpässe.
 2. Abhilfe: weiteres Exemplar bauen (siehe „Werkzeugbau“) oder Aufträge anders verteilen.
 
+### Arbeitsliste und Lagercheck
+
+Zeigt für die nächsten Arbeitstage, welche Werkzeuge der offenen Aufträge schon an der Maschine oder bereitgestellt sind, welche reserviert, eingemessen, umgesetzt oder gebaut werden müssen und wo ein Ersatz zum Beipack nötig ist.
+
+1. Zeitraum wählen: nächster Arbeitstag (Arbeitsliste für die Frühschicht) oder nächste 7 Arbeitstage (Lagercheck).
+2. Oben „Bedarf mit Lücke“: KPW, die fehlen oder einen Ersatz brauchen. Darunter jeder Auftrag mit dem Vorschlag je Werkzeug.
+3. Vorschlag je Werkzeug: an der Maschine, bereitgestellt, reservieren (gemessenes Exemplar im Lager), einmessen, umsetzen von einer anderen Maschine oder zu bauen.
+
+> Nur eine Berechnung: Es wird nichts reserviert oder gebucht. Feiertage und Betriebsferien kennt FINDUS noch nicht.
+
 ## Ersatz bei Bruch und Verschleiß
 
 ### Ersatz anfordern

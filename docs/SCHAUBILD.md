@@ -202,3 +202,4 @@ flowchart LR
 | 19.12.2026 | Grafana: drei Dashboards für die FINDUS-Datenbank (Datenqualität, Controlling Werkzeuge, Betrieb) aus den Sichten `v_*`, erzeugt aus `findus/grafana/erzeugen.py` und in der Prüfung gegen PostgreSQL ausgeführt |
 | 19.12.2026 | Inventar der Aufnahmen: Inventarnummer, Anschaffung, Ausmustern mit Grund (nur ohne aufgebautes Werkzeug, rückgängig möglich), Ansicht „Inventar Aufnahmen“, Grafana-Sicht `v_aufnahme_inventar` (Migration 0010) |
 | 19.12.2026 | Android: Hintergrund-Meldung für neue Ersatzanforderungen (Vordergrunddienst, Abfrage `/api/ersatz/offen`, ohne Google-Dienste), einschaltbar unter ⚙; noch nicht am Gerät geprüft |
+| 19.12.2026 | Werkzeugraum: Ansicht „Arbeitsliste und Lagercheck“ (T−1 / T−7 Arbeitstage, Quelle je Werkzeug, Beipack bei kurzer Standzeit), nur berechnet; Reservierung speichern geplant |

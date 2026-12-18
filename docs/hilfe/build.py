@@ -25,7 +25,7 @@ FELDER = {"titel", "wozu", "schritte", "scan", "tipp"}
 GRUPPEN = [
     ("Grundlagen", ["home", "scan"]),
     ("Werkzeug: vom Chip bis zum Zerlegen", ["erfassen", "init", "neu", "zoller", "pass", "aufnahme", "messen", "ausbau", "zerlegen"]),
-    ("Aufträge und Maschinen", ["auftraege", "auftrag", "buchen", "einbau", "masch", "lager", "suche", "bau", "engpass"]),
+    ("Aufträge und Maschinen", ["auftraege", "auftrag", "buchen", "einbau", "masch", "lager", "suche", "bau", "engpass", "wrplan"]),
     ("Ersatz bei Bruch und Verschleiß", ["ersatz", "anf", "anfd"]),
     ("Rüsten: Rüstpläne, Fotos, Hinweise, Vorrichtungen", ["ruestplaene", "ruestplan", "ruesten", "foto", "fotobild", "vorrichtungen", "vorrichtung"]),
     ("Lager und Stammdaten", ["nach", "kisten", "kiste", "kpw", "stamm", "inventar"]),

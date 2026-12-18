@@ -1244,6 +1244,10 @@ P("angeschafft_am", "Angeschafft am", "Inventarposition", "xsd:date", "dat",
   "Datum der Anschaffung einer Aufnahme (Inventar). Aufnahmen vor FINDUS: Datum von Hand oder aus Prodat (artinventar) nachtragen.", status="Vorschlag")
 P("ausgemustert_am", "Ausgemustert am", "Inventarposition", "xsd:date", "dat",
   "Datum, an dem eine Aufnahme ausgemustert wurde (aufnahmen.aktiv = false). Bleibt mit Zählern und Wartungen als Nachweis erhalten.", status="Vorschlag")
+I("Regel_ArbeitslisteLagercheck", "Plausibilitaetspruefung", "Arbeitsliste (T−1) und Lagercheck (T−7) des Werkzeugraums",
+  [("regel", "Aus den offenen Aufträgen mit Werkzeugliste, deren Start innerhalb der nächsten 1 bzw. 7 Arbeitstage (Montag bis Freitag, ohne Feiertage) liegt, schlägt FINDUS je Werkzeug eine Quelle vor, in dieser Reihenfolge: an der Maschine, bereitgestellt, reservieren (gemessenes Exemplar im Lager), einmessen (Exemplar ohne Messung), umsetzen (Exemplar an anderer Maschine), zu bauen. "
+             "Jedes Exemplar wird nur einem Bedarf zugeordnet (Aufträge nach Start sortiert). Beipack: ist die Soll-Standzeit kürzer als die Auftragsdauer (geplantes Ende minus Start), kommt ein Ersatz dazu. Berechnet in der Oberfläche; es wird nichts reserviert oder gebucht. Offene Bestellungen sind nicht berücksichtigt.")],
+  status="Vorschlag", notiz="Entscheidung Anwender 19.12.2026: T−1/T−7 zählen in Arbeitstagen ab Starttermin, Beipack = Ersatz bei kurzer Standzeit, Lagercheck gegen Bestand ohne offene Bestellungen. Umgesetzt Ansicht wrplan; Test tests/test_e2e_wrplan.py. Offen: Reservierung speichern (Exemplare und Bestand).")
 I("Regel_AufnahmeInventar", "Plausibilitaetspruefung", "Inventar der Aufnahmen pflegen",
   [("regel", "Jede Aufnahme mit Chip kann Inventarnummer (eindeutig, ohne Beachtung der Groß-/Kleinschreibung), Anschaffungsdatum und – wenn sie nicht mehr gebraucht wird – eine Ausmusterung mit Grund tragen. "
              "Ausmustern geht nur, wenn kein Werkzeug auf der Aufnahme aufgebaut ist; die Aufnahme wird inaktiv (aktiv = false) und erscheint nicht mehr zum Zusammenbauen, bleibt aber mit Zählern und Wartungen erhalten. "

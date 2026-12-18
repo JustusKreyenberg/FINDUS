@@ -226,7 +226,8 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - **PC-Ansicht (17.12.2026):** Bisher nur Layout (Seitenleiste, Spalten); echte Tabellen mit Sortierung/Spalten für die Auftrags- und Werkzeuglisten, Detail neben Liste (Master-Detail) und Tastaturbedienung noch nicht. Am echten Zoller-PC (Bildschirmgröße, Browser, Station einstellen, Lesezeichen) und am Programmierer-PC ausprobieren; USB-NFC-Leser für den Zoller-PC nur beschaffen, falls die Auswahl aus der Liste im Betrieb zu langsam ist. Weitere Ansichten (Auftrag, Werkzeugpass, Werkzeugraum) bei Bedarf auf `.pc2` umstellen.
   - Programmierer: Ansicht NC-Programme und Werkzeug finden stehen (14.12.2026); offen Magazinbelegung je Maschine und Abgleich mit dem Vorschlag in `docs/NC-PROGRAMM-ABLAGE.md` Abschnitt 8.
   - Ersatzanforderung: Foto zur Anforderung; Standmenge aus BDE; Gründe-Liste und Priorität im Betrieb prüfen; Webhook-Ziel (Teams-Kanal Werkzeugraum?) festlegen
-  - Werkzeugraum, nächste Bausteine: Reservierung, Arbeitsliste T−1, Lagercheck T−7, Beipack, Lagereinheit Schneide mit harter Rückgabeprüfung, Bestandsübersicht, KPW-Kennzeichen „Schneide maßhaltig wechselbar“
+  - **Arbeitsliste T−1 und Lagercheck T−7 (19.12.2026, Prototyp):** Ansicht „Arbeitsliste und Lagercheck“ (Werkzeugraum, Meister): berechnet aus Aufträgen, Exemplaren und Messungen, je Werkzeug Quelle (an der Maschine, bereitgestellt, reservieren, einmessen, umsetzen, zu bauen), Bedarf mit Lücke, Beipack bei Soll-Standzeit kürzer als Auftragsdauer. Arbeitstage Mo–Fr (Feiertage/Betriebsferien unbekannt), Bestand ohne offene Bestellungen. `Regel_ArbeitslisteLagercheck`, Test `tests/test_e2e_wrplan.py`.
+  - Werkzeugraum, nächste Bausteine: Reservierung speichern (Exemplare und Bestand; bisher nur berechnet), Komponenten- und Schneidenbedarf im Lagercheck, Lagereinheit Schneide mit harter Rückgabeprüfung, Bestandsübersicht, KPW-Kennzeichen „Schneide maßhaltig wechselbar“
   - Kollision: Messpflicht wie bei Bruch? (Anwender entscheidet später)
   - Probedruck der Etiketten auf Normalpapier gegen die echten Bögen prüfen
   - Liste der Standardwerkzeuge
@@ -430,6 +431,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 19.12.2026 (4): Ansicht „Arbeitsliste und Lagercheck“ (T−1/T−7, Beipack) als Berechnung; Browser-Test je Rolle (Bereich 4).
 - 19.12.2026 (3): Android – Hintergrund-Meldung für neue Ersatzanforderungen (Vordergrunddienst, Abfrage `/api/ersatz/offen`), noch nicht am Gerät geprüft (Bereich 5).
 - 19.12.2026 (2): Inventar der Aufnahmen (Inventar-Nr., Anschaffung, Ausmustern, Ansicht, Migration 0010 mit Grafana-Sicht); „Wartung fällig“ nur Hinweis (Bereich 9).
 - 19.12.2026: Standzeiten für gewählten Auftrag, Maschinen-QR-Etiketten, nachträgliche Kistenbuchung (Bereich 4); drei Grafana-Dashboards (Bereich 12); Entwicklungsstandards (Bereich 2); Werkzeugtabellen-Generator (TOOL.T, TOOL.CSV, WZ_Daten.MPF) braucht Beispieltabellen und Spaltenlisten aus VF, vorher nicht baubar (Bereich 7).
