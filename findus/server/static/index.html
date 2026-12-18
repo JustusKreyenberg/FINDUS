@@ -215,6 +215,7 @@ const rpHinweise=(p,o)=>{const h=[],f=rpAkt(p).fassung||{},nc=p.nc_programm||{};
  if(!p.zeichnungsindex)h.push(['warn','Kein Zeichnungsindex im Rüstblatt']);
  if(o){const zi=String(o.zeichnungsindex||'').trim().toUpperCase();if(zi&&p.zeichnungsindex&&zi!==p.zeichnungsindex)h.push(['bad','Auftrag verlangt Zeichnungsindex '+zi+', Rüstplan ist für '+p.zeichnungsindex]);
   if(p.maschine_nr&&String(o.m)!==p.maschine_nr)h.push(['warn','Rüstplan ist für #'+p.maschine_nr+', Auftrag läuft auf #'+o.m])}
+ if(nc.nc_nr&&!/^[A-Z]{2}\d{5}$/.test(nc.nc_nr))h.push(['warn','NC-Nummer '+nc.nc_nr+' folgt noch nicht dem Nummernkreis (2 Buchstaben kinematische Gruppe + 5 Ziffern, wie beim Fräsen)']);
  if(nc.nc_nr){const d=NCP.find(x=>x.nr===nc.nc_nr),jetzt=d&&p.maschine_nr?(d.maschinen||{})[p.maschine_nr]:null,st=rpAkt(p).nc_index;
   if(!d)h.push(['warn','NC-Programm '+nc.nc_nr+' liegt nicht in der FINDUS-Ablage – interner Index unbekannt']);
   else if(jetzt&&st&&jetzt!==st)h.push(['warn','Rüstplan passt zu NC-Index '+st+', an #'+p.maschine_nr+' läuft jetzt Index '+jetzt+' – Rüstplan prüfen']);

@@ -3702,3 +3702,9 @@ cnc:Befund_EspritNameKeineID a owl:NamedIndividual, cnc:Plausibilitaetspruefung 
     cnc:regel "Die Benennung im Rüstblatt (Esprit, z. B. HSP_W) beschreibt die Rolle eines Werkzeugs, nicht ein bestimmtes Werkzeug: HSP_W kommt 98-mal mit 65 verschiedenen Halter/Schneide-Kombinationen vor, nur 9 von 168 häufigen Namen sind eindeutig. KPW Drehen daher aus Halter + Schneide ableiten; esprit_name bleibt Zusatzangabe." ;
     cnc:status "dokumentiert"@de ;
     rdfs:comment "Auswertung 18.12.2026, docs/analysen/EXCEL-RUESTBLAETTER-EMCO.md."@de .
+
+cnc:Regel_NCNummerDrehen a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "NC-Nummern Drehen wie beim Fräsen"@de ;
+    cnc:regel "Auch beim Drehen (EMCO) heißen NC-Programme künftig zwei Buchstaben der kinematischen Gruppe + 5 Ziffern (wie AJ00033 beim Fräsen). Die NC-Nummer ist Teil des Rüstplan-Schlüssels und trägt den internen Index. Alte Nummern aus den Excel-Rüstblättern (1000035656_RST7 …) bleiben lesbar; der Rüstplan weist auf sie hin. Hyperturn 7193/7194/7232 = Gruppe AU (laut VF); Gruppe für Duoturn 7158/7159 und Twin 7072 offen." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Anwender 18.12.2026."@de .

@@ -7822,6 +7822,20 @@
    ],
    "status": "dokumentiert",
    "notiz": "Auswertung 18.12.2026, docs/analysen/EXCEL-RUESTBLAETTER-EMCO.md."
+  },
+  {
+   "id": "Regel_NCNummerDrehen",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "NC-Nummern Drehen wie beim Fräsen",
+   "props": [
+    [
+     "regel",
+     "Auch beim Drehen (EMCO) heißen NC-Programme künftig zwei Buchstaben der kinematischen Gruppe + 5 Ziffern (wie AJ00033 beim Fräsen). Die NC-Nummer ist Teil des Rüstplan-Schlüssels und trägt den internen Index. Alte Nummern aus den Excel-Rüstblättern (1000035656_RST7 …) bleiben lesbar; der Rüstplan weist auf sie hin. Hyperturn 7193/7194/7232 = Gruppe AU (laut VF); Gruppe für Duoturn 7158/7159 und Twin 7072 offen.",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "Anwender 18.12.2026."
   }
  ],
  "begriffsfallen": [
@@ -8011,7 +8025,9 @@
   "ER-Modell: Feld „ort“ ist mehrdeutig (Lagerort, Rüstkiste oder Maschinennummer) – beim Umbau der Dokumentfelder trennen (ort_id / kiste_nr / maschine_nr) oder als Typ + Kennung speichern.",
   "Rüstplan Stufe 2: Bearbeiten in FINDUS (Platz belegen, Spannung, Standzeit, Maschine als Pflichtfeld) und Druck als Tabelle wie das Excel.",
   "Rüstplan Stufe 3: Scan am Revolver (Chip → Platz) gegen den Rüstplan prüfen, Verbindung zum Einbau per Scan.",
-  "Rüstplan: KPW-Vorschläge Drehen aus Halter + Schneide über das Inventar (komponenten.py)."
+  "Rüstplan: KPW-Vorschläge Drehen aus Halter + Schneide über das Inventar (komponenten.py).",
+  "Esprit-Werkzeugnamen: Anwender möchte auch beim Drehen echte Werkzeug-IDs (wie KPW-Nummern beim Fräsen) statt Rollennamen wie HSP_W – klärt er mit der Programmierung (18.12.2026).",
+  "Kinematische Gruppe (2 Buchstaben) für Duoturn 7158/7159 und Twin 7072 festlegen (Hyperturn = AU)."
  ],
  "datenbank": {
   "regeln": [
