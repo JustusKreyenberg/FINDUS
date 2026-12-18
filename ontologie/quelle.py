@@ -2337,3 +2337,34 @@ I("Zoller_Pilot_Format", "Datenschnittstelle", "Pilot-Format Data/SettingSheet (
                  "MeasureStartTime/EndTime, MeasureResult mit IsToleranceOk). Postprozessor 'ValueFacturing XML' = Zoller.Dnc.Formatter.XMLReinhausen.XMLReinhausenFormatter; "
                  "Kommunikation 'Lokale Festplatte' = File.LocalHarddisk.")],
   status="bestätigt", notiz="Dateien XMLReinhausenFormatter_1/2.xml vom Hyperion 7229, Test 90000001 (17.12.2026); server._pilot_nach_ist liest es.")
+
+# =================================================================== 18.12.2026 (3): Messauftrag wie VF (Bereich 6)
+for i in I_:
+    if i["id"] == "Regel_ZollerSchneidenform":
+        i["label"] = "Messauftrag nur mit gültiger Schneidenform"
+        i["props"] = [("regel", "CES = WinTool-Fokus ohne führende Null (VF reicht den Fokus 1:1 durch, ZollerSchneidenForm.js). „05“ zeigt Pilot "
+                                "als „SF 05“ und bricht beim Messen ab, „5“ läuft. Gültig sind die Pilot-Formen 0–246 ohne 184, 193, 194, 200, 213, "
+                                "236, 239–242; sonst und ohne Fokus kein Messauftrag (server.zoller_form).")]
+        i["status"] = "bestätigt"
+        i["notiz"] = "Tests 90000004–90000007 und VF-Datei 10153/10165 am Hyperion 7229, 18.12.2026."
+    if i["id"] == "Zoller_Adapter_7229":
+        i["props"] = [("bedeutung", "1 HSK63, 2 BBT30, 10 HSK63, 11 BMT55, 12 BBT30, 13 BMT55 85 mm, 14 BMT55 100 mm, 20 VDI-D25, 60 VDI-30. "
+                                    "VF (ZollerAdapterAuswahl.js): 01 HSK-A-063 / 02 HSK-T-063 → 1, 03 BBT30 → 2. Im Einrichteblatt als "
+                                    "<Adapter><AdapterId> im Tool, dann vorgewählt.")]
+        i["status"] = "bestätigt"
+        i["notiz"] = "VF-Datei am Hyperion 18.12.2026; AdapterId/UsedAdapterId direkt am Tool wirken nicht."
+I("Regel_ZollerMessmodus", "Plausibilitaetspruefung", "Messmodus je Fertigungsverfahren und Schneidenform",
+  [("regel", "Wie VF (ZollerMsrMode.js, vereinfacht): Bohren (WinTool-Klassen 01xxxx, 0301xx, 0303xx) mit Form 5/38/39 und "
+             "Drehen (04xxxx/05xxxx) → Measure2dMoveCross, sonst Measure2dCris360. Ohne MsrMode scheitert der Gewindebohrer "
+             "(„Fehler im Schneidenablauf“). Sonderfälle (Torus 5012, Planfräser 5003 Focus360Interval, Messprogramme 12/17/19/87) "
+             "noch nicht nachgebaut.")],
+  status="bestätigt", notiz="server.zoller_messmodus; VF-Datei 10153 (MoveCross) / 10165 (Cris360), 18.12.2026.")
+I("Zoller_Pruefschritt", "Datenschnittstelle", "Prüfschritt (IsCheckStep) vor der Messung",
+  [("bedeutung", "VF stellt bei Bohrern/Gewindebohrern (VF-Gruppen 1001/1004, Form nicht 4/14/104/21) eine Stufe mit "
+                 "IsCheckStep True voran: Ø-Kontrolle knapp hinter der Spitze (10153: Form 57, Cris 360°, Z 147,1, X 4 ±0,1, "
+                 "ohne Etikett). Pilot schreibt deren Z = Soll zurück; FINDUS überspringt Prüfschritte beim Einlesen.")],
+  status="vorschlag", notiz="Herleitung von Form und Abstand fehlt (VF-Skript nicht im VF-Drop). FINDUS sendet ihn noch nicht.")
+OFFEN += [
+    "Zoller: Prüfschritt (IsCheckStep) wie VF nachbauen – Herleitung von Schneidenform 57 und 2,9 mm unter der Spitze klären.",
+    "Zoller: Z-Toleranzen der VF-Datei (−0,2 / +3) ohne WinTool-Min/Max – Herkunft klären.",
+]

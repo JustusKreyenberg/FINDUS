@@ -3599,16 +3599,16 @@ cnc:Zoller_Pilot_Maschine a owl:NamedIndividual, cnc:Datenschnittstelle ;
     rdfs:comment "Für den Pilot eine eigene Maschine 'FINDUS' mit Ausgabe in den Freigabeordner anlegen, den server.py liest (--zoller-ein)."@de .
 
 cnc:Regel_ZollerSchneidenform a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
-    rdfs:label "Messauftrag nur mit Schneidenform"@de ;
-    cnc:regel "Ohne Schneidenform (CES, = WinTool-Fokus, z. B. 21 = Durchmesser + Länge) startet das Messprogramm am Zoller nicht. FINDUS schreibt keinen Messauftrag für ein KPW ohne Fokus in der Messvorgabe, sondern meldet es (Ersatz nur über FINDUS_ZOLLER_SCHNEIDENFORM)." ;
+    rdfs:label "Messauftrag nur mit gültiger Schneidenform"@de ;
+    cnc:regel "CES = WinTool-Fokus ohne führende Null (VF reicht den Fokus 1:1 durch, ZollerSchneidenForm.js). „05“ zeigt Pilot als „SF 05“ und bricht beim Messen ab, „5“ läuft. Gültig sind die Pilot-Formen 0–246 ohne 184, 193, 194, 200, 213, 236, 239–242; sonst und ohne Fokus kein Messauftrag (server.zoller_form)." ;
     cnc:status "bestätigt"@de ;
-    rdfs:comment "Test am Hyperion 17.12.2026; server.zoller_messauftrag."@de .
+    rdfs:comment "Tests 90000004–90000007 und VF-Datei 10153/10165 am Hyperion 7229, 18.12.2026."@de .
 
 cnc:Zoller_Adapter_7229 a owl:NamedIndividual, cnc:Datenschnittstelle ;
     rdfs:label "Spindeladapter am Hyperion 500 (KST 7229)"@de ;
-    cnc:bedeutung "1 HSK63, 2 BBT30, 10 HSK63, 11 BMT55, 12 BBT30, 13 BMT55 85 mm, 14 BMT55 100 mm, 20 VDI-D25, 60 VDI-30. FINDUS wählt den Adapter aus der Aufnahme des KPW (WinTool-Maschinentyp, z. B. '01 HSK-A-063' → HSK63 → 1), abweichend über FINDUS_ZOLLER_ADAPTER (auch je Zoller)." ;
-    cnc:status "Vorschlag"@de ;
-    rdfs:comment "Liste vom Anwender 17.12.2026. Offen: Unterschied 1/10 und 2/12, Wahl zwischen 11/13/14; Feldname AdapterId an einer VF-Soll-Datei bestätigen."@de .
+    cnc:bedeutung "1 HSK63, 2 BBT30, 10 HSK63, 11 BMT55, 12 BBT30, 13 BMT55 85 mm, 14 BMT55 100 mm, 20 VDI-D25, 60 VDI-30. VF (ZollerAdapterAuswahl.js): 01 HSK-A-063 / 02 HSK-T-063 → 1, 03 BBT30 → 2. Im Einrichteblatt als <Adapter><AdapterId> im Tool, dann vorgewählt." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "VF-Datei am Hyperion 18.12.2026; AdapterId/UsedAdapterId direkt am Tool wirken nicht."@de .
 
 cnc:Regel_Feldbenennung a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     rdfs:label "Einheitliche Feldnamen in der FINDUS-Datenbank"@de ;
@@ -3639,3 +3639,15 @@ cnc:Zoller_Pilot_Format a owl:NamedIndividual, cnc:Datenschnittstelle ;
     cnc:bedeutung "Komplettes Einrichteblatt wie Pilot es intern führt: SettingSheet mit Adapter (AdapterId, AdapterType, Kalibrierung), Machine (MachineId, PostProcessorId, CommunicationDevice), ToolList/ToolInList/Tool (ToolId, DuploNo, ValueFacturingTFK1–3, UsedAdapterId, UsedAdapterName) und Step (ZNominal/XNominal, ZActual/XActual als Radius, RadiusActual, Angle1/2Actual, MeasureStartTime/EndTime, MeasureResult mit IsToleranceOk). Postprozessor 'ValueFacturing XML' = Zoller.Dnc.Formatter.XMLReinhausen.XMLReinhausenFormatter; Kommunikation 'Lokale Festplatte' = File.LocalHarddisk." ;
     cnc:status "bestätigt"@de ;
     rdfs:comment "Dateien XMLReinhausenFormatter_1/2.xml vom Hyperion 7229, Test 90000001 (17.12.2026); server._pilot_nach_ist liest es."@de .
+
+cnc:Regel_ZollerMessmodus a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Messmodus je Fertigungsverfahren und Schneidenform"@de ;
+    cnc:regel "Wie VF (ZollerMsrMode.js, vereinfacht): Bohren (WinTool-Klassen 01xxxx, 0301xx, 0303xx) mit Form 5/38/39 und Drehen (04xxxx/05xxxx) → Measure2dMoveCross, sonst Measure2dCris360. Ohne MsrMode scheitert der Gewindebohrer („Fehler im Schneidenablauf“). Sonderfälle (Torus 5012, Planfräser 5003 Focus360Interval, Messprogramme 12/17/19/87) noch nicht nachgebaut." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "server.zoller_messmodus; VF-Datei 10153 (MoveCross) / 10165 (Cris360), 18.12.2026."@de .
+
+cnc:Zoller_Pruefschritt a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "Prüfschritt (IsCheckStep) vor der Messung"@de ;
+    cnc:bedeutung "VF stellt bei Bohrern/Gewindebohrern (VF-Gruppen 1001/1004, Form nicht 4/14/104/21) eine Stufe mit IsCheckStep True voran: Ø-Kontrolle knapp hinter der Spitze (10153: Form 57, Cris 360°, Z 147,1, X 4 ±0,1, ohne Etikett). Pilot schreibt deren Z = Soll zurück; FINDUS überspringt Prüfschritte beim Einlesen." ;
+    cnc:status "vorschlag"@de ;
+    rdfs:comment "Herleitung von Form und Abstand fehlt (VF-Skript nicht im VF-Drop). FINDUS sendet ihn noch nicht."@de .
