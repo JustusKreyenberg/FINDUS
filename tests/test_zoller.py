@@ -175,7 +175,9 @@ def test_messauftrag_wie_am_hyperion_geprueft(tmp_path, monkeypatch):
     aus.mkdir()
     sid = server.zoller_messauftrag(db, str(aus), UID, "7229")
     inhalt = (aus / f"{sid}_10067.xml").read_text(encoding="utf-8-sig")
-    assert f"<LongComment>{sid}</LongComment>" in inhalt and "<AdapterId>1</AdapterId>" in inhalt and "<UsedAdapterId>1</UsedAdapterId>" in inhalt
+    # Adapter wie VF nur als <Adapter><AdapterId> im Tool (VF-Datei am Hyperion 18.12.2026)
+    assert f"<LongComment>{sid}</LongComment>" in inhalt and "<Adapter><AdapterId>1</AdapterId></Adapter>" in inhalt
+    assert "UsedAdapterId" not in inhalt
     assert "<CES>21</CES>" in inhalt and f"<ValueFacturingTFK3>{sid}</ValueFacturingTFK3>" in inhalt
 
     db.schreiben([{"op": "set", "c": "kpw", "id": "10068", "d": {"bez": "FR-D8", "mess": [{"x": 8}]}},
@@ -251,3 +253,81 @@ def test_gleiche_messung_nur_einmal(tmp_path):
     assert "schon übernommen" in server.zoller_auswerten(db, xml)
     assert len(db.hole("exemplare", UID)[0]["mw"]) == 1
     assert len(server.zoller_auswerten(db, xml.replace("143.852", "143.861"))) and len(db.hole("exemplare", UID)[0]["mw"]) == 2
+
+
+def test_schneidenform_ohne_fuehrende_null_und_nur_bekannte():
+    """WinTool-Fokus „05“ → Pilot-Form „5“ (sonst Objektverweis-Fehler beim Messen, 18.12.2026); unbekannte Formen
+    werden schon in FINDUS abgewiesen statt am Zoller."""
+    assert server.zoller_form("05") == "5" and server.zoller_form("21") == "21" and server.zoller_form("") == ""
+    for falsch in ("184", "247", "x5"):
+        try:
+            server.zoller_form(falsch)
+            assert False, falsch
+        except ValueError as e:
+            assert "Schneidenform" in str(e)
+
+
+def test_messmodus_wie_vf():
+    """VF: Gewindebohrer/Bohrer mit Form 5 → MoveCross, Fräser → Cris 360° (VF-Datei 10153/10165, 18.12.2026)."""
+    assert server.zoller_verfahren("030102  Gewindebohrer-M-SL") == 1
+    assert server.zoller_verfahren("010101  Bohrer") == 1 and server.zoller_verfahren("020101  Schaftfräser") == 5
+    assert server.zoller_verfahren("040101  Außen links") == 4 and server.zoller_verfahren("") == 5
+    assert server.zoller_messmodus(1, "5") == "Measure2dMoveCross"
+    assert server.zoller_messmodus(5, "21") == "Measure2dCris360" and server.zoller_messmodus(1, "4") == "Measure2dCris360"
+    assert server.zoller_messmodus(4, "") == "Measure2dMoveCross"
+
+
+def test_messauftrag_gewindebohrer_wie_vf(tmp_path):
+    """Stufe für den Gewindebohrer 10153 so, wie VF sie schreibt (Stufe 2 der VF-Datei, ohne den Prüfschritt):
+    CES 5, MoveCross, Z 150, X 0, Suchlauf Z an, Adapter im Tool."""
+    db = neue_db(tmp_path)
+    db.schreiben([{"op": "set", "c": "kpw", "id": "10153",
+                   "d": {"bez": "GWB-TEST", "klasse": "030102  Gewindebohrer-M-SL", "traeger": "01 HSK-A-063",
+                         "mess": [{"nr": 1, "z": 150, "fokus": "05", "prog": "1"}]}},
+                  {"op": "set", "c": "exemplare", "id": "E0:04:01:00:00:00:00:03",
+                   "d": {"kw": "10153", "messen": "offen", "aktiv": True}}], wer="test")
+    aus = tmp_path / "soll"
+    aus.mkdir()
+    sid = server.zoller_messauftrag(db, str(aus), "E0:04:01:00:00:00:00:03", "7229")
+    inhalt = (aus / f"{sid}_10153.xml").read_text(encoding="utf-8-sig")
+    for teil in ("<CES>5</CES>", "<Focus>FocusNo</Focus>", "<MsrMode>Measure2dMoveCross</MsrMode>",
+                 "<MsrRangeWidth>3.6</MsrRangeWidth>", "<ZNominal>150</ZNominal>", "<XNominal>0</XNominal>",
+                 "<SearchRunZ>True</SearchRunZ>", "<SearchRunX>False</SearchRunX>", "<IsCheckStep>False</IsCheckStep>",
+                 "<Adapter><AdapterId>1</AdapterId></Adapter>"):
+        assert teil in inhalt, teil
+    import xml.etree.ElementTree as ET
+    ET.fromstring(inhalt.encode("utf-8"))
+
+
+def test_pilot_ausgabe_mit_pruefschritt_vf_auftrag(tmp_path):
+    """Echte Pilot-Ausgabe eines VF-Auftrags (anonymisiert, 18.12.2026): Stufe 1 ist ein Prüfschritt (Z = Soll 147,1,
+    nur Ø geprüft), Stufe 2 die Messung (Z 150,526). FINDUS nimmt Stufe 2 wie VF; TFK „Leer“ = leer;
+    MachineName Zoller-Hyp-1 = Kostenstelle 7229; ungemessenes Werkzeug wird gemeldet."""
+    db = neue_db(tmp_path)
+    pfad = os.path.join(os.path.dirname(__file__), "beispiele", "zoller", "pilot_vf_auftrag_pruefschritt.xml")
+    ist = server._pilot_nach_ist(ET_parse(pfad))
+    kw = ist.find("WerkzeugDaten/KomplettWerkzeug")
+    assert kw.get("Id") == "10153" and ist.find("KopfDaten/EinstellSystem").get("HostName") == "Zoller-Hyp-1"
+    assert kw.find("EinstellSchneiden/EinstellSchneide/Laenge1").get("Wert") == "150.526"
+    assert kw.find("EinstellSchneiden/EinstellSchneide/Quer").get("Wert") == "0"
+    zweites = ist.findall("WerkzeugDaten/KomplettWerkzeug")[1]
+    assert zweites.get("Id") == "10165" and zweites.find("EinstellSchneiden") is None
+
+
+def test_vf_ist_tfk_leer_und_hostname(tmp_path):
+    """VF-Ist-Format aus Pilot (XMLReinhausenFormatter_2, 18.12.2026): TFK „Leer“, HostName Zoller-Hyp-1 → 7229."""
+    db = neue_db(tmp_path)
+    xml = """<EinstellSystemIstDaten><KopfDaten><Auftrag GUID="59549"/><EinstellSystem HostName="Zoller-Hyp-1"/></KopfDaten>
+      <WerkzeugDaten><KomplettWerkzeug Id="10067" DuploNr="1"><ValueFacturingTFK1>Leer</ValueFacturingTFK1>
+      <ValueFacturingTFK3>166297</ValueFacturingTFK3><EinstellSchneiden><EinstellSchneide Nr="1"><Laenge1 Wert="150.526"/>
+      <Quer Wert="0"/><Radius Wert="0"/><Winkel1 Wert="26.21"/><Winkel2 Wert="29.6"/></EinstellSchneide></EinstellSchneiden>
+      </KomplettWerkzeug></WerkzeugDaten></EinstellSystemIstDaten>"""
+    erg = server.zoller_auswerten(db, xml)
+    e, _ = db.hole("exemplare", UID)
+    assert "ok: KPW 10067" in erg, erg
+    assert e["mw"][-1]["z"] == 150.526 and e["mw"][-1]["geraet"] == "7229"
+
+
+def ET_parse(pfad):
+    import xml.etree.ElementTree as ET
+    return ET.parse(pfad).getroot()

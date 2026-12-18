@@ -748,10 +748,13 @@ def _pilot_nach_ist(root):
     ist = ET.Element("EinstellSystemIstDaten")
     kopf = ET.SubElement(ist, "KopfDaten")
     ET.SubElement(kopf, "Auftrag", GUID=(blatt.findtext("LongComment") or blatt.findtext("SettingSheetId") or "").strip())
-    ET.SubElement(kopf, "EinstellSystem", HostName="")
+    ET.SubElement(kopf, "EinstellSystem", HostName=(blatt.findtext("MachineName") or "").strip())
     wd = ET.SubElement(ist, "WerkzeugDaten")
     for t in blatt.iter("Tool"):
-        stufe = next((st for st in t.findall("Step") if (st.findtext("ZActual") or "").strip()), None)
+        # Prüfschritte (IsCheckStep, z. B. Ø-Kontrolle hinter der Spitze beim Gewindebohrer) liefern nicht das Längenmaß
+        # des Werkzeugs – VF gibt in den Ist-Daten nur die eigentliche Messstufe aus (geprüft am Hyperion 18.12.2026)
+        stufe = next((st for st in t.findall("Step") if (st.findtext("ZActual") or "").strip()
+                      and (st.findtext("IsCheckStep") or "").strip().lower() != "true"), None)
         kw = ET.SubElement(wd, "KomplettWerkzeug", Id=(t.findtext("ToolId") or "").strip(), DuploNr=(t.findtext("DuploNo") or "1").strip())
         for f in t:
             if f.tag.startswith("ValueFacturingTFK"):
@@ -787,13 +790,16 @@ def zoller_auswerten(db, roh):
     kopf = root.find("KopfDaten")
     guid = (kopf.find("Auftrag").get("GUID") if kopf is not None and kopf.find("Auftrag") is not None else "") or ""
     host = (kopf.find("EinstellSystem").get("HostName") if kopf is not None and kopf.find("EinstellSystem") is not None else "") or ""
+    host = ZOLLER_HOSTS.get(host, host)     # Gerätename im Zoller (MachineName) → Kostenstelle
     # GUID = LongComment des Messauftrags (Test am Hyperion 17.12.2026). FINDUS schreibt dort die Messauftragsnummer;
     # ältere FINDUS-Aufträge hatten die Chip-UID darin – dann hilft TFK3 (= Messauftragsnummer) weiter.
     auftrag, _ = db.hole("messauftraege", str(int(guid))) if guid.isdigit() else (None, None)
     meldungen = []
     for k in root.iter("KomplettWerkzeug"):
         kw, duplo = k.get("Id", ""), k.get("DuploNr", "1")
-        tfk = {t.tag[-4:]: (t.text or "").strip() for t in k if t.tag.startswith("ValueFacturingTFK")}
+        # Pilot schreibt leere TFK-Felder als „Leer“ (VF-Ausgabe 18.12.2026)
+        tfk = {t.tag[-4:]: ("" if (t.text or "").strip() == "Leer" else (t.text or "").strip())
+               for t in k if t.tag.startswith("ValueFacturingTFK")}
         if not auftrag and tfk.get("TFK3", "").isdigit():
             auftrag, _ = db.hole("messauftraege", str(int(tfk["TFK3"])))
             if auftrag and not guid.isdigit():
@@ -933,6 +939,42 @@ def zoller_adapter(traeger, geraet=""):
     return tabelle.get(aufnahme_kurz(traeger), "")
 
 
+# Pilot-Schneidenformen am Hyperion 7229 (Auswahlliste 18.12.2026): 0–246 ohne diese Nummern
+ZOLLER_FORMEN = set(range(247)) - {184, 193, 194, 200, 213, 236, 239, 240, 241, 242}
+
+
+def zoller_form(fokus):
+    """WinTool-Fokus → Pilot-Schneidenform. VF reicht den Fokus 1:1 durch (ZollerSchneidenForm.js); Pilot kennt die
+    Nummer aber nur ohne führende Null: „05“ zeigt Pilot als „SF 05“ und bricht beim Messen mit einem
+    Objektverweis-Fehler ab, „5“ läuft (Tests 90000004/90000007, 18.12.2026)."""
+    f = str(fokus or "").strip()
+    if not f:
+        return ""
+    if not f.isdigit() or int(f) not in ZOLLER_FORMEN:
+        raise ValueError(f"Schneidenform „{f}“ gibt es am Zoller nicht (Pilot kennt 0–246 mit Lücken).")
+    return str(int(f))
+
+
+def zoller_verfahren(klasse):
+    """WinTool-Klasse → Fertigungsverfahren wie VF (WerkzeugGruppenKlasseundFertigungsVerfahren.js):
+    1 Bohren (01xxxx, Gewindebohrer/-former 0301xx/0303xx), 4 Drehen (04xxxx/05xxxx), 5 Fräsen (sonst)."""
+    k = str(klasse or "").strip()[:6]
+    if k.startswith("01") or k.startswith("0301") or k.startswith("0303"):
+        return 1
+    if k.startswith("04") or k.startswith("05"):
+        return 4
+    return 5
+
+
+def zoller_messmodus(verfahren, form):
+    """Messmodus wie VF (ZollerMsrMode.js, vereinfacht): Bohren mit Spitze (Form 5/38/39) und Drehen → MoveCross,
+    sonst Cris 360°. Ohne Angabe nimmt Pilot einen Modus, mit dem der Gewindebohrer 10153 nicht messbar war
+    („Fehler im Schneidenablauf“, 90000007); VF schickt für ihn Measure2dMoveCross."""
+    if verfahren == 4 or (verfahren == 1 and form in ("5", "38", "39")):
+        return "Measure2dMoveCross"
+    return "Measure2dCris360"
+
+
 def zoller_messauftrag(db, ordner, uid, geraet=""):
     """Messauftrag (Soll-Daten) für den Zoller ablegen – Format wie die ValueFacturing-Solldaten
     (<Data><SettingSheet>…, Beispiel KST 7229 00010683_10683.xml). Zoller-X = Radius → WinTool-Ø / 2.
@@ -961,21 +1003,34 @@ def zoller_messauftrag(db, ordner, uid, geraet=""):
             return float(v)
         except (TypeError, ValueError):
             return None
+    verfahren = zoller_verfahren(k.get("klasse"))
     schritte = []
     for i, m in enumerate(mess, 1):
         z, d = zahl(m.get("z")), zahl(m.get("x"))
+        form = zoller_form(m.get("fokus") or standard_form)
         t = [f"<Position>{i}</Position>", "<CorrectionSwitchZ>1</CorrectionSwitchZ>"]
-        if m.get("fokus") or standard_form:
-            t.append(f"<CES>{x(str(m.get('fokus') or standard_form))}</CES>")
+        if form:
+            t.append(f"<CES>{form}</CES>")
+        # Stufenfelder wie die VF-Vorlage StandardMP000 (Horizontal); Messmodus nach ZollerMsrMode.js
+        t += ["<Focus>FocusNo</Focus>", f"<MsrMode>{zoller_messmodus(verfahren, form)}</MsrMode>",
+              "<MsrRangeWidth>3.6</MsrRangeWidth>", "<MsrRangeHeight>3.6</MsrRangeHeight>"]
         if z is not None:
             t.append(f"<ZNominal>{z:g}</ZNominal>")
             if zahl(m.get("zmax")) is not None: t.append(f"<ZUpperTol>{zahl(m['zmax']) - z:g}</ZUpperTol>")
             if zahl(m.get("zmin")) is not None: t.append(f"<ZLowerTol>{zahl(m['zmin']) - z:g}</ZLowerTol>")
-        if d is not None:
-            t.append(f"<XNominal>{d / 2:g}</XNominal>")
-            if zahl(m.get("xmax")) is not None: t.append(f"<XUpperTol>{(zahl(m['xmax']) - d) / 2:g}</XUpperTol>")
-            if zahl(m.get("xmin")) is not None: t.append(f"<XLowerTol>{(zahl(m['xmin']) - d) / 2:g}</XLowerTol>")
-        t += ["<DoMeasure>True</DoMeasure>", "<DoPrint>True</DoPrint>"]
+        # X = Radius; 0 ist gültig (Bohrer/Gewindebohrer mit Form 5: VF sendet XNominal 0)
+        t.append(f"<XNominal>{(d or 0) / 2:g}</XNominal>")
+        if d and zahl(m.get("xmax")) is not None: t.append(f"<XUpperTol>{(zahl(m['xmax']) - d) / 2:g}</XUpperTol>")
+        if d and zahl(m.get("xmin")) is not None: t.append(f"<XLowerTol>{(zahl(m['xmin']) - d) / 2:g}</XLowerTol>")
+        t += ["<RadiusResMode>0</RadiusResMode>", "<Angle1ResMode>0</Angle1ResMode>", "<Angle2ResMode>0</Angle2ResMode>",
+              "<TwistAngle>0</TwistAngle>", "<TwistAngleIsAbsolute>False</TwistAngleIsAbsolute>",
+              "<DoMeasure>True</DoMeasure>", "<DoPrint>True</DoPrint>", "<IsCheckStep>False</IsCheckStep>",
+              "<TurnDirectionClockwise>False</TurnDirectionClockwise>", "<SearchFocusPosition>False</SearchFocusPosition>",
+              "<SearchRunZ>True</SearchRunZ>", "<SearchRunX>False</SearchRunX>", "<SearchRunXSide>0</SearchRunXSide>",
+              "<SearchRunXMode>0</SearchRunXMode>", "<AutoEdgeCheck>False</AutoEdgeCheck>",
+              "<AutoEdgeCheckTransmittedLight>False</AutoEdgeCheckTransmittedLight>", "<DoLintFilter>False</DoLintFilter>",
+              "<DoRotation>True</DoRotation>", "<DoIgnore>False</DoIgnore>",
+              '<MsrProgram OwnerTypeFullName="Zoller.Program.ProgStandard.ProgDefault"></MsrProgram>']
         schritte.append("<Step>" + "".join(t) + "</Step>")
     uidk = uid.replace(":", "")
     inhalt = ('<?xml version="1.0" encoding="utf-8" standalone="yes"?>\n<Data><SettingSheet>'
@@ -983,12 +1038,12 @@ def zoller_messauftrag(db, ordner, uid, geraet=""):
               '<NCProgrammNo></NCProgrammNo><ToolList><ToolInList><Position>1</Position><Tool>'
               f'<ToolId>{x(kw)}</ToolId><TNo>{x(kw)}</TNo><Description>{x(str(e.get("bez") or k.get("bez") or ""))}</Description>'
               '<LabelSelect>3</LabelSelect><ToolInv>1</ToolInv><MagazinPosition>-</MagazinPosition><DuploNo>1</DuploNo>'
-              # Adapter: Pilot führt am Tool <UsedAdapterId> (gesehen in der Ausgabe über „Lokale Festplatte“, 17.12.2026);
-              # <AdapterId> zusätzlich, bis der Test zeigt, welches Feld Pilot beim Einlesen nimmt (START.md Abschnitt 6)
-              + (f'<AdapterId>{x(adapter)}</AdapterId><UsedAdapterId>{x(adapter)}</UsedAdapterId>' if adapter else '') +
-              '<VerifiedForMeasuring>True</VerifiedForMeasuring>'
+              '<Wobble>False</Wobble><DxfDisplayMode>0</DxfDisplayMode><VerifiedForMeasuring>True</VerifiedForMeasuring>'
               f'<ValueFacturingTFK1>{x(uidk)}</ValueFacturingTFK1><ValueFacturingTFK2>1|1</ValueFacturingTFK2>'
               f'<ValueFacturingTFK3>{sid}</ValueFacturingTFK3>'
+              # Adapter wie VF: <Adapter><AdapterId> im Tool – Pilot wählt ihn dann vor (VF-Datei am Hyperion 18.12.2026).
+              # AdapterId/UsedAdapterId direkt am Tool und <Adapter> auf Blattebene wirkten nicht (Tests 90000002–90000005).
+              + (f'<Adapter><AdapterId>{x(adapter)}</AdapterId></Adapter>' if adapter else '')
               + "".join(schritte) + '</Tool></ToolInList></ToolList></SettingSheet></Data>\n')
     name = f"{sid}_{kw}.xml"
     tmp = os.path.join(ordner, name + ".tmp")
@@ -1005,6 +1060,8 @@ def zoller_messauftrag(db, ordner, uid, geraet=""):
 
 
 ZOLLER_NAMEN = {"7229": "Hyperion 500", "7202": "Venturion 450"}
+# Gerätename im Zoller (<MachineName> im Einrichteblatt, HostName in den VF-Ist-Daten) → Kostenstelle (VF-Befund Abschnitt 7)
+ZOLLER_HOSTS = {"Zoller-Hyp-1": "7229", "Zoller-Vent-1": "7202"}
 
 
 def zoller_geraete(ausgaenge):

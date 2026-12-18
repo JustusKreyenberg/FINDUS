@@ -7582,16 +7582,16 @@
   {
    "id": "Regel_ZollerSchneidenform",
    "klasse": "Plausibilitaetspruefung",
-   "label": "Messauftrag nur mit Schneidenform",
+   "label": "Messauftrag nur mit gültiger Schneidenform",
    "props": [
     [
      "regel",
-     "Ohne Schneidenform (CES, = WinTool-Fokus, z. B. 21 = Durchmesser + Länge) startet das Messprogramm am Zoller nicht. FINDUS schreibt keinen Messauftrag für ein KPW ohne Fokus in der Messvorgabe, sondern meldet es (Ersatz nur über FINDUS_ZOLLER_SCHNEIDENFORM).",
+     "CES = WinTool-Fokus ohne führende Null (VF reicht den Fokus 1:1 durch, ZollerSchneidenForm.js). „05“ zeigt Pilot als „SF 05“ und bricht beim Messen ab, „5“ läuft. Gültig sind die Pilot-Formen 0–246 ohne 184, 193, 194, 200, 213, 236, 239–242; sonst und ohne Fokus kein Messauftrag (server.zoller_form).",
      false
     ]
    ],
    "status": "bestätigt",
-   "notiz": "Test am Hyperion 17.12.2026; server.zoller_messauftrag."
+   "notiz": "Tests 90000004–90000007 und VF-Datei 10153/10165 am Hyperion 7229, 18.12.2026."
   },
   {
    "id": "Zoller_Adapter_7229",
@@ -7600,12 +7600,12 @@
    "props": [
     [
      "bedeutung",
-     "1 HSK63, 2 BBT30, 10 HSK63, 11 BMT55, 12 BBT30, 13 BMT55 85 mm, 14 BMT55 100 mm, 20 VDI-D25, 60 VDI-30. FINDUS wählt den Adapter aus der Aufnahme des KPW (WinTool-Maschinentyp, z. B. '01 HSK-A-063' → HSK63 → 1), abweichend über FINDUS_ZOLLER_ADAPTER (auch je Zoller).",
+     "1 HSK63, 2 BBT30, 10 HSK63, 11 BMT55, 12 BBT30, 13 BMT55 85 mm, 14 BMT55 100 mm, 20 VDI-D25, 60 VDI-30. VF (ZollerAdapterAuswahl.js): 01 HSK-A-063 / 02 HSK-T-063 → 1, 03 BBT30 → 2. Im Einrichteblatt als <Adapter><AdapterId> im Tool, dann vorgewählt.",
      false
     ]
    ],
-   "status": "Vorschlag",
-   "notiz": "Liste vom Anwender 17.12.2026. Offen: Unterschied 1/10 und 2/12, Wahl zwischen 11/13/14; Feldname AdapterId an einer VF-Soll-Datei bestätigen."
+   "status": "bestätigt",
+   "notiz": "VF-Datei am Hyperion 18.12.2026; AdapterId/UsedAdapterId direkt am Tool wirken nicht."
   },
   {
    "id": "Regel_Feldbenennung",
@@ -7681,6 +7681,34 @@
    ],
    "status": "bestätigt",
    "notiz": "Dateien XMLReinhausenFormatter_1/2.xml vom Hyperion 7229, Test 90000001 (17.12.2026); server._pilot_nach_ist liest es."
+  },
+  {
+   "id": "Regel_ZollerMessmodus",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Messmodus je Fertigungsverfahren und Schneidenform",
+   "props": [
+    [
+     "regel",
+     "Wie VF (ZollerMsrMode.js, vereinfacht): Bohren (WinTool-Klassen 01xxxx, 0301xx, 0303xx) mit Form 5/38/39 und Drehen (04xxxx/05xxxx) → Measure2dMoveCross, sonst Measure2dCris360. Ohne MsrMode scheitert der Gewindebohrer („Fehler im Schneidenablauf“). Sonderfälle (Torus 5012, Planfräser 5003 Focus360Interval, Messprogramme 12/17/19/87) noch nicht nachgebaut.",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "server.zoller_messmodus; VF-Datei 10153 (MoveCross) / 10165 (Cris360), 18.12.2026."
+  },
+  {
+   "id": "Zoller_Pruefschritt",
+   "klasse": "Datenschnittstelle",
+   "label": "Prüfschritt (IsCheckStep) vor der Messung",
+   "props": [
+    [
+     "bedeutung",
+     "VF stellt bei Bohrern/Gewindebohrern (VF-Gruppen 1001/1004, Form nicht 4/14/104/21) eine Stufe mit IsCheckStep True voran: Ø-Kontrolle knapp hinter der Spitze (10153: Form 57, Cris 360°, Z 147,1, X 4 ±0,1, ohne Etikett). Pilot schreibt deren Z = Soll zurück; FINDUS überspringt Prüfschritte beim Einlesen.",
+     false
+    ]
+   ],
+   "status": "vorschlag",
+   "notiz": "Herleitung von Form und Abstand fehlt (VF-Skript nicht im VF-Drop). FINDUS sendet ihn noch nicht."
   }
  ],
  "begriffsfallen": [
@@ -7868,7 +7896,9 @@
   "Zoller: Zielordner der Kommunikation 'Lokale Festplatte' finden; für den Pilot eine Pilot-Maschine 'FINDUS' mit Ausgabe in einen Freigabeordner anlegen.",
   "Dokumentfelder nach dem Pilot umbenennen (DOKUMENTFELDER): Umbau-Migration für die Daten, server.py, Oberfläche (index.html), App; API-Felder (/api/datenqualitaet: start/ende/neu …) dabei mit umstellen.",
   "Zeitpunkte in Tabellen sind ISO-Text; prüfen, ob sie nach dem Pilot als timestamptz gespeichert werden sollen.",
-  "ER-Modell: Feld „ort“ ist mehrdeutig (Lagerort, Rüstkiste oder Maschinennummer) – beim Umbau der Dokumentfelder trennen (ort_id / kiste_nr / maschine_nr) oder als Typ + Kennung speichern."
+  "ER-Modell: Feld „ort“ ist mehrdeutig (Lagerort, Rüstkiste oder Maschinennummer) – beim Umbau der Dokumentfelder trennen (ort_id / kiste_nr / maschine_nr) oder als Typ + Kennung speichern.",
+  "Zoller: Prüfschritt (IsCheckStep) wie VF nachbauen – Herleitung von Schneidenform 57 und 2,9 mm unter der Spitze klären.",
+  "Zoller: Z-Toleranzen der VF-Datei (−0,2 / +3) ohne WinTool-Min/Max – Herkunft klären."
  ],
  "datenbank": {
   "regeln": [
