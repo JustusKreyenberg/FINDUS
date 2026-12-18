@@ -1245,6 +1245,7 @@ I("Quelle_STEPDMS", "Plausibilitaetspruefung", "3D-Modelle als STEP aus dem Prod
 I("Regel_NCFuehrendFINDUS", "Plausibilitaetspruefung", "NC fertig = Programm in FINDUS abgelegt", [("regel", "Ob das NC-Programm eines Auftrags fertig ist, zeigt FINDUS am abgelegten Programmstand (Sammlung ncprogramme), weil nur dann sicher eine Werkzeugliste vorhanden ist. Der Prodat-Haken a2w_ncdone steht nur als Zusatz dabei (z. B. „in Prodat noch nicht als fertig gemeldet“).")], status="bestätigt", notiz="Entscheidung Anwender 15.12.2026. index.html ncText/ncDoc.")
 I("Regel_AuftragsstandZaehlen", "Plausibilitaetspruefung", "Auftragsstand aus den Werkzeugen gezählt", [("regel", "Der Stand eines Auftrags wird aus seinen Werkzeugen gezählt: eingebaut, bereitgestellt, im Lager, zu bauen, dazu nicht gemessen. Anzeige: zu rüsten → in Vorbereitung (bereitgestellt/alle) → bereit zum Einbau → Einbau läuft (eingebaut/alle) → an Maschine; abgeschlossen setzt der Anwender.")], status="bestätigt", notiz="Regressionstest 15.12.2026, Punkt 8.")
 I("Regel_ZollerNachBedarf", "Plausibilitaetspruefung", "Zoller-Liste nach Bedarf", [("regel", "„Warten auf Messung“ steht nach Dringlichkeit: zuerst bereitgestellte, aber ungemessene Exemplare (blockieren den Einbau), dann nach dem frühesten Termin eines offenen Auftrags, der das KPW braucht, zuletzt ohne Auftrag. Offene Messaufträge lassen sich zurückziehen (/api/zoller/zurueckziehen, Datei im Zoller-Ordner bleibt liegen); älter als ein Tag wird markiert.")], status="bestätigt", notiz="Regressionstest 15.12.2026, Punkte 6 und 9. Punkt 9 (Hinweis bleibt stehen) ließ sich nicht nachstellen: der Server löscht den Messauftrag am Exemplar bei der Messung, die Anzeige verschwindet sofort.")
+I("Regel_AuftragsKontext", "Plausibilitaetspruefung", "Arbeitskontext Auftrag beim Zusammenbauen", [("regel", "Wer ein Werkzeug „für einen Auftrag“ zusammenbaut (Auftrag → fehlendes Werkzeug antippen), bleibt im Kontext dieses Auftrags, bis er zur Startseite oder in ein anderes Menü geht. Ein neuer Chip (Scan oder „Neuen Chip initialisieren“) bekommt KPW und passende Aufnahme vorgewählt, das fertige Werkzeug wird für den Auftrag bereitgestellt, und der Werkzeugpass sowie die Chip-Scan-Seite schlagen „Weiter: nächstes Werkzeug des Auftrags“ vor, bis alle vorhanden sind. Ohne Kontext bleibt alles wie vorher. Ist am Server kein Zoller eingerichtet (FINDUS_ZOLLER_AUS), zeigt „Am Zoller einmessen“ das an, statt zu fehlen.")], status="bestätigt", notiz="Befund Anwender 18.12.2026 am Test-PC im Browser; Browser-Test tests/test_e2e_auftragskontext.py.")
 
 # --- 16.12.2026: Automatische Prüfung ausgebaut (Bereich 2, berührt 3, 4, 7, 15)
 I("DQ_DQ26", "Datenqualitaetsregel", "DQ26 Platz an einer Maschine doppelt belegt",
@@ -1393,7 +1394,7 @@ WORTSCHATZ = [
     'preis', 'prioritaet', 'prodat', 'programmierer', 'programmkopf', 'pruefsumme', 'push', 'quelle',
     'radius', 'radiuskorrektur', 'regel', 'reststandzeit', 'richtung', 'roh', 'rolle', 'rueckmeldung',
     'rueckmeldungen', 'ruesten', 'sammlung', 'schema', 'schlagworte', 'schneide', 'schwere', 'seit',
-    'sitzung', 'soll', 'sorte', 'staende', 'stand', 'standardwerkzeug', 'standmenge', 'standort',
+    'initialisiert', 'sitzung', 'soll', 'sorte', 'staende', 'stand', 'standardwerkzeug', 'standmenge', 'standort',
     'standzeit', 'status', 'steuerung', 'stichwort', 'stillstand', 'storniert', 'stueck', 'summe', 'systeme',
     'teilename', 'text', 'token', 'traeger', 'typ', 'uebernommen', 'uebertragung', 'untergrenze',
     'unveraendert', 'veraltet', 'verbrauch', 'verlauf', 'verschleiss', 'verschlissen', 'version',
@@ -1572,6 +1573,7 @@ FELDER = {
     'wartung_status': ('text', '', 'Wartungsstand: ok, bald, fällig'),
     'wartungen': ('liste', '', 'Erfasste Wartungen'),
     'gewartet_am': ('zeitpunkt', '', 'Zeitpunkt der Wartung'),
+    'initialisiert_am': ('zeitpunkt', '', 'Zeitpunkt, zu dem der Chip fest mit der Aufnahme verbunden wurde'),
     'letzter_aufbau_am': ('zeitpunkt', '', 'Letzter Aufbau'),
     'letzter_abbau_am': ('zeitpunkt', '', 'Letzter Abbau'),
     'letzte_wartung_am': ('zeitpunkt', '', 'Letzte Wartung'),
@@ -1773,6 +1775,7 @@ DOKUMENTFELDER = {
     'aufnahmen': {
         'aktiv': 'ist_aktiv',
         'bez': 'bezeichnung',
+        'initialisiert': 'initialisiert_am',
         'inv': 'inventar_nr',
         'typ': 'typ',
         'uid': 'uid',

@@ -3556,6 +3556,12 @@ cnc:Regel_ZollerNachBedarf a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     cnc:status "bestätigt"@de ;
     rdfs:comment "Regressionstest 15.12.2026, Punkte 6 und 9. Punkt 9 (Hinweis bleibt stehen) ließ sich nicht nachstellen: der Server löscht den Messauftrag am Exemplar bei der Messung, die Anzeige verschwindet sofort."@de .
 
+cnc:Regel_AuftragsKontext a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Arbeitskontext Auftrag beim Zusammenbauen"@de ;
+    cnc:regel "Wer ein Werkzeug „für einen Auftrag“ zusammenbaut (Auftrag → fehlendes Werkzeug antippen), bleibt im Kontext dieses Auftrags, bis er zur Startseite oder in ein anderes Menü geht. Ein neuer Chip (Scan oder „Neuen Chip initialisieren“) bekommt KPW und passende Aufnahme vorgewählt, das fertige Werkzeug wird für den Auftrag bereitgestellt, und der Werkzeugpass sowie die Chip-Scan-Seite schlagen „Weiter: nächstes Werkzeug des Auftrags“ vor, bis alle vorhanden sind. Ohne Kontext bleibt alles wie vorher. Ist am Server kein Zoller eingerichtet (FINDUS_ZOLLER_AUS), zeigt „Am Zoller einmessen“ das an, statt zu fehlen." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Befund Anwender 18.12.2026 am Test-PC im Browser; Browser-Test tests/test_e2e_auftragskontext.py."@de .
+
 cnc:DQ_DQ26 a owl:NamedIndividual, cnc:Datenqualitaetsregel ;
     rdfs:label "DQ26 Platz an einer Maschine doppelt belegt"@de ;
     cnc:schwere "fehler" ;

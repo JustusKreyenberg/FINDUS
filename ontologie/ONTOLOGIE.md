@@ -11,7 +11,7 @@ Gemeinsames Vokabular für alle Projekte rund um Werk 2 (Henstedt-Ulzburg): Rüs
 - **Status:** bestätigt · dokumentiert · Annahme · Vorschlag · offen. Nur „bestätigt“ ist an der Maschine/im Test verifiziert.
 - **Personen:** keine Namen und keine einzelnen MA-Nummern in der Ontologie, nur Rollen und Fähigkeiten (Betriebsrat).
 
-Umfang: 146 Begriffe (Klassen), 121 Beziehungen/Merkmale, 320 konkrete Einträge (Maschinen, Parameter, Regeln …).
+Umfang: 146 Begriffe (Klassen), 121 Beziehungen/Merkmale, 321 konkrete Einträge (Maschinen, Parameter, Regeln …).
 
 ## Kernzusammenhang
 
@@ -672,6 +672,7 @@ flowchart LR
 | `Regel_NCFuehrendFINDUS` | NC fertig = Programm in FINDUS abgelegt | regel: Ob das NC-Programm eines Auftrags fertig ist, zeigt FINDUS am abgelegten Programmstand (Sammlung ncprogramme), weil nur dann sicher eine Werkzeugliste vorhanden ist. Der Prodat-Haken a2w_ncdone steht nur als Zusatz dabei (z. B. „in Prodat noch nicht als fertig gemeldet“). — Entscheidung Anwender 15.12.2026. index.html ncText/ncDoc. | bestätigt |
 | `Regel_AuftragsstandZaehlen` | Auftragsstand aus den Werkzeugen gezählt | regel: Der Stand eines Auftrags wird aus seinen Werkzeugen gezählt: eingebaut, bereitgestellt, im Lager, zu bauen, dazu nicht gemessen. Anzeige: zu rüsten → in Vorbereitung (bereitgestellt/alle) → bereit zum Einbau → Einbau läuft (eingebaut/alle) → an Maschine; abgeschlossen setzt der Anwender. — Regressionstest 15.12.2026, Punkt 8. | bestätigt |
 | `Regel_ZollerNachBedarf` | Zoller-Liste nach Bedarf | regel: „Warten auf Messung“ steht nach Dringlichkeit: zuerst bereitgestellte, aber ungemessene Exemplare (blockieren den Einbau), dann nach dem frühesten Termin eines offenen Auftrags, der das KPW braucht, zuletzt ohne Auftrag. Offene Messaufträge lassen sich zurückziehen (/api/zoller/zurueckziehen, Datei im Zoller-Ordner bleibt liegen); älter als ein Tag wird markiert. — Regressionstest 15.12.2026, Punkte 6 und 9. Punkt 9 (Hinweis bleibt stehen) ließ sich nicht nachstellen: der Server löscht den Messauftrag am Exemplar bei der Messung, die Anzeige verschwindet sofort. | bestätigt |
+| `Regel_AuftragsKontext` | Arbeitskontext Auftrag beim Zusammenbauen | regel: Wer ein Werkzeug „für einen Auftrag“ zusammenbaut (Auftrag → fehlendes Werkzeug antippen), bleibt im Kontext dieses Auftrags, bis er zur Startseite oder in ein anderes Menü geht. Ein neuer Chip (Scan oder „Neuen Chip initialisieren“) bekommt KPW und passende Aufnahme vorgewählt, das fertige Werkzeug wird für den Auftrag bereitgestellt, und der Werkzeugpass sowie die Chip-Scan-Seite schlagen „Weiter: nächstes Werkzeug des Auftrags“ vor, bis alle vorhanden sind. Ohne Kontext bleibt alles wie vorher. Ist am Server kein Zoller eingerichtet (FINDUS_ZOLLER_AUS), zeigt „Am Zoller einmessen“ das an, statt zu fehlen. — Befund Anwender 18.12.2026 am Test-PC im Browser; Browser-Test tests/test_e2e_auftragskontext.py. | bestätigt |
 | `Regel_PlatzEindeutig` | Ein Platz je Maschine und Magazin | regel: Ein Platz (T) an einer Maschine ist je Magazin höchstens einmal belegt. server.py prüft das bei jedem Schreiben eines Exemplars (verständliche Meldung), die Datenbank sichert es zusätzlich mit dem eindeutigen Index exemplar_platz_eindeutig (Migration 0008, auch SQLite). Ausgenommen ist Altbestand aus dem Import; doppelte Plätze dort meldet DQ26. Der Browser darf über /api/write kein Exemplar auf eine Maschine buchen – auch „Ausbau direkt auf andere Maschine“ läuft durch /api/einbau. — Regressionstest Einrichter 15.12.2026, Befund 2. Umgesetzt 16.12.2026, Tests tests/test_regression_befunde.py, tests/test_e2e_einrichter.py. | bestätigt |
 | `Regel_Altbestand` | Import an Maschinen ist Altbestand | regel: Ein Import (wer = import bzw. import:<quelle>) legt Werkzeuge an Maschinen als Altbestand an (Exemplar.altbestand = true): der Einsatz wird geöffnet und gekennzeichnet, die Zeile für die Werkzeugtabelle bekommt Status „altbestand“ und wird nie in die Steuerung geschrieben. Der erste normale Aus- oder Einbau hebt das Kennzeichen auf. Grafana: findus.v_uebertragung. — Regressionstest Einrichter 15.12.2026, Befund 6. Umgesetzt 16.12.2026. Zu bestätigen: Einsätze aus dem Import im Controlling herausfiltern? | Vorschlag |
 | `Regel_BefundWirdTest` | Jeder Befund wird ein Test | regel: Jeder Befund aus einem Regressionstest oder Betrieb wird als automatischer Test festgeschrieben (tests/), bevor oder während er behoben wird. Kein Fix ohne Test. Die automatische Prüfung läuft bei jedem Push; ist sie rot, wird nichts nach main übernommen. — Entwicklungsstandard, Bereich 2 (16.12.2026). Erste Befunde: tests/test_regression_befunde.py. | Vorschlag |
@@ -1124,6 +1125,7 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `index` | ganzzahl |  | Interner Index einer Fassung |
 | `index_je_maschine` | objekt |  | Interner Index je Maschine |
 | `inhalt` | text |  | Unveränderter Inhalt einer Lieferung |
+| `initialisiert_am` | zeitpunkt |  | Zeitpunkt, zu dem der Chip fest mit der Aufnahme verbunden wurde |
 | `inventar_nr` | text |  | Inventarnummer einer Aufnahme |
 | `ist_adapter` | wahr |  | Komponente ist ein Adapter |
 | `ist_ag_fertig` | wahr |  | Arbeitsgang ist fertig gemeldet |
@@ -1306,6 +1308,7 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | anforderungen | `zeiten.uebernommen` | `zeiten.uebernommen_am` |
 | aufnahmen | `aktiv` | `ist_aktiv` |
 | aufnahmen | `bez` | `bezeichnung` |
+| aufnahmen | `initialisiert` | `initialisiert_am` |
 | aufnahmen | `inv` | `inventar_nr` |
 | aufnahmen | `wartung_alle` | `wartung_alle_aufbauten` |
 | aufnahmen | `wartungen[].bei_aufbau` | `wartungen[].anzahl_aufbauten` |

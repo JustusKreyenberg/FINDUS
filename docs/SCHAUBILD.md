@@ -1,6 +1,6 @@
 # FINDUS – Schaubild: Funktionen und Ablauf
 
-Stand: 17.12.2026
+Stand: 18.12.2026
 
 **Pflege:** Diese Datei ist die einzige Quelle des Schaubilds. Ändert ein Thread eine Funktion der App oder einen Ablauf, passt er sie hier an. Danach `python3 docs/schaubild/build.py` ausführen und das Artifact „FINDUS Schaubild“ neu veröffentlichen. Die Prüfung auf GitHub meldet, wenn die HTML-Seite nicht neu gebaut wurde.
 
@@ -190,3 +190,4 @@ flowchart LR
 | 17.12.2026 | Zoller: Rundweg FINDUS → Hyperion → FINDUS ohne VF getestet (TFK1 kommt zurück); Messauftrag mit Adapter aus der Aufnahme, nur mit Schneidenform, Messauftragsnummer im LongComment |
 | 17.12.2026 | Oberfläche: PC-/Browser-Ansicht ab 1024 px (Seitenleiste mit den Funktionen der Rolle, breiter Inhalt, zwei Spalten für NC-Programme, Zoller, Datenqualität, KPW); Lesezeichen `/#ansicht-zoller` für feste Arbeitsplätze wie den Zoller-PC (Prototyp) |
 | 17.12.2026 | Teil 4 Datenmodell (ER) – wird von `docs/schaubild/build.py` aus `ontologie/ER-MODELL.md` übernommen |
+| 18.12.2026 | Oberfläche: Arbeitskontext Auftrag beim Zusammenbauen (neuer Chip mit vorgewähltem KPW und passender Aufnahme, danach „Weiter: nächstes Werkzeug des Auftrags“); „Am Zoller einmessen“ nennt fehlende Zoller-Einrichtung (FINDUS_ZOLLER_AUS) und steht auch in der Zoller-Liste |
