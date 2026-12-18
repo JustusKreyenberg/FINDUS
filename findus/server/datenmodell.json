@@ -762,6 +762,8 @@
    "laenge_mm": "laenge",
    "radius_mm": "r",
    "anzahl_zaehne": "zaehne",
+   "spitzenwinkel_grad": "spitzenwinkel",
+   "gewindeanschnitt_mm": "anschnitt",
    "traeger": "traeger",
    "klasse": "klasse",
    "sorte": "sorte",

@@ -1395,7 +1395,7 @@ WORTSCHATZ = [
     'radius', 'radiuskorrektur', 'regel', 'reststandzeit', 'richtung', 'roh', 'rolle', 'rueckmeldung',
     'rueckmeldungen', 'ruesten', 'sammlung', 'schema', 'schlagworte', 'schneide', 'schwere', 'seit',
     'initialisiert', 'sitzung', 'soll', 'sorte', 'staende', 'stand', 'standardwerkzeug', 'standmenge', 'standort',
-    'standzeit', 'status', 'steuerung', 'stichwort', 'stillstand', 'storniert', 'stueck', 'summe', 'systeme',
+    'spitzenwinkel', 'gewindeanschnitt', 'standzeit', 'status', 'steuerung', 'stichwort', 'stillstand', 'storniert', 'stueck', 'summe', 'systeme',
     'teilename', 'text', 'token', 'traeger', 'typ', 'uebernommen', 'uebertragung', 'untergrenze',
     'unveraendert', 'veraltet', 'verbrauch', 'verlauf', 'verschleiss', 'verschlissen', 'version',
     'verwendung', 'vorgang', 'vorrichtung', 'vorschau', 'waermezyklen', 'wartung', 'wartungen', 'werkzeuge',
@@ -1515,6 +1515,8 @@ FELDER = {
     'durchmesser_untergrenze_mm': ('zahl', 'mm', 'Untere Toleranzgrenze des Durchmessers'),
     'durchmesser_obergrenze_mm': ('zahl', 'mm', 'Obere Toleranzgrenze des Durchmessers'),
     'radius_mm': ('zahl', 'mm', 'Schneidenradius'),
+    'spitzenwinkel_grad': ('zahl', 'grad', 'Spitzenwinkel (WinTool CARC), für den Zoller-Prüfschritt beim Bohrer'),
+    'gewindeanschnitt_mm': ('zahl', 'mm', 'Länge des Gewindeanschnitts (WinTool-Komponente ZNOSE), für den Zoller-Prüfschritt beim Gewindebohrer'),
     'radius_untergrenze_mm': ('zahl', 'mm', 'Untere Toleranzgrenze des Radius'),
     'radius_obergrenze_mm': ('zahl', 'mm', 'Obere Toleranzgrenze des Radius'),
     'winkel1_grad': ('zahl', 'grad', 'Winkel 1 der Schneide'),
@@ -1952,6 +1954,8 @@ DOKUMENTFELDER = {
         'laenge': 'laenge_mm',
         'r': 'radius_mm',
         'zaehne': 'anzahl_zaehne',
+        'spitzenwinkel': 'spitzenwinkel_grad',
+        'anschnitt': 'gewindeanschnitt_mm',
         'traeger': 'traeger',
         'klasse': 'klasse',
         'sorte': 'sorte',
@@ -2387,3 +2391,23 @@ OFFEN[:] = [o for o in OFFEN if not o.startswith("Initialdaten Drehen: Excel-Rü
 OFFEN += [
     "Excel-Rüstblätter EMCO: Fragen in docs/analysen/EXCEL-RUESTBLAETTER-EMCO.md Abschnitt 4 (KST bei „DuoTurn“/„HT65“, Bezug mit/ohne Index, Esprit-IDs einheitlich?, Excel weiter pflegen?), danach Import in Sammlung ruestplaene und KPW-Vorschläge Drehen über das Inventar.",
 ]
+
+# =================================================================== 18.12.2026 (4): Prüfschritt und Standardtoleranzen wie VF
+for i in I_:
+    if i["id"] == "Zoller_Pruefschritt":
+        i["props"] = [("bedeutung", "VF stellt bei Bohrern (VF-Gruppe 1001) und Gewindebohrern (1004) mit WinTool-Form nicht "
+                                    "4/14/104/21 eine Stufe IsCheckStep True voran (ZollerCheckStep.js, Global/Common/CheckStep*.js). "
+                                    "Bohrer: Form 34, FocusArea.1, Measure2dMoveCenter, CountEdges = Zähne, Z = Z − tan(90° − "
+                                    "Spitzenwinkel/2)·Ø/2, X = Ø/2 ±0,05, Messfenster Ø/3 bei Ø < 12. Gewindebohrer: Form 57, "
+                                    "Cris 360°, Z = Z − Gewindeanschnitt (WinTool-Komponente ZNOSE) − 1, X = Ø/2 ±0,1, Suchlauf Z aus. "
+                                    "Pilot schreibt dessen Z = Soll zurück; FINDUS überspringt Prüfschritte beim Einlesen.")]
+        i["status"] = "bestätigt"
+        i["notiz"] = ("server.zoller_pruefschritt; geprüft gegen VF-Dateien 59549 (M8) und 59551 (Bohrer Ø 11,5, M12×1,5), "
+                      "18.12.2026. Ohne Spitzenwinkel bzw. Anschnitt entfällt der Prüfschritt.")
+I("Regel_ZollerStandardtoleranz", "Plausibilitaetspruefung", "Messtoleranzen ohne WinTool-Min/Max",
+  [("regel", "Wie VF (LaengenOber/UnterTol.js, QuerOber/UnterTol.js): Fräser/Scheiben/Fasen (5001/5004/5007) Z +3/−0,2, "
+             "Eckmesserkopf (5002) Z +0,5/−0,3, Bohren Z −0,2, Drehen Z ±2; X ±0,3 bei 5001/5002/5004/5005. Mit WinTool-"
+             "Min/Max gelten diese.")],
+  status="bestätigt", notiz="server.zoller_toleranz_standard; VF-Dateien 18.12.2026.")
+OFFEN[:] = [o for o in OFFEN if not o.startswith(("Zoller: Prüfschritt (IsCheckStep) wie VF nachbauen",
+                                                  "Zoller: Z-Toleranzen der VF-Datei"))]

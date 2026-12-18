@@ -331,3 +331,52 @@ def test_vf_ist_tfk_leer_und_hostname(tmp_path):
 def ET_parse(pfad):
     import xml.etree.ElementTree as ET
     return ET.parse(pfad).getroot()
+
+
+def _messauftrag(tmp_path, kw, kpw):
+    db = neue_db(tmp_path)
+    uid = "E0:04:01:00:00:00:00:09"
+    db.schreiben([{"op": "set", "c": "kpw", "id": kw, "d": kpw},
+                  {"op": "set", "c": "exemplare", "id": uid, "d": {"kw": kw, "messen": "offen", "aktiv": True}}], wer="test")
+    aus = tmp_path / f"soll{kw}"
+    aus.mkdir()
+    sid = server.zoller_messauftrag(db, str(aus), uid, "7229")
+    import xml.etree.ElementTree as ET
+    return ET.fromstring((aus / f"{sid}_{kw}.xml").read_text(encoding="utf-8-sig").encode("utf-8")).findall(".//Step")
+
+
+def test_pruefschritt_wie_vf(tmp_path):
+    """Prüfschritt und Toleranzen wie in den VF-Dateien vom Hyperion (18.12.2026, Aufträge 59549/59551):
+    Gewindebohrer Z − Anschnitt − 1 mit Form 57/Cris 360°, Bohrer Z − Spitzenlänge mit Form 34/MoveCenter,
+    Fräser ohne Prüfschritt mit Z +3/−0,2 und X ±0,3."""
+    hsk = {"traeger": "01 HSK-A-063"}
+    # M8 (10153): Anschnitt 1,9 → 147,1
+    st = _messauftrag(tmp_path, "10153", {**hsk, "klasse": "030102  Gewindebohrer-M-SL", "d": 8, "anschnitt": 1.9,
+                                          "mess": [{"nr": 1, "z": 150, "fokus": "05"}]})
+    p, m = st
+    assert [p.findtext(f) for f in ("Position", "CES", "MsrMode", "ZNominal", "XNominal", "XUpperTol", "XLowerTol",
+                                    "IsCheckStep", "SearchRunZ", "DoPrint")] == \
+        ["1", "57", "Measure2dCris360", "147.1", "4", "0.1", "-0.1", "True", "False", "False"]
+    assert [m.findtext(f) for f in ("Position", "CES", "MsrMode", "ZNominal", "ZLowerTol", "XNominal", "IsCheckStep")] == \
+        ["2", "5", "Measure2dMoveCross", "150", "-0.2", "0", "False"]
+    assert m.find("XUpperTol") is None and m.find("ZUpperTol") is None
+    # M12×1,5 (11105): Anschnitt 4,5 → 164,5
+    p, m = _messauftrag(tmp_path, "11105", {**hsk, "klasse": "030106  Gewindebohrer-M-F-SL", "d": 12, "anschnitt": 4.5,
+                                            "mess": [{"nr": 1, "z": 170, "fokus": "05"}]})
+    assert (p.findtext("ZNominal"), p.findtext("XNominal"), m.findtext("ZNominal")) == ("164.5", "6", "170")
+    # Bohrer Ø 11,5, 140° (10914): 163 − tan(20°)·5,75 = 160,907
+    p, m = _messauftrag(tmp_path, "10914", {**hsk, "klasse": "010101  Bohrer", "d": 11.5, "spitzenwinkel": 140,
+                                            "zaehne": 1, "mess": [{"nr": 1, "z": 163, "fokus": "05"}]})
+    assert [p.findtext(f) for f in ("CountEdges", "CES", "Focus", "MsrMode", "MsrRangeWidth", "ZNominal", "XNominal",
+                                    "XUpperTol", "XLowerTol", "SearchRunZ", "IsCheckStep")] == \
+        ["1", "34", "FocusArea.1", "Measure2dMoveCenter", "3.6", "160.907", "5.75", "0.05", "-0.05", "True", "True"]
+    assert (m.findtext("CES"), m.findtext("ZNominal"), m.findtext("ZLowerTol")) == ("5", "163", "-0.2")
+    # Fräser (10165): kein Prüfschritt, VF-Standardtoleranzen
+    (m,) = _messauftrag(tmp_path, "10165", {**hsk, "klasse": "020101  Schaftfräser", "d": 8,
+                                           "mess": [{"nr": 1, "z": 144, "x": 8, "fokus": "21"}]})
+    assert [m.findtext(f) for f in ("CES", "MsrMode", "ZUpperTol", "ZLowerTol", "XNominal", "XUpperTol", "XLowerTol")] == \
+        ["21", "Measure2dCris360", "3", "-0.2", "4", "0.3", "-0.3"]
+    # ohne Anschnitt kein Prüfschritt, die Messung bleibt
+    (m,) = _messauftrag(tmp_path, "10999", {**hsk, "klasse": "030102  Gewindebohrer-M-SL", "d": 8,
+                                           "mess": [{"nr": 1, "z": 150, "fokus": "05"}]})
+    assert m.findtext("IsCheckStep") == "False" and m.findtext("Position") == "1"
