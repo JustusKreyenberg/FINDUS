@@ -129,8 +129,14 @@ def eingang_verarbeiten(db, log=print, nur=None):
         if nur and quelle not in nur:
             continue
         ordner = os.path.join(basis, "eingang", unter)
-        os.makedirs(ordner, exist_ok=True)
-        dateien, grund = pruefen(ordner)
+        try:
+            os.makedirs(ordner, exist_ok=True)
+            dateien, grund = pruefen(ordner)
+        except OSError as e:
+            # Ein fehlender/gesperrter Unterordner (z. B. auf einer Freigabe ohne Anlegen-Recht) darf die anderen Quellen nicht aufhalten
+            log(f"{quelle}: Ordner {ordner} nicht nutzbar ({e}) – übersprungen. Ordner von Hand anlegen oder Rechte prüfen.")
+            ergebnisse[quelle] = {"status": "fehler", "meldung": f"Ordner nicht nutzbar: {e}"}
+            continue
         if not dateien:
             if grund:
                 log(f"{quelle}: {grund} – später")
@@ -149,8 +155,13 @@ def eingang_verarbeiten(db, log=print, nur=None):
         if nur and quelle not in nur:
             continue
         ordner = os.path.join(basis, "eingang", unter)
-        os.makedirs(ordner, exist_ok=True)
-        dateien, grund = pruefen(ordner)
+        try:
+            os.makedirs(ordner, exist_ok=True)
+            dateien, grund = pruefen(ordner)
+        except OSError as e:
+            log(f"{quelle}: Ordner {ordner} nicht nutzbar ({e}) – übersprungen. Ordner von Hand anlegen oder Rechte prüfen.")
+            ergebnisse[quelle] = {"status": "fehler", "meldung": f"Ordner nicht nutzbar: {e}"}
+            continue
         if not dateien:
             if grund:
                 log(f"{quelle}: {grund} – später")

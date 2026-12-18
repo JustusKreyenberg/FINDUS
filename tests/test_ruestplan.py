@@ -123,3 +123,20 @@ def test_eingang_ruestblaetter(tmp_path, monkeypatch, db):
     assert erg["ruestblaetter"]["zaehler"]["neu"] == 1 and not p.exists()
     assert any("ruestblaetter: ok" in m for m in meld)
     assert list((tmp_path / "daten" / "archiv").glob("*/ruestblaetter/ruestblaetter.json"))
+
+
+def test_gesperrter_ordner_haelt_andere_quellen_nicht_auf(tmp_path, monkeypatch, db):
+    """Kann der Dienst einen Unterordner nicht anlegen (Freigabe ohne Rechte), laufen die anderen Quellen weiter."""
+    monkeypatch.setenv("FINDUS_DATEN", str(tmp_path / "daten"))
+    echt = os.makedirs
+
+    def makedirs(p, *a, **k):
+        if p.endswith("ruestblaetter"):
+            raise PermissionError(5, "Zugriff verweigert", p)
+        return echt(p, *a, **k)
+    monkeypatch.setattr(importe.os, "makedirs", makedirs)
+    meld = []
+    erg = importe.eingang_verarbeiten(db, log=meld.append)
+    assert erg["ruestblaetter"]["status"] == "fehler"
+    assert any("ruestblaetter: Ordner" in m and "übersprungen" in m for m in meld)
+    assert (tmp_path / "daten" / "eingang" / "wintool").is_dir()      # andere Quellen wurden trotzdem angesehen
