@@ -12,7 +12,7 @@ Der Name „FINDUS“ steht für das größte Teilprojekt, die Werkzeugverwaltun
 | `plantafel/` | Plantafel in Grafana: SQL, Dashboards, Alarmierung |
 | `portal/` | Portallader-NC-Programme (Sinumerik, Kanal 4) und Esprit-Makros |
 | `ontologie/` | Begriffe und Beziehungen des ganzen Projekts. **Nur `quelle.py` bearbeiten**, dann `python3 build.py` |
-| `docs/` | **`docs/SERVER-AUFBAU.md`** = neuen Server aufbauen, Sicherung, Wiederherstellung. Anleitungen, Dateiformate, Prodat-/Grafana-Handout, Analysen, Inventur. **`docs/SCHAUBILD.md`** = Schaubild der App-Funktionen und Abläufe (Seite: `docs/schaubild/`). **`docs/HILFE.md`** = Hilfe für Anwender (Quelle `docs/hilfe/texte.json`, erscheint in der App unter „?“) |
+| `docs/` | **`docs/ENTWICKLUNGSSTANDARDS.md`** = Benennung, Abhängigkeiten, Tests, Datenbank, Binärdateien. **`docs/SERVER-AUFBAU.md`** = neuen Server aufbauen, Sicherung, Wiederherstellung. Anleitungen, Dateiformate, Prodat-/Grafana-Handout, Analysen, Inventur. **`docs/SCHAUBILD.md`** = Schaubild der App-Funktionen und Abläufe (Seite: `docs/schaubild/`). **`docs/HILFE.md`** = Hilfe für Anwender (Quelle `docs/hilfe/texte.json`, erscheint in der App unter „?“) |
 | `db/` | Migrationen für die eigenen Datenbanken (FINDUS, LUNA) und `migrate.py` zum Einspielen – siehe `db/migrations/README.md` |
 | `tests/` | automatische Tests (pytest) |
 
@@ -72,15 +72,15 @@ cd ontologie && python3 build.py
 # → ONTOLOGIE.md, cncnow.ttl, ontologie_pg.sql, cncnow.json
 ```
 
-## Noch nicht im Repo (liegen nur lokal bzw. fehlten im Claude-Projekt)
+## Noch nicht im Repo
 
-- `findus/server/static/index.html` (Web-Oberfläche)
-- `findus/server/requirements.txt`, `findus.service`, `Caddyfile`
-- `.bat`-Dateien: einrichten, starten, auftraege_laden, verbrauch_laden, wintool_laden, lsv2_test
-- `export/assets/kreyenberg_logo.png`
-- `portal/PARAMETER_MAIN_V2.SPF`
+Diese Dateien liegen nur auf dem Rechner des Anwenders und müssen bei Bedarf von der Festplatte ergänzt werden:
 
-Bitte von der Festplatte ergänzen.
+- `export/assets/kreyenberg_logo.png` (LUNA, Proforma-PDF)
+- `portal/PARAMETER_MAIN_V2.SPF` (Portallader)
+- Lato-Schriften (optional)
+
+Das Server-Paket, die Web-Oberfläche und die `.bat`-Dateien sind seit dem 12.12.2026 im Repo (`findus/server/`).
 
 ## Herkunft
 
