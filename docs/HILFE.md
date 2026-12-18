@@ -303,10 +303,12 @@ Alle Rüstpläne: je Artikel, Zeichnungsindex und Maschine, was beim Rüsten gil
 Was beim Rüsten dieses Artikels an dieser Maschine gilt: Spannung je Spindel, Revolver mit allen Plätzen, Magazin, Portal, Prüfmittel und Änderungen.
 
 1. Oben stehen Hinweise: anderer Zeichnungsindex als im Auftrag, andere Maschine, NC-Programm inzwischen mit neuerem Index.
-2. Im Revolver einen Platz antippen: darunter stehen Halter, Schneide, Operation, Ausspannlänge und Soll-Standzeit. Innen Plätze 1–12, außen 13–24 (zweiter Platz derselben Station), grüner Punkt = angetriebenes Werkzeug.
-3. „Alle Plätze als Liste“ zeigt den Revolver als Tabelle, „Drucken“ druckt den Plan.
-4. „Fassungen“ zeigt den internen Index jeder Fassung und zu welchem NC-Index sie gehört.
-5. Einrichter, Programmierer und Meister können „Ab jetzt führt FINDUS“ wählen: Dann ändern Excel-Importe diesen Plan nicht mehr.
+2. Der Revolver ist im Maßstab gezeichnet, Blick in Spindelrichtung. Dunkle Nummern 1–12 = Hauptspindel, orange 13–24 = Gegenspindel (zweiter Platz derselben Station), grüner Punkt = angetrieben, gestrichelt = liegt dahinter.
+3. Nummer antippen: Darunter erscheint die Station von der Seite mit Ausspannlänge, dazu Halter, Schneide, Operation und Soll-Standzeit. „Gelesen“ zeigt, was FINDUS aus dem Text im Rüstblatt erkannt hat, „Angenommen“, was dort fehlt.
+4. Beim Magazin der Frässpindel den Platz in der Tabelle antippen, dann erscheint die Skizze des Werkzeugs.
+5. „Alle Plätze als Liste“ zeigt den Revolver als Tabelle, „Drucken“ druckt den Plan.
+6. „Fassungen“ zeigt den internen Index jeder Fassung und zu welchem NC-Index sie gehört.
+7. Einrichter, Programmierer und Meister können „Ab jetzt führt FINDUS“ wählen: Dann ändern Excel-Importe diesen Plan nicht mehr.
 
 > Zeichnungsindex und interner Index gehören zusammen: Passt der Rüstplan nicht mehr zum NC-Programm an der Maschine, erscheint ein Hinweis.
 

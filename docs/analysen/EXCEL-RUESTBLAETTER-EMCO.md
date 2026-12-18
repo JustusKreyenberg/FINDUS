@@ -58,7 +58,14 @@ Zahlen aus dem Leseskript: 2115 Werkzeugzeilen (968 Duoturn-Revolver, 536 Hypert
 | 2 | FINDUS (je Plan „Ab jetzt führt FINDUS“) | Excel-Importe für diesen Plan werden ignoriert; Pflege in FINDUS, Ausdruck als Tabelle („Drucken“) |
 | 3 | FINDUS | nur digital in der Rüstumgebung: Revolver als Bild, Plätze anklicken, später per Scan (Chip am Halter → Platz) |
 
-**Oberfläche:** Kachel „Rüstpläne“ (Einrichter, Programmierer), im Auftrag „Rüstplan: Revolver, Spannung, Standzeiten“. Revolver als SVG mit 12 Stationen (innen Platz 1–12, außen 13–24, grüner Punkt = angetrieben), Platz antippen → Halter, Schneide, Operation, Ausspannlänge, Soll-Standzeit. Dazu Spannung je Kanal/Spindel, Magazin als Tabelle, Portal, Prüfmittel, Änderungen, Fassungen. Hinweise bei anderem Zeichnungsindex als im Auftrag, anderer Maschine, unbekannter Maschine und neuerem NC-Index.
+**Oberfläche:** Kachel „Rüstpläne“ (Einrichter, Programmierer), im Auftrag „Rüstplan: Revolver, Spannung, Standzeiten“. Revolver im Maßstab (siehe „Darstellung“), Platz antippen → Seitenansicht der Station, Halter, Schneide, Operation, Ausspannlänge, Soll-Standzeit. Dazu Spannung je Kanal/Spindel, Magazin als Tabelle, Portal, Prüfmittel, Änderungen, Fassungen. Hinweise bei anderem Zeichnungsindex als im Auftrag, anderer Maschine, unbekannter Maschine und neuerem NC-Index.
+
+**Darstellung (18.12.2026):** Vorderansicht in Spindelrichtung, gewählte Station als Seitenansicht (Hauptspindel links, Gegenspindel rechts), Magazin als KPW-Skizze. `rpTeil()` in `index.html` liest aus dem Freitext:
+- Art des Werkzeugs, Schaft, Plattenform, -größe und Eckenradius (ISO-Bezeichnung bzw. WinTool-Syntax), Stechbreite, Ø.
+- Ausspannlänge aus dem Rüstblatt, ersatzweise „AL“ im Halternamen, ersatzweise aus dem KPW.
+- Ø und Schneidenlänge aus den KPW-Maßen, wenn die KPW-Nummer im Rüstblatt steht oder die Herstellernummer der Schneide zu einem Verbrauchswerkzeug mit KPW passt.
+
+Die Ansicht nennt unter „Gelesen“, was erkannt wurde, und unter „Angenommen“, was fehlt. Revolverscheibe, Halterkörper und ER-Mutter sind Typmaße (BMT55, Anlagefläche 64 × 64), keine Maße der echten Halter. Nicht für Kollisionsprüfung geeignet. Test `tests/test_e2e_ruestplan.py` (nachgebaute Daten).
 
 **Ablauf heute:** `py ruestblatt_excel_lesen.py --quelle <Ordner mit den Excel-Blättern> --ziel C:\FINDUS-Daten\eingang\ruestblaetter` → der Importlauf (alle 15 min) übernimmt `ruestblaetter.json` und legt sie ins Archiv.
 
@@ -78,4 +85,5 @@ Zahlen aus dem Leseskript: 2115 Werkzeugzeilen (968 Duoturn-Revolver, 536 Hypert
 5. Blatt „Zoller“ in der Excel-Vorlage ist überall leer – kann entfallen.
 6. 24 der 165 Blätter (RB_00142–00165) noch nicht ausgewertet (Verbindungsabbruch).
 7. **Esprit-Namen als echte IDs** (Anwender 18.12.2026): Auch beim Drehen sollen eindeutige Werkzeug-IDs entstehen statt Rollennamen wie `HSP_W` – klärt der Anwender mit der Programmierung.
+9. **Echte Halterkörper:** WTO-/Sauter-Maße aus Katalog oder STEP statt Typmaß; Erkennung des Freitexts an den echten 154 Plänen prüfen („Werkzeugart nicht erkannt“, falsch gelesene Ø).
 8. **Nummernkreis Drehen** (Anwender 18.12.2026): NC-Nummern wie beim Fräsen, 2 Buchstaben kinematische Gruppe + 5 Ziffern. Hyperturn = AU (laut VF), Duoturn 7158/7159 und Twin 7072 noch festlegen. Der Rüstplan zeigt bei alten Nummern einen Hinweis.
