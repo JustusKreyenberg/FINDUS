@@ -292,6 +292,8 @@ Ohne Angabe gelten `FINDUS_ZOLLER_EIN` / `FINDUS_ZOLLER_AUS` aus der `.env` (meh
 - `LongComment` kommt als `Auftrag GUID` zurück, TFK1 (Chip-UID) und TFK3 werden zurückgespiegelt, leere TFK-Felder als `Leer`. Bei Ausgabe über eine Testmaschine ist `HostName` leer; FINDUS nimmt den Zoller dann aus dem Messauftrag.
 - Pilot legt einen unbekannten Werkzeugdatensatz aus dem Einrichteblatt selbst an (Gruppe „ohne Gruppenzugehörigkeit“).
 - Beispiel der Ist-Daten (anonymisiert): `tests/beispiele/zoller/findus_rundweg_m2010.xml`.
+- **Zweites Format (18.12.2026):** Über die Kommunikation „Lokale Festplatte“ schreibt Pilot sein eigenes Format `Data/SettingSheet` (Dateien `XMLReinhausenFormatter_N.xml` auf dem Zoller-PC; „ValueFacturing XML“ heißt intern `XMLReinhausenFormatter`). FINDUS liest es ebenfalls: Z = `Step/ZActual`, X = `XActual` (Radius), `RadiusActual`, `Angle1Actual`/`Angle2Actual`, erste gemessene Stufe je Tool. Beispiel `tests/beispiele/zoller/pilot_lokale_festplatte_m2010.xml`.
+- Den Adapter führt Pilot am Tool als `<UsedAdapterId>`; der Messauftrag enthält deshalb `<UsedAdapterId>` und `<AdapterId>`.
 
 **Messvorgabe aus WinTool:** Je Komplettwerkzeug bis zu 3 Messpunkte (Tools.Z1/X1/R1, Z2/X2 …) mit Toleranzen
 (Z1Min/Max, X1Min/Max), Messfokus (Focus1: 21 = Durchmesser + Länge, 05 = Länge an der Spitze) und Messprogramm (Prog1).

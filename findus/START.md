@@ -251,11 +251,12 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
     - **Pilot legt einen unbekannten Werkzeugdatensatz selbst an** (10165, „ohne Gruppenzugehörigkeit“) → die Frage nach der Pflege der Zoller-Datensätze nach VF ist damit weitgehend beantwortet.
     - **Adapter** musste von Hand gewählt werden. Liste Hyperion: 1 HSK63, 2 BBT30, 10 HSK63, 11 BMT55, 12 BBT30, 13 BMT55 85 mm, 14 BMT55 100 mm, 20 VDI-D25, 60 VDI-30. FINDUS wählt ihn jetzt aus der Aufnahme des KPW (`zoller_adapter`, `FINDUS_ZOLLER_ADAPTER`) und schreibt `<AdapterId>` – Feldname noch unbestätigt.
     - Beispiel `tests/beispiele/zoller/findus_rundweg_m2010.xml`, Tests in `tests/test_zoller.py`.
+    - **Nachtrag 18.12.2026 – Datei von „Lokale Festplatte“ gefunden** (lokal auf dem Zoller-PC, `XMLReinhausenFormatter_N.xml`): Pilot schreibt dort **sein eigenes Format** `Data/SettingSheet` mit dem kompletten Einrichteblatt (Adapter mit Kalibrierung, Maschine, Stufe mit Soll/Ist, Messzeiten, Toleranz-Ergebnis), nicht `EinstellSystemIstDaten`. Der Postprozessor „ValueFacturing XML“ heißt intern `XMLReinhausenFormatter`. `server.zoller_auswerten` liest jetzt beide Formate (`_pilot_nach_ist`), Beispiel `tests/beispiele/zoller/pilot_lokale_festplatte_m2010.xml`. Am Tool führt Pilot den Adapter als `<UsedAdapterId>` (und `<UsedAdapterName>`); FINDUS schreibt deshalb `<UsedAdapterId>` und `<AdapterId>`, bis der Test zeigt, welches Feld Pilot beim Einlesen nimmt (Testdateien 90000002 nur `AdapterId`, 90000003 beide).
 - **Offen:**
   - **Zoller-PC (17.12.2026, → 4):** Die Oberfläche läuft jetzt auch am PC im Browser (Lesezeichen `/#ansicht-zoller`); Werkzeug wird aus der Liste gewählt, ein NFC-Leser ist nicht nötig. Am echten Zoller-PC testen.
   - **VF-Soll-Datei mit KPW 10165** (Programmierer erzeugt sie, sofort aus `SollDaten` kopieren, weil Pilot sie abholt): Feldname/Wert des Adapters bestätigen, Z-Soll und Toleranzen vergleichen. Dazu die passende Ist-Datei aus `IstDatenProduktiv\Archive`.
   - Adapter: Unterschied 1/10 (HSK63) und 2/12 (BBT30), wann 11/13/14 (BMT55)? Liste des Venturion 7202.
-  - Zielordner von „Lokale Festplatte“ an M-2010 finden (Ausgabe hat geklappt, Datei noch nicht gefunden; neben der Maschine steht „ValueFacturing XML 8773371“). Für den Pilot eine Pilot-Maschine „FINDUS“ mit Ausgabe in einen Freigabeordner anlegen, den `--zoller-ein` liest.
+  - ~~Zielordner von „Lokale Festplatte“ finden~~ gefunden 18.12.2026 (lokal auf dem Zoller-PC, Pilot-Format). Für den Pilot eine Pilot-Maschine „FINDUS“ mit Ausgabe in einen Freigabeordner anlegen, den `--zoller-ein` liest.
   - Zweiter Test mit echtem Exemplar (Chip auf der Aufnahme), sobald der Test-PC Netz zum Zoller hat; Messvorgabe aus WinTool (Z-Soll, Fokus) mitschicken.
   - Parallelbetrieb: `IstDatenProduktiv\Archive` lesend mit `--zoller-ab`
   - Etiketten (VF-Crystal-Report)
@@ -397,6 +398,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 18.12.2026: Zoller – Ausgabe über „Lokale Festplatte“ ist das Pilot-eigene Format Data/SettingSheet; FINDUS liest es jetzt mit, Adapter zusätzlich als `UsedAdapterId` im Messauftrag (Bereich 6).
 - 17.12.2026 (ER-Modell): Logisches Datenmodell (Entitäten, Verweise) in der Ontologie, Diagramme in `ontologie/ER-MODELL.md` und im Schaubild, Prüfung jedes Verweisfelds in der CI, Regel DQ27 „Verweis ins Leere“ (Bereich 2).
 - 17.12.2026 (Feldnamen): Einheitliche Feldnamen – Konvention und Verzeichnis in der Ontologie, Tabellen und Sichten umgebaut (Migration 0009), Prüfung in der automatischen Prüfung, Umbau-Migration mit Rückfall auf die Sicherung (Bereich 2, Zeile in 3).
 - 17.12.2026: Lückenanalyse WinTool/VF gegen FINDUS und Fahrplan bis zur Ablösung (`docs/FAHRPLAN.md`, Sheet mit Blättern „Lücken“ und „Fahrplan“); Pilot-Meilenstein 29.01.2027, Termine sind Vorschlag (Bereich 15).

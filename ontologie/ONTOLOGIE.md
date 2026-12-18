@@ -11,7 +11,7 @@ Gemeinsames Vokabular für alle Projekte rund um Werk 2 (Henstedt-Ulzburg): Rüs
 - **Status:** bestätigt · dokumentiert · Annahme · Vorschlag · offen. Nur „bestätigt“ ist an der Maschine/im Test verifiziert.
 - **Personen:** keine Namen und keine einzelnen MA-Nummern in der Ontologie, nur Rollen und Fähigkeiten (Betriebsrat).
 
-Umfang: 146 Begriffe (Klassen), 121 Beziehungen/Merkmale, 317 konkrete Einträge (Maschinen, Parameter, Regeln …).
+Umfang: 146 Begriffe (Klassen), 121 Beziehungen/Merkmale, 318 konkrete Einträge (Maschinen, Parameter, Regeln …).
 
 ## Kernzusammenhang
 
@@ -897,6 +897,7 @@ flowchart LR
 | `SS_NCAblage` | NC-Programm ablegen (FINDUS) | bedeutung: POST /api/ncprogramm/ablegen?datei=…[&maschine=KST] mit der NC-Datei als Body (Programmierer; Einrichter nur mit maschine=), POST /api/ncprogramm/uebertragen {nr, maschine, index}, GET /api/ncprogramm?nr=…; Kommandozeile ncprogramm.py ablegen/ordner/uebertragen/zeigen/lesen. ordner liest einen Netzordner nur (verschiebt nichts). — Oberfläche für die Rolle Programmierer noch offen (docs/NC-PROGRAMM-ABLAGE.md). | Vorschlag |
 | `Zoller_Pilot_Maschine` | Pilot-Maschine = Ziel der Ist-Daten | bedeutung: In Pilot bestimmt die gewählte Maschine (Datenausgabe) Postprozessor und Kommunikation der Ist-Daten. Hyperion 7229: 'ValueFacturing' (Postprozessor ValueFacturing XML, Kommunikation ValueFacturing → IstDatenProduktiv), Testmaschinen M-2009/M-2010 (Kommunikation Lokale Festplatte; M-2010 seit 17.12.2026 mit Postprozessor ValueFacturing XML für Tests ohne VF), M-001 Hermle C 20 U. — Für den Pilot eine eigene Maschine 'FINDUS' mit Ausgabe in den Freigabeordner anlegen, den server.py liest (--zoller-ein). | bestätigt |
 | `Zoller_Adapter_7229` | Spindeladapter am Hyperion 500 (KST 7229) | bedeutung: 1 HSK63, 2 BBT30, 10 HSK63, 11 BMT55, 12 BBT30, 13 BMT55 85 mm, 14 BMT55 100 mm, 20 VDI-D25, 60 VDI-30. FINDUS wählt den Adapter aus der Aufnahme des KPW (WinTool-Maschinentyp, z. B. '01 HSK-A-063' → HSK63 → 1), abweichend über FINDUS_ZOLLER_ADAPTER (auch je Zoller). — Liste vom Anwender 17.12.2026. Offen: Unterschied 1/10 und 2/12, Wahl zwischen 11/13/14; Feldname AdapterId an einer VF-Soll-Datei bestätigen. | Vorschlag |
+| `Zoller_Pilot_Format` | Pilot-Format Data/SettingSheet (Ausgabe über Lokale Festplatte) | bedeutung: Komplettes Einrichteblatt wie Pilot es intern führt: SettingSheet mit Adapter (AdapterId, AdapterType, Kalibrierung), Machine (MachineId, PostProcessorId, CommunicationDevice), ToolList/ToolInList/Tool (ToolId, DuploNo, ValueFacturingTFK1–3, UsedAdapterId, UsedAdapterName) und Step (ZNominal/XNominal, ZActual/XActual als Radius, RadiusActual, Angle1/2Actual, MeasureStartTime/EndTime, MeasureResult mit IsToleranceOk). Postprozessor 'ValueFacturing XML' = Zoller.Dnc.Formatter.XMLReinhausen.XMLReinhausenFormatter; Kommunikation 'Lokale Festplatte' = File.LocalHarddisk. — Dateien XMLReinhausenFormatter_1/2.xml vom Hyperion 7229, Test 90000001 (17.12.2026); server._pilot_nach_ist liest es. | bestätigt |
 
 ### VF-AG-Status
 

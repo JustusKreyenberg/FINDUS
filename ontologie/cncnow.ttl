@@ -3633,3 +3633,9 @@ cnc:Regel_Verweise a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     cnc:regel "Jeder Verweis zwischen Sammlungen steht in BEZIEHUNGEN (quelle.py) mit Ziel, Kardinalität und Bedeutung. Daraus entstehen das ER-Diagramm und die Regel DQ27 „Verweis ins Leere“. Jedes Feld …_id, …_nr oder uid ist eigener Schlüssel, Verweis oder externer Schlüssel (EXTERNE_SCHLUESSEL); die automatische Prüfung erzwingt das." ;
     cnc:status "bestätigt"@de ;
     rdfs:comment "17.12.2026 (Bereich 2/3). Grundlage für echte Fremdschlüssel, wenn FINDUS Prodat ablöst."@de .
+
+cnc:Zoller_Pilot_Format a owl:NamedIndividual, cnc:Datenschnittstelle ;
+    rdfs:label "Pilot-Format Data/SettingSheet (Ausgabe über Lokale Festplatte)"@de ;
+    cnc:bedeutung "Komplettes Einrichteblatt wie Pilot es intern führt: SettingSheet mit Adapter (AdapterId, AdapterType, Kalibrierung), Machine (MachineId, PostProcessorId, CommunicationDevice), ToolList/ToolInList/Tool (ToolId, DuploNo, ValueFacturingTFK1–3, UsedAdapterId, UsedAdapterName) und Step (ZNominal/XNominal, ZActual/XActual als Radius, RadiusActual, Angle1/2Actual, MeasureStartTime/EndTime, MeasureResult mit IsToleranceOk). Postprozessor 'ValueFacturing XML' = Zoller.Dnc.Formatter.XMLReinhausen.XMLReinhausenFormatter; Kommunikation 'Lokale Festplatte' = File.LocalHarddisk." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Dateien XMLReinhausenFormatter_1/2.xml vom Hyperion 7229, Test 90000001 (17.12.2026); server._pilot_nach_ist liest es."@de .

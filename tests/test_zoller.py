@@ -175,7 +175,7 @@ def test_messauftrag_wie_am_hyperion_geprueft(tmp_path, monkeypatch):
     aus.mkdir()
     sid = server.zoller_messauftrag(db, str(aus), UID, "7229")
     inhalt = (aus / f"{sid}_10067.xml").read_text(encoding="utf-8-sig")
-    assert f"<LongComment>{sid}</LongComment>" in inhalt and "<AdapterId>1</AdapterId>" in inhalt
+    assert f"<LongComment>{sid}</LongComment>" in inhalt and "<AdapterId>1</AdapterId>" in inhalt and "<UsedAdapterId>1</UsedAdapterId>" in inhalt
     assert "<CES>21</CES>" in inhalt and f"<ValueFacturingTFK3>{sid}</ValueFacturingTFK3>" in inhalt
 
     db.schreiben([{"op": "set", "c": "kpw", "id": "10068", "d": {"bez": "FR-D8", "mess": [{"x": 8}]}},
@@ -209,4 +209,28 @@ def test_rueckweg_ohne_hostname_und_uid_als_guid(tmp_path):
     assert erg.startswith("ok"), erg
     e, _ = db.hole("exemplare", UID)
     assert e["mw"][-1]["geraet"] == "7229" and e["mw"][-1]["auftrag"] == sid
+    assert db.hole("messauftraege", str(int(sid)))[0]["status"] == "erledigt"
+
+
+def test_pilot_format_lokale_festplatte(tmp_path):
+    """Pilot schreibt über „Lokale Festplatte“ sein eigenes Format Data/SettingSheet (Hyperion 7229, 17.12.2026).
+    FINDUS liest daraus Z/X/R/Winkel der ersten gemessenen Stufe; ungemessene Werkzeuge werden gemeldet."""
+    db = neue_db(tmp_path)
+    aus = tmp_path / "soll"
+    aus.mkdir()
+    sid = server.zoller_messauftrag(db, str(aus), UID, "7229")
+    xml = f"""<?xml version="1.0" encoding="utf-8"?><Data><SettingSheet><SettingSheetId>{sid}</SettingSheetId>
+      <LongComment>{sid}</LongComment><ToolList>
+      <ToolInList><Tool><ToolId>10067</ToolId><DuploNo>1</DuploNo><ValueFacturingTFK1>E004015A3C217F09</ValueFacturingTFK1>
+        <ValueFacturingTFK3>{sid}</ValueFacturingTFK3><UsedAdapterId>1</UsedAdapterId>
+        <Step><Position>1</Position><ZNominal>123.4</ZNominal><XNominal>5</XNominal><ZActual>123.456</ZActual>
+          <XActual>5.004</XActual><RadiusActual>0.5</RadiusActual><Angle1Actual>0</Angle1Actual><Angle2Actual>0</Angle2Actual></Step>
+      </Tool></ToolInList>
+      <ToolInList><Tool><ToolId>10999</ToolId><DuploNo>1</DuploNo><Step><Position>1</Position><ZNominal>50</ZNominal></Step></Tool></ToolInList>
+      </ToolList></SettingSheet></Data>"""
+    erg = server.zoller_auswerten(db, xml)
+    assert "ok: KPW 10067" in erg and "KPW 10999" in erg, erg
+    e, _ = db.hole("exemplare", UID)
+    m = e["mw"][-1]
+    assert (m["z"], m["x"], m["r"], m["geraet"], m["auftrag"]) == (123.456, 10.008, 0.5, "7229", sid)
     assert db.hole("messauftraege", str(int(sid)))[0]["status"] == "erledigt"

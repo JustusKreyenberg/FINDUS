@@ -739,6 +739,32 @@ def _wert(el, name):
         return None
 
 
+def _pilot_nach_ist(root):
+    """Pilot-eigenes Format (Data/SettingSheet mit gemessenen Stufen) → EinstellSystemIstDaten.
+    So schreibt Pilot das Einrichteblatt über die Kommunikation „Lokale Festplatte“ (Hyperion 7229, Testmaschine M-2010,
+    Dateien XMLReinhausenFormatter_N.xml, 17.12.2026): Z = Step/ZActual, X = XActual (Radius), RadiusActual,
+    Angle1Actual/Angle2Actual; TFK-Felder am Tool; LongComment wie bei der Auftrag-GUID. Erste gemessene Stufe je Tool."""
+    blatt = root.find("SettingSheet")
+    ist = ET.Element("EinstellSystemIstDaten")
+    kopf = ET.SubElement(ist, "KopfDaten")
+    ET.SubElement(kopf, "Auftrag", GUID=(blatt.findtext("LongComment") or blatt.findtext("SettingSheetId") or "").strip())
+    ET.SubElement(kopf, "EinstellSystem", HostName="")
+    wd = ET.SubElement(ist, "WerkzeugDaten")
+    for t in blatt.iter("Tool"):
+        stufe = next((st for st in t.findall("Step") if (st.findtext("ZActual") or "").strip()), None)
+        kw = ET.SubElement(wd, "KomplettWerkzeug", Id=(t.findtext("ToolId") or "").strip(), DuploNr=(t.findtext("DuploNo") or "1").strip())
+        for f in t:
+            if f.tag.startswith("ValueFacturingTFK"):
+                ET.SubElement(kw, f.tag).text = f.text
+        if stufe is None:
+            continue                                        # ohne gemessene Stufe → „keine Messwerte“
+        sn = ET.SubElement(ET.SubElement(kw, "EinstellSchneiden"), "EinstellSchneide", Nr="1")
+        for ziel, quelle in (("Laenge1", "ZActual"), ("Quer", "XActual"), ("Radius", "RadiusActual"),
+                             ("Winkel1", "Angle1Actual"), ("Winkel2", "Angle2Actual")):
+            ET.SubElement(sn, ziel, Wert=(stufe.findtext(quelle) or "NULL").strip() or "NULL")
+    return ist
+
+
 def zoller_auswerten(db, roh):
     """Zoller-Ist-Daten → Messwerte an den Exemplaren. Gibt eine Klartext-Meldung zurück.
 
@@ -748,13 +774,16 @@ def zoller_auswerten(db, roh):
         <Laenge1 Wert=".."/> (Z)  <Quer Wert=".."/> (X als RADIUS)  <Radius/> (Schneidenradius)  <Winkel1/> <Winkel2/>
       … <ValueFacturingTFK1..5> (aus dem Messauftrag zurückgespiegelt)
     Zuordnung zum Exemplar: 1) Messauftrag von FINDUS (GUID), 2) Chip-UID in TFK1, 3) einziges offenes Exemplar des KPW.
+    Daneben das Pilot-eigene Format Data/SettingSheet (Ausgabe über „Lokale Festplatte“), siehe _pilot_nach_ist.
     """
     try:
         root = ET.fromstring(roh.encode("utf-8") if isinstance(roh, str) else roh)
     except ET.ParseError as e:
         return f"kein gültiges XML: {e}"
+    if root.tag.split("}")[-1] == "Data" and root.find("SettingSheet") is not None:
+        root = _pilot_nach_ist(root)
     if root.tag.split("}")[-1] != "EinstellSystemIstDaten":
-        return f"unbekanntes Format ({root.tag.split('}')[-1]}), erwartet EinstellSystemIstDaten"
+        return f"unbekanntes Format ({root.tag.split('}')[-1]}), erwartet EinstellSystemIstDaten oder Data/SettingSheet"
     kopf = root.find("KopfDaten")
     guid = (kopf.find("Auftrag").get("GUID") if kopf is not None and kopf.find("Auftrag") is not None else "") or ""
     host = (kopf.find("EinstellSystem").get("HostName") if kopf is not None and kopf.find("EinstellSystem") is not None else "") or ""
@@ -948,8 +977,9 @@ def zoller_messauftrag(db, ordner, uid, geraet=""):
               '<NCProgrammNo></NCProgrammNo><ToolList><ToolInList><Position>1</Position><Tool>'
               f'<ToolId>{x(kw)}</ToolId><TNo>{x(kw)}</TNo><Description>{x(str(e.get("bez") or k.get("bez") or ""))}</Description>'
               '<LabelSelect>3</LabelSelect><ToolInv>1</ToolInv><MagazinPosition>-</MagazinPosition><DuploNo>1</DuploNo>'
-              # Feldname noch an einer VF-Soll-Datei bestätigen (START.md Abschnitt 6)
-              + (f'<AdapterId>{x(adapter)}</AdapterId>' if adapter else '') +
+              # Adapter: Pilot führt am Tool <UsedAdapterId> (gesehen in der Ausgabe über „Lokale Festplatte“, 17.12.2026);
+              # <AdapterId> zusätzlich, bis der Test zeigt, welches Feld Pilot beim Einlesen nimmt (START.md Abschnitt 6)
+              + (f'<AdapterId>{x(adapter)}</AdapterId><UsedAdapterId>{x(adapter)}</UsedAdapterId>' if adapter else '') +
               '<VerifiedForMeasuring>True</VerifiedForMeasuring>'
               f'<ValueFacturingTFK1>{x(uidk)}</ValueFacturingTFK1><ValueFacturingTFK2>1|1</ValueFacturingTFK2>'
               f'<ValueFacturingTFK3>{sid}</ValueFacturingTFK3>'
