@@ -65,19 +65,46 @@ def seite(app):
         assert not fehler, f"JavaScript-Fehler in der Oberfläche: {fehler}"
 
 
+def ruhe(page, still_ms=1500, max_s=20):
+    """Wartet, bis die Seite sich nicht mehr neu zeichnet (nach dem Start laden die Sammlungen nach und zeichnen mehrfach)."""
+    page.evaluate("() => { window.__letzte = Date.now(); if (!window.__beob) { window.__beob = new MutationObserver(() => { window.__letzte = Date.now() }); window.__beob.observe(document.body, {childList: true, subtree: true}) } }")
+    page.wait_for_function("(ms) => Date.now() - window.__letzte > ms", arg=still_ms, timeout=max_s * 1000, polling=200)
+
+
+def zur_aufnahme(page, url):
+    """Inventarliste öffnen und die Aufnahme antippen (mit Wiederholung: auf langsamen Rechnern setzt das Lesezeichen
+    der Startseite die Ansicht einmal spät zurück)."""
+    for n in range(3):
+        page.evaluate("h => { location.hash = h }", "ansicht-inventar")
+        try:
+            ruhe(page)
+            page.locator("button.row", has_text="SCHR-D8x80").click(timeout=15000)
+            page.wait_for_selector("#ainv", timeout=10000)
+            ruhe(page, 800)
+            return
+        except sync_api.TimeoutError:
+            if n == 2:
+                raise
+            page.evaluate("() => { location.hash = '' }")
+            page.wait_for_timeout(500)
+
+
 def test_inventar_pflegen_ausmustern_und_zurueck(seite):
     db, url, page = seite
     page.on("dialog", lambda d: d.accept())
     page.goto(url + "/#ansicht-inventar")
     page.wait_for_selector("text=SCHR-D8x80", timeout=15000)
     assert "1 im Bestand" in page.inner_text("body")
-    page.locator("button.row", has_text="SCHR-D8x80").click()
-    page.wait_for_selector("#ainv", timeout=15000)
+    zur_aufnahme(page, url)
     page.fill("#ainv", "I-4711")
     page.fill("#aang", "2024-03-05")
     page.click('[data-act="invSave"]')
     page.wait_for_selector("text=Inventar gespeichert", timeout=10000)
     assert db.hole("aufnahmen", U)[0]["inv"] == "I-4711"
+    if not page.locator("#aag").count():
+        zur_aufnahme(page, url)
+    page.wait_for_selector("#aag", timeout=15000)
+    ruhe(page, 800)
     page.fill("#aag", "Rundlauf nicht mehr in Toleranz")
     page.click('[data-act="invAus"]')
     page.wait_for_selector('[data-act="invWieder"]', timeout=15000)
