@@ -831,6 +831,12 @@ def zoller_auswerten(db, roh):
               "vz": 0, "vx": 0, "auftrag": guid,
               # Ausgabe über eine Testmaschine (z. B. M-2010) liefert keinen HostName → Zoller aus dem Messauftrag
               "geraet": host or (auftrag or {}).get("geraet") or (e.get("zoller") or {}).get("geraet", "")}
+        # Pilot schreibt über „Lokale Festplatte“ je Ausgabe zwei gleiche Dateien (…_1.xml, …_2.xml) und überschreibt sie
+        # bei der nächsten Ausgabe; dieselbe Messung darf nur einmal am Exemplar landen (18.12.2026).
+        letzte = (e.get("mw") or [{}])[-1]
+        if all(letzte.get(f) == mw[f] for f in ("q", "z", "x", "r", "w1", "w2", "auftrag")):
+            meldungen.append(f"KPW {kw}: Messung schon übernommen")
+            continue
         erledigt = {str(int(s)) for s in (guid if guid.isdigit() else "", (e.get("zoller") or {}).get("sid", "")) if str(s).isdigit()}
         auftrags_ops = [{"op": "update", "c": "messauftraege", "id": a, "d": {"status": "erledigt", "erledigt": jetzt()}}
                         for a in sorted(erledigt) if db.hole("messauftraege", a)[0]]

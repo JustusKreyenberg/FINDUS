@@ -234,3 +234,20 @@ def test_pilot_format_lokale_festplatte(tmp_path):
     m = e["mw"][-1]
     assert (m["z"], m["x"], m["r"], m["geraet"], m["auftrag"]) == (123.456, 10.008, 0.5, "7229", sid)
     assert db.hole("messauftraege", str(int(sid)))[0]["status"] == "erledigt"
+
+
+def test_gleiche_messung_nur_einmal(tmp_path):
+    """Pilot legt je Ausgabe zwei identische Dateien ab (XMLReinhausenFormatter_1/_2.xml, 18.12.2026) – nur einmal buchen."""
+    db = neue_db(tmp_path)
+    aus = tmp_path / "soll"
+    aus.mkdir()
+    sid = server.zoller_messauftrag(db, str(aus), UID, "7229")
+    xml = f"""<Data><SettingSheet><SettingSheetId>{sid}</SettingSheetId><LongComment>{sid}</LongComment><ToolList><ToolInList><Tool>
+      <ToolId>10067</ToolId><DuploNo>1</DuploNo><ValueFacturingTFK1>E004015A3C217F09</ValueFacturingTFK1>
+      <ValueFacturingTFK3>{sid}</ValueFacturingTFK3><Step><ZActual>143.852</ZActual><XActual>3.89</XActual>
+      <RadiusActual>3.478</RadiusActual><Angle1Actual>1.99</Angle1Actual><Angle2Actual>2.82</Angle2Actual></Step>
+      </Tool></ToolInList></ToolList></SettingSheet></Data>"""
+    assert server.zoller_auswerten(db, xml).startswith("ok")
+    assert "schon übernommen" in server.zoller_auswerten(db, xml)
+    assert len(db.hole("exemplare", UID)[0]["mw"]) == 1
+    assert len(server.zoller_auswerten(db, xml.replace("143.852", "143.861"))) and len(db.hole("exemplare", UID)[0]["mw"]) == 2

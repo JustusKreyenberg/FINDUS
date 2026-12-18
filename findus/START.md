@@ -256,6 +256,8 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - **Zoller-PC (17.12.2026, → 4):** Die Oberfläche läuft jetzt auch am PC im Browser (Lesezeichen `/#ansicht-zoller`); Werkzeug wird aus der Liste gewählt, ein NFC-Leser ist nicht nötig. Am echten Zoller-PC testen.
   - **VF-Soll-Datei mit KPW 10165** (Programmierer erzeugt sie, sofort aus `SollDaten` kopieren, weil Pilot sie abholt): Feldname/Wert des Adapters bestätigen, Z-Soll und Toleranzen vergleichen. Dazu die passende Ist-Datei aus `IstDatenProduktiv\Archive`.
   - Adapter: Unterschied 1/10 (HSK63) und 2/12 (BBT30), wann 11/13/14 (BMT55)? Liste des Venturion 7202.
+  - **Ausgabe ohne VF vorbereiten (Anwender 18.12.2026):** Falls mit der Kündigung von VF der Postprozessor „ValueFacturing XML“ (`XMLReinhausenFormatter`) am Zoller wegfällt, muss FINDUS eine Standard-XML-Ausgabe von Pilot lesen. Dazu an M-2009 einen Standard-XML-Postprozessor aus der Liste wählen, einmal ausgeben und die Datei auswerten. Das Pilot-eigene Format `Data/SettingSheet` liest FINDUS schon.
+  - Pilot überschreibt die Dateien in der lokalen Ausgabe bei jeder Ausgabe (`XMLReinhausenFormatter_1/_2.xml`, beide gleich). FINDUS liest eine überschriebene Datei neu (Name + Änderungszeit) und bucht dieselbe Messung nur einmal (seit 18.12.2026). Für den Pilot die Ausgabe in einen Freigabeordner legen, den FINDUS sofort liest.
   - ~~Zielordner von „Lokale Festplatte“ finden~~ gefunden 18.12.2026 (lokal auf dem Zoller-PC, Pilot-Format). Für den Pilot eine Pilot-Maschine „FINDUS“ mit Ausgabe in einen Freigabeordner anlegen, den `--zoller-ein` liest.
   - Zweiter Test mit echtem Exemplar (Chip auf der Aufnahme), sobald der Test-PC Netz zum Zoller hat; Messvorgabe aus WinTool (Z-Soll, Fokus) mitschicken.
   - Parallelbetrieb: `IstDatenProduktiv\Archive` lesend mit `--zoller-ab`
@@ -398,6 +400,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 18.12.2026 (2): Zoller – dieselbe Messung wird nur einmal gebucht (Pilot schreibt je Ausgabe zwei gleiche Dateien und überschreibt sie); Test 90000003 im Pilot-Format zugeordnet; offen: Standard-XML-Ausgabe für die Zeit nach VF (Bereich 6).
 - 18.12.2026: Zoller – Ausgabe über „Lokale Festplatte“ ist das Pilot-eigene Format Data/SettingSheet; FINDUS liest es jetzt mit, Adapter zusätzlich als `UsedAdapterId` im Messauftrag (Bereich 6).
 - 17.12.2026 (ER-Modell): Logisches Datenmodell (Entitäten, Verweise) in der Ontologie, Diagramme in `ontologie/ER-MODELL.md` und im Schaubild, Prüfung jedes Verweisfelds in der CI, Regel DQ27 „Verweis ins Leere“ (Bereich 2).
 - 17.12.2026 (Feldnamen): Einheitliche Feldnamen – Konvention und Verzeichnis in der Ontologie, Tabellen und Sichten umgebaut (Migration 0009), Prüfung in der automatischen Prüfung, Umbau-Migration mit Rückfall auf die Sicherung (Bereich 2, Zeile in 3).
