@@ -200,3 +200,4 @@ flowchart LR
 | 19.12.2026 | Etiketten: Maschinen-QR (FINDUS:MA:<Nr>) auf Avery L4776, Knopf in „Rüstkisten und Lagerorte“ (Prototyp) |
 | 19.12.2026 | Bereitstellen: schon bereitgestellte Werkzeuge lassen sich nachträglich in eine später gewählte Rüstkiste legen |
 | 19.12.2026 | Grafana: drei Dashboards für die FINDUS-Datenbank (Datenqualität, Controlling Werkzeuge, Betrieb) aus den Sichten `v_*`, erzeugt aus `findus/grafana/erzeugen.py` und in der Prüfung gegen PostgreSQL ausgeführt |
+| 19.12.2026 | Inventar der Aufnahmen: Inventarnummer, Anschaffung, Ausmustern mit Grund (nur ohne aufgebautes Werkzeug, rückgängig möglich), Ansicht „Inventar Aufnahmen“, Grafana-Sicht `v_aufnahme_inventar` (Migration 0010) |

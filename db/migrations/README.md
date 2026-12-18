@@ -43,5 +43,6 @@ Die Dateien sind wiederholbar geschrieben (`IF NOT EXISTS`). Sie passen deshalb 
 | `findus/0006_aufnahme_zyklen.sql` | Auf- und Abbauten je Aufnahme, Wartungsstand (`v_aufnahme_zyklen`, `v_aufnahme_zyklen_je_typ`); keine neuen Tabellen (15.12.2026) |
 | `findus/0007_ersatzanforderung.sql` | Ersatzanforderungen für Grafana (`v_ersatzanforderung`, `v_ersatzanforderung_je_kpw`); keine neuen Tabellen (15.12.2026) |
 | `findus/0009_umbau_feldnamen.sql` | **Umbau:** Spalten der Tabellen nach der Feldnamen-Konvention umbenannt (`geloescht` → `ist_geloescht`, `start` → `beginn_am`, `neu` → `anzahl_neu` …), alle Sichten mit einheitlichen Namen neu (`kpw` → `kpw_nr`, `maschine` → `maschine_nr`, `*_pct` → `*_prozent`, `*_avg` → `mittel_*`); `v_einsatz_je_kpw` ohne Altbestand (17.12.2026). Grafana-Abfragen auf die Sichten müssen die neuen Spaltennamen nehmen. |
+| `findus/0010_aufnahme_inventar.sql` | Sicht `findus.v_aufnahme_inventar` für Grafana: Inventarnummer, Anschaffung, Ausmusterung mit Grund, Aufbauten, Wartungsstand – inklusive ausgemusterter Aufnahmen. Additiv, kein Umbau. |
 | `findus/0008_platz_eindeutig.sql` | Eindeutiger Index „ein Platz je Maschine und Magazin“ (wird bei doppelt belegten Plätzen nur gewarnt und zurückgestellt, DQ26); Sicht `v_uebertragung` (16.12.2026) |
 | `luna/0001_grundschema.sql` | LUNA-Grundschema (aus `export/luna_schema.sql`) |

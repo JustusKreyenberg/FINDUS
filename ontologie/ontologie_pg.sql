@@ -200,6 +200,10 @@ INSERT INTO ontologie.feld VALUES ('anwahlwert','zahl',NULL,'Anwahlwert (WinTool
 INSERT INTO ontologie.feld VALUES ('radiuskorrektur_nr','ganzzahl',NULL,'Nummer der Radiuskorrektur (D) aus der Werkzeugliste');
 INSERT INTO ontologie.feld VALUES ('laengenkorrektur_nr','ganzzahl',NULL,'Nummer der Längenkorrektur (H) aus der Werkzeugliste');
 INSERT INTO ontologie.feld VALUES ('inventar_nr','text',NULL,'Inventarnummer einer Aufnahme');
+INSERT INTO ontologie.feld VALUES ('angeschafft_am','datum',NULL,'Datum der Anschaffung einer Aufnahme');
+INSERT INTO ontologie.feld VALUES ('ausgemustert_am','datum',NULL,'Datum der Ausmusterung einer Aufnahme');
+INSERT INTO ontologie.feld VALUES ('ausmusterung_grund','text',NULL,'Grund der Ausmusterung (Verschleiß, Bruch, Verlust, …)');
+INSERT INTO ontologie.feld VALUES ('ist_ausgemustert','wahr',NULL,'Aufnahme ist ausgemustert, bleibt als Nachweis erhalten');
 INSERT INTO ontologie.feld VALUES ('zyklen','objekt',NULL,'Zähler der Auf- und Abbauten einer Aufnahme');
 INSERT INTO ontologie.feld VALUES ('anzahl_aufbauten','ganzzahl',NULL,'Anzahl Aufbauten (Werkzeug montiert)');
 INSERT INTO ontologie.feld VALUES ('anzahl_abbauten','ganzzahl',NULL,'Anzahl Abbauten (Werkzeug zerlegt)');
@@ -505,6 +509,21 @@ INSERT INTO ontologie.feld_spalte VALUES ('v_aufnahme_zyklen','sicht',10,'wartun
 INSERT INTO ontologie.feld_spalte VALUES ('v_aufnahme_zyklen','sicht',11,'letzter_aufbau_am');
 INSERT INTO ontologie.feld_spalte VALUES ('v_aufnahme_zyklen','sicht',12,'letzte_wartung_am');
 INSERT INTO ontologie.feld_spalte VALUES ('v_aufnahme_zyklen','sicht',13,'ist_nachgezaehlt');
+INSERT INTO ontologie.feld_spalte VALUES ('v_aufnahme_inventar','sicht',1,'uid');
+INSERT INTO ontologie.feld_spalte VALUES ('v_aufnahme_inventar','sicht',2,'bezeichnung');
+INSERT INTO ontologie.feld_spalte VALUES ('v_aufnahme_inventar','sicht',3,'typ');
+INSERT INTO ontologie.feld_spalte VALUES ('v_aufnahme_inventar','sicht',4,'inventar_nr');
+INSERT INTO ontologie.feld_spalte VALUES ('v_aufnahme_inventar','sicht',5,'angeschafft_am');
+INSERT INTO ontologie.feld_spalte VALUES ('v_aufnahme_inventar','sicht',6,'ausgemustert_am');
+INSERT INTO ontologie.feld_spalte VALUES ('v_aufnahme_inventar','sicht',7,'ausmusterung_grund');
+INSERT INTO ontologie.feld_spalte VALUES ('v_aufnahme_inventar','sicht',8,'ist_ausgemustert');
+INSERT INTO ontologie.feld_spalte VALUES ('v_aufnahme_inventar','sicht',9,'initialisiert_am');
+INSERT INTO ontologie.feld_spalte VALUES ('v_aufnahme_inventar','sicht',10,'anzahl_aufbauten');
+INSERT INTO ontologie.feld_spalte VALUES ('v_aufnahme_inventar','sicht',11,'anzahl_abbauten');
+INSERT INTO ontologie.feld_spalte VALUES ('v_aufnahme_inventar','sicht',12,'anzahl_aufbauten_seit_wartung');
+INSERT INTO ontologie.feld_spalte VALUES ('v_aufnahme_inventar','sicht',13,'wartung_alle_aufbauten');
+INSERT INTO ontologie.feld_spalte VALUES ('v_aufnahme_inventar','sicht',14,'wartung_status');
+INSERT INTO ontologie.feld_spalte VALUES ('v_aufnahme_inventar','sicht',15,'letzte_wartung_am');
 INSERT INTO ontologie.feld_spalte VALUES ('v_aufnahme_zyklen_je_typ','sicht',1,'bezeichnung');
 INSERT INTO ontologie.feld_spalte VALUES ('v_aufnahme_zyklen_je_typ','sicht',2,'typ');
 INSERT INTO ontologie.feld_spalte VALUES ('v_aufnahme_zyklen_je_typ','sicht',3,'anzahl_aufnahmen');
@@ -581,6 +600,9 @@ INSERT INTO ontologie.feld_dokument VALUES ('anforderungen','zeiten.erledigt','z
 INSERT INTO ontologie.feld_dokument VALUES ('anforderungen','zeiten.storniert','zeiten.storniert_am');
 INSERT INTO ontologie.feld_dokument VALUES ('anforderungen','zeiten.uebernommen','zeiten.uebernommen_am');
 INSERT INTO ontologie.feld_dokument VALUES ('aufnahmen','aktiv','ist_aktiv');
+INSERT INTO ontologie.feld_dokument VALUES ('aufnahmen','angeschafft_am','angeschafft_am');
+INSERT INTO ontologie.feld_dokument VALUES ('aufnahmen','ausgemustert_am','ausgemustert_am');
+INSERT INTO ontologie.feld_dokument VALUES ('aufnahmen','ausmusterung_grund','ausmusterung_grund');
 INSERT INTO ontologie.feld_dokument VALUES ('aufnahmen','bez','bezeichnung');
 INSERT INTO ontologie.feld_dokument VALUES ('aufnahmen','initialisiert','initialisiert_am');
 INSERT INTO ontologie.feld_dokument VALUES ('aufnahmen','inv','inventar_nr');
@@ -1371,6 +1393,8 @@ INSERT INTO ontologie.eigenschaft VALUES ('vorrichtungFuer','verwendet für','ob
 INSERT INTO ontologie.eigenschaft VALUES ('aufbauten','Aufbauten (Spannzyklen)','dat','Inventarposition','xsd:integer','Wie oft auf dieser Aufnahme ein Komplettwerkzeug aufgebaut wurde (Exemplar wird aktiv). Zählt der Server (aufnahmen.zyklen.aufbau).',NULL,'bestätigt');
 INSERT INTO ontologie.eigenschaft VALUES ('abbauten','Abbauten','dat','Inventarposition','xsd:integer','Wie oft ein Komplettwerkzeug von dieser Aufnahme abgebaut wurde (zerlegt oder gelöscht). Bei Schrumpffuttern ist jeder Auf- und Abbau ein Erwärmungszyklus.',NULL,'bestätigt');
 INSERT INTO ontologie.eigenschaft VALUES ('wartung_alle','Wartungsintervall [Aufbauten]','dat','Inventarposition','xsd:integer','Nach wie vielen Aufbauten seit der letzten Wartung die Aufnahme geprüft werden soll (Rundlauf, Spannkraft). Ab 90 % ''bald'', ab 100 % ''fällig''.',NULL,'Vorschlag');
+INSERT INTO ontologie.eigenschaft VALUES ('angeschafft_am','Angeschafft am','dat','Inventarposition','xsd:date','Datum der Anschaffung einer Aufnahme (Inventar). Aufnahmen vor FINDUS: Datum von Hand oder aus Prodat (artinventar) nachtragen.',NULL,'Vorschlag');
+INSERT INTO ontologie.eigenschaft VALUES ('ausgemustert_am','Ausgemustert am','dat','Inventarposition','xsd:date','Datum, an dem eine Aufnahme ausgemustert wurde (aufnahmen.aktiv = false). Bleibt mit Zählern und Wartungen als Nachweis erhalten.',NULL,'Vorschlag');
 INSERT INTO ontologie.instanz VALUES ('KS_EMCO','Kopfkostenstelle','EMCO (Kapa-Überwachung HU Drehen)','dokumentiert',NULL);
 INSERT INTO ontologie.instanz VALUES ('KS_60','Kostenstelle','KS 60 Fremdvergabe','dokumentiert',NULL);
 INSERT INTO ontologie.instanz VALUES ('KS_5001','Kostenstelle','KS 5001 NC-Programmierung','dokumentiert',NULL);
@@ -1670,6 +1694,7 @@ INSERT INTO ontologie.instanz VALUES ('Regel_Ersatzanforderung','Plausibilitaets
 INSERT INTO ontologie.instanz VALUES ('Regel_PushErsatz','Plausibilitaetspruefung','Neue Ersatzanforderungen sofort melden','Vorschlag','ersatz.melden(); Hook window.FindusApp.melden für eine spätere Benachrichtigung der Android-App.');
 INSERT INTO ontologie.instanz VALUES ('Regel_WerkzeugraumFlow','Plausibilitaetspruefung','Werkzeugraum-Flow am Auftrag','bestätigt','Regressionstest Werkzeugraum 15.12.2026, Punkte 3–5; Anwender: ja bitte. index.html buchen/book, neu/anlegen, auftrag.');
 INSERT INTO ontologie.instanz VALUES ('Regel_Spannzyklen','Plausibilitaetspruefung','Auf- und Abbauten je Aufnahme zählen','bestätigt','Anforderung Anwender 15.12.2026: Schrumpfaufnahmen verlieren mit jedem Schrumpfzyklus Spannkraft und ggf. Rundheit. Umgesetzt server.py _zyklus_folgen, aufnahme_wartung; tests/test_aufnahme_zyklen.py.');
+INSERT INTO ontologie.instanz VALUES ('Regel_AufnahmeInventar','Plausibilitaetspruefung','Inventar der Aufnahmen pflegen','bestätigt','Entscheidung Anwender 19.12.2026: nur Hinweis bei Wartung fällig. Umgesetzt server.py aufnahme_inventar, Ansichten Inventar und Aufnahme; tests/test_aufnahme_inventar.py. Offen: Abgleich mit Prodat artinventar/artinventarausgabe.');
 INSERT INTO ontologie.instanz VALUES ('Regel_Programmkopf','Plausibilitaetspruefung','Programmkopf mitlesen und gegen den Auftrag prüfen','Vorschlag','Anwender 15.12.2026: umsetzen; Programmkopf kann langfristig wegfallen. Klammerformat ergänzt 16.12.2026 (echte Programme DMU 50 eVo und Hermle). Autor wird gespeichert: Entscheidung Anwender 16.12.2026 (vorher: nie). ncprogramm.kopf(), kopf_abgleich(), tests/test_ncprogramm.py.');
 INSERT INTO ontologie.instanz VALUES ('Quelle_STEPDMS','Plausibilitaetspruefung','3D-Modelle als STEP aus dem Prodat-DMS','Vorschlag','Anwender 15.12.2026. Stand der parallelen Entwicklung folgt.');
 INSERT INTO ontologie.instanz VALUES ('Regel_NCFuehrendFINDUS','Plausibilitaetspruefung','NC fertig = Programm in FINDUS abgelegt','bestätigt','Entscheidung Anwender 15.12.2026. index.html ncText/ncDoc.');
@@ -2196,6 +2221,7 @@ INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Regel_Ersatzan
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Regel_PushErsatz','regel','Jede neue (oder auf „Maschine steht“ hochgestufte) Ersatzanforderung erscheint beim Werkzeugraum und Meister sofort als Banner mit Vibration und Ton, auf der Startseite mit Anzahl und Alter der ältesten. Zusätzlich schickt der Server sie an einen Webhook (FINDUS_PUSH_URL, Teams-Workflow oder Power Automate). Geplant: Push auf das Handy auch bei geschlossener App.');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Regel_WerkzeugraumFlow','regel','Beim Bereitstellen wählt ein Kisten-QR die Rüstkiste; eine freie Kiste wird an Auftrag/AG gebunden und die ausgewählten Exemplare werden hineingebucht. Aus dem Auftrag heraus gebaute Exemplare bekommen sofort ziel (Maschine, ABK/AG) und als Lagerort die Rüstkiste des Auftrags, sonst Vorbereitungsregal 1. Auftragszeilen öffnen bei gebautem Exemplar den Werkzeugpass und markieren ungemessene.');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Regel_Spannzyklen','regel','Wird das Exemplar auf einer Aufnahme aktiv (Zusammenbau), zählt der Server einen Aufbau; wird es zerlegt oder gelöscht, einen Abbau. Änderungen am aufgebauten Werkzeug (Ort, Standzeit, Messwerte) zählen nicht. Zähler schreibt nur der Server; Altbestand wird beim ersten Ereignis aus den archivierten Montagen nachgezählt. ''Wartung erfasst'' setzt ''seit Wartung'' auf 0 und protokolliert Stand und Notiz. Grafana: findus.v_aufnahme_zyklen (Migration 0006).');
+INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Regel_AufnahmeInventar','regel','Jede Aufnahme mit Chip kann Inventarnummer (eindeutig, ohne Beachtung der Groß-/Kleinschreibung), Anschaffungsdatum und – wenn sie nicht mehr gebraucht wird – eine Ausmusterung mit Grund tragen. Ausmustern geht nur, wenn kein Werkzeug auf der Aufnahme aufgebaut ist; die Aufnahme wird inaktiv (aktiv = false) und erscheint nicht mehr zum Zusammenbauen, bleibt aber mit Zählern und Wartungen erhalten. Die Ausmusterung lässt sich rückgängig machen. Pflegen dürfen Werkzeugraum, Lager/Einkauf und Admin; jede Änderung steht im Journal. Wartung fällig ist nur ein Hinweis und sperrt das Zusammenbauen nicht. Grafana: findus.v_aufnahme_inventar (Migration 0010).');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Regel_Programmkopf','regel','Beim Ablegen eines NC-Programms liest FINDUS den Programmkopf (Kommentarzeilen ; SCHLÜSSEL: Wert vom Esprit-Postprozessor oder ; (SCHLÜSSEL)(Wert) plus ; Welche Maschine: … vom Heidenhain-Postprozessor der Fräsmaschinen): Artikelnummer, Zeichnungsnummer, Zeichnungsindex, Maschine, Spannung, Postprozessor, Datum und Kürzel des Programmierers (Autor; nur in der FINDUS-Datenbank im Haus, keine Auswertung über Personen). „-“ gilt als keine Angabe. Anderer Artikel oder Zeichnungsindex als im Auftrag mit derselben NC-Nummer = Fehler (Prüfbericht, DQ24). Die Maschine entscheidet die kinematische Gruppe (Regel_KinematischeGruppe, DQ25); nur wenn der Auftrag keine Gruppe trägt, wird die Kostenstelle aus dem Kopf verglichen (Warnung; mehrere Kostenstellen wie 7044/7046 passen alle). Der Einrichter sieht die Angaben im Auftrag. Ziel: Stehen alle Angaben in FINDUS beim Einrichter, kann der Kopf im NC-Programm entfallen.');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Quelle_STEPDMS','regel','3D-Daten der Artikel liegen als STEP-Dateien im DMS von Prodat; FINDUS muss sie nicht aus Esprit (Parasolid) erzeugen. Zeichnung und 3D-Viewer werden parallel entwickelt und später angebunden.');
 INSERT INTO ontologie.aussage (subjekt,eigenschaft,wert) VALUES ('Regel_NCFuehrendFINDUS','regel','Ob das NC-Programm eines Auftrags fertig ist, zeigt FINDUS am abgelegten Programmstand (Sammlung ncprogramme), weil nur dann sicher eine Werkzeugliste vorhanden ist. Der Prodat-Haken a2w_ncdone steht nur als Zusatz dabei (z. B. „in Prodat noch nicht als fertig gemeldet“).');

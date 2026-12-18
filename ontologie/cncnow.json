@@ -2255,6 +2255,24 @@
    "art": "dat",
    "definition": "Nach wie vielen Aufbauten seit der letzten Wartung die Aufnahme geprüft werden soll (Rundlauf, Spannkraft). Ab 90 % 'bald', ab 100 % 'fällig'.",
    "status": "Vorschlag"
+  },
+  {
+   "id": "angeschafft_am",
+   "label": "Angeschafft am",
+   "domain": "Inventarposition",
+   "range": "xsd:date",
+   "art": "dat",
+   "definition": "Datum der Anschaffung einer Aufnahme (Inventar). Aufnahmen vor FINDUS: Datum von Hand oder aus Prodat (artinventar) nachtragen.",
+   "status": "Vorschlag"
+  },
+  {
+   "id": "ausgemustert_am",
+   "label": "Ausgemustert am",
+   "domain": "Inventarposition",
+   "range": "xsd:date",
+   "art": "dat",
+   "definition": "Datum, an dem eine Aufnahme ausgemustert wurde (aufnahmen.aktiv = false). Bleibt mit Zählern und Wartungen als Nachweis erhalten.",
+   "status": "Vorschlag"
   }
  ],
  "instanzen": [
@@ -7422,6 +7440,20 @@
    "notiz": "Anforderung Anwender 15.12.2026: Schrumpfaufnahmen verlieren mit jedem Schrumpfzyklus Spannkraft und ggf. Rundheit. Umgesetzt server.py _zyklus_folgen, aufnahme_wartung; tests/test_aufnahme_zyklen.py."
   },
   {
+   "id": "Regel_AufnahmeInventar",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Inventar der Aufnahmen pflegen",
+   "props": [
+    [
+     "regel",
+     "Jede Aufnahme mit Chip kann Inventarnummer (eindeutig, ohne Beachtung der Groß-/Kleinschreibung), Anschaffungsdatum und – wenn sie nicht mehr gebraucht wird – eine Ausmusterung mit Grund tragen. Ausmustern geht nur, wenn kein Werkzeug auf der Aufnahme aufgebaut ist; die Aufnahme wird inaktiv (aktiv = false) und erscheint nicht mehr zum Zusammenbauen, bleibt aber mit Zählern und Wartungen erhalten. Die Ausmusterung lässt sich rückgängig machen. Pflegen dürfen Werkzeugraum, Lager/Einkauf und Admin; jede Änderung steht im Journal. Wartung fällig ist nur ein Hinweis und sperrt das Zusammenbauen nicht. Grafana: findus.v_aufnahme_inventar (Migration 0010).",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "Entscheidung Anwender 19.12.2026: nur Hinweis bei Wartung fällig. Umgesetzt server.py aufnahme_inventar, Ansichten Inventar und Aufnahme; tests/test_aufnahme_inventar.py. Offen: Abgleich mit Prodat artinventar/artinventarausgabe."
+  },
+  {
    "id": "Regel_Programmkopf",
    "klasse": "Plausibilitaetspruefung",
    "label": "Programmkopf mitlesen und gegen den Auftrag prüfen",
@@ -8027,7 +8059,7 @@
   "Rüstfotos: Zeichnungsindex als Bezug ergänzen, sobald er im Prodat-Export der Aufträge steht.",
   "Befund VF Drop (docs/analysen/VF-DROP-BEFUND.md, 15.12.2026): Werkzeugname = KPW-ID (VF schreibt T = Platz, NAME = KPW); Werkzeugtabelle je Steuerung (TOOL.T 530, TOOL.CSV 640, WZ_Daten.MPF 840D) in FINDUS nachbauen; WinTool-Klassen und -Felder (FOCUS, ABSOLUTE, PROG) übernehmen; NC-Programme aus der WinTool-NC-Mappe (10 NC-Code / 11 Opt Code), Programmgruppe = Maschine.",
   "Maschinen-IPs per Skript (Anwender 15.12.2026): Der FINDUS-Server liest die IP-Adressen aller Maschinen selbst aus (Prodat-Kostenstellenparameter ohne Maske, ersatzweise VF-Konfiguration) und speichert sie nur in der FINDUS-DB bzw. lokal außerhalb des Repos; nie in Repo, Projektdateien oder Chat.",
-  "Wartungsintervalle je Art der Aufnahme festlegen (z. B. Schrumpffutter) und ob 'Wartung fällig' das Zusammenbauen sperrt oder nur warnt; Rundlauf/Spannkraft als Messwerte der Wartung erfassen?",
+  "Wartungsintervalle je Art der Aufnahme festlegen (z. B. Schrumpffutter); Rundlauf/Spannkraft als Messwerte der Wartung erfassen?",
   "Beispieldateien: je Format ein bis zwei anonymisierte echte Dateien nach tests/beispiele/ (Heidenhain .H, Siemens .MPF, Zoller Hyperion/Venturion, Werkzeugtabellen aus „VF Drop“).",
   "Nachtlauf: Sperrliste (Personen, Kunden, Artikelbezeichnungen) auf dem Test-PC anlegen und FINDUS_SPERRLISTE / FINDUS_NACHT_URL setzen.",
   "Controlling: Einsätze aus dem Import (altbestand) in v_einsatz herausfiltern?",
@@ -8133,6 +8165,7 @@
    "anforderungen",
    "angefordert",
    "angelegt",
+   "angeschafft",
    "angetrieben",
    "antriebsrichtung",
    "anwahlwert",
@@ -8147,7 +8180,9 @@
    "auftrag",
    "aus",
    "ausgebaut",
+   "ausgemustert",
    "auskraglaenge",
+   "ausmusterung",
    "ausschuss",
    "ausspannlaenge",
    "backen",
@@ -9211,6 +9246,26 @@
     "einheit": "",
     "bedeutung": "Inventarnummer einer Aufnahme"
    },
+   "angeschafft_am": {
+    "typ": "datum",
+    "einheit": "",
+    "bedeutung": "Datum der Anschaffung einer Aufnahme"
+   },
+   "ausgemustert_am": {
+    "typ": "datum",
+    "einheit": "",
+    "bedeutung": "Datum der Ausmusterung einer Aufnahme"
+   },
+   "ausmusterung_grund": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Grund der Ausmusterung (Verschleiß, Bruch, Verlust, …)"
+   },
+   "ist_ausgemustert": {
+    "typ": "wahr",
+    "einheit": "",
+    "bedeutung": "Aufnahme ist ausgemustert, bleibt als Nachweis erhalten"
+   },
    "zyklen": {
     "typ": "objekt",
     "einheit": "",
@@ -10170,6 +10225,23 @@
     "letzte_wartung_am",
     "ist_nachgezaehlt"
    ],
+   "v_aufnahme_inventar": [
+    "uid",
+    "bezeichnung",
+    "typ",
+    "inventar_nr",
+    "angeschafft_am",
+    "ausgemustert_am",
+    "ausmusterung_grund",
+    "ist_ausgemustert",
+    "initialisiert_am",
+    "anzahl_aufbauten",
+    "anzahl_abbauten",
+    "anzahl_aufbauten_seit_wartung",
+    "wartung_alle_aufbauten",
+    "wartung_status",
+    "letzte_wartung_am"
+   ],
    "v_aufnahme_zyklen_je_typ": [
     "bezeichnung",
     "typ",
@@ -10299,6 +10371,9 @@
    },
    "aufnahmen": {
     "aktiv": "ist_aktiv",
+    "angeschafft_am": "angeschafft_am",
+    "ausgemustert_am": "ausgemustert_am",
+    "ausmusterung_grund": "ausmusterung_grund",
     "bez": "bezeichnung",
     "initialisiert": "initialisiert_am",
     "inv": "inventar_nr",

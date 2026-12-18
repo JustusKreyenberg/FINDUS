@@ -11,7 +11,7 @@ Gemeinsames Vokabular für alle Projekte rund um Werk 2 (Henstedt-Ulzburg): Rüs
 - **Status:** bestätigt · dokumentiert · Annahme · Vorschlag · offen. Nur „bestätigt“ ist an der Maschine/im Test verifiziert.
 - **Personen:** keine Namen und keine einzelnen MA-Nummern in der Ontologie, nur Rollen und Fähigkeiten (Betriebsrat).
 
-Umfang: 147 Begriffe (Klassen), 121 Beziehungen/Merkmale, 329 konkrete Einträge (Maschinen, Parameter, Regeln …).
+Umfang: 147 Begriffe (Klassen), 123 Beziehungen/Merkmale, 330 konkrete Einträge (Maschinen, Parameter, Regeln …).
 
 ## Kernzusammenhang
 
@@ -376,6 +376,8 @@ flowchart LR
 | `aufbauten` | Aufbauten (Spannzyklen) – Wie oft auf dieser Aufnahme ein Komplettwerkzeug aufgebaut wurde (Exemplar wird aktiv). Zählt der Server (aufnahmen.zyklen.aufbau). | Inventarposition | xsd:integer |
 | `abbauten` | Abbauten – Wie oft ein Komplettwerkzeug von dieser Aufnahme abgebaut wurde (zerlegt oder gelöscht). Bei Schrumpffuttern ist jeder Auf- und Abbau ein Erwärmungszyklus. | Inventarposition | xsd:integer |
 | `wartung_alle` | Wartungsintervall [Aufbauten] – Nach wie vielen Aufbauten seit der letzten Wartung die Aufnahme geprüft werden soll (Rundlauf, Spannkraft). Ab 90 % 'bald', ab 100 % 'fällig'. | Inventarposition | xsd:integer |
+| `angeschafft_am` | Angeschafft am – Datum der Anschaffung einer Aufnahme (Inventar). Aufnahmen vor FINDUS: Datum von Hand oder aus Prodat (artinventar) nachtragen. | Inventarposition | xsd:date |
+| `ausgemustert_am` | Ausgemustert am – Datum, an dem eine Aufnahme ausgemustert wurde (aufnahmen.aktiv = false). Bleibt mit Zählern und Wartungen als Nachweis erhalten. | Inventarposition | xsd:date |
 
 ## Konkrete Einträge
 
@@ -668,6 +670,7 @@ flowchart LR
 | `Regel_PushErsatz` | Neue Ersatzanforderungen sofort melden | regel: Jede neue (oder auf „Maschine steht“ hochgestufte) Ersatzanforderung erscheint beim Werkzeugraum und Meister sofort als Banner mit Vibration und Ton, auf der Startseite mit Anzahl und Alter der ältesten. Zusätzlich schickt der Server sie an einen Webhook (FINDUS_PUSH_URL, Teams-Workflow oder Power Automate). Geplant: Push auf das Handy auch bei geschlossener App. — ersatz.melden(); Hook window.FindusApp.melden für eine spätere Benachrichtigung der Android-App. | Vorschlag |
 | `Regel_WerkzeugraumFlow` | Werkzeugraum-Flow am Auftrag | regel: Beim Bereitstellen wählt ein Kisten-QR die Rüstkiste; eine freie Kiste wird an Auftrag/AG gebunden und die ausgewählten Exemplare werden hineingebucht. Aus dem Auftrag heraus gebaute Exemplare bekommen sofort ziel (Maschine, ABK/AG) und als Lagerort die Rüstkiste des Auftrags, sonst Vorbereitungsregal 1. Auftragszeilen öffnen bei gebautem Exemplar den Werkzeugpass und markieren ungemessene. — Regressionstest Werkzeugraum 15.12.2026, Punkte 3–5; Anwender: ja bitte. index.html buchen/book, neu/anlegen, auftrag. | bestätigt |
 | `Regel_Spannzyklen` | Auf- und Abbauten je Aufnahme zählen | regel: Wird das Exemplar auf einer Aufnahme aktiv (Zusammenbau), zählt der Server einen Aufbau; wird es zerlegt oder gelöscht, einen Abbau. Änderungen am aufgebauten Werkzeug (Ort, Standzeit, Messwerte) zählen nicht. Zähler schreibt nur der Server; Altbestand wird beim ersten Ereignis aus den archivierten Montagen nachgezählt. 'Wartung erfasst' setzt 'seit Wartung' auf 0 und protokolliert Stand und Notiz. Grafana: findus.v_aufnahme_zyklen (Migration 0006). — Anforderung Anwender 15.12.2026: Schrumpfaufnahmen verlieren mit jedem Schrumpfzyklus Spannkraft und ggf. Rundheit. Umgesetzt server.py _zyklus_folgen, aufnahme_wartung; tests/test_aufnahme_zyklen.py. | bestätigt |
+| `Regel_AufnahmeInventar` | Inventar der Aufnahmen pflegen | regel: Jede Aufnahme mit Chip kann Inventarnummer (eindeutig, ohne Beachtung der Groß-/Kleinschreibung), Anschaffungsdatum und – wenn sie nicht mehr gebraucht wird – eine Ausmusterung mit Grund tragen. Ausmustern geht nur, wenn kein Werkzeug auf der Aufnahme aufgebaut ist; die Aufnahme wird inaktiv (aktiv = false) und erscheint nicht mehr zum Zusammenbauen, bleibt aber mit Zählern und Wartungen erhalten. Die Ausmusterung lässt sich rückgängig machen. Pflegen dürfen Werkzeugraum, Lager/Einkauf und Admin; jede Änderung steht im Journal. Wartung fällig ist nur ein Hinweis und sperrt das Zusammenbauen nicht. Grafana: findus.v_aufnahme_inventar (Migration 0010). — Entscheidung Anwender 19.12.2026: nur Hinweis bei Wartung fällig. Umgesetzt server.py aufnahme_inventar, Ansichten Inventar und Aufnahme; tests/test_aufnahme_inventar.py. Offen: Abgleich mit Prodat artinventar/artinventarausgabe. | bestätigt |
 | `Regel_Programmkopf` | Programmkopf mitlesen und gegen den Auftrag prüfen | regel: Beim Ablegen eines NC-Programms liest FINDUS den Programmkopf (Kommentarzeilen ; SCHLÜSSEL: Wert vom Esprit-Postprozessor oder ; (SCHLÜSSEL)(Wert) plus ; Welche Maschine: … vom Heidenhain-Postprozessor der Fräsmaschinen): Artikelnummer, Zeichnungsnummer, Zeichnungsindex, Maschine, Spannung, Postprozessor, Datum und Kürzel des Programmierers (Autor; nur in der FINDUS-Datenbank im Haus, keine Auswertung über Personen). „-“ gilt als keine Angabe. Anderer Artikel oder Zeichnungsindex als im Auftrag mit derselben NC-Nummer = Fehler (Prüfbericht, DQ24). Die Maschine entscheidet die kinematische Gruppe (Regel_KinematischeGruppe, DQ25); nur wenn der Auftrag keine Gruppe trägt, wird die Kostenstelle aus dem Kopf verglichen (Warnung; mehrere Kostenstellen wie 7044/7046 passen alle). Der Einrichter sieht die Angaben im Auftrag. Ziel: Stehen alle Angaben in FINDUS beim Einrichter, kann der Kopf im NC-Programm entfallen. — Anwender 15.12.2026: umsetzen; Programmkopf kann langfristig wegfallen. Klammerformat ergänzt 16.12.2026 (echte Programme DMU 50 eVo und Hermle). Autor wird gespeichert: Entscheidung Anwender 16.12.2026 (vorher: nie). ncprogramm.kopf(), kopf_abgleich(), tests/test_ncprogramm.py. | Vorschlag |
 | `Quelle_STEPDMS` | 3D-Modelle als STEP aus dem Prodat-DMS | regel: 3D-Daten der Artikel liegen als STEP-Dateien im DMS von Prodat; FINDUS muss sie nicht aus Esprit (Parasolid) erzeugen. Zeichnung und 3D-Viewer werden parallel entwickelt und später angebunden. — Anwender 15.12.2026. Stand der parallelen Entwicklung folgt. | Vorschlag |
 | `Regel_NCFuehrendFINDUS` | NC fertig = Programm in FINDUS abgelegt | regel: Ob das NC-Programm eines Auftrags fertig ist, zeigt FINDUS am abgelegten Programmstand (Sammlung ncprogramme), weil nur dann sicher eine Werkzeugliste vorhanden ist. Der Prodat-Haken a2w_ncdone steht nur als Zusatz dabei (z. B. „in Prodat noch nicht als fertig gemeldet“). — Entscheidung Anwender 15.12.2026. index.html ncText/ncDoc. | bestätigt |
@@ -1015,6 +1018,7 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `v_werkzeugkosten` | beleg_nr, gebucht_am, kst, abk, status, artikel_nr, menge, preis_eur, kosten_eur |
 | `v_werkzeugkosten_je_abk` | abk, werkzeugkosten_eur, anzahl_positionen_ohne_preis, stueck, werkzeugkosten_je_stueck_eur |
 | `v_aufnahme_zyklen` | uid, bezeichnung, typ, inventar_nr, anzahl_aufbauten, anzahl_abbauten, anzahl_waermezyklen, anzahl_aufbauten_seit_wartung, wartung_alle_aufbauten, wartung_status, letzter_aufbau_am, letzte_wartung_am, ist_nachgezaehlt |
+| `v_aufnahme_inventar` | uid, bezeichnung, typ, inventar_nr, angeschafft_am, ausgemustert_am, ausmusterung_grund, ist_ausgemustert, initialisiert_am, anzahl_aufbauten, anzahl_abbauten, anzahl_aufbauten_seit_wartung, wartung_alle_aufbauten, wartung_status, letzte_wartung_am |
 | `v_aufnahme_zyklen_je_typ` | bezeichnung, typ, anzahl_aufnahmen, summe_aufbauten, mittel_aufbauten, hoechste_aufbauten, anzahl_wartung_faellig |
 | `v_ersatzanforderung` | anforderung_nr, status, kpw_nr, maschine_nr, platz, abk, ag, grund, ist_stillstand, standmenge_stueck, loesungsart, angefordert_am, uebernommen_am, bereit_am, erledigt_am, dauer_bis_uebernommen_min, dauer_bis_bereit_min, dauer_bis_eingebaut_min |
 | `v_ersatzanforderung_je_kpw` | kpw_nr, grund, anzahl_anforderungen, anzahl_mit_stillstand, mittel_standmenge_stueck, mittel_dauer_bis_eingebaut_min, zuletzt_am |
@@ -1038,6 +1042,7 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `anforderung_nr` | text |  | Nummer einer Ersatzanforderung (EA-00001) |
 | `angefordert_am` | zeitpunkt |  | Anforderung |
 | `angelegt_am` | zeitpunkt |  | Anlage des Datensatzes |
+| `angeschafft_am` | datum |  | Datum der Anschaffung einer Aufnahme |
 | `antriebsrichtung` | text |  | axial oder radial (angetriebenes Werkzeug) |
 | `anwahlwert` | zahl |  | Anwahlwert (WinTool AWV) |
 | `anzahl_abbauten` | ganzzahl |  | Anzahl Abbauten (Werkzeug zerlegt) |
@@ -1067,7 +1072,9 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `aufspannung` | text |  | Aufspannung laut Programmkopf (z. B. 2/2) |
 | `auftrag` | objekt |  | Gebundener Auftrag (ABK, AG, Maschine) |
 | `ausgebaut_am` | zeitpunkt |  | Letzter Ausbau aus einer Maschine |
+| `ausgemustert_am` | datum |  | Datum der Ausmusterung einer Aufnahme |
 | `auskraglaenge_mm` | zahl | mm | Auskraglänge des Werkzeugs |
+| `ausmusterung_grund` | text |  | Grund der Ausmusterung (Verschleiß, Bruch, Verlust, …) |
 | `ausschuss_stueck` | zahl | stueck | Ausschussteile |
 | `ausspannlaenge_mm` | zahl | mm | Ausspannlänge |
 | `backen` | text |  | Backen (Greifer, Spannfutter) |
@@ -1161,6 +1168,7 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `ist_aktiv` | wahr |  | Datensatz ist in Gebrauch (Benutzer nicht gesperrt, Werkzeug nicht zerlegt, Aufnahme nicht ausgemustert) |
 | `ist_altbestand` | wahr |  | Stammt aus einem Import (Werkzeug stand schon an der Maschine); nichts an die Steuerung |
 | `ist_angetrieben` | wahr |  | Angetriebenes Werkzeug (AGW) |
+| `ist_ausgemustert` | wahr |  | Aufnahme ist ausgemustert, bleibt als Nachweis erhalten |
 | `ist_benutzt` | wahr |  | Komponente kommt in mindestens einem KPW vor |
 | `ist_bevorzugt` | wahr |  | In WinTool als bevorzugt markiert |
 | `ist_geloescht` | wahr |  | Datensatz ist gelöscht (bleibt für den Abgleich der Geräte stehen) |
@@ -1772,7 +1780,7 @@ erDiagram
 - Rüstfotos: Zeichnungsindex als Bezug ergänzen, sobald er im Prodat-Export der Aufträge steht.
 - Befund VF Drop (docs/analysen/VF-DROP-BEFUND.md, 15.12.2026): Werkzeugname = KPW-ID (VF schreibt T = Platz, NAME = KPW); Werkzeugtabelle je Steuerung (TOOL.T 530, TOOL.CSV 640, WZ_Daten.MPF 840D) in FINDUS nachbauen; WinTool-Klassen und -Felder (FOCUS, ABSOLUTE, PROG) übernehmen; NC-Programme aus der WinTool-NC-Mappe (10 NC-Code / 11 Opt Code), Programmgruppe = Maschine.
 - Maschinen-IPs per Skript (Anwender 15.12.2026): Der FINDUS-Server liest die IP-Adressen aller Maschinen selbst aus (Prodat-Kostenstellenparameter ohne Maske, ersatzweise VF-Konfiguration) und speichert sie nur in der FINDUS-DB bzw. lokal außerhalb des Repos; nie in Repo, Projektdateien oder Chat.
-- Wartungsintervalle je Art der Aufnahme festlegen (z. B. Schrumpffutter) und ob 'Wartung fällig' das Zusammenbauen sperrt oder nur warnt; Rundlauf/Spannkraft als Messwerte der Wartung erfassen?
+- Wartungsintervalle je Art der Aufnahme festlegen (z. B. Schrumpffutter); Rundlauf/Spannkraft als Messwerte der Wartung erfassen?
 - Beispieldateien: je Format ein bis zwei anonymisierte echte Dateien nach tests/beispiele/ (Heidenhain .H, Siemens .MPF, Zoller Hyperion/Venturion, Werkzeugtabellen aus „VF Drop“).
 - Nachtlauf: Sperrliste (Personen, Kunden, Artikelbezeichnungen) auf dem Test-PC anlegen und FINDUS_SPERRLISTE / FINDUS_NACHT_URL setzen.
 - Controlling: Einsätze aus dem Import (altbestand) in v_einsatz herausfiltern?

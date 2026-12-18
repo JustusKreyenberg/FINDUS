@@ -28,7 +28,7 @@ GRUPPEN = [
     ("Aufträge und Maschinen", ["auftraege", "auftrag", "buchen", "einbau", "masch", "lager", "suche", "bau", "engpass"]),
     ("Ersatz bei Bruch und Verschleiß", ["ersatz", "anf", "anfd"]),
     ("Rüsten: Rüstpläne, Fotos, Hinweise, Vorrichtungen", ["ruestplaene", "ruestplan", "ruesten", "foto", "fotobild", "vorrichtungen", "vorrichtung"]),
-    ("Lager und Stammdaten", ["nach", "kisten", "kiste", "kpw", "stamm"]),
+    ("Lager und Stammdaten", ["nach", "kisten", "kiste", "kpw", "stamm", "inventar"]),
     ("Weitere Funktionen", ["ruest", "stand", "journal", "report"]),
     ("Programme und Datenqualität", ["nc", "ncp", "dq"]),
     ("Anmeldung und Verwaltung", ["konto", "benutzer", "nutzer"]),

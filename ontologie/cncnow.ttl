@@ -1818,6 +1818,20 @@ cnc:wartung_alle a owl:DatatypeProperty ;
     skos:definition "Nach wie vielen Aufbauten seit der letzten Wartung die Aufnahme geprüft werden soll (Rundlauf, Spannkraft). Ab 90 % 'bald', ab 100 % 'fällig'."@de ;
     cnc:status "Vorschlag"@de .
 
+cnc:angeschafft_am a owl:DatatypeProperty ;
+    rdfs:label "Angeschafft am"@de ;
+    rdfs:domain cnc:Inventarposition ;
+    rdfs:range xsd:date ;
+    skos:definition "Datum der Anschaffung einer Aufnahme (Inventar). Aufnahmen vor FINDUS: Datum von Hand oder aus Prodat (artinventar) nachtragen."@de ;
+    cnc:status "Vorschlag"@de .
+
+cnc:ausgemustert_am a owl:DatatypeProperty ;
+    rdfs:label "Ausgemustert am"@de ;
+    rdfs:domain cnc:Inventarposition ;
+    rdfs:range xsd:date ;
+    skos:definition "Datum, an dem eine Aufnahme ausgemustert wurde (aufnahmen.aktiv = false). Bleibt mit Zählern und Wartungen als Nachweis erhalten."@de ;
+    cnc:status "Vorschlag"@de .
+
 
 # ==================================================================
 # Instanzen
@@ -3534,6 +3548,12 @@ cnc:Regel_Spannzyklen a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     cnc:regel "Wird das Exemplar auf einer Aufnahme aktiv (Zusammenbau), zählt der Server einen Aufbau; wird es zerlegt oder gelöscht, einen Abbau. Änderungen am aufgebauten Werkzeug (Ort, Standzeit, Messwerte) zählen nicht. Zähler schreibt nur der Server; Altbestand wird beim ersten Ereignis aus den archivierten Montagen nachgezählt. 'Wartung erfasst' setzt 'seit Wartung' auf 0 und protokolliert Stand und Notiz. Grafana: findus.v_aufnahme_zyklen (Migration 0006)." ;
     cnc:status "bestätigt"@de ;
     rdfs:comment "Anforderung Anwender 15.12.2026: Schrumpfaufnahmen verlieren mit jedem Schrumpfzyklus Spannkraft und ggf. Rundheit. Umgesetzt server.py _zyklus_folgen, aufnahme_wartung; tests/test_aufnahme_zyklen.py."@de .
+
+cnc:Regel_AufnahmeInventar a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Inventar der Aufnahmen pflegen"@de ;
+    cnc:regel "Jede Aufnahme mit Chip kann Inventarnummer (eindeutig, ohne Beachtung der Groß-/Kleinschreibung), Anschaffungsdatum und – wenn sie nicht mehr gebraucht wird – eine Ausmusterung mit Grund tragen. Ausmustern geht nur, wenn kein Werkzeug auf der Aufnahme aufgebaut ist; die Aufnahme wird inaktiv (aktiv = false) und erscheint nicht mehr zum Zusammenbauen, bleibt aber mit Zählern und Wartungen erhalten. Die Ausmusterung lässt sich rückgängig machen. Pflegen dürfen Werkzeugraum, Lager/Einkauf und Admin; jede Änderung steht im Journal. Wartung fällig ist nur ein Hinweis und sperrt das Zusammenbauen nicht. Grafana: findus.v_aufnahme_inventar (Migration 0010)." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Entscheidung Anwender 19.12.2026: nur Hinweis bei Wartung fällig. Umgesetzt server.py aufnahme_inventar, Ansichten Inventar und Aufnahme; tests/test_aufnahme_inventar.py. Offen: Abgleich mit Prodat artinventar/artinventarausgabe."@de .
 
 cnc:Regel_Programmkopf a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     rdfs:label "Programmkopf mitlesen und gegen den Auftrag prüfen"@de ;

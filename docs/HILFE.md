@@ -109,7 +109,8 @@ Lebenslauf einer Aufnahme mit Chip (z. B. Schrumpffutter): wie oft darauf ein We
 
 1. Die Zähler führt FINDUS selbst: jedes Zusammenbauen zählt als Aufbau, jedes Zerlegen als Abbau. Von Hand lässt sich daran nichts ändern.
 2. Wartungsintervall in Aufbauten eintragen und für diese Aufnahme oder gleich für alle Aufnahmen derselben Art speichern.
-3. Nach Prüfung oder Wartung (Rundlauf, Spannkraft) „Wartung erfasst“ tippen, kurz notieren, was gemacht wurde. Der Zähler „seit Wartung“ beginnt wieder bei 0.
+3. Inventar: Inventarnummer (eindeutig) und Anschaffungsdatum eintragen. Ausmustern mit Grund geht erst, wenn kein Werkzeug auf der Aufnahme aufgebaut ist; die Aufnahme wird dann nicht mehr zum Aufbauen angeboten, Zähler und Wartungen bleiben. „Wieder in Betrieb nehmen“ macht es rückgängig. Pflegen dürfen Werkzeugraum, Lager/Einkauf und Admin.
+4. Nach Prüfung oder Wartung (Rundlauf, Spannkraft) „Wartung erfasst“ tippen, kurz notieren, was gemacht wurde. Der Zähler „seit Wartung“ beginnt wieder bei 0.
 
 **Chip scannen:** Im Werkzeugpass führt „Aufnahme“ hierher.
 
@@ -433,6 +434,16 @@ Findet ein Komplettwerkzeug (KPW), auch ohne die Nummer zu kennen. Gesucht wird 
 3. Treffer antippen: Stückliste, Messvorgabe, Skizze und Exemplare.
 
 > Eine Zahl wie 12 sucht den Ø mit ± 0,3 mm. Kürzel wie FR, BO, GB, MK und kleine Tippfehler werden verstanden. Grün markierte KPW brauchen offene Aufträge.
+
+### Inventar Aufnahmen
+
+Alle Aufnahmen mit Chip (z. B. Schrumpffutter) mit Inventarnummer, Anschaffung, Aufbauten und Wartungsstand – auch die ausgemusterten.
+
+1. Oben nach Bestand, Wartung fällig/bald, ausgemustert oder allen filtern und nach Inventarnummer oder Bezeichnung suchen.
+2. Eine Zeile antippen öffnet die Aufnahme: dort Inventarnummer und Anschaffung pflegen, ausmustern oder wieder in Betrieb nehmen.
+3. Der Hinweis über dem Bestand zeigt, wie viele Aufnahmen noch keine Inventarnummer haben.
+
+> Wartung fällig ist nur ein Hinweis – das Zusammenbauen bleibt möglich.
 
 ## Weitere Funktionen
 

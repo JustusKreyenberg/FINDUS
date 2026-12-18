@@ -1239,7 +1239,17 @@ I("Regel_Spannzyklen", "Plausibilitaetspruefung", "Auf- und Abbauten je Aufnahme
              "Änderungen am aufgebauten Werkzeug (Ort, Standzeit, Messwerte) zählen nicht. Zähler schreibt nur der Server; Altbestand wird beim ersten Ereignis aus den archivierten Montagen nachgezählt. "
              "'Wartung erfasst' setzt 'seit Wartung' auf 0 und protokolliert Stand und Notiz. Grafana: findus.v_aufnahme_zyklen (Migration 0006).")],
   status="bestätigt", notiz="Anforderung Anwender 15.12.2026: Schrumpfaufnahmen verlieren mit jedem Schrumpfzyklus Spannkraft und ggf. Rundheit. Umgesetzt server.py _zyklus_folgen, aufnahme_wartung; tests/test_aufnahme_zyklen.py.")
-OFFEN += ["Wartungsintervalle je Art der Aufnahme festlegen (z. B. Schrumpffutter) und ob 'Wartung fällig' das Zusammenbauen sperrt oder nur warnt; Rundlauf/Spannkraft als Messwerte der Wartung erfassen?"]
+OFFEN += ["Wartungsintervalle je Art der Aufnahme festlegen (z. B. Schrumpffutter); Rundlauf/Spannkraft als Messwerte der Wartung erfassen?"]
+P("angeschafft_am", "Angeschafft am", "Inventarposition", "xsd:date", "dat",
+  "Datum der Anschaffung einer Aufnahme (Inventar). Aufnahmen vor FINDUS: Datum von Hand oder aus Prodat (artinventar) nachtragen.", status="Vorschlag")
+P("ausgemustert_am", "Ausgemustert am", "Inventarposition", "xsd:date", "dat",
+  "Datum, an dem eine Aufnahme ausgemustert wurde (aufnahmen.aktiv = false). Bleibt mit Zählern und Wartungen als Nachweis erhalten.", status="Vorschlag")
+I("Regel_AufnahmeInventar", "Plausibilitaetspruefung", "Inventar der Aufnahmen pflegen",
+  [("regel", "Jede Aufnahme mit Chip kann Inventarnummer (eindeutig, ohne Beachtung der Groß-/Kleinschreibung), Anschaffungsdatum und – wenn sie nicht mehr gebraucht wird – eine Ausmusterung mit Grund tragen. "
+             "Ausmustern geht nur, wenn kein Werkzeug auf der Aufnahme aufgebaut ist; die Aufnahme wird inaktiv (aktiv = false) und erscheint nicht mehr zum Zusammenbauen, bleibt aber mit Zählern und Wartungen erhalten. "
+             "Die Ausmusterung lässt sich rückgängig machen. Pflegen dürfen Werkzeugraum, Lager/Einkauf und Admin; jede Änderung steht im Journal. "
+             "Wartung fällig ist nur ein Hinweis und sperrt das Zusammenbauen nicht. Grafana: findus.v_aufnahme_inventar (Migration 0010).")],
+  status="bestätigt", notiz="Entscheidung Anwender 19.12.2026: nur Hinweis bei Wartung fällig. Umgesetzt server.py aufnahme_inventar, Ansichten Inventar und Aufnahme; tests/test_aufnahme_inventar.py. Offen: Abgleich mit Prodat artinventar/artinventarausgabe.")
 I("Regel_Programmkopf", "Plausibilitaetspruefung", "Programmkopf mitlesen und gegen den Auftrag prüfen", [("regel", "Beim Ablegen eines NC-Programms liest FINDUS den Programmkopf (Kommentarzeilen ; SCHLÜSSEL: Wert vom Esprit-Postprozessor oder ; (SCHLÜSSEL)(Wert) plus ; Welche Maschine: … vom Heidenhain-Postprozessor der Fräsmaschinen): Artikelnummer, Zeichnungsnummer, Zeichnungsindex, Maschine, Spannung, Postprozessor, Datum und Kürzel des Programmierers (Autor; nur in der FINDUS-Datenbank im Haus, keine Auswertung über Personen). „-“ gilt als keine Angabe. Anderer Artikel oder Zeichnungsindex als im Auftrag mit derselben NC-Nummer = Fehler (Prüfbericht, DQ24). Die Maschine entscheidet die kinematische Gruppe (Regel_KinematischeGruppe, DQ25); nur wenn der Auftrag keine Gruppe trägt, wird die Kostenstelle aus dem Kopf verglichen (Warnung; mehrere Kostenstellen wie 7044/7046 passen alle). Der Einrichter sieht die Angaben im Auftrag. Ziel: Stehen alle Angaben in FINDUS beim Einrichter, kann der Kopf im NC-Programm entfallen.")], status="Vorschlag", notiz="Anwender 15.12.2026: umsetzen; Programmkopf kann langfristig wegfallen. Klammerformat ergänzt 16.12.2026 (echte Programme DMU 50 eVo und Hermle). Autor wird gespeichert: Entscheidung Anwender 16.12.2026 (vorher: nie). ncprogramm.kopf(), kopf_abgleich(), tests/test_ncprogramm.py.")
 I("Quelle_STEPDMS", "Plausibilitaetspruefung", "3D-Modelle als STEP aus dem Prodat-DMS", [("regel", "3D-Daten der Artikel liegen als STEP-Dateien im DMS von Prodat; FINDUS muss sie nicht aus Esprit (Parasolid) erzeugen. Zeichnung und 3D-Viewer werden parallel entwickelt und später angebunden.")], status="Vorschlag", notiz="Anwender 15.12.2026. Stand der parallelen Entwicklung folgt.")
 I("Regel_NCFuehrendFINDUS", "Plausibilitaetspruefung", "NC fertig = Programm in FINDUS abgelegt", [("regel", "Ob das NC-Programm eines Auftrags fertig ist, zeigt FINDUS am abgelegten Programmstand (Sammlung ncprogramme), weil nur dann sicher eine Werkzeugliste vorhanden ist. Der Prodat-Haken a2w_ncdone steht nur als Zusatz dabei (z. B. „in Prodat noch nicht als fertig gemeldet“).")], status="bestätigt", notiz="Entscheidung Anwender 15.12.2026. index.html ncText/ncDoc.")
@@ -1566,6 +1576,10 @@ FELDER = {
     'radiuskorrektur_nr': ('ganzzahl', '', 'Nummer der Radiuskorrektur (D) aus der Werkzeugliste'),
     'laengenkorrektur_nr': ('ganzzahl', '', 'Nummer der Längenkorrektur (H) aus der Werkzeugliste'),
     'inventar_nr': ('text', '', 'Inventarnummer einer Aufnahme'),
+    'angeschafft_am': ('datum', '', 'Datum der Anschaffung einer Aufnahme'),
+    'ausgemustert_am': ('datum', '', 'Datum der Ausmusterung einer Aufnahme'),
+    'ausmusterung_grund': ('text', '', 'Grund der Ausmusterung (Verschleiß, Bruch, Verlust, …)'),
+    'ist_ausgemustert': ('wahr', '', 'Aufnahme ist ausgemustert, bleibt als Nachweis erhalten'),
     'zyklen': ('objekt', '', 'Zähler der Auf- und Abbauten einer Aufnahme'),
     'anzahl_aufbauten': ('ganzzahl', '', 'Anzahl Aufbauten (Werkzeug montiert)'),
     'anzahl_abbauten': ('ganzzahl', '', 'Anzahl Abbauten (Werkzeug zerlegt)'),
@@ -1709,6 +1723,9 @@ SICHTEN = {
     "v_aufnahme_zyklen": ["uid", "bezeichnung", "typ", "inventar_nr", "anzahl_aufbauten", "anzahl_abbauten", "anzahl_waermezyklen",
                           "anzahl_aufbauten_seit_wartung", "wartung_alle_aufbauten", "wartung_status", "letzter_aufbau_am",
                           "letzte_wartung_am", "ist_nachgezaehlt"],
+    "v_aufnahme_inventar": ["uid", "bezeichnung", "typ", "inventar_nr", "angeschafft_am", "ausgemustert_am", "ausmusterung_grund",
+                            "ist_ausgemustert", "initialisiert_am", "anzahl_aufbauten", "anzahl_abbauten",
+                            "anzahl_aufbauten_seit_wartung", "wartung_alle_aufbauten", "wartung_status", "letzte_wartung_am"],
     "v_aufnahme_zyklen_je_typ": ["bezeichnung", "typ", "anzahl_aufnahmen", "summe_aufbauten", "mittel_aufbauten",
                                  "hoechste_aufbauten", "anzahl_wartung_faellig"],
     "v_ersatzanforderung": ["anforderung_nr", "status", "kpw_nr", "maschine_nr", "platz", "abk", "ag", "grund", "ist_stillstand",
@@ -1776,6 +1793,9 @@ DOKUMENTFELDER = {
     },
     'aufnahmen': {
         'aktiv': 'ist_aktiv',
+        'angeschafft_am': 'angeschafft_am',
+        'ausgemustert_am': 'ausgemustert_am',
+        'ausmusterung_grund': 'ausmusterung_grund',
         'bez': 'bezeichnung',
         'initialisiert': 'initialisiert_am',
         'inv': 'inventar_nr',
@@ -2413,7 +2433,7 @@ OFFEN[:] = [o for o in OFFEN if not o.startswith(("Zoller: Prüfschritt (IsCheck
                                                   "Zoller: Z-Toleranzen der VF-Datei"))]
 
 # =================================================================== 18.12.2026: Rüstpläne (findus/server/ruestplan.py)
-WORTSCHATZ += ["vorlage", "fuehrende", "programm", "neuester", "fassung", "ersteller", "laufzeit", "rohteil", "werkstoff",
+WORTSCHATZ += ["angeschafft", "ausgemustert", "ausmusterung", "vorlage", "fuehrende", "programm", "neuester", "fassung", "ersteller", "laufzeit", "rohteil", "werkstoff",
                "spannungen", "kanal", "seite", "spanndruck", "spannbacken", "backenposition", "distanzstuecke",
                "reduzierbuchsen", "portal", "palette", "spannung", "fertigteil", "backen", "bemerkung", "station", "esprit",
                "halter", "operation", "ausspannlaenge", "angetrieben", "hoechstdrehzahl", "antriebsrichtung", "pruefmittel",

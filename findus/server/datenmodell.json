@@ -621,6 +621,9 @@
   },
   "aufnahmen": {
    "ist_aktiv": "aktiv",
+   "angeschafft_am": "angeschafft_am",
+   "ausgemustert_am": "ausgemustert_am",
+   "ausmusterung_grund": "ausmusterung_grund",
    "bezeichnung": "bez",
    "initialisiert_am": "initialisiert",
    "inventar_nr": "inv",

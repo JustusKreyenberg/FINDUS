@@ -68,6 +68,7 @@
     "schritte": [
       "Die Zähler führt FINDUS selbst: jedes Zusammenbauen zählt als Aufbau, jedes Zerlegen als Abbau. Von Hand lässt sich daran nichts ändern.",
       "Wartungsintervall in Aufbauten eintragen und für diese Aufnahme oder gleich für alle Aufnahmen derselben Art speichern.",
+      "Inventar: Inventarnummer (eindeutig) und Anschaffungsdatum eintragen. Ausmustern mit Grund geht erst, wenn kein Werkzeug auf der Aufnahme aufgebaut ist; die Aufnahme wird dann nicht mehr zum Aufbauen angeboten, Zähler und Wartungen bleiben. „Wieder in Betrieb nehmen“ macht es rückgängig. Pflegen dürfen Werkzeugraum, Lager/Einkauf und Admin.",
       "Nach Prüfung oder Wartung (Rundlauf, Spannkraft) „Wartung erfasst“ tippen, kurz notieren, was gemacht wurde. Der Zähler „seit Wartung“ beginnt wieder bei 0."
     ],
     "scan": "Im Werkzeugpass führt „Aufnahme“ hierher.",
@@ -133,7 +134,7 @@
     "wozu": "Stellt die Werkzeuge eines Auftrags für die Maschine bereit oder bucht sie ins Vorbereitungslager. Bereitstellen ist noch kein Einbau: Ort, Einsatz und Werkzeugtabelle ändern sich erst beim Scan an der Maschine.",
     "schritte": [
       "Rüstkiste: QR der Kiste scannen oder wählen. Eine freie Kiste wird an den Auftrag gebunden, die bereitgestellten Werkzeuge landen darin. Ohne Kiste bleiben sie, wo sie sind.",
-  "Wurde schon bereitgestellt und die Kiste erst jetzt gewählt: Die Werkzeuge stehen nach der Kistenwahl wieder unter „Buchbar“ und wandern nachträglich in die Kiste.",
+      "Wurde schon bereitgestellt und die Kiste erst jetzt gewählt: Die Werkzeuge stehen nach der Kistenwahl wieder unter „Buchbar“ und wandern nachträglich in die Kiste.",
       "Die Werkzeuge auf dem Wagen nacheinander scannen – jedes gescannte wird abgehakt, eine Meldung zählt mit.",
       "Alternativ Haken von Hand setzen oder entfernen.",
       "„Auswahl bereitstellen“ bzw. „Auswahl buchen“ tippen. Nur die ausgewählten Werkzeuge zählen.",
@@ -273,7 +274,7 @@
       "Neue Kisten: Anzahl eingeben, „Nummern vergeben“. Danach „Etiketten Rüstkisten (PDF)“ auf Avery L4776 drucken.",
       "Lagerort anlegen: Code (z. B. A-03-02), Name, Art und übergeordneten Ort wählen.",
       "Etiketten für Fächer: Regal oder Bereich wählen, PDF auf Avery L4773 drucken.",
-  "Etiketten für Maschinen: „Etiketten Maschinen (PDF, L4776)“ druckt je Maschine, die in FINDUS vorkommt, ein Etikett mit QR-Code. Er wird beim Einbau an der Maschine gescannt."
+      "Etiketten für Maschinen: „Etiketten Maschinen (PDF, L4776)“ druckt je Maschine, die in FINDUS vorkommt, ein Etikett mit QR-Code. Er wird beim Einbau an der Maschine gescannt."
     ],
     "scan": "Ein Chip-Scan landet im Feld „Was“, ist es schon gefüllt, im Feld „Wohin“.",
     "tipp": "Vor dem ersten Druck auf Folie einmal auf Normalpapier drucken und gegen den Bogen halten (Drucken in tatsächlicher Größe)."
@@ -499,5 +500,15 @@
       "Einrichter, Programmierer und Meister können „Ab jetzt führt FINDUS“ wählen: Dann ändern Excel-Importe diesen Plan nicht mehr."
     ],
     "tipp": "Zeichnungsindex und interner Index gehören zusammen: Passt der Rüstplan nicht mehr zum NC-Programm an der Maschine, erscheint ein Hinweis."
+  },
+  "inventar": {
+    "titel": "Inventar Aufnahmen",
+    "wozu": "Alle Aufnahmen mit Chip (z. B. Schrumpffutter) mit Inventarnummer, Anschaffung, Aufbauten und Wartungsstand – auch die ausgemusterten.",
+    "schritte": [
+      "Oben nach Bestand, Wartung fällig/bald, ausgemustert oder allen filtern und nach Inventarnummer oder Bezeichnung suchen.",
+      "Eine Zeile antippen öffnet die Aufnahme: dort Inventarnummer und Anschaffung pflegen, ausmustern oder wieder in Betrieb nehmen.",
+      "Der Hinweis über dem Bestand zeigt, wie viele Aufnahmen noch keine Inventarnummer haben."
+    ],
+    "tipp": "Wartung fällig ist nur ein Hinweis – das Zusammenbauen bleibt möglich."
   }
 }

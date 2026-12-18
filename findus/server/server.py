@@ -1546,6 +1546,68 @@ def aufnahme_wartung(db, uid, notiz="", wer=""):
     return {"ok": True, "bei_aufbau": stand}
 
 
+INVENTAR_ROLLEN = {"werkzeugraum", "lager"}   # dazu Admin: Inventar der Aufnahmen pflegen (Entscheidung 19.12.2026: nur Hinweis bei Wartung)
+
+
+def aufnahme_inventar(db, uid, j, rollen=(), admin=False, wer=""):
+    """Inventar einer Aufnahme pflegen. j["aktion"]:
+      speichern          inv (Inventarnummer, eindeutig), angeschafft_am (JJJJ-MM-TT) – nur die mitgeschickten Felder
+      ausmustern         grund (Pflicht); nur wenn kein Werkzeug auf der Aufnahme aufgebaut ist
+      wieder_in_betrieb  macht eine Ausmusterung rückgängig
+    Ausgemusterte Aufnahmen bleiben mit Zählern und Wartungen erhalten (Nachweis), tauchen aber nicht mehr zum Aufbauen auf."""
+    if not (admin or set(rollen) & INVENTAR_ROLLEN):
+        raise PermissionError("Inventar pflegen dürfen Werkzeugraum, Lager/Einkauf und Admin")
+    uid = _chip(uid) or str(uid or "")
+    a, v = db.hole("aufnahmen", uid)
+    if not a:
+        raise LookupError(f"Aufnahme {uid} gibt es nicht")
+    name = f"{a.get('bez') or 'Aufnahme'} (Chip …{uid[-5:]})"
+    aktion = str((j or {}).get("aktion") or "speichern")
+    d, text = {}, ""
+    if aktion == "speichern":
+        if "inv" in j:
+            inv = str(j.get("inv") or "").strip()[:30]
+            if inv:
+                for i in db.finde("aufnahmen", lambda x: str(x.get("inv") or "").strip().casefold() == inv.casefold()):
+                    if i != uid:
+                        raise ValueError(f"Inventarnummer {inv} hat schon eine andere Aufnahme (Chip …{i[-5:]})")
+            d["inv"] = inv
+        if "angeschafft_am" in j:
+            roh = str(j.get("angeschafft_am") or "").strip()
+            if roh:
+                try:
+                    tag = datetime.strptime(roh, "%Y-%m-%d").date()
+                except ValueError:
+                    raise ValueError("Anschaffungsdatum als JJJJ-MM-TT angeben")
+                if tag > datetime.now(timezone.utc).date():
+                    raise ValueError("Das Anschaffungsdatum liegt in der Zukunft")
+            d["angeschafft_am"] = roh or {"__delete__": True}
+        if not d:
+            raise ValueError("Nichts zu speichern")
+        text = f"{name}: Inventar gespeichert" + (f", Inv. {d['inv']}" if d.get("inv") else "")
+    elif aktion == "ausmustern":
+        if a.get("aktiv") is False:
+            raise ValueError(f"{name} ist schon ausgemustert")
+        e = db.hole("exemplare", uid)[0]
+        if e and e.get("aktiv", True) is not False:
+            raise ValueError(f"Auf der Aufnahme ist noch KPW {e.get('kw')} aufgebaut – erst zerlegen")
+        grund = str(j.get("grund") or "").strip()
+        if len(grund) < 3:
+            raise ValueError("Grund der Ausmusterung angeben")
+        d = {"aktiv": False, "ausgemustert_am": jetzt()[:10], "ausmusterung_grund": grund[:200]}
+        text = f"{name} ausgemustert: {grund[:200]}"
+    elif aktion == "wieder_in_betrieb":
+        if a.get("aktiv") is not False:
+            raise ValueError(f"{name} ist nicht ausgemustert")
+        d = {"aktiv": True, "ausgemustert_am": {"__delete__": True}, "ausmusterung_grund": {"__delete__": True}}
+        text = f"{name} wieder in Betrieb genommen"
+    else:
+        raise ValueError("aktion muss speichern, ausmustern oder wieder_in_betrieb sein")
+    db.schreiben([{"op": "update", "c": "aufnahmen", "id": uid, "ifVersion": v, "d": d},
+                  {"op": "add", "c": "buchungen", "d": {"ts": jetzt(), "typ": "Inventar", "text": text}}], wer=wer, intern=True)
+    return {"ok": True, "text": text}
+
+
 def kennung_zuordnen(db, ziel, kennung, wer=""):
     """Weitere Kennung (z. B. RFID-UID) für eine Rüstkiste oder einen Ort. Eine Kennung gehört genau einem Objekt."""
     kn = kennung_norm(kennung)
@@ -1897,6 +1959,7 @@ class H(BaseHTTPRequestHandler):
             "/api/kiste/freigeben": lambda j: kiste_freigeben(self.db, str(j.get("kiste", "")), wer=me["id"]),
             "/api/kennung": lambda j: kennung_zuordnen(self.db, str(j.get("id", "")), j.get("kennung"), wer=me["id"]),
             "/api/aufnahme/wartung": lambda j: aufnahme_wartung(self.db, j.get("uid"), j.get("notiz"), wer=me["id"]),
+            "/api/aufnahme/inventar": lambda j: aufnahme_inventar(self.db, j.get("uid"), j, rollen=me["rollen"], admin=me["admin"], wer=me["id"]),
             "/api/vorrichtung": lambda j: vorrichtung_anlegen(self.db, j.get("artnr"), j.get("bez"), j.get("ort"), wer=me["id"]),
             "/api/ruestplan/fuehrend": lambda j: ruestplan.fuehrend_setzen(self.db, j.get("id"), j.get("fuehrend"), me),
             "/api/foto": lambda j: fotos.ablegen(self.db, j, H.foto_ordner),
