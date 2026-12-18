@@ -79,18 +79,22 @@ def seite(app):
         assert not fehler, f"JavaScript-Fehler in der Oberfläche: {fehler}"
 
 
+def zeile(page, kw, was):
+    """Zeile eines Werkzeugs mit dem erwarteten Vorschlag (wartet, bis die Daten geladen und gezeichnet sind)."""
+    page.wait_for_selector(f'div.row:has-text("KPW {kw}"):has-text("{was}")', timeout=20000)
+
+
 def test_arbeitsliste_und_lagercheck(seite):
     db, url, page = seite
     page.goto(url + "/#ansicht-wrplan")
     page.wait_for_selector("text=ABK 700 AG 10", timeout=20000)
+    zeile(page, "10001", "reservieren")
+    zeile(page, "10002", "zu bauen")
+    zeile(page, "10003", "einmessen")
+    zeile(page, "10004", "Beipack")
     text = page.inner_text("body")
     assert "ABK 701" not in text, "Auftrag in 20 Tagen gehört nicht in die Arbeitsliste"
-    zeilen = {z.split("\n")[0]: z for z in page.locator("div.row").all_inner_texts()}
-    assert "reservieren" in zeilen["KPW 10001"]
-    assert "zu bauen" in zeilen["KPW 10002"] or any("zu bauen" in z for z in zeilen.values())
-    assert any(z.startswith("KPW 10003") and "einmessen" in z for z in page.locator("div.row").all_inner_texts())
-    assert any(z.startswith("KPW 10004") and "Beipack" in z for z in page.locator("div.row").all_inner_texts())
-    assert "KPW 10002" in text and "fehlt" in text
+    assert "fehlt" in text
     # Lagercheck 7 Arbeitstage: der Auftrag in 20 Tagen bleibt draußen, nichts wurde gebucht
     page.select_option("#wrpt", "7")
     page.wait_for_selector("text=nächste 7 Arbeitstage", timeout=10000)
