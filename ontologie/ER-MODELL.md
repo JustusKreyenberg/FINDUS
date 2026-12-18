@@ -48,6 +48,8 @@ erDiagram
     prodat_maschine |o--o{ exemplare : "ziel.maschine_nr"
     prodat_abk |o--o{ exemplare : "ziel.abk+ziel.ag"
     orte |o--o{ exemplare : "ort"
+    orte |o--o{ exemplare : "lagerort_id"
+    prodat_maschine |o--o{ exemplare : "maschine_nr"
     messauftraege |o--o| exemplare : "messauftrag.messauftrag_nr"
     messauftraege |o--o{ exemplare : "messwerte[].messauftrag_nr"
     kpw ||--o{ montagen : "kpw_nr"
@@ -82,6 +84,8 @@ erDiagram
     prodat_artikel |o--o{ auftraege : "artikel_nr"
     prodat_abk |o--o| kisten : "auftrag.abk+auftrag.ag"
     orte |o--o{ kisten : "ort"
+    orte |o--o{ kisten : "lagerort_id"
+    prodat_maschine |o--o{ kisten : "maschine_nr"
     orte |o--o{ orte : "eltern_id"
     orte |o--o{ vorrichtungen : "ort"
     vorrichtungen |o--o{ fotos : "vorrichtung_nr"
@@ -158,6 +162,8 @@ erDiagram
         text ziel_abk FK
         text ziel_ag FK
         text ort FK
+        text lagerort_id FK
+        text maschine_nr FK
         text messauftrag_messauftrag_nr FK
         text messwerte_messauftrag_nr FK
     }
@@ -189,6 +195,8 @@ erDiagram
     prodat_maschine |o--o{ exemplare : "ziel.maschine_nr"
     prodat_abk |o--o{ exemplare : "ziel.abk+ziel.ag"
     orte |o--o{ exemplare : "ort"
+    orte |o--o{ exemplare : "lagerort_id"
+    prodat_maschine |o--o{ exemplare : "maschine_nr"
     messauftraege |o--o| exemplare : "messauftrag.messauftrag_nr"
     messauftraege |o--o{ exemplare : "messwerte[].messauftrag_nr"
     kpw ||--o{ anforderungen : "kpw_nr"
@@ -270,6 +278,8 @@ erDiagram
         text auftrag_abk FK
         text auftrag_ag FK
         text ort FK
+        text lagerort_id FK
+        text maschine_nr FK
     }
     vorrichtungen {
         text artikel_nr PK
@@ -312,6 +322,8 @@ erDiagram
     verbrauch
     prodat_abk |o--o| kisten : "auftrag.abk+auftrag.ag"
     orte |o--o{ kisten : "ort"
+    orte |o--o{ kisten : "lagerort_id"
+    prodat_maschine |o--o{ kisten : "maschine_nr"
     orte |o--o{ orte : "eltern_id"
     orte |o--o{ vorrichtungen : "ort"
     vorrichtungen |o--o{ fotos : "vorrichtung_nr"
@@ -374,6 +386,8 @@ erDiagram
 | exemplare | `ziel.maschine_nr` | prodat_maschine | n:1 | nein | – | Bereitgestellt für diese Maschine |
 | exemplare | `ziel.abk+ziel.ag` | prodat_abk | n:1 | nein | – | Bereitgestellt für diesen Auftrag |
 | exemplare | `ort` | orte | n:1 | nein | – | Ort: Lagerort, Rüstkiste oder Maschinennummer (mehrdeutig, nicht geprüft) |
+| exemplare | `lagerort_id` | orte | n:1 | nein | – | Liegt an diesem Lagerort oder in dieser Rüstkiste (Ziel orte oder kisten, daher nicht geprüft) |
+| exemplare | `maschine_nr` | prodat_maschine | n:1 | nein | – | Steckt in dieser Maschine |
 | exemplare | `messauftrag.messauftrag_nr` | messauftraege | 1:1 | nein | DQ27 | Offener Messauftrag am Zoller |
 | exemplare | `messwerte[].messauftrag_nr` | messauftraege | n:1 | nein | – | Messung stammt aus diesem Messauftrag |
 | montagen | `kpw_nr` | kpw | n:1 | ja | – | Archiviertes Exemplar dieses KPW (KPW kann inzwischen entfallen sein) |
@@ -408,6 +422,8 @@ erDiagram
 | auftraege | `artikel_nr` | prodat_artikel | n:1 | nein | – | Gefertigter Artikel |
 | kisten | `auftrag.abk+auftrag.ag` | prodat_abk | 1:1 | nein | – | Gebunden an diesen Auftrag |
 | kisten | `ort` | orte | n:1 | nein | – | Steht an diesem Ort (oder an einer Maschine) |
+| kisten | `lagerort_id` | orte | n:1 | nein | – | Steht an diesem Lagerort |
+| kisten | `maschine_nr` | prodat_maschine | n:1 | nein | – | Steht an dieser Maschine |
 | orte | `eltern_id` | orte | n:1 | nein | DQ27 | Übergeordneter Ort |
 | vorrichtungen | `ort` | orte | n:1 | nein | – | Steht an diesem Ort (oder an einer Maschine) |
 | fotos | `vorrichtung_nr` | vorrichtungen | n:1 | nein | DQ27 | Foto zeigt diese Vorrichtung |

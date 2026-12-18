@@ -7440,6 +7440,20 @@
    "notiz": "Anforderung Anwender 15.12.2026: Schrumpfaufnahmen verlieren mit jedem Schrumpfzyklus Spannkraft und ggf. Rundheit. Umgesetzt server.py _zyklus_folgen, aufnahme_wartung; tests/test_aufnahme_zyklen.py."
   },
   {
+   "id": "Regel_OrtGetrennt",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Ort getrennt in Maschine und Lagerort",
+   "props": [
+    [
+     "regel",
+     "Das Feld ort ist mehrdeutig (Maschinennummer, Lagerort oder Rüstkiste). Der Server führt deshalb bei jedem Schreiben von Exemplaren und Rüstkisten zwei Felder nach: maschine_nr (nur wenn der Ort eine Maschinennummer ist) und lagerort_id (Lagerort oder Rüstkiste; leer bei zerlegt). Vom Browser geschickte Werte dieser Felder werden überschrieben. ort bleibt unverändert stehen, bis alle Leser (Oberfläche, Sichten, Prüfungen) umgestellt sind; erst danach fällt ort weg. Migration 0011 befüllt den Bestand, Rückfall = die beiden Felder entfernen.",
+     false
+    ]
+   ],
+   "status": "Vorschlag",
+   "notiz": "Entscheidung Anwender 19.12.2026: Feld ort trennen trotz Risiko. Erster, rückwärtskompatibler Schritt umgesetzt (server.ort_trennen, Migration 0011, tests/test_ort_getrennt.py). Offen: Leser umstellen, DQ27-Prüfung der Ziele (Lagerort oder Rüstkiste), ort entfernen."
+  },
+  {
    "id": "Regel_ArbeitslisteLagercheck",
    "klasse": "Plausibilitaetspruefung",
    "label": "Arbeitsliste (T−1) und Lagercheck (T−7) des Werkzeugraums",
@@ -8898,7 +8912,12 @@
    "ort": {
     "typ": "text",
     "einheit": "",
-    "bedeutung": "Aktueller Ort: Maschinennummer, Lagerort oder Rüstkiste"
+    "bedeutung": "Aktueller Ort: Maschinennummer, Lagerort oder Rüstkiste (mehrdeutig; wird in lagerort_id und maschine_nr getrennt, ort bleibt bis zur Umstellung aller Leser stehen)"
+   },
+   "lagerort_id": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Lagerort oder Rüstkiste, an dem ein Gegenstand liegt (leer, wenn er an einer Maschine ist oder zerlegt wurde)"
    },
    "ortsart": {
     "typ": "text",
@@ -10488,6 +10507,8 @@
     "mw[].z": "messwerte[].laenge_mm",
     "mw[].zustand": "messwerte[].zustand",
     "ort": "ort",
+    "lagerort_id": "lagerort_id",
+    "maschine_nr": "maschine_nr",
     "st": "reststandzeit_prozent",
     "t": "platz",
     "uid": "uid",
@@ -10535,6 +10556,8 @@
     "kennungen": "kennungen",
     "nr": "nr",
     "ort": "ort",
+    "lagerort_id": "lagerort_id",
+    "maschine_nr": "maschine_nr",
     "status": "status"
    },
    "komponenten": {
@@ -11068,6 +11091,24 @@
    },
    {
     "von": "exemplare",
+    "feld": "lagerort_id",
+    "nach": "orte",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": false,
+    "bedeutung": "Liegt an diesem Lagerort oder in dieser Rüstkiste (Ziel orte oder kisten, daher nicht geprüft)"
+   },
+   {
+    "von": "exemplare",
+    "feld": "maschine_nr",
+    "nach": "prodat_maschine",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": false,
+    "bedeutung": "Steckt in dieser Maschine"
+   },
+   {
+    "von": "exemplare",
     "feld": "messauftrag.messauftrag_nr",
     "nach": "messauftraege",
     "art": "1:1",
@@ -11371,6 +11412,24 @@
     "pflicht": false,
     "pruefen": false,
     "bedeutung": "Steht an diesem Ort (oder an einer Maschine)"
+   },
+   {
+    "von": "kisten",
+    "feld": "lagerort_id",
+    "nach": "orte",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": false,
+    "bedeutung": "Steht an diesem Lagerort"
+   },
+   {
+    "von": "kisten",
+    "feld": "maschine_nr",
+    "nach": "prodat_maschine",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": false,
+    "bedeutung": "Steht an dieser Maschine"
    },
    {
     "von": "orte",

@@ -3549,6 +3549,12 @@ cnc:Regel_Spannzyklen a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     cnc:status "bestätigt"@de ;
     rdfs:comment "Anforderung Anwender 15.12.2026: Schrumpfaufnahmen verlieren mit jedem Schrumpfzyklus Spannkraft und ggf. Rundheit. Umgesetzt server.py _zyklus_folgen, aufnahme_wartung; tests/test_aufnahme_zyklen.py."@de .
 
+cnc:Regel_OrtGetrennt a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Ort getrennt in Maschine und Lagerort"@de ;
+    cnc:regel "Das Feld ort ist mehrdeutig (Maschinennummer, Lagerort oder Rüstkiste). Der Server führt deshalb bei jedem Schreiben von Exemplaren und Rüstkisten zwei Felder nach: maschine_nr (nur wenn der Ort eine Maschinennummer ist) und lagerort_id (Lagerort oder Rüstkiste; leer bei zerlegt). Vom Browser geschickte Werte dieser Felder werden überschrieben. ort bleibt unverändert stehen, bis alle Leser (Oberfläche, Sichten, Prüfungen) umgestellt sind; erst danach fällt ort weg. Migration 0011 befüllt den Bestand, Rückfall = die beiden Felder entfernen." ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Entscheidung Anwender 19.12.2026: Feld ort trennen trotz Risiko. Erster, rückwärtskompatibler Schritt umgesetzt (server.ort_trennen, Migration 0011, tests/test_ort_getrennt.py). Offen: Leser umstellen, DQ27-Prüfung der Ziele (Lagerort oder Rüstkiste), ort entfernen."@de .
+
 cnc:Regel_ArbeitslisteLagercheck a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     rdfs:label "Arbeitsliste (T−1) und Lagercheck (T−7) des Werkzeugraums"@de ;
     cnc:regel "Aus den offenen Aufträgen mit Werkzeugliste, deren Start innerhalb der nächsten 1 bzw. 7 Arbeitstage (Montag bis Freitag, ohne Feiertage) liegt, schlägt FINDUS je Werkzeug eine Quelle vor, in dieser Reihenfolge: an der Maschine, bereitgestellt, reservieren (gemessenes Exemplar im Lager), einmessen (Exemplar ohne Messung), umsetzen (Exemplar an anderer Maschine), zu bauen. Jedes Exemplar wird nur einem Bedarf zugeordnet (Aufträge nach Start sortiert). Beipack: ist die Soll-Standzeit kürzer als die Auftragsdauer (geplantes Ende minus Start), kommt ein Ersatz dazu. Berechnet in der Oberfläche; es wird nichts reserviert oder gebucht. Offene Bestellungen sind nicht berücksichtigt." ;

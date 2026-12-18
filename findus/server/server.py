@@ -381,6 +381,8 @@ class DB:
                             self._platz_pruefen(i, daten)
                         warte += self._einsatz_folgen(i, alt_e, daten, altbestand=ist_import)
                         warte += self._zyklus_folgen(i, alt_e, daten)
+                    if c in ("exemplare", "kisten") and daten is not None:
+                        ort_trennen(daten)
                     nr = self.naechste_nr()
                     ver = (row[1] + 1) if row else 1
                     js = self.dump(daten if daten is not None else {})
@@ -1236,6 +1238,18 @@ def chip_aus(db, code):
     if a["typ"] != "chip":
         raise ValueError("Chip des Werkzeugs scannen")
     return a["id"]
+
+
+def ort_trennen(d):
+    """Der Ort steht in `ort` (Maschinennummer, Lagerort oder Rüstkiste). Der Server führt zusätzlich die getrennten Felder:
+    maschine_nr (nur an einer Maschine) und lagerort_id (Lagerort oder Rüstkiste). Leser stellen nach und nach auf sie um;
+    `ort` bleibt bis dahin unverändert stehen (Regel_OrtGetrennt)."""
+    ort = str(d.get("ort") or "")
+    d.pop("maschine_nr", None)
+    d.pop("lagerort_id", None)
+    if not ort or ort == "zerlegt":
+        return
+    d["maschine_nr" if ist_maschine(ort) else "lagerort_id"] = ort
 
 
 def ist_maschine(ort):

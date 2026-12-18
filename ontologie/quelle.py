@@ -1244,6 +1244,10 @@ P("angeschafft_am", "Angeschafft am", "Inventarposition", "xsd:date", "dat",
   "Datum der Anschaffung einer Aufnahme (Inventar). Aufnahmen vor FINDUS: Datum von Hand oder aus Prodat (artinventar) nachtragen.", status="Vorschlag")
 P("ausgemustert_am", "Ausgemustert am", "Inventarposition", "xsd:date", "dat",
   "Datum, an dem eine Aufnahme ausgemustert wurde (aufnahmen.aktiv = false). Bleibt mit Zählern und Wartungen als Nachweis erhalten.", status="Vorschlag")
+I("Regel_OrtGetrennt", "Plausibilitaetspruefung", "Ort getrennt in Maschine und Lagerort",
+  [("regel", "Das Feld ort ist mehrdeutig (Maschinennummer, Lagerort oder Rüstkiste). Der Server führt deshalb bei jedem Schreiben von Exemplaren und Rüstkisten zwei Felder nach: maschine_nr (nur wenn der Ort eine Maschinennummer ist) und lagerort_id (Lagerort oder Rüstkiste; leer bei zerlegt). "
+             "Vom Browser geschickte Werte dieser Felder werden überschrieben. ort bleibt unverändert stehen, bis alle Leser (Oberfläche, Sichten, Prüfungen) umgestellt sind; erst danach fällt ort weg. Migration 0011 befüllt den Bestand, Rückfall = die beiden Felder entfernen.")],
+  status="Vorschlag", notiz="Entscheidung Anwender 19.12.2026: Feld ort trennen trotz Risiko. Erster, rückwärtskompatibler Schritt umgesetzt (server.ort_trennen, Migration 0011, tests/test_ort_getrennt.py). Offen: Leser umstellen, DQ27-Prüfung der Ziele (Lagerort oder Rüstkiste), ort entfernen.")
 I("Regel_ArbeitslisteLagercheck", "Plausibilitaetspruefung", "Arbeitsliste (T−1) und Lagercheck (T−7) des Werkzeugraums",
   [("regel", "Aus den offenen Aufträgen mit Werkzeugliste, deren Start innerhalb der nächsten 1 bzw. 7 Arbeitstage (Montag bis Freitag, ohne Feiertage) liegt, schlägt FINDUS je Werkzeug eine Quelle vor, in dieser Reihenfolge: an der Maschine, bereitgestellt, reservieren (gemessenes Exemplar im Lager), einmessen (Exemplar ohne Messung), umsetzen (Exemplar an anderer Maschine), zu bauen. "
              "Jedes Exemplar wird nur einem Bedarf zugeordnet (Aufträge nach Start sortiert). Beipack: ist die Soll-Standzeit kürzer als die Auftragsdauer (geplantes Ende minus Start), kommt ein Ersatz dazu. Berechnet in der Oberfläche; es wird nichts reserviert oder gebucht. Offene Bestellungen sind nicht berücksichtigt.")],
@@ -1507,7 +1511,8 @@ FELDER = {
     'uid_ersetzt': ('text', '', 'UID des Werkzeugs, das ersetzt werden soll'),
     'bezeichnung': ('text', '', 'Bezeichnung des Gegenstands (Werkzeug, Aufnahme, Vorrichtung …), nie eine Artikelbezeichnung von Kundenteilen'),
     'typ': ('text', '', 'Bauart des Gegenstands der Tabelle (Aufnahme-, Komponenten-, Buchungstyp)'),
-    'ort': ('text', '', 'Aktueller Ort: Maschinennummer, Lagerort oder Rüstkiste'),
+    'ort': ('text', '', 'Aktueller Ort: Maschinennummer, Lagerort oder Rüstkiste (mehrdeutig; wird in lagerort_id und maschine_nr getrennt, ort bleibt bis zur Umstellung aller Leser stehen)'),
+    'lagerort_id': ('text', '', 'Lagerort oder Rüstkiste, an dem ein Gegenstand liegt (leer, wenn er an einer Maschine ist oder zerlegt wurde)'),
     'ortsart': ('text', '', 'Art eines Lagerorts: bereich, regal, fach'),
     'eltern_id': ('text', '', 'Übergeordneter Lagerort'),
     'lagerort': ('text', '', 'Lagerplatz als Text (z. B. Hänel-Tableau und Fach)'),
@@ -1900,6 +1905,8 @@ DOKUMENTFELDER = {
         'mw[].z': 'messwerte[].laenge_mm',
         'mw[].zustand': 'messwerte[].zustand',
         'ort': 'ort',
+        'lagerort_id': 'lagerort_id',
+        'maschine_nr': 'maschine_nr',
         'st': 'reststandzeit_prozent',
         't': 'platz',
         'uid': 'uid',
@@ -1947,6 +1954,8 @@ DOKUMENTFELDER = {
         'kennungen': 'kennungen',
         'nr': 'nr',
         'ort': 'ort',
+        'lagerort_id': 'lagerort_id',
+        'maschine_nr': 'maschine_nr',
         'status': 'status',
     },
     'komponenten': {
@@ -2286,6 +2295,8 @@ BEZIEHUNGEN = [
     ("exemplare", "ziel.maschine_nr", "prodat_maschine", "n:1", False, False, "Bereitgestellt für diese Maschine"),
     ("exemplare", "ziel.abk+ziel.ag", "prodat_abk", "n:1", False, False, "Bereitgestellt für diesen Auftrag"),
     ("exemplare", "ort", "orte", "n:1", False, False, "Ort: Lagerort, Rüstkiste oder Maschinennummer (mehrdeutig, nicht geprüft)"),
+    ("exemplare", "lagerort_id", "orte", "n:1", False, False, "Liegt an diesem Lagerort oder in dieser Rüstkiste (Ziel orte oder kisten, daher nicht geprüft)"),
+    ("exemplare", "maschine_nr", "prodat_maschine", "n:1", False, False, "Steckt in dieser Maschine"),
     ("exemplare", "messauftrag.messauftrag_nr", "messauftraege", "1:1", False, True, "Offener Messauftrag am Zoller"),
     ("exemplare", "messwerte[].messauftrag_nr", "messauftraege", "n:1", False, False, "Messung stammt aus diesem Messauftrag"),
     ("montagen", "kpw_nr", "kpw", "n:1", True, False, "Archiviertes Exemplar dieses KPW (KPW kann inzwischen entfallen sein)"),
@@ -2320,6 +2331,8 @@ BEZIEHUNGEN = [
     ("auftraege", "artikel_nr", "prodat_artikel", "n:1", False, False, "Gefertigter Artikel"),
     ("kisten", "auftrag.abk+auftrag.ag", "prodat_abk", "1:1", False, False, "Gebunden an diesen Auftrag"),
     ("kisten", "ort", "orte", "n:1", False, False, "Steht an diesem Ort (oder an einer Maschine)"),
+    ("kisten", "lagerort_id", "orte", "n:1", False, False, "Steht an diesem Lagerort"),
+    ("kisten", "maschine_nr", "prodat_maschine", "n:1", False, False, "Steht an dieser Maschine"),
     ("orte", "eltern_id", "orte", "n:1", False, True, "Übergeordneter Ort"),
     ("vorrichtungen", "ort", "orte", "n:1", False, False, "Steht an diesem Ort (oder an einer Maschine)"),
     ("fotos", "vorrichtung_nr", "vorrichtungen", "n:1", False, True, "Foto zeigt diese Vorrichtung"),

@@ -227,6 +227,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Programmierer: Ansicht NC-Programme und Werkzeug finden stehen (14.12.2026); offen Magazinbelegung je Maschine und Abgleich mit dem Vorschlag in `docs/NC-PROGRAMM-ABLAGE.md` Abschnitt 8.
   - Ersatzanforderung: Foto zur Anforderung; Standmenge aus BDE; Gründe-Liste und Priorität im Betrieb prüfen; Webhook-Ziel (Teams-Kanal Werkzeugraum?) festlegen
   - **Arbeitsliste T−1 und Lagercheck T−7 (19.12.2026, Prototyp):** Ansicht „Arbeitsliste und Lagercheck“ (Werkzeugraum, Meister): berechnet aus Aufträgen, Exemplaren und Messungen, je Werkzeug Quelle (an der Maschine, bereitgestellt, reservieren, einmessen, umsetzen, zu bauen), Bedarf mit Lücke, Beipack bei Soll-Standzeit kürzer als Auftragsdauer. Arbeitstage Mo–Fr (Feiertage/Betriebsferien unbekannt), Bestand ohne offene Bestellungen. `Regel_ArbeitslisteLagercheck`, Test `tests/test_e2e_wrplan.py`.
+  - **Ort getrennt, erster Schritt (19.12.2026):** Der Server führt bei Exemplaren und Rüstkisten neben `ort` die Felder `maschine_nr` (nur an einer Maschine) und `lagerort_id` (Lagerort oder Rüstkiste, leer bei zerlegt) nach (`server.ort_trennen`); Migration 0011 befüllt den Bestand, `ort` bleibt unverändert. `Regel_OrtGetrennt`, Test `tests/test_ort_getrennt.py`. **Offen:** Leser (Oberfläche `isM(e.ort)`, Sichten, Prüfungen, Konzept-Dokumente) auf die neuen Felder umstellen, DQ27 für lagerort_id (Ziel orte oder kisten), danach `ort` entfernen (Umbau-Migration).
   - Werkzeugraum, nächste Bausteine: Reservierung speichern (Exemplare und Bestand; bisher nur berechnet), Komponenten- und Schneidenbedarf im Lagercheck, Lagereinheit Schneide mit harter Rückgabeprüfung, Bestandsübersicht, KPW-Kennzeichen „Schneide maßhaltig wechselbar“
   - Kollision: Messpflicht wie bei Bruch? (Anwender entscheidet später)
   - Probedruck der Etiketten auf Normalpapier gegen die echten Bögen prüfen
@@ -431,6 +432,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 19.12.2026 (5): Ort getrennt (maschine_nr, lagerort_id) rückwärtskompatibel eingeführt, Migration 0011 (Bereich 4).
 - 19.12.2026 (4): Ansicht „Arbeitsliste und Lagercheck“ (T−1/T−7, Beipack) als Berechnung; Browser-Test je Rolle (Bereich 4).
 - 19.12.2026 (3): Android – Hintergrund-Meldung für neue Ersatzanforderungen (Vordergrunddienst, Abfrage `/api/ersatz/offen`), noch nicht am Gerät geprüft (Bereich 5).
 - 19.12.2026 (2): Inventar der Aufnahmen (Inventar-Nr., Anschaffung, Ausmustern, Ansicht, Migration 0010 mit Grafana-Sicht); „Wartung fällig“ nur Hinweis (Bereich 9).

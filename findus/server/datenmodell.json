@@ -96,6 +96,24 @@
   },
   {
    "von": "exemplare",
+   "feld": "lagerort_id",
+   "nach": "orte",
+   "art": "n:1",
+   "pflicht": false,
+   "pruefen": false,
+   "bedeutung": "Liegt an diesem Lagerort oder in dieser Rüstkiste (Ziel orte oder kisten, daher nicht geprüft)"
+  },
+  {
+   "von": "exemplare",
+   "feld": "maschine_nr",
+   "nach": "prodat_maschine",
+   "art": "n:1",
+   "pflicht": false,
+   "pruefen": false,
+   "bedeutung": "Steckt in dieser Maschine"
+  },
+  {
+   "von": "exemplare",
    "feld": "messauftrag.messauftrag_nr",
    "nach": "messauftraege",
    "art": "1:1",
@@ -399,6 +417,24 @@
    "pflicht": false,
    "pruefen": false,
    "bedeutung": "Steht an diesem Ort (oder an einer Maschine)"
+  },
+  {
+   "von": "kisten",
+   "feld": "lagerort_id",
+   "nach": "orte",
+   "art": "n:1",
+   "pflicht": false,
+   "pruefen": false,
+   "bedeutung": "Steht an diesem Lagerort"
+  },
+  {
+   "von": "kisten",
+   "feld": "maschine_nr",
+   "nach": "prodat_maschine",
+   "art": "n:1",
+   "pflicht": false,
+   "pruefen": false,
+   "bedeutung": "Steht an dieser Maschine"
   },
   {
    "von": "orte",
@@ -724,6 +760,8 @@
    "messwerte.laenge_mm": "mw.z",
    "messwerte.zustand": "mw.zustand",
    "ort": "ort",
+   "lagerort_id": "lagerort_id",
+   "maschine_nr": "maschine_nr",
    "reststandzeit_prozent": "st",
    "platz": "t",
    "uid": "uid",
@@ -771,6 +809,8 @@
    "kennungen": "kennungen",
    "nr": "nr",
    "ort": "ort",
+   "lagerort_id": "lagerort_id",
+   "maschine_nr": "maschine_nr",
    "status": "status"
   },
   "komponenten": {

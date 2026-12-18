@@ -203,3 +203,4 @@ flowchart LR
 | 19.12.2026 | Inventar der Aufnahmen: Inventarnummer, Anschaffung, Ausmustern mit Grund (nur ohne aufgebautes Werkzeug, rückgängig möglich), Ansicht „Inventar Aufnahmen“, Grafana-Sicht `v_aufnahme_inventar` (Migration 0010) |
 | 19.12.2026 | Android: Hintergrund-Meldung für neue Ersatzanforderungen (Vordergrunddienst, Abfrage `/api/ersatz/offen`, ohne Google-Dienste), einschaltbar unter ⚙; noch nicht am Gerät geprüft |
 | 19.12.2026 | Werkzeugraum: Ansicht „Arbeitsliste und Lagercheck“ (T−1 / T−7 Arbeitstage, Quelle je Werkzeug, Beipack bei kurzer Standzeit), nur berechnet; Reservierung speichern geplant |
+| 19.12.2026 | Datenmodell: `ort` wird in `maschine_nr` und `lagerort_id` getrennt nachgeführt (Migration 0011, `ort` bleibt bis zur Umstellung der Leser) |

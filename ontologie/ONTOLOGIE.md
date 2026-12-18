@@ -11,7 +11,7 @@ Gemeinsames Vokabular für alle Projekte rund um Werk 2 (Henstedt-Ulzburg): Rüs
 - **Status:** bestätigt · dokumentiert · Annahme · Vorschlag · offen. Nur „bestätigt“ ist an der Maschine/im Test verifiziert.
 - **Personen:** keine Namen und keine einzelnen MA-Nummern in der Ontologie, nur Rollen und Fähigkeiten (Betriebsrat).
 
-Umfang: 147 Begriffe (Klassen), 123 Beziehungen/Merkmale, 331 konkrete Einträge (Maschinen, Parameter, Regeln …).
+Umfang: 147 Begriffe (Klassen), 123 Beziehungen/Merkmale, 332 konkrete Einträge (Maschinen, Parameter, Regeln …).
 
 ## Kernzusammenhang
 
@@ -670,6 +670,7 @@ flowchart LR
 | `Regel_PushErsatz` | Neue Ersatzanforderungen sofort melden | regel: Jede neue (oder auf „Maschine steht“ hochgestufte) Ersatzanforderung erscheint beim Werkzeugraum und Meister sofort als Banner mit Vibration und Ton, auf der Startseite mit Anzahl und Alter der ältesten. Zusätzlich schickt der Server sie an einen Webhook (FINDUS_PUSH_URL, Teams-Workflow oder Power Automate). Geplant: Push auf das Handy auch bei geschlossener App. — ersatz.melden(); Hook window.FindusApp.melden für eine spätere Benachrichtigung der Android-App. | Vorschlag |
 | `Regel_WerkzeugraumFlow` | Werkzeugraum-Flow am Auftrag | regel: Beim Bereitstellen wählt ein Kisten-QR die Rüstkiste; eine freie Kiste wird an Auftrag/AG gebunden und die ausgewählten Exemplare werden hineingebucht. Aus dem Auftrag heraus gebaute Exemplare bekommen sofort ziel (Maschine, ABK/AG) und als Lagerort die Rüstkiste des Auftrags, sonst Vorbereitungsregal 1. Auftragszeilen öffnen bei gebautem Exemplar den Werkzeugpass und markieren ungemessene. — Regressionstest Werkzeugraum 15.12.2026, Punkte 3–5; Anwender: ja bitte. index.html buchen/book, neu/anlegen, auftrag. | bestätigt |
 | `Regel_Spannzyklen` | Auf- und Abbauten je Aufnahme zählen | regel: Wird das Exemplar auf einer Aufnahme aktiv (Zusammenbau), zählt der Server einen Aufbau; wird es zerlegt oder gelöscht, einen Abbau. Änderungen am aufgebauten Werkzeug (Ort, Standzeit, Messwerte) zählen nicht. Zähler schreibt nur der Server; Altbestand wird beim ersten Ereignis aus den archivierten Montagen nachgezählt. 'Wartung erfasst' setzt 'seit Wartung' auf 0 und protokolliert Stand und Notiz. Grafana: findus.v_aufnahme_zyklen (Migration 0006). — Anforderung Anwender 15.12.2026: Schrumpfaufnahmen verlieren mit jedem Schrumpfzyklus Spannkraft und ggf. Rundheit. Umgesetzt server.py _zyklus_folgen, aufnahme_wartung; tests/test_aufnahme_zyklen.py. | bestätigt |
+| `Regel_OrtGetrennt` | Ort getrennt in Maschine und Lagerort | regel: Das Feld ort ist mehrdeutig (Maschinennummer, Lagerort oder Rüstkiste). Der Server führt deshalb bei jedem Schreiben von Exemplaren und Rüstkisten zwei Felder nach: maschine_nr (nur wenn der Ort eine Maschinennummer ist) und lagerort_id (Lagerort oder Rüstkiste; leer bei zerlegt). Vom Browser geschickte Werte dieser Felder werden überschrieben. ort bleibt unverändert stehen, bis alle Leser (Oberfläche, Sichten, Prüfungen) umgestellt sind; erst danach fällt ort weg. Migration 0011 befüllt den Bestand, Rückfall = die beiden Felder entfernen. — Entscheidung Anwender 19.12.2026: Feld ort trennen trotz Risiko. Erster, rückwärtskompatibler Schritt umgesetzt (server.ort_trennen, Migration 0011, tests/test_ort_getrennt.py). Offen: Leser umstellen, DQ27-Prüfung der Ziele (Lagerort oder Rüstkiste), ort entfernen. | Vorschlag |
 | `Regel_ArbeitslisteLagercheck` | Arbeitsliste (T−1) und Lagercheck (T−7) des Werkzeugraums | regel: Aus den offenen Aufträgen mit Werkzeugliste, deren Start innerhalb der nächsten 1 bzw. 7 Arbeitstage (Montag bis Freitag, ohne Feiertage) liegt, schlägt FINDUS je Werkzeug eine Quelle vor, in dieser Reihenfolge: an der Maschine, bereitgestellt, reservieren (gemessenes Exemplar im Lager), einmessen (Exemplar ohne Messung), umsetzen (Exemplar an anderer Maschine), zu bauen. Jedes Exemplar wird nur einem Bedarf zugeordnet (Aufträge nach Start sortiert). Beipack: ist die Soll-Standzeit kürzer als die Auftragsdauer (geplantes Ende minus Start), kommt ein Ersatz dazu. Berechnet in der Oberfläche; es wird nichts reserviert oder gebucht. Offene Bestellungen sind nicht berücksichtigt. — Entscheidung Anwender 19.12.2026: T−1/T−7 zählen in Arbeitstagen ab Starttermin, Beipack = Ersatz bei kurzer Standzeit, Lagercheck gegen Bestand ohne offene Bestellungen. Umgesetzt Ansicht wrplan; Test tests/test_e2e_wrplan.py. Offen: Reservierung speichern (Exemplare und Bestand). | Vorschlag |
 | `Regel_AufnahmeInventar` | Inventar der Aufnahmen pflegen | regel: Jede Aufnahme mit Chip kann Inventarnummer (eindeutig, ohne Beachtung der Groß-/Kleinschreibung), Anschaffungsdatum und – wenn sie nicht mehr gebraucht wird – eine Ausmusterung mit Grund tragen. Ausmustern geht nur, wenn kein Werkzeug auf der Aufnahme aufgebaut ist; die Aufnahme wird inaktiv (aktiv = false) und erscheint nicht mehr zum Zusammenbauen, bleibt aber mit Zählern und Wartungen erhalten. Die Ausmusterung lässt sich rückgängig machen. Pflegen dürfen Werkzeugraum, Lager/Einkauf und Admin; jede Änderung steht im Journal. Wartung fällig ist nur ein Hinweis und sperrt das Zusammenbauen nicht. Grafana: findus.v_aufnahme_inventar (Migration 0010). — Entscheidung Anwender 19.12.2026: nur Hinweis bei Wartung fällig. Umgesetzt server.py aufnahme_inventar, Ansichten Inventar und Aufnahme; tests/test_aufnahme_inventar.py. Offen: Abgleich mit Prodat artinventar/artinventarausgabe. | bestätigt |
 | `Regel_Programmkopf` | Programmkopf mitlesen und gegen den Auftrag prüfen | regel: Beim Ablegen eines NC-Programms liest FINDUS den Programmkopf (Kommentarzeilen ; SCHLÜSSEL: Wert vom Esprit-Postprozessor oder ; (SCHLÜSSEL)(Wert) plus ; Welche Maschine: … vom Heidenhain-Postprozessor der Fräsmaschinen): Artikelnummer, Zeichnungsnummer, Zeichnungsindex, Maschine, Spannung, Postprozessor, Datum und Kürzel des Programmierers (Autor; nur in der FINDUS-Datenbank im Haus, keine Auswertung über Personen). „-“ gilt als keine Angabe. Anderer Artikel oder Zeichnungsindex als im Auftrag mit derselben NC-Nummer = Fehler (Prüfbericht, DQ24). Die Maschine entscheidet die kinematische Gruppe (Regel_KinematischeGruppe, DQ25); nur wenn der Auftrag keine Gruppe trägt, wird die Kostenstelle aus dem Kopf verglichen (Warnung; mehrere Kostenstellen wie 7044/7046 passen alle). Der Einrichter sieht die Angaben im Auftrag. Ziel: Stehen alle Angaben in FINDUS beim Einrichter, kann der Kopf im NC-Programm entfallen. — Anwender 15.12.2026: umsetzen; Programmkopf kann langfristig wegfallen. Klammerformat ergänzt 16.12.2026 (echte Programme DMU 50 eVo und Hermle). Autor wird gespeichert: Entscheidung Anwender 16.12.2026 (vorher: nie). ncprogramm.kopf(), kopf_abgleich(), tests/test_ncprogramm.py. | Vorschlag |
@@ -1204,6 +1205,7 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `laenge_untergrenze_mm` | zahl | mm | Untere Toleranzgrenze der Länge |
 | `laengenkorrektur_nr` | ganzzahl |  | Nummer der Längenkorrektur (H) aus der Werkzeugliste |
 | `lagerort` | text |  | Lagerplatz als Text (z. B. Hänel-Tableau und Fach) |
+| `lagerort_id` | text |  | Lagerort oder Rüstkiste, an dem ein Gegenstand liegt (leer, wenn er an einer Maschine ist oder zerlegt wurde) |
 | `laufzeit_text` | text |  | Laufzeit je Teil, wie im Rüstblatt eingetragen (z. B. „7:00 min“) |
 | `letzte_wartung_am` | zeitpunkt |  | Letzte Wartung |
 | `letzter_abbau_am` | zeitpunkt |  | Letzter Abbau |
@@ -1245,7 +1247,7 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `nr` | ganzzahl |  | Laufende Nummer des Datensatzes in seiner eigenen Tabelle (nur dort; als Verweis heißt sie <gegenstand>_nr) |
 | `offen_dauer` | dauer |  | Wie lange ein Befund schon offen ist |
 | `operation` | text |  | Arbeitsschritt des Werkzeugs (aussen schruppen, Bohren axial …) |
-| `ort` | text |  | Aktueller Ort: Maschinennummer, Lagerort oder Rüstkiste |
+| `ort` | text |  | Aktueller Ort: Maschinennummer, Lagerort oder Rüstkiste (mehrdeutig; wird in lagerort_id und maschine_nr getrennt, ort bleibt bis zur Umstellung aller Leser stehen) |
 | `ortsart` | text |  | Art eines Lagerorts: bereich, regal, fach |
 | `palette` | text |  | Palette bzw. Teileträger des Portals |
 | `passwort_hash` | text |  | Passwort als gesalzener Hash, nie im Klartext |
@@ -1675,6 +1677,8 @@ erDiagram
     prodat_maschine |o--o{ exemplare : "ziel.maschine_nr"
     prodat_abk |o--o{ exemplare : "ziel.abk+ziel.ag"
     orte |o--o{ exemplare : "ort"
+    orte |o--o{ exemplare : "lagerort_id"
+    prodat_maschine |o--o{ exemplare : "maschine_nr"
     messauftraege |o--o| exemplare : "messauftrag.messauftrag_nr"
     messauftraege |o--o{ exemplare : "messwerte[].messauftrag_nr"
     kpw ||--o{ montagen : "kpw_nr"
@@ -1709,6 +1713,8 @@ erDiagram
     prodat_artikel |o--o{ auftraege : "artikel_nr"
     prodat_abk |o--o| kisten : "auftrag.abk+auftrag.ag"
     orte |o--o{ kisten : "ort"
+    orte |o--o{ kisten : "lagerort_id"
+    prodat_maschine |o--o{ kisten : "maschine_nr"
     orte |o--o{ orte : "eltern_id"
     orte |o--o{ vorrichtungen : "ort"
     vorrichtungen |o--o{ fotos : "vorrichtung_nr"

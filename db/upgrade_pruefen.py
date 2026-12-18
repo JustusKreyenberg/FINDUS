@@ -161,6 +161,16 @@ def main():
     if "neuesten Stand" not in zweit:
         sys.exit("Zweiter Lauf hat noch etwas eingespielt")
 
+    if "0011_ort_getrennt" in aus:
+        with psycopg.connect(a.dsn) as con:
+            ohne = con.execute("SELECT count(*) FROM findus.dokument WHERE sammlung='exemplare' AND daten->>'ort'='7137' "
+                               "AND COALESCE(daten->>'maschine_nr','')<>'7137'").fetchone()[0]
+            lager = con.execute("SELECT count(*) FROM findus.dokument WHERE sammlung='exemplare' AND NOT ist_geloescht "
+                                "AND daten->>'ort'='WR-A-01' AND COALESCE(daten->>'lagerort_id','')<>'WR-A-01'").fetchone()[0]
+        if ohne or lager:
+            sys.exit(f"Migration 0011 hat den Ort nicht getrennt ({ohne} Maschinen, {lager} Lagerorte ohne Feld)")
+        print("    Ort getrennt: Altbestand hat maschine_nr bzw. lagerort_id")
+
     schritt("4. Alle Sichten mit Daten abfragen")
     fehler = []
     with psycopg.connect(a.dsn) as con:
