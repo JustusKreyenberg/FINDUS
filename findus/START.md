@@ -289,6 +289,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Verhalten des Bestückers/Roboters (ergibt sich aus dem LSV2-Test)
   - Steuerung fehlt in Prodat für 7087, 7093, 7173, 7207, 7223, 7158, 7159, 7221 – laut VF: 7087 = 840D sl, 7173/7207/7223 = TNC 640; offen nur 7093, 7158, 7159, 7221
   - **Werkzeugtabelle je Steuerung nachbauen (15.12.2026):** Regeln und Felder aus VF (TOOL.T 530, TOOL.CSV 640, `WZ_Daten.MPF` 840D) stehen in `docs/analysen/VF-DROP-BEFUND.md` Abschnitt 3; gegen die drei Beispieltabellen aus „VF Drop“ testen. Wie liest die TNC 640 `TOOL.CSV` aus `tooltab` ein?
+  - **TOOL.CSV 640 an KST 7271 (18.12.2026, Entwurf):** Befund und Feldzuordnung in `docs/analysen/WERKZEUGTABELLE-640-7271.md`. VF schreibt nur die Nettoliste (Programm minus Werkzeuge, die es aus der Tabelle der Maschine liest); LBREAK/RBREAK = 0 und DIRECT. = „-“ weichen vom Befund ab. Offen: Vorlage 7271 prüfen, Einlesen/Auslesen an der 640, weitere Programme vergleichen, dann Modul bauen.
   - **Maschinen-IPs per Skript (Anwender 15.12.2026):** Die IP-Adressen aller Maschinen werden gebraucht. Ein Skript auf dem FINDUS-Server liest sie selbst aus (Prodat-Kostenstellenparameter wie `prodat_maschinen.sql`, nur ohne Maske; ersatzweise VF-Konfiguration) und legt sie nur in der FINDUS-DB bzw. lokal außerhalb des Repos ab. Nie in Repo, Projektdateien oder Chat (Regel 1.3).
   - **Ist-Standzeit aus der Steuerung (Controlling, 14.12.2026):** echte Schnittminuten bzw. Reststandzeit und Verschleiß aus der Werkzeugtabelle lesen (LSV2 iTNC 530, OPC UA, später Siemens) und beim Ausbau in den Einsatz schreiben. Bis dahin ist die Reststandzeit beim Ausbau eine Schätzung von Hand (Bereich 16).
   - **Aus Bereich 2 (16.12.2026):** Der künftige Übertragungsdienst schreibt nur Zeilen mit Status „vorbereitet“, nie „altbestand“ (aus Importen, `Regel_Altbestand`). Übersicht für Grafana: `findus.v_uebertragung` (Migration 0008).
@@ -414,6 +415,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 18.12.2026 (10): TOOL.CSV der TNC 640 an KST 7271 gegen Programm und VF-Regeln gelesen: Nettoliste, Feldzuordnung, Abweichungen als Entwurf (Bereich 7).
 - 18.12.2026 (4): Zoller – Prüfschritt wie VF (Bohrer und Gewindebohrer), VF-Standardtoleranzen, WinTool-Klasse → VF-Werkzeuggruppe; WinTool-Import übernimmt Spitzenwinkel und Gewindeanschnitt. Test 90000008 ohne VF am Hyperion erfolgreich (Bereich 6, Nachtrag 3).
 - 18.12.2026 (10): Rüstpläne aus Excel in FINDUS (Zeichnungsindex + interner Index + NC-Index), Ansicht mit Revolver-SVG, Stufenplan weg von Excel; Teilename/Kürzel bleiben in Rüstblättern (1.3) (Bereiche 8, 4, 11).
 - 18.12.2026 (9): Excel-Rüstblätter EMCO ausgewertet (Schema-Vorschlag, Leseskript) (Bereich 8).
