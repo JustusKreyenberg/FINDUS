@@ -1,4 +1,4 @@
-# CNCnow / FINDUS – Einstieg für neue Threads (Stand 18.12.2026)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 18.12.2026, 9)
 
 **Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
@@ -302,6 +302,9 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - KPW-Nummernkreis (ab 14082?)
   - Bedeutung WinTool `Locked`
   - **Initialdaten Drehen:** Für das Fräsen ist WinTool die Datenbasis, für das Drehen gibt es nur Excel-Rüstblätter in einer verschachtelten Ordnerstruktur (teils mit Kundendaten), zu unstrukturiert für ein festes Zellschema. Weg (13.12.2026): `werkzeuge/excel_sammeln.py` zieht alle Excel-Dateien im Haus anonymisiert heraus (neutrale Namen RB_00001…, nur Zellwerte, Schwärzliste für Kundennamen, Duplikate einmal, `index.csv`; Zuordnung zum Originalpfad bleibt im Haus). Claude wertet danach nur den Zielordner aus und schlägt das Schema für den Import vor.
+    - **Ausgewertet (18.12.2026):** 141 von 165 anonymisierten EMCO-Blättern, Befund und Schema-Vorschlag in `docs/analysen/EXCEL-RUESTBLAETTER-EMCO.md`. Zwei Vorlagen (Hyperturn 7193/7194/7232, Duoturn 7158/7159), 2115 Werkzeugzeilen; Benennung = Esprit-ID, Ausspannlänge, Soll-Standzeit (Stk), Spannung je Spindel, Portal, Prüfmittel, Änderungen. Leseskript `werkzeuge/ruestblatt_excel_lesen.py` (JSON/CSV, im Haus). Vorschlag: Sammlung `ruestplaene` je Artikel + Index + Maschine.
+    - **Datenschutz-Lücke behoben:** `excel_sammeln.py` leert jetzt Teilename, Kunde, Autor-Kürzel und Namensspalten selbst (`Regel_ExcelSchutzfelder`). **Anwender:** Ordner „Excel-EMCO-Findus“ löschen und mit dem neuen Skript neu sammeln.
+    - Offen: Fragen in Abschnitt 4 der Auswertung; danach Import und KPW-Vorschläge Drehen über das Inventar (`komponenten.py`).
   - Neue Quelle für Werkzeugdaten nach WinTool-Ablösung (hyperMILL-Export? Esprit?)
   - Werkzeugbedarf brutto/netto je NC-Programm
   - Aus VF (15.12.2026): Zuordnung WinTool-Klasse → Werkzeugklasse/Fertigungsverfahren und Bedeutung der WinTool-Spalten (FOCUS, ABSOLUTE, PROG …) in Ontologie und `wintool_import.py` übernehmen (`docs/analysen/VF-DROP-BEFUND.md` Abschnitte 4–5)
@@ -408,6 +411,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 18.12.2026 (9): Excel-Rüstblätter EMCO ausgewertet (Schema-Vorschlag, Leseskript), `excel_sammeln.py` leert Teilename/Kunde/Autor/Namen (Bereich 8).
 - 18.12.2026 (3): Zoller – Messauftrag wie VF: Adapter als `<Adapter><AdapterId>` im Tool, Schneidenform ohne führende Null und gegen die Pilot-Liste geprüft, Messmodus (MoveCross für Bohrwerkzeuge mit Spitze, sonst Cris 360°) und alle Stufenfelder der VF-Vorlage; beim Einlesen werden Prüfschritte übersprungen, TFK „Leer“ = leer, Zoller-Hyp-1 = 7229 (Bereich 6, Nachtrag 2).
 - 18.12.2026: Oberfläche – Arbeitskontext Auftrag beim Zusammenbauen (neuer Chip mit vorgewähltem KPW, „Weiter: nächstes Werkzeug“), „Am Zoller einmessen“ erklärt fehlenden Zoller (FINDUS_ZOLLER_AUS) und steht in der Zoller-Liste (Bereich 4, Zeile in 6).
 - 18.12.2026 (2): Zoller – dieselbe Messung wird nur einmal gebucht (Pilot schreibt je Ausgabe zwei gleiche Dateien und überschreibt sie); Test 90000003 im Pilot-Format zugeordnet; offen: Standard-XML-Ausgabe für die Zeit nach VF (Bereich 6).

@@ -11,6 +11,10 @@ ohne Kundendaten zu sehen. Das Skript läuft im Haus und tut Folgendes:
       - Begriffe aus der Schwärzliste (z. B. Kundennamen) werden in Zellen und Blattnamen
         durch [GESCHWÄRZT] ersetzt (Groß-/Kleinschreibung egal)
       - verbundene Zellen bleiben verbunden (wichtig, um das Layout zu verstehen)
+      - Felder neben den Beschriftungen „Teilename:“/„Teil:“ (Artikelbezeichnung), „Kunde:“,
+        „Autor/Datum:“ und „Erstellt von:“ werden geleert ([ENTFERNT]; bei Autor/Datum bleibt das
+        Datum stehen), ebenso die Spalte „Name“ in Änderungstabellen (Kürzel von Personen).
+        Grund: START.md 1.3 – keine Artikelbezeichnung, kein Kunde, keine Personen an Claude.
   * Inhaltlich gleiche Blätter werden nur einmal geschrieben (Duplikate stehen im Index).
   * index.csv im Zielordner: neutrale Kennzahlen je Datei – darf an Claude gegeben werden.
   * Die Zuordnung RB-Nummer → Originalpfad steht in einer EIGENEN Datei NEBEN dem
@@ -39,6 +43,50 @@ from pathlib import Path
 
 ENDUNGEN = {".xls", ".xlsx", ".xlsm"}
 SCHWARZ = "[GESCHWÄRZT]"
+ENTFERNT = "[ENTFERNT]"
+# Beschriftung → was mit dem Wert rechts daneben passiert ("leer" = ganz entfernen, "datum" = nur Datum behalten)
+SCHUTZFELDER = [(re.compile(r"^\s*(teilename|teil|teilbezeichnung|bezeichnung des teils|kunde|kundenname)\s*:\s*$", re.I), "leer"),
+                (re.compile(r"^\s*(autor|ersteller|erstellt von|bearbeiter|geprüft von|freigabe)\b.*:\s*$", re.I), "datum")]
+# Spaltenköpfe (ohne Doppelpunkt): alle Werte darunter leeren
+SCHUTZSPALTEN = {"name", "namenskürzel", "kürzel", "mitarbeiter", "erstellt von", "kunde", "kunden", "kundenname",
+                 "teilename", "teilbezeichnung"}
+DATUM = re.compile(r"\d{1,2}\.\d{1,2}\.\d{2,4}|\d{4}-\d{2}-\d{2}")
+
+
+def schutz_felder(zellen):
+    """Leert Werte neben schutzwürdigen Beschriftungen und die Spalte „Name“ in Änderungstabellen.
+    Ändert zellen an Ort und Stelle, gibt die Anzahl entfernter Werte zurück."""
+    n = 0
+    for (r, c), v in sorted(zellen.items()):
+        if not isinstance(v, str):
+            continue
+        art = next((a for m, a in SCHUTZFELDER if m.match(v)), None)
+        if art:
+            for cc in range(c + 1, c + 8):          # erster Wert rechts daneben (bis zur nächsten Beschriftung)
+                w = zellen.get((r, cc))
+                if w is None:
+                    continue
+                if isinstance(w, str) and w.strip().endswith(":"):
+                    break
+                if art == "datum":
+                    d = DATUM.findall(str(w))
+                    zellen[(r, cc)] = " / ".join(d) if d else (w if isinstance(w, (dt.date, dt.datetime)) else ENTFERNT)
+                else:
+                    zellen[(r, cc)] = ENTFERNT
+                n += 1
+                break
+        elif v.strip().lower() in SCHUTZSPALTEN:
+            leer = 0
+            for rr in range(r + 1, r + 200):        # Spalte darunter leeren, bis 3 leere Zeilen folgen
+                if (rr, c) in zellen:
+                    zellen[(rr, c)] = ENTFERNT
+                    n += 1
+                    leer = 0
+                else:
+                    leer += 1
+                    if leer >= 3:
+                        break
+    return n
 
 
 def schwaerz_muster(pfad: Path | None):
@@ -133,7 +181,9 @@ def schreibe(blaetter, ziel: Path, muster):
     treffer = 0
     namen = set()
     h = hashlib.sha256()
+    entfernt = 0
     for i, (titel, zellen, merged, _b) in enumerate(blaetter, 1):
+        entfernt += schutz_felder(zellen)
         t, n = schwaerze(titel, muster)
         treffer += n
         t = re.sub(r"[\[\]\*\?/\\:]", "_", t)[:28] or f"Blatt{i}"
@@ -153,7 +203,7 @@ def schreibe(blaetter, ziel: Path, muster):
                 pass
     if not blaetter:
         wb.create_sheet("leer")
-    return wb, treffer, h.hexdigest()
+    return wb, treffer, h.hexdigest(), entfernt
 
 
 def main(argv=None):
@@ -219,13 +269,13 @@ def main(argv=None):
             "groesse_kb": round(st.st_size / 1024),
             "ordnerebene": len(rel.parts) - 1,
             "blaetter": "", "zellen": "", "bilder_im_original": "",
-            "geschwaerzt": "", "duplikat_von": "", "datei": "", "fehler": "",
+            "geschwaerzt": "", "entfernt": "", "duplikat_von": "", "datei": "", "fehler": "",
         }
         try:
             blaetter = lies_xls(p) if p.suffix.lower() == ".xls" else lies_xlsx(p)
-            wb, treffer, h = schreibe(blaetter, ziel, muster)
+            wb, treffer, h, entfernt = schreibe(blaetter, ziel, muster)
             info.update(blaetter=len(blaetter), zellen=sum(len(b[1]) for b in blaetter),
-                        bilder_im_original=sum(b[3] for b in blaetter), geschwaerzt=treffer)
+                        bilder_im_original=sum(b[3] for b in blaetter), geschwaerzt=treffer, entfernt=entfernt)
             if h in gesehen:
                 info["duplikat_von"] = gesehen[h]
                 zaehler["duplikat"] += 1
