@@ -147,8 +147,8 @@ def test_kpw_ansicht_stueckliste_links_exemplare_rechts(seite):
     _, _, page = seite
     nav(page, "stamm")
     page.fill("#kq", "12283")
-    page.wait_for_selector("#kl button[data-go=kpw]", timeout=10000)
-    page.click("#kl button[data-go=kpw]")
+    page.wait_for_selector("#kl tr[data-tgo=kpw]", timeout=10000)   # am PC eine Tabelle
+    page.click("#kl tr[data-tgo=kpw]")
     page.wait_for_selector("#view.v-kpw", timeout=10000)
     sync_api.expect(page.locator("main")).to_contain_text("Exemplare")
     x = spalten(page)

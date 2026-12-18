@@ -204,3 +204,4 @@ flowchart LR
 | 19.12.2026 | Android: Hintergrund-Meldung für neue Ersatzanforderungen (Vordergrunddienst, Abfrage `/api/ersatz/offen`, ohne Google-Dienste), einschaltbar unter ⚙; noch nicht am Gerät geprüft |
 | 19.12.2026 | Werkzeugraum: Ansicht „Arbeitsliste und Lagercheck“ (T−1 / T−7 Arbeitstage, Quelle je Werkzeug, Beipack bei kurzer Standzeit), nur berechnet; Reservierung speichern geplant |
 | 19.12.2026 | Datenmodell: `ort` wird in `maschine_nr` und `lagerort_id` getrennt nachgeführt (Migration 0011, `ort` bleibt bis zur Umstellung der Leser) |
+| 19.12.2026 | PC-Ansicht: sortierbare Tabellen (ab 1024 px) für Aufträge, Ersatzanforderungen, NC-Programme und Werkzeugsuche; am Handy bleiben die Karten |

@@ -112,7 +112,8 @@
     "schritte": [
       "Oben Bereich und Kostenstelle wählen – FINDUS merkt sich die Auswahl auf diesem Gerät.",
       "Auftrag antippen.",
-      "Rechts steht der Stand: zu rüsten, in Vorbereitung, bereit zum Einbau, Einbau läuft (eingebaut/alle) oder an Maschine. Der Balken zeigt die Werkzeuge: dunkel eingebaut, grün bereitgestellt, gelb im Lager, rot zu bauen."
+      "Rechts steht der Stand: zu rüsten, in Vorbereitung, bereit zum Einbau, Einbau läuft (eingebaut/alle) oder an Maschine. Der Balken zeigt die Werkzeuge: dunkel eingebaut, grün bereitgestellt, gelb im Lager, rot zu bauen.",
+      "Am PC (ab 1024 Pixel Breite) steht die Liste als Tabelle: Spaltenkopf anklicken sortiert, nochmal anklicken dreht die Richtung um, eine Zeile öffnet die Ansicht (Maus oder Enter). Am Handy bleiben die Karten."
     ],
     "tipp": "Die Aufträge kommen aus Prodat. Fehlt einer, wurde die Auftragsliste noch nicht neu eingelesen. Die NC-Zeile zeigt, ob das Programm in FINDUS abgelegt ist – nur dann gibt es sicher eine Werkzeugliste. Der Haken „fertig“ in Prodat steht nur als Zusatz dabei."
   },
@@ -246,7 +247,8 @@
     "schritte": [
       "Eingeben, was du weißt, z. B. „Fräser 12 HSK63“, „d8 l60“, „8x60“, „r0,5 z4“ oder die Nummer, die auf der Schneide steht.",
       "Mit den Typ-Knöpfen weiter eingrenzen.",
-      "Treffer antippen: Stückliste, Messvorgabe, Skizze und Exemplare."
+      "Treffer antippen: Stückliste, Messvorgabe, Skizze und Exemplare.",
+      "Am PC (ab 1024 Pixel Breite) steht die Liste als Tabelle: Spaltenkopf anklicken sortiert, nochmal anklicken dreht die Richtung um, eine Zeile öffnet die Ansicht (Maus oder Enter). Am Handy bleiben die Karten."
     ],
     "tipp": "Eine Zahl wie 12 sucht den Ø mit ± 0,3 mm. Kürzel wie FR, BO, GB, MK und kleine Tippfehler werden verstanden. Grün markierte KPW brauchen offene Aufträge."
   },
@@ -353,7 +355,8 @@
       "NC-Datei wählen.",
       "Kommt das Programm von einer Maschine zurück (dort optimiert), die Maschine wählen. Sonst leer lassen.",
       "„Ablegen und prüfen“ tippen und das Ergebnis ansehen.",
-      "In der Liste darunter jedes Programm suchen, auch nach KPW-Nummer."
+      "In der Liste darunter jedes Programm suchen, auch nach KPW-Nummer.",
+      "Am PC (ab 1024 Pixel Breite) steht die Liste als Tabelle: Spaltenkopf anklicken sortiert, nochmal anklicken dreht die Richtung um, eine Zeile öffnet die Ansicht (Maus oder Enter). Am Handy bleiben die Karten."
     ],
     "tipp": "Ablegen dürfen Programmierer und Admin, zurück von einer Maschine auch Einrichter. Die Datei selbst speichert FINDUS nicht. Nur mit dem eigenen FINDUS-Server."
   },
@@ -460,7 +463,8 @@
       "Die Liste ist sortiert: Maschine steht → zuerst, dann nach Bedarfszeit (Beginn des Auftrags), dann nach Eingang. Die Nummer links ist die Reihenfolge.",
       "Eine Anforderung antippen, um sie zu übernehmen, ein Ersatzwerkzeug bereitzustellen oder neu zu bauen.",
       "Unter „Bereitgestellt“ stehen Anforderungen, deren Ersatz schon bereitliegt. Sie sind erledigt, sobald das Werkzeug an der Maschine eingebaut ist.",
-      "Neue Anforderungen erscheinen sofort als rotes Banner oben, mit Vibration und Ton."
+      "Neue Anforderungen erscheinen sofort als rotes Banner oben, mit Vibration und Ton.",
+      "Am PC (ab 1024 Pixel Breite) steht die Liste als Tabelle: Spaltenkopf anklicken sortiert, nochmal anklicken dreht die Richtung um, eine Zeile öffnet die Ansicht (Maus oder Enter). Am Handy bleiben die Karten."
     ],
     "tipp": "Auf der Startseite steht, wie viele Anforderungen offen sind und wie alt die älteste ist. Die Zeiten von der Anforderung bis zum Einbau werden ohne Personenbezug gespeichert und zeigen später, wie schnell Ersatz an der Maschine ist."
   },

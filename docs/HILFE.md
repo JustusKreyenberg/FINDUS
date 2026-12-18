@@ -158,6 +158,7 @@ Zeigt die offenen Arbeitsgänge aus Prodat nach Termin. Von hier aus werden die 
 1. Oben Bereich und Kostenstelle wählen – FINDUS merkt sich die Auswahl auf diesem Gerät.
 2. Auftrag antippen.
 3. Rechts steht der Stand: zu rüsten, in Vorbereitung, bereit zum Einbau, Einbau läuft (eingebaut/alle) oder an Maschine. Der Balken zeigt die Werkzeuge: dunkel eingebaut, grün bereitgestellt, gelb im Lager, rot zu bauen.
+4. Am PC (ab 1024 Pixel Breite) steht die Liste als Tabelle: Spaltenkopf anklicken sortiert, nochmal anklicken dreht die Richtung um, eine Zeile öffnet die Ansicht (Maus oder Enter). Am Handy bleiben die Karten.
 
 > Die Aufträge kommen aus Prodat. Fehlt einer, wurde die Auftragsliste noch nicht neu eingelesen. Die NC-Zeile zeigt, ob das Programm in FINDUS abgelegt ist – nur dann gibt es sicher eine Werkzeugliste. Der Haken „fertig“ in Prodat steht nur als Zusatz dabei.
 
@@ -281,6 +282,7 @@ Arbeitsliste des Werkzeugraums für Ersatz bei Bruch und Verschleiß. Oben steht
 2. Eine Anforderung antippen, um sie zu übernehmen, ein Ersatzwerkzeug bereitzustellen oder neu zu bauen.
 3. Unter „Bereitgestellt“ stehen Anforderungen, deren Ersatz schon bereitliegt. Sie sind erledigt, sobald das Werkzeug an der Maschine eingebaut ist.
 4. Neue Anforderungen erscheinen sofort als rotes Banner oben, mit Vibration und Ton.
+5. Am PC (ab 1024 Pixel Breite) steht die Liste als Tabelle: Spaltenkopf anklicken sortiert, nochmal anklicken dreht die Richtung um, eine Zeile öffnet die Ansicht (Maus oder Enter). Am Handy bleiben die Karten.
 
 > Auf der Startseite steht, wie viele Anforderungen offen sind und wie alt die älteste ist. Die Zeiten von der Anforderung bis zum Einbau werden ohne Personenbezug gespeichert und zeigen später, wie schnell Ersatz an der Maschine ist.
 
@@ -442,6 +444,7 @@ Findet ein Komplettwerkzeug (KPW), auch ohne die Nummer zu kennen. Gesucht wird 
 1. Eingeben, was du weißt, z. B. „Fräser 12 HSK63“, „d8 l60“, „8x60“, „r0,5 z4“ oder die Nummer, die auf der Schneide steht.
 2. Mit den Typ-Knöpfen weiter eingrenzen.
 3. Treffer antippen: Stückliste, Messvorgabe, Skizze und Exemplare.
+4. Am PC (ab 1024 Pixel Breite) steht die Liste als Tabelle: Spaltenkopf anklicken sortiert, nochmal anklicken dreht die Richtung um, eine Zeile öffnet die Ansicht (Maus oder Enter). Am Handy bleiben die Karten.
 
 > Eine Zahl wie 12 sucht den Ø mit ± 0,3 mm. Kürzel wie FR, BO, GB, MK und kleine Tippfehler werden verstanden. Grün markierte KPW brauchen offene Aufträge.
 
@@ -498,6 +501,7 @@ Programm ablegen: FINDUS liest die Werkzeugaufrufe, bildet die Werkzeugliste, pr
 2. Kommt das Programm von einer Maschine zurück (dort optimiert), die Maschine wählen. Sonst leer lassen.
 3. „Ablegen und prüfen“ tippen und das Ergebnis ansehen.
 4. In der Liste darunter jedes Programm suchen, auch nach KPW-Nummer.
+5. Am PC (ab 1024 Pixel Breite) steht die Liste als Tabelle: Spaltenkopf anklicken sortiert, nochmal anklicken dreht die Richtung um, eine Zeile öffnet die Ansicht (Maus oder Enter). Am Handy bleiben die Karten.
 
 > Ablegen dürfen Programmierer und Admin, zurück von einer Maschine auch Einrichter. Die Datei selbst speichert FINDUS nicht. Nur mit dem eigenen FINDUS-Server.
 
