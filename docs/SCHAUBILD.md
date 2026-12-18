@@ -72,7 +72,7 @@ flowchart LR
         F6["Ersatz anfordern (Bruch, Verschleiß)<br/>Grund, Maschine steht, Standmenge<br/>Liste Werkzeugraum nach Priorität, Banner, Webhook"]:::prototyp
         F10["Ersatz als Push aufs Handy<br/>(auch wenn die App geschlossen ist)"]:::geplant
         F7["Rüsten: Fotos und Hinweise<br/>je Artikel + AG, Tags, Hauptfoto, veraltet<br/>gleiche Maschine zuerst"]:::prototyp
-        F10["Rüstplan mit Revolver-SVG<br/>Plätze anklicken, Spannung, Standzeit<br/>Zeichnungsindex + interner Index"]:::prototyp
+        F10["Rüstplan: Revolver im Maßstab<br/>Station von der Seite, Spannung, Standzeit<br/>Zeichnungsindex + interner Index"]:::prototyp
         F11["Rüstplan in FINDUS pflegen, Druck,<br/>Scan am Revolver (Stufe 2/3)"]:::geplant
         F8["Vorrichtungen<br/>Artikelnummer, QR FINDUS:VR:…, Platz, Verwendung"]:::prototyp
         F9["QR-Scan mit der Kamera der App<br/>Kiste, Fach, Maschine, Vorrichtung"]:::prototyp
@@ -196,3 +196,4 @@ flowchart LR
 | 17.12.2026 | Teil 4 Datenmodell (ER) – wird von `docs/schaubild/build.py` aus `ontologie/ER-MODELL.md` übernommen |
 | 18.12.2026 | Oberfläche: Arbeitskontext Auftrag beim Zusammenbauen (neuer Chip mit vorgewähltem KPW und passender Aufnahme, danach „Weiter: nächstes Werkzeug des Auftrags“); „Am Zoller einmessen“ nennt fehlende Zoller-Einrichtung (FINDUS_ZOLLER_AUS) und steht auch in der Zoller-Liste |
 | 18.12.2026 | Rüstpläne aus den Excel-Rüstblättern (Zeichnungsindex, interner Index, NC-Index), Ansicht mit Revolver als Bild und anklickbaren Plätzen; Pflege in FINDUS und Scan geplant |
+| 18.12.2026 | Rüstplan: Revolver im Maßstab (Halter, Platten, Ausspannlängen), Seitenansicht der gewählten Station, Skizze für Magazinplätze |

@@ -2505,6 +2505,11 @@ I("Regel_RuestplanBezug", "Plausibilitaetspruefung", "Rüstplan: Zeichnungsindex
              "jede Fassung trägt den internen Index des NC-Programms an dieser Maschine. Zeigt die Maschine heute einen anderen NC-Index oder verlangt der Auftrag "
              "einen anderen Zeichnungsindex, weist die Rüstansicht darauf hin. Unbekannte Maschine = „?“ im Schlüssel, künftig beim Rüsten festhalten.")],
   status="bestätigt", notiz="Anwender 18.12.2026 („unbedingt Zeichnungsindex und internen Index berücksichtigen“). NC-Nummer im Schlüssel wegen mehrerer Aufspannungen je Artikel und Maschine.")
+I("Regel_RevolverDarstellung", "Plausibilitaetspruefung", "Revolver im Maßstab, Annahmen sichtbar",
+  [("regel", "Der Rüstplan zeigt den Revolver in Spindelrichtung und die gewählte Station von der Seite (Hauptspindel links, Gegenspindel rechts). "
+    "Werkzeugmaße kommen aus dem Rüstblatt (Schaft, Platte, Ø, Ausspannlänge) und aus den KPW-Maßen; was fehlt, wird als angenommen ausgewiesen. "
+    "Scheibe und Halterkörper sind Typmaße (BMT55). Die Darstellung ist keine Kollisionsprüfung.")],
+  status="Vorschlag", notiz="Umgesetzt 18.12.2026 in index.html (rpTeil, rpRevolver, rpStation, rpMagSkizze).")
 I("Regel_RuestplanStufen", "Plausibilitaetspruefung", "Weg von Excel zum digitalen Rüstplan",
   [("regel", "Stufe 1: Excel führt, FINDUS übernimmt jede neue Fassung (fuehrende_quelle = excel). Stufe 2: je Plan „Ab jetzt führt FINDUS“ – Excel-Importe "
              "werden ignoriert, Pflege in FINDUS, Ausdruck als Tabelle. Stufe 3: nur digital in der Rüstumgebung (Revolver als Bild mit anklickbaren Plätzen, später per Scan).")],
