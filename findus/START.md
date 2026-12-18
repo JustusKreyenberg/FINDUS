@@ -1,4 +1,4 @@
-# CNCnow / FINDUS – Einstieg für neue Threads (Stand 18.12.2026, 11)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 18.12.2026, 12)
 
 **Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
@@ -79,6 +79,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 
 ### 1.5 Ideen (nur festhalten, nicht ungefragt bauen)
 - 3D-Viewer und Zeichnungen: **parallele Entwicklung** beim Anwender (Stand folgt, 15.12.2026). STEP-Modelle liegen im **DMS von Prodat** und müssen nicht erzeugt werden (`Quelle_STEPDMS`).
+- **STEP-Import der bestückten Revolverstation (Anwender 18.12.2026):** Der Programmierer exportiert Halter und Werkzeug zusammengebaut aus Esprit als STEP. Stufen: Drag and drop im Rüstplan auf die Station → Eingangsordner → Schnittstelle zu Esprit. Ersetzt dort die schematische Zeichnung mit Typmaßen; Modell gehört zur Fassung des Rüstplans. Arbeitsliste für den Programmierer liegt als Claude-Dokument beim Anwender. Offen: Kann Esprit EDGE das exportieren? Erst nach einer echten Testdatei bauen.
 - Prüfplan/Prüfmittel
 - Ticketsystem
 - Bildschirm spiegeln
@@ -416,6 +417,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 18.12.2026 (12): Idee STEP-Import der bestückten Revolverstation aus Esprit (1.5).
 - 18.12.2026 (11): Rüstplan – Revolver im Maßstab, Seitenansicht der Station, Skizze für Magazinplätze (Bereich 4).
 - 18.12.2026 (10): TOOL.CSV der TNC 640 an KST 7271 gegen Programm und VF-Regeln gelesen: Nettoliste, Feldzuordnung, Abweichungen als Entwurf (Bereich 7).
 - 18.12.2026 (4): Zoller – Prüfschritt wie VF (Bohrer und Gewindebohrer), VF-Standardtoleranzen, WinTool-Klasse → VF-Werkzeuggruppe; WinTool-Import übernimmt Spitzenwinkel und Gewindeanschnitt. Test 90000008 ohne VF am Hyperion erfolgreich (Bereich 6, Nachtrag 3).
