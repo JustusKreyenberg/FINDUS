@@ -48,7 +48,8 @@ def main(ordner, ziel):
     def komp(r):
         p = eigene.get(r["PartID"], {})
         g = {k: zahl(p.get(s)) for k, s in (("dmc", "DMC"), ("len", "Length"), ("cl", "CLength"), ("ul", "UseLength"),
-                                            ("neck", "NeckDia"), ("zmax", "ZMax"), ("z", "Teeth"))}
+                                            ("neck", "NeckDia"), ("zmax", "ZMax"), ("z", "Teeth"),
+                                            ("znose", "ZNose"))}   # ZNose: beim Gewindebohrer der Anschnitt (VF: AnschittGewinde)
         return {"pos": zahl(r["Pos"]), "nr": p.get("UNr") or r["PartID"], "bez": p.get("Descript", ""),
                 "menge": zahl(r["Nbr"]) or 1, "schneide": p.get("Cutter") == "1", "adapter": p.get("Adapter") == "1",
                 "typ": MK.get(p.get("MaskNr", ""), ""), "g": {k: v for k, v in g.items() if v}}
@@ -79,6 +80,7 @@ def main(ordner, ziel):
             "id": t["Nr"], "bez": t["Descript"], "d": zahl(t["DMC"]) or 0,
             "laenge": zahl(t["Z1"]) or zahl(t["Length"]) or 0, "al": al,
             "r": zahl(t["CRadius"]) or 0, "zaehne": zahl(t["Teeth"]) or 0,
+            "spitzenwinkel": zahl(t.get("CArc")) or 0,
             "traeger": M.get(t["MachineNr"], ""), "klasse": KL.get(t["ClassNr"], ""),
             "sorte": t["Sort"], "bauform": t["Design"], "stichwort": t["KeyWord"],
             "kuehlung": zahl(t["CoolentType"]) or 0, "standzeit": zahl(t["ToolLife"]) or 0,
@@ -86,6 +88,9 @@ def main(ordner, ziel):
             "cam": sorted(set(cam.get(t["Nr"], []))),
             "angelegt": t["GDate"], "geaendert": t["MDate"],
             "komp": [komp(r) for r in rows],
+            # Gewindeanschnitt aus der schneidenden Komponente (VF GewindeAnschnitt.js: Komponente Klasse 0301xx, Feld ZNOSE)
+            "anschnitt": next((zahl(eigene.get(r["PartID"], {}).get("ZNose")) for r in rows
+                               if eigene.get(r["PartID"], {}).get("Cutter") == "1" and zahl(eigene.get(r["PartID"], {}).get("ZNose"))), None),
             "mess": messpunkte(t),
         }
 

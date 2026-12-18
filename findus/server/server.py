@@ -955,24 +955,118 @@ def zoller_form(fokus):
     return str(int(f))
 
 
-def zoller_verfahren(klasse):
-    """WinTool-Klasse → Fertigungsverfahren wie VF (WerkzeugGruppenKlasseundFertigungsVerfahren.js):
-    1 Bohren (01xxxx, Gewindebohrer/-former 0301xx/0303xx), 4 Drehen (04xxxx/05xxxx), 5 Fräsen (sonst)."""
+# WinTool-Klasse → VF-Werkzeuggruppe und Fertigungsverfahren (VF WerkzeugGruppenKlasseundFertigungsVerfahren.js)
+ZOLLER_WGK = {
+    **dict.fromkeys(("010101", "010102", "010104", "010105", "010201", "010401"), (1001, 1)),    # Bohrer
+    **dict.fromkeys(("010202", "010501", "010502"), (1002, 1)),                                  # Vollbohrer/WPL-Bohrer
+    "010103": (1003, 1),                                                                         # Stufenbohrer
+    **dict.fromkeys(("030101", "030102", "030103", "030104", "030105", "030106", "030107", "030108",
+                     "030301", "030302"), (1004, 1)),                                            # Gewindebohrer/-former
+    **dict.fromkeys(("010301", "010302", "010303"), (1005, 1)),                                  # Reibahlen
+    **dict.fromkeys(("010601", "010602", "010603", "010609"), (1008, 1)),                        # Ausspindeln
+    "010402": (1010, 1),                                                                         # Kegelsenker
+    **dict.fromkeys(("020101", "020102", "020107", "020301", "020302", "020502"), (5001, 5)),    # Fräser
+    **dict.fromkeys(("020201", "020203"), (5002, 5)), "020202": (5003, 5),                       # Eck-/Planmesserkopf
+    **dict.fromkeys(("020106", "020113", "020205", "020401", "020402", "020403"), (5004, 5)),    # Scheiben/Sägen
+    **dict.fromkeys(("020103", "020109"), (5005, 5)), "020108": (5006, 5),                       # Kugel, Viertelkreis
+    **dict.fromkeys(("020104", "020105", "020110", "020111", "020204"), (5007, 5)),              # Fasen/Entgraten
+    "020112": (5008, 5), **dict.fromkeys(("030201", "030202", "030203", "030204"), (5010, 5)),   # Form, Gewindefräser
+    "020206": (5020, 5),                                                                         # Hochvorschub
+}
+
+
+def zoller_gruppe(klasse):
+    """WinTool-Klasse → (VF-Werkzeuggruppe, Fertigungsverfahren 1 Bohren / 4 Drehen / 5 Fräsen). Unbekannte Klassen:
+    04xxxx/05xxxx Drehen, 01xxxx/03xxxx Bohren, sonst Fräsen (Gruppe 0)."""
     k = str(klasse or "").strip()[:6]
-    if k.startswith("01") or k.startswith("0301") or k.startswith("0303"):
-        return 1
-    if k.startswith("04") or k.startswith("05"):
-        return 4
-    return 5
+    if k in ZOLLER_WGK:
+        return ZOLLER_WGK[k]
+    if k.startswith(("04", "05")):
+        return (0, 4)
+    if k.startswith("01") or k.startswith(("0301", "0303")):
+        return (0, 1)
+    return (0, 5)
 
 
-def zoller_messmodus(verfahren, form):
-    """Messmodus wie VF (ZollerMsrMode.js, vereinfacht): Bohren mit Spitze (Form 5/38/39) und Drehen → MoveCross,
-    sonst Cris 360°. Ohne Angabe nimmt Pilot einen Modus, mit dem der Gewindebohrer 10153 nicht messbar war
-    („Fehler im Schneidenablauf“, 90000007); VF schickt für ihn Measure2dMoveCross."""
+def zoller_verfahren(klasse):
+    return zoller_gruppe(klasse)[1]
+
+
+def zoller_messmodus(verfahren, form, gruppe=0):
+    """Messmodus wie VF (ZollerMsrMode.js): Bohren mit Spitze (Form 5/38/39) und Drehen → MoveCross, Ausspindeln
+    (1008) → Preset, sonst Cris 360°. Ohne Angabe nimmt Pilot einen Modus, mit dem der Gewindebohrer 10153 nicht
+    messbar war („Fehler im Schneidenablauf“, 90000007); VF schickt für ihn Measure2dMoveCross."""
     if verfahren == 4 or (verfahren == 1 and form in ("5", "38", "39")):
         return "Measure2dMoveCross"
+    if gruppe in (1008, 1009):
+        return "Measure2dPreset"
     return "Measure2dCris360"
+
+
+def zoller_toleranz_standard(gruppe, verfahren):
+    """Toleranzen, wenn WinTool kein Min/Max hat (VF LaengenOber/UnterTol.js, QuerOber/UnterTol.js):
+    (Z unten, Z oben, X ±) – None = keine Toleranz. X nur bei Fräsern."""
+    if gruppe in (5001, 5004, 5007):
+        z = (-0.2, 3)
+    elif gruppe == 5002:
+        z = (-0.3, 0.5)
+    elif verfahren == 1:
+        z = (-0.2, None)
+    elif verfahren == 4:
+        z = (-2, 2)
+    else:
+        z = (None, None)
+    return z[0], z[1], (0.3 if gruppe in (5001, 5002, 5004, 5005) else None)
+
+
+def zoller_pruefschritt(k, m, gruppe, form_wt):
+    """Prüfschritt (IsCheckStep) wie VF vor die Messung: nur Bohrer (1001) und Gewindebohrer (1004), WinTool-Form
+    nicht 4/14/104/21 (ZollerCheckStep.js). Werte nach VF Global/Common/CheckStep*.js:
+      Bohrer:        Form 34, FocusArea.1, MoveCenter, CountEdges = Zähne, Z = Z − Spitzenlänge
+                     (Spitzenlänge = tan(90° − Spitzenwinkel/2) · Ø/2), X = Ø/2 ± 0,05 (oder WinTool-Toleranz),
+                     Messfenster Breite Ø/3 bei Ø < 12, Suchlauf Z an
+      Gewindebohrer: Form 57, FocusNo, Cris 360°, Z = Z − Gewindeanschnitt − 1, X = Ø/2 ± 0,1, Suchlauf Z aus
+    Fehlt ein Wert (Spitzenwinkel, Anschnitt, Ø), entfällt der Prüfschritt – die Messung läuft auch ohne."""
+    if gruppe not in (1001, 1004) or form_wt in ("4", "14", "104", "21"):
+        return None
+    try:
+        z, d = float(m.get("z")), float(k.get("d") or 0)
+    except (TypeError, ValueError):
+        return None
+    if d <= 0:
+        return None
+    xmax, xmin = m.get("xmax"), m.get("xmin")
+    if gruppe == 1001:
+        sw = float(k.get("spitzenwinkel") or 0)
+        if sw <= 0:
+            return None
+        import math
+        zp = round(z - math.tan(math.radians(90 - sw / 2)) * d / 2, 3)
+        tol = 0.05
+        felder = [f"<CountEdges>{int(k.get('zaehne') or 0)}</CountEdges>" if int(k.get("zaehne") or 0) else "",
+                  "<CES>34</CES>", "<Focus>FocusArea.1</Focus>", "<MsrMode>Measure2dMoveCenter</MsrMode>",
+                  f"<MsrRangeWidth>{min(round(d / 3, 1), 3.6) if d < 12 else 3.6:g}</MsrRangeWidth>",
+                  "<MsrRangeHeight>3.6</MsrRangeHeight>"]
+        suchlauf_z = "True"
+    else:
+        an = k.get("anschnitt")
+        if not an:
+            return None
+        zp = round(z - float(an) - 1.0, 3)
+        tol = 0.1
+        felder = ["<CES>57</CES>", "<Focus>FocusNo</Focus>", "<MsrMode>Measure2dCris360</MsrMode>",
+                  "<MsrRangeWidth>3.6</MsrRangeWidth>", "<MsrRangeHeight>3.6</MsrRangeHeight>"]
+        suchlauf_z = "False"
+    ot = (float(xmax) - d) / 2 if xmax not in (None, "") else tol
+    ut = (float(xmin) - d) / 2 if xmin not in (None, "") else -tol
+    return ("<Step><Position>1</Position><CorrectionSwitchZ>1</CorrectionSwitchZ>" + "".join(felder) +
+            f"<ZNominal>{zp:g}</ZNominal><XNominal>{d / 2:g}</XNominal><XUpperTol>{ot:g}</XUpperTol><XLowerTol>{ut:g}</XLowerTol>"
+            "<TwistAngle>0</TwistAngle><TwistAngleIsAbsolute>False</TwistAngleIsAbsolute><DoMeasure>True</DoMeasure>"
+            "<DoPrint>False</DoPrint><IsCheckStep>True</IsCheckStep><TurnDirectionClockwise>False</TurnDirectionClockwise>"
+            f"<SearchFocusPosition>False</SearchFocusPosition><SearchRunZ>{suchlauf_z}</SearchRunZ><SearchRunX>False</SearchRunX>"
+            "<SearchRunXSide>0</SearchRunXSide><SearchRunXMode>0</SearchRunXMode><AutoEdgeCheck>False</AutoEdgeCheck>"
+            "<DoLintFilter>False</DoLintFilter><DoRotation>True</DoRotation><DoIgnore>False</DoIgnore>"
+            '<MsrProgram OwnerTypeFullName="Zoller.Program.ProgStandard.ProgDefault"></MsrProgram></Step>')
 
 
 def zoller_messauftrag(db, ordner, uid, geraet=""):
@@ -1003,25 +1097,37 @@ def zoller_messauftrag(db, ordner, uid, geraet=""):
             return float(v)
         except (TypeError, ValueError):
             return None
-    verfahren = zoller_verfahren(k.get("klasse"))
+    gruppe, verfahren = zoller_gruppe(k.get("klasse"))
+    tz_u, tz_o, tx = zoller_toleranz_standard(gruppe, verfahren)
     schritte = []
-    for i, m in enumerate(mess, 1):
+    for m in mess:
         z, d = zahl(m.get("z")), zahl(m.get("x"))
-        form = zoller_form(m.get("fokus") or standard_form)
-        t = [f"<Position>{i}</Position>", "<CorrectionSwitchZ>1</CorrectionSwitchZ>"]
+        form_wt = zoller_form(m.get("fokus") or standard_form)
+        # Prüfschritt nur vor der ersten Stufe (VF: Tools.cshtml, CheckStepStandardMP000)
+        pruef = zoller_pruefschritt(k, m, gruppe, form_wt) if not schritte else None
+        if pruef:
+            schritte.append(pruef)
+        form = form_wt
+        t = [f"<Position>{len(schritte) + 1}</Position>", "<CorrectionSwitchZ>1</CorrectionSwitchZ>"]
         if form:
             t.append(f"<CES>{form}</CES>")
         # Stufenfelder wie die VF-Vorlage StandardMP000 (Horizontal); Messmodus nach ZollerMsrMode.js
-        t += ["<Focus>FocusNo</Focus>", f"<MsrMode>{zoller_messmodus(verfahren, form)}</MsrMode>",
+        t += ["<Focus>FocusNo</Focus>", f"<MsrMode>{zoller_messmodus(verfahren, form, gruppe)}</MsrMode>",
               "<MsrRangeWidth>3.6</MsrRangeWidth>", "<MsrRangeHeight>3.6</MsrRangeHeight>"]
         if z is not None:
             t.append(f"<ZNominal>{z:g}</ZNominal>")
-            if zahl(m.get("zmax")) is not None: t.append(f"<ZUpperTol>{zahl(m['zmax']) - z:g}</ZUpperTol>")
-            if zahl(m.get("zmin")) is not None: t.append(f"<ZLowerTol>{zahl(m['zmin']) - z:g}</ZLowerTol>")
+            # WinTool-Min/Max, sonst die VF-Standardtoleranz der Werkzeuggruppe
+            zo = zahl(m["zmax"]) - z if zahl(m.get("zmax")) is not None else tz_o
+            zu = zahl(m["zmin"]) - z if zahl(m.get("zmin")) is not None else tz_u
+            if zo is not None: t.append(f"<ZUpperTol>{zo:g}</ZUpperTol>")
+            if zu is not None: t.append(f"<ZLowerTol>{zu:g}</ZLowerTol>")
         # X = Radius; 0 ist gültig (Bohrer/Gewindebohrer mit Form 5: VF sendet XNominal 0)
         t.append(f"<XNominal>{(d or 0) / 2:g}</XNominal>")
-        if d and zahl(m.get("xmax")) is not None: t.append(f"<XUpperTol>{(zahl(m['xmax']) - d) / 2:g}</XUpperTol>")
-        if d and zahl(m.get("xmin")) is not None: t.append(f"<XLowerTol>{(zahl(m['xmin']) - d) / 2:g}</XLowerTol>")
+        if d and not pruef:      # VF: X-Toleranz an der Messstufe nur ohne Prüfschritt
+            xo = (zahl(m["xmax"]) - d) / 2 if zahl(m.get("xmax")) is not None else tx
+            xu = (zahl(m["xmin"]) - d) / 2 if zahl(m.get("xmin")) is not None else (-tx if tx else None)
+            if xo is not None: t.append(f"<XUpperTol>{xo:g}</XUpperTol>")
+            if xu is not None: t.append(f"<XLowerTol>{xu:g}</XLowerTol>")
         t += ["<RadiusResMode>0</RadiusResMode>", "<Angle1ResMode>0</Angle1ResMode>", "<Angle2ResMode>0</Angle2ResMode>",
               "<TwistAngle>0</TwistAngle>", "<TwistAngleIsAbsolute>False</TwistAngleIsAbsolute>",
               "<DoMeasure>True</DoMeasure>", "<DoPrint>True</DoPrint>", "<IsCheckStep>False</IsCheckStep>",

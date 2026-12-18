@@ -7717,12 +7717,12 @@
    "props": [
     [
      "bedeutung",
-     "VF stellt bei Bohrern/Gewindebohrern (VF-Gruppen 1001/1004, Form nicht 4/14/104/21) eine Stufe mit IsCheckStep True voran: Ø-Kontrolle knapp hinter der Spitze (10153: Form 57, Cris 360°, Z 147,1, X 4 ±0,1, ohne Etikett). Pilot schreibt deren Z = Soll zurück; FINDUS überspringt Prüfschritte beim Einlesen.",
+     "VF stellt bei Bohrern (VF-Gruppe 1001) und Gewindebohrern (1004) mit WinTool-Form nicht 4/14/104/21 eine Stufe IsCheckStep True voran (ZollerCheckStep.js, Global/Common/CheckStep*.js). Bohrer: Form 34, FocusArea.1, Measure2dMoveCenter, CountEdges = Zähne, Z = Z − tan(90° − Spitzenwinkel/2)·Ø/2, X = Ø/2 ±0,05, Messfenster Ø/3 bei Ø < 12. Gewindebohrer: Form 57, Cris 360°, Z = Z − Gewindeanschnitt (WinTool-Komponente ZNOSE) − 1, X = Ø/2 ±0,1, Suchlauf Z aus. Pilot schreibt dessen Z = Soll zurück; FINDUS überspringt Prüfschritte beim Einlesen.",
      false
     ]
    ],
-   "status": "vorschlag",
-   "notiz": "Herleitung von Form und Abstand fehlt (VF-Skript nicht im VF-Drop). FINDUS sendet ihn noch nicht."
+   "status": "bestätigt",
+   "notiz": "server.zoller_pruefschritt; geprüft gegen VF-Dateien 59549 (M8) und 59551 (Bohrer Ø 11,5, M12×1,5), 18.12.2026. Ohne Spitzenwinkel bzw. Anschnitt entfällt der Prüfschritt."
   },
   {
    "id": "Quelle_ExcelRuestblattEMCO",
@@ -7751,6 +7751,20 @@
    ],
    "status": "bestätigt",
    "notiz": "Befund 18.12.2026: Teilename und Kürzel standen trotz Schwärzliste in den anonymisierten Dateien."
+  },
+  {
+   "id": "Regel_ZollerStandardtoleranz",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Messtoleranzen ohne WinTool-Min/Max",
+   "props": [
+    [
+     "regel",
+     "Wie VF (LaengenOber/UnterTol.js, QuerOber/UnterTol.js): Fräser/Scheiben/Fasen (5001/5004/5007) Z +3/−0,2, Eckmesserkopf (5002) Z +0,5/−0,3, Bohren Z −0,2, Drehen Z ±2; X ±0,3 bei 5001/5002/5004/5005. Mit WinTool-Min/Max gelten diese.",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "server.zoller_toleranz_standard; VF-Dateien 18.12.2026."
   }
  ],
  "begriffsfallen": [
@@ -7938,8 +7952,6 @@
   "Dokumentfelder nach dem Pilot umbenennen (DOKUMENTFELDER): Umbau-Migration für die Daten, server.py, Oberfläche (index.html), App; API-Felder (/api/datenqualitaet: start/ende/neu …) dabei mit umstellen.",
   "Zeitpunkte in Tabellen sind ISO-Text; prüfen, ob sie nach dem Pilot als timestamptz gespeichert werden sollen.",
   "ER-Modell: Feld „ort“ ist mehrdeutig (Lagerort, Rüstkiste oder Maschinennummer) – beim Umbau der Dokumentfelder trennen (ort_id / kiste_nr / maschine_nr) oder als Typ + Kennung speichern.",
-  "Zoller: Prüfschritt (IsCheckStep) wie VF nachbauen – Herleitung von Schneidenform 57 und 2,9 mm unter der Spitze klären.",
-  "Zoller: Z-Toleranzen der VF-Datei (−0,2 / +3) ohne WinTool-Min/Max – Herkunft klären.",
   "Excel-Rüstblätter EMCO: Fragen in docs/analysen/EXCEL-RUESTBLAETTER-EMCO.md Abschnitt 4 (KST bei „DuoTurn“/„HT65“, Bezug mit/ohne Index, Esprit-IDs einheitlich?, Excel weiter pflegen?), danach Import in Sammlung ruestplaene und KPW-Vorschläge Drehen über das Inventar."
  ],
  "datenbank": {
@@ -8210,6 +8222,8 @@
    "standardwerkzeug",
    "standmenge",
    "standort",
+   "spitzenwinkel",
+   "gewindeanschnitt",
    "standzeit",
    "status",
    "steuerung",
@@ -8812,6 +8826,16 @@
     "typ": "zahl",
     "einheit": "mm",
     "bedeutung": "Schneidenradius"
+   },
+   "spitzenwinkel_grad": {
+    "typ": "zahl",
+    "einheit": "grad",
+    "bedeutung": "Spitzenwinkel (WinTool CARC), für den Zoller-Prüfschritt beim Bohrer"
+   },
+   "gewindeanschnitt_mm": {
+    "typ": "zahl",
+    "einheit": "mm",
+    "bedeutung": "Länge des Gewindeanschnitts (WinTool-Komponente ZNOSE), für den Zoller-Prüfschritt beim Gewindebohrer"
    },
    "radius_untergrenze_mm": {
     "typ": "zahl",
@@ -10099,6 +10123,8 @@
     "laenge": "laenge_mm",
     "r": "radius_mm",
     "zaehne": "anzahl_zaehne",
+    "spitzenwinkel": "spitzenwinkel_grad",
+    "anschnitt": "gewindeanschnitt_mm",
     "traeger": "traeger",
     "klasse": "klasse",
     "sorte": "sorte",

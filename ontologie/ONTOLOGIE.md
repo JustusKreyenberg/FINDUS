@@ -11,7 +11,7 @@ Gemeinsames Vokabular für alle Projekte rund um Werk 2 (Henstedt-Ulzburg): Rüs
 - **Status:** bestätigt · dokumentiert · Annahme · Vorschlag · offen. Nur „bestätigt“ ist an der Maschine/im Test verifiziert.
 - **Personen:** keine Namen und keine einzelnen MA-Nummern in der Ontologie, nur Rollen und Fähigkeiten (Betriebsrat).
 
-Umfang: 146 Begriffe (Klassen), 121 Beziehungen/Merkmale, 323 konkrete Einträge (Maschinen, Parameter, Regeln …).
+Umfang: 146 Begriffe (Klassen), 121 Beziehungen/Merkmale, 324 konkrete Einträge (Maschinen, Parameter, Regeln …).
 
 ## Kernzusammenhang
 
@@ -684,6 +684,7 @@ flowchart LR
 | `Regel_Verweise` | Verweise zwischen Sammlungen (ER-Modell) | regel: Jeder Verweis zwischen Sammlungen steht in BEZIEHUNGEN (quelle.py) mit Ziel, Kardinalität und Bedeutung. Daraus entstehen das ER-Diagramm und die Regel DQ27 „Verweis ins Leere“. Jedes Feld …_id, …_nr oder uid ist eigener Schlüssel, Verweis oder externer Schlüssel (EXTERNE_SCHLUESSEL); die automatische Prüfung erzwingt das. — 17.12.2026 (Bereich 2/3). Grundlage für echte Fremdschlüssel, wenn FINDUS Prodat ablöst. | bestätigt |
 | `Regel_ZollerMessmodus` | Messmodus je Fertigungsverfahren und Schneidenform | regel: Wie VF (ZollerMsrMode.js, vereinfacht): Bohren (WinTool-Klassen 01xxxx, 0301xx, 0303xx) mit Form 5/38/39 und Drehen (04xxxx/05xxxx) → Measure2dMoveCross, sonst Measure2dCris360. Ohne MsrMode scheitert der Gewindebohrer („Fehler im Schneidenablauf“). Sonderfälle (Torus 5012, Planfräser 5003 Focus360Interval, Messprogramme 12/17/19/87) noch nicht nachgebaut. — server.zoller_messmodus; VF-Datei 10153 (MoveCross) / 10165 (Cris360), 18.12.2026. | bestätigt |
 | `Regel_ExcelSchutzfelder` | Excel-Sammeln leert Teilename, Kunde, Autor, Namen | regel: excel_sammeln.py leert neben der Schwärzliste die Werte neben „Teilename:“/„Teil:“/„Kunde:“/„Erstellt von:“, bei „Autor/Datum:“ bleibt nur das Datum, und die Spalten „Name“/„Kunde“ unter Tabellenköpfen. ruestblatt_excel_lesen.py übernimmt diese Felder nie. — Befund 18.12.2026: Teilename und Kürzel standen trotz Schwärzliste in den anonymisierten Dateien. | bestätigt |
+| `Regel_ZollerStandardtoleranz` | Messtoleranzen ohne WinTool-Min/Max | regel: Wie VF (LaengenOber/UnterTol.js, QuerOber/UnterTol.js): Fräser/Scheiben/Fasen (5001/5004/5007) Z +3/−0,2, Eckmesserkopf (5002) Z +0,5/−0,3, Bohren Z −0,2, Drehen Z ±2; X ±0,3 bei 5001/5002/5004/5005. Mit WinTool-Min/Max gelten diese. — server.zoller_toleranz_standard; VF-Dateien 18.12.2026. | bestätigt |
 
 ### Hauptprogramm (.MPF)
 
@@ -901,7 +902,7 @@ flowchart LR
 | `Zoller_Pilot_Maschine` | Pilot-Maschine = Ziel der Ist-Daten | bedeutung: In Pilot bestimmt die gewählte Maschine (Datenausgabe) Postprozessor und Kommunikation der Ist-Daten. Hyperion 7229: 'ValueFacturing' (Postprozessor ValueFacturing XML, Kommunikation ValueFacturing → IstDatenProduktiv), Testmaschinen M-2009/M-2010 (Kommunikation Lokale Festplatte; M-2010 seit 17.12.2026 mit Postprozessor ValueFacturing XML für Tests ohne VF), M-001 Hermle C 20 U. — Für den Pilot eine eigene Maschine 'FINDUS' mit Ausgabe in den Freigabeordner anlegen, den server.py liest (--zoller-ein). | bestätigt |
 | `Zoller_Adapter_7229` | Spindeladapter am Hyperion 500 (KST 7229) | bedeutung: 1 HSK63, 2 BBT30, 10 HSK63, 11 BMT55, 12 BBT30, 13 BMT55 85 mm, 14 BMT55 100 mm, 20 VDI-D25, 60 VDI-30. VF (ZollerAdapterAuswahl.js): 01 HSK-A-063 / 02 HSK-T-063 → 1, 03 BBT30 → 2. Im Einrichteblatt als <Adapter><AdapterId> im Tool, dann vorgewählt. — VF-Datei am Hyperion 18.12.2026; AdapterId/UsedAdapterId direkt am Tool wirken nicht. | bestätigt |
 | `Zoller_Pilot_Format` | Pilot-Format Data/SettingSheet (Ausgabe über Lokale Festplatte) | bedeutung: Komplettes Einrichteblatt wie Pilot es intern führt: SettingSheet mit Adapter (AdapterId, AdapterType, Kalibrierung), Machine (MachineId, PostProcessorId, CommunicationDevice), ToolList/ToolInList/Tool (ToolId, DuploNo, ValueFacturingTFK1–3, UsedAdapterId, UsedAdapterName) und Step (ZNominal/XNominal, ZActual/XActual als Radius, RadiusActual, Angle1/2Actual, MeasureStartTime/EndTime, MeasureResult mit IsToleranceOk). Postprozessor 'ValueFacturing XML' = Zoller.Dnc.Formatter.XMLReinhausen.XMLReinhausenFormatter; Kommunikation 'Lokale Festplatte' = File.LocalHarddisk. — Dateien XMLReinhausenFormatter_1/2.xml vom Hyperion 7229, Test 90000001 (17.12.2026); server._pilot_nach_ist liest es. | bestätigt |
-| `Zoller_Pruefschritt` | Prüfschritt (IsCheckStep) vor der Messung | bedeutung: VF stellt bei Bohrern/Gewindebohrern (VF-Gruppen 1001/1004, Form nicht 4/14/104/21) eine Stufe mit IsCheckStep True voran: Ø-Kontrolle knapp hinter der Spitze (10153: Form 57, Cris 360°, Z 147,1, X 4 ±0,1, ohne Etikett). Pilot schreibt deren Z = Soll zurück; FINDUS überspringt Prüfschritte beim Einlesen. — Herleitung von Form und Abstand fehlt (VF-Skript nicht im VF-Drop). FINDUS sendet ihn noch nicht. | vorschlag |
+| `Zoller_Pruefschritt` | Prüfschritt (IsCheckStep) vor der Messung | bedeutung: VF stellt bei Bohrern (VF-Gruppe 1001) und Gewindebohrern (1004) mit WinTool-Form nicht 4/14/104/21 eine Stufe IsCheckStep True voran (ZollerCheckStep.js, Global/Common/CheckStep*.js). Bohrer: Form 34, FocusArea.1, Measure2dMoveCenter, CountEdges = Zähne, Z = Z − tan(90° − Spitzenwinkel/2)·Ø/2, X = Ø/2 ±0,05, Messfenster Ø/3 bei Ø < 12. Gewindebohrer: Form 57, Cris 360°, Z = Z − Gewindeanschnitt (WinTool-Komponente ZNOSE) − 1, X = Ø/2 ±0,1, Suchlauf Z aus. Pilot schreibt dessen Z = Soll zurück; FINDUS überspringt Prüfschritte beim Einlesen. — server.zoller_pruefschritt; geprüft gegen VF-Dateien 59549 (M8) und 59551 (Bohrer Ø 11,5, M12×1,5), 18.12.2026. Ohne Spitzenwinkel bzw. Anschnitt entfällt der Prüfschritt. | bestätigt |
 | `Quelle_ExcelRuestblattEMCO` | Excel-Rüstblätter der EMCO-Maschinen (Altbestand Drehen) | bedeutung: Zwei Vorlagen: Hyperturn (7193, 7194, 7232: Haupt-/Gegenspindel = Revolver CHAN2, Magazin 1–3 = Frässpindel CHAN1, Sonstiges, Zoller) und Duoturn (7158, 7159: CH1/CH2 × Haupt-/Gegenspindel). Kopf: Artikel, Zeichnung/Index, PGM, Maschine/Laufzeit, Rohteil, Spannung je Spindel. Tabelle: Platz, Benennung (= Esprit-Werkzeug-ID), Halter, Schneide, Operation, Ausspannlänge (Sonstiges), Bemerkung, Soll-Standzeit (Stk). Portal-Block, Prüfmittel, Änderungen. Blatt Zoller überall leer. Lesen: werkzeuge/ruestblatt_excel_lesen.py. — 141 von 165 anonymisierten Blättern ausgewertet, 2115 Werkzeugzeilen. Vorschlag Sammlung ruestplaene (Artikel + Zeichnungsindex + Maschine). | dokumentiert |
 
 ### VF-AG-Status
@@ -1113,6 +1114,7 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `geraet_nr` | text |  | Einstellgerät, angegeben mit seiner Kostenstelle (z. B. 7229) |
 | `gesendet_am` | zeitpunkt |  | Versand einer Benachrichtigung |
 | `gewartet_am` | zeitpunkt |  | Zeitpunkt der Wartung |
+| `gewindeanschnitt_mm` | zahl | mm | Länge des Gewindeanschnitts (WinTool-Komponente ZNOSE), für den Zoller-Prüfschritt beim Gewindebohrer |
 | `groesse_byte` | ganzzahl | byte | Dateigröße |
 | `grund` | text |  | Grund einer Ersatzanforderung (Liste aus dem Werkzeugraum-Konzept) |
 | `gueltig_bis_unix` | unix | s | Ablauf einer Sitzung in Unix-Sekunden |
@@ -1233,6 +1235,7 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `schlagworte` | liste |  | Schlagworte (in der Oberfläche „Tags“) |
 | `schwere` | text |  | Schwere eines Befunds: fehler, warnung, hinweis |
 | `sorte` | text |  | Werkzeugsorte aus WinTool |
+| `spitzenwinkel_grad` | zahl | grad | Spitzenwinkel (WinTool CARC), für den Zoller-Prüfschritt beim Bohrer |
 | `staende` | liste |  | Abgelegte Fassungen eines NC-Programms |
 | `standmenge_stueck` | ganzzahl | stueck | Teile bis zum Ausfall des Werkzeugs |
 | `standort` | text |  | Werk/Standort (HU = Henstedt-Ulzburg) |
@@ -1422,6 +1425,8 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | kpw | `laenge` | `laenge_mm` |
 | kpw | `r` | `radius_mm` |
 | kpw | `zaehne` | `anzahl_zaehne` |
+| kpw | `spitzenwinkel` | `spitzenwinkel_grad` |
+| kpw | `anschnitt` | `gewindeanschnitt_mm` |
 | kpw | `standzeit` | `standzeit_soll_min` |
 | kpw | `wt_locked` | `ist_wintool_gesperrt` |
 | kpw | `bevorzugt` | `ist_bevorzugt` |
@@ -1721,8 +1726,6 @@ erDiagram
 - Dokumentfelder nach dem Pilot umbenennen (DOKUMENTFELDER): Umbau-Migration für die Daten, server.py, Oberfläche (index.html), App; API-Felder (/api/datenqualitaet: start/ende/neu …) dabei mit umstellen.
 - Zeitpunkte in Tabellen sind ISO-Text; prüfen, ob sie nach dem Pilot als timestamptz gespeichert werden sollen.
 - ER-Modell: Feld „ort“ ist mehrdeutig (Lagerort, Rüstkiste oder Maschinennummer) – beim Umbau der Dokumentfelder trennen (ort_id / kiste_nr / maschine_nr) oder als Typ + Kennung speichern.
-- Zoller: Prüfschritt (IsCheckStep) wie VF nachbauen – Herleitung von Schneidenform 57 und 2,9 mm unter der Spitze klären.
-- Zoller: Z-Toleranzen der VF-Datei (−0,2 / +3) ohne WinTool-Min/Max – Herkunft klären.
 - Excel-Rüstblätter EMCO: Fragen in docs/analysen/EXCEL-RUESTBLAETTER-EMCO.md Abschnitt 4 (KST bei „DuoTurn“/„HT65“, Bezug mit/ohne Index, Esprit-IDs einheitlich?, Excel weiter pflegen?), danach Import in Sammlung ruestplaene und KPW-Vorschläge Drehen über das Inventar.
 
 ## Pflege

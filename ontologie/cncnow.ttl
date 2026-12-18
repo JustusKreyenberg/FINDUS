@@ -3654,9 +3654,9 @@ cnc:Regel_ZollerMessmodus a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
 
 cnc:Zoller_Pruefschritt a owl:NamedIndividual, cnc:Datenschnittstelle ;
     rdfs:label "Prüfschritt (IsCheckStep) vor der Messung"@de ;
-    cnc:bedeutung "VF stellt bei Bohrern/Gewindebohrern (VF-Gruppen 1001/1004, Form nicht 4/14/104/21) eine Stufe mit IsCheckStep True voran: Ø-Kontrolle knapp hinter der Spitze (10153: Form 57, Cris 360°, Z 147,1, X 4 ±0,1, ohne Etikett). Pilot schreibt deren Z = Soll zurück; FINDUS überspringt Prüfschritte beim Einlesen." ;
-    cnc:status "vorschlag"@de ;
-    rdfs:comment "Herleitung von Form und Abstand fehlt (VF-Skript nicht im VF-Drop). FINDUS sendet ihn noch nicht."@de .
+    cnc:bedeutung "VF stellt bei Bohrern (VF-Gruppe 1001) und Gewindebohrern (1004) mit WinTool-Form nicht 4/14/104/21 eine Stufe IsCheckStep True voran (ZollerCheckStep.js, Global/Common/CheckStep*.js). Bohrer: Form 34, FocusArea.1, Measure2dMoveCenter, CountEdges = Zähne, Z = Z − tan(90° − Spitzenwinkel/2)·Ø/2, X = Ø/2 ±0,05, Messfenster Ø/3 bei Ø < 12. Gewindebohrer: Form 57, Cris 360°, Z = Z − Gewindeanschnitt (WinTool-Komponente ZNOSE) − 1, X = Ø/2 ±0,1, Suchlauf Z aus. Pilot schreibt dessen Z = Soll zurück; FINDUS überspringt Prüfschritte beim Einlesen." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "server.zoller_pruefschritt; geprüft gegen VF-Dateien 59549 (M8) und 59551 (Bohrer Ø 11,5, M12×1,5), 18.12.2026. Ohne Spitzenwinkel bzw. Anschnitt entfällt der Prüfschritt."@de .
 
 cnc:Quelle_ExcelRuestblattEMCO a owl:NamedIndividual, cnc:Datenschnittstelle ;
     rdfs:label "Excel-Rüstblätter der EMCO-Maschinen (Altbestand Drehen)"@de ;
@@ -3669,3 +3669,9 @@ cnc:Regel_ExcelSchutzfelder a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     cnc:regel "excel_sammeln.py leert neben der Schwärzliste die Werte neben „Teilename:“/„Teil:“/„Kunde:“/„Erstellt von:“, bei „Autor/Datum:“ bleibt nur das Datum, und die Spalten „Name“/„Kunde“ unter Tabellenköpfen. ruestblatt_excel_lesen.py übernimmt diese Felder nie." ;
     cnc:status "bestätigt"@de ;
     rdfs:comment "Befund 18.12.2026: Teilename und Kürzel standen trotz Schwärzliste in den anonymisierten Dateien."@de .
+
+cnc:Regel_ZollerStandardtoleranz a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Messtoleranzen ohne WinTool-Min/Max"@de ;
+    cnc:regel "Wie VF (LaengenOber/UnterTol.js, QuerOber/UnterTol.js): Fräser/Scheiben/Fasen (5001/5004/5007) Z +3/−0,2, Eckmesserkopf (5002) Z +0,5/−0,3, Bohren Z −0,2, Drehen Z ±2; X ±0,3 bei 5001/5002/5004/5005. Mit WinTool-Min/Max gelten diese." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "server.zoller_toleranz_standard; VF-Dateien 18.12.2026."@de .
