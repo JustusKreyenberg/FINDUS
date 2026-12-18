@@ -11,7 +11,7 @@ Gemeinsames Vokabular für alle Projekte rund um Werk 2 (Henstedt-Ulzburg): Rüs
 - **Status:** bestätigt · dokumentiert · Annahme · Vorschlag · offen. Nur „bestätigt“ ist an der Maschine/im Test verifiziert.
 - **Personen:** keine Namen und keine einzelnen MA-Nummern in der Ontologie, nur Rollen und Fähigkeiten (Betriebsrat).
 
-Umfang: 146 Begriffe (Klassen), 121 Beziehungen/Merkmale, 324 konkrete Einträge (Maschinen, Parameter, Regeln …).
+Umfang: 147 Begriffe (Klassen), 121 Beziehungen/Merkmale, 327 konkrete Einträge (Maschinen, Parameter, Regeln …).
 
 ## Kernzusammenhang
 
@@ -244,6 +244,7 @@ flowchart LR
 | **Vorrichtung** (`Vorrichtung`) <br>*auch: Spannvorrichtung, VR* | – | Spannvorrichtung mit eigener Prodat-Artikelnummer, von FINDUS mitverfolgt wie eine Rüstkiste: steht auf einem Lagerort oder an einer Maschine, QR-Etikett FINDUS:VR:<Artikelnummer>, weitere Kennungen (RFID) möglich. Für welche Artikel/AG sie benutzt wird, ergibt sich aus den Rüstfotos. FINDUS-Sammlung vorrichtungen. ⚠ nicht verwechseln mit Rüstkiste (Ladungsträger). |  | bestätigt |
 | **Werkzeugtabellenzeile (Übertragung)** (`Werkzeugtabellenzeile`) | – | Zeile für die Werkzeugtabelle einer Steuerung, die FINDUS beim Ein- oder Ausbau anlegt: Name = KPW, T, Länge, Radius, Verschleiß DL/DR bzw. Freigabe beim Ausbau. Status vorbereitet → geschrieben (sobald LSV2/OPC UA angebunden sind). Sammlung uebertragungen, schreibt nur der Server. |  | Vorschlag |
 | **Ersatzanforderung (Eilanforderung)** (`Ersatzanforderung`) | – | Anforderung eines Ersatz-KPW für eine Maschine bei Bruch oder vorzeitigem Verschleiß (ersatz.py, Sammlung anforderungen, Nummer EA-00001, schreibt nur der Server). Felder: KPW, Maschine, Platz, Revolver, ABK/AG, Grund, Maschine steht, Standmenge, Notiz, Status (offen, in Arbeit, bereitgestellt, erledigt, storniert) mit Zeiten, Lösung (Exemplar oder neu bauen), Verlauf. Ohne Personenbezug. Grafana v_ersatzanforderung, v_ersatzanforderung_je_kpw (Migration 0007). |  | dokumentiert |
+| **Rüstplan** (`Ruestplan`) <br>*auch: Rüstblatt (Excel), Einrichteblatt* | – | Was beim Rüsten eines Artikels an einer Maschine gilt: Spannung je Kanal/Spindel, Werkzeuge je Platz (Revolver mit 12 Stationen, innen 1–12, außen 13–24; Magazin der Frässpindel), Ausspannlänge, Soll-Standzeit, Portal, Prüfmittel, Änderungen. Schlüssel Artikel + Zeichnungsindex + Maschine + NC-Programm. Fassungen mit internem Index; jede Fassung merkt sich den internen Index des NC-Programms an der Maschine. Sammlung ruestplaene (ruestplan.py). ⚠ nicht verwechseln mit Rüstblatt (Einrichter). |  | bestätigt |
 
 ## Beziehungen
 
@@ -638,7 +639,7 @@ flowchart LR
 | `Regel_KPWAnlegen` | KPW legt nur der Programmierer an | regel: Ein neues Komplettwerkzeug (KPW) wird nur vom Programmierer angelegt, weil die Kollisionskontrolle nur im CAM stattfindet. Der Werkzeugraum baut, misst und gibt aus, legt aber keine KPW an. — Entscheidung Anwender 13.12.2026. | dokumentiert |
 | `Regel_AusnahmeEskalation` | Werkzeug-Ausnahmen in zwei Stufen | regel: Ausnahmen wie Messwert außerhalb Toleranz, Zerlegen eines Standardwerkzeugs oder Einbau ohne Messung: Stufe 1 Werkzeugraum, Stufe 2 Programmierer (wenn das Programm berührt ist). Jede Freigabe mit Begründung protokolliert. — Entscheidung Anwender 13.12.2026. Offen: welche Ausnahme Stufe 2 braucht, Vertretung in der Schicht. | dokumentiert |
 | `Regel_EineApp` | Eine App für alle Rollen | regel: Es gibt keine getrennten Apps je Rolle. Eine App zeigt nach der Anmeldung die Bereiche der eigenen Rollen; eine Person kann mehrere Rollen haben (z. B. Einrichter und Bediener). — Entscheidung Anwender 13.12.2026. | dokumentiert |
-| `Regel_KundendatenClaude` | Kundendaten nicht an Claude | regel: Kundennamen und Artikelbezeichnungen gehen nicht an Claude (Chats, Projektdateien, Repo, freigegebene Ordner). In der FINDUS-Datenbank im Haus sind sie erlaubt. Excel-Rüstblätter werden vorher mit werkzeuge/excel_sammeln.py anonymisiert. — Klarstellung Anwender 13.12.2026. | dokumentiert |
+| `Regel_KundendatenClaude` | Kundendaten nicht an Claude | regel: Kundennamen und Artikelbezeichnungen gehen nicht an Claude (Chats, Projektdateien, Repo, freigegebene Ordner). In der FINDUS-Datenbank im Haus sind sie erlaubt. Excel-Rüstblätter werden vorher mit werkzeuge/excel_sammeln.py anonymisiert. — Klarstellung Anwender 13.12.2026. Ausnahme 18.12.2026: Teilenamen und Mitarbeiterkürzel in Rüstblättern sind interne Daten und dürfen in den Rüstblatt-Auswertungen stehen; Kundennamen weiterhin nicht. | dokumentiert |
 | `Regel_Herkunft` | Jeder importierte Datensatz trägt seine Herkunft | regel: Feld _herkunft = {quelle, lauf, am, hash[, entfallen]}. Gleiche Prüfsumme → nicht schreiben (Geräte laden nichts neu). Ein Datensatz, der einer anderen Quelle gehört, wird nicht überschrieben (abgelehnt). — Umgesetzt 13.12.2026 in datenqualitaet.py; Import mit server.py --import … --quelle Q. | dokumentiert |
 | `Regel_Feldhoheit` | Feldhoheit Quelle / FINDUS | regel: Die Quelle führt alle Felder, die sie liefert; liefert sie ein Feld nicht mehr, verschwindet es. FINDUS führt: KPW.standard, Auftrag.phase / wkz / wl. Den Bestand der Verbrauchswerkzeuge führt vorerst die Quelle (Hänel/Prodat). — Umgesetzt 13.12.2026. Zu bestätigen: Bestand der Verbrauchswerkzeuge (Quelle oder FINDUS-Nachbuchen?). | Vorschlag |
 | `Regel_ImportEntfallen` | Entfallen markieren statt löschen, Schutz vor Massen-Entfallen | regel: Fehlt ein Datensatz im neuen Export einer vollständigen Quelle, wird er mit _herkunft.entfallen markiert, nicht gelöscht; taucht er wieder auf, gilt er als wieder da. Würden mehr als 20 % (mind. 20) einer Sammlung entfallen, bricht der Lauf ab und schreibt nichts (--entfallen-ok für Absicht). --probe zeigt die Änderungen ohne zu schreiben. — Umgesetzt 13.12.2026. | dokumentiert |
@@ -683,8 +684,11 @@ flowchart LR
 | `Regel_UmbauMigration` | Umbenennen nur als Umbau-Migration mit Rückfall auf die Sicherung | regel: Migrationen ergänzen nur – außer Umbau-Migrationen (Dateiname enthält _umbau_). Sie dürfen umbenennen; scheitert das Einspielen danach, spielt das Aktualisieren den alten Programmstand UND die Sicherung von unmittelbar vor der Migration zurück (db/sicherung_einspielen.py). server.py stellt alte Datenbanken beim Start genauso um, damit SQLite und PostgreSQL gleich bleiben. — 17.12.2026, erste Umbau-Migration: 0009_umbau_feldnamen.sql. | bestätigt |
 | `Regel_Verweise` | Verweise zwischen Sammlungen (ER-Modell) | regel: Jeder Verweis zwischen Sammlungen steht in BEZIEHUNGEN (quelle.py) mit Ziel, Kardinalität und Bedeutung. Daraus entstehen das ER-Diagramm und die Regel DQ27 „Verweis ins Leere“. Jedes Feld …_id, …_nr oder uid ist eigener Schlüssel, Verweis oder externer Schlüssel (EXTERNE_SCHLUESSEL); die automatische Prüfung erzwingt das. — 17.12.2026 (Bereich 2/3). Grundlage für echte Fremdschlüssel, wenn FINDUS Prodat ablöst. | bestätigt |
 | `Regel_ZollerMessmodus` | Messmodus je Fertigungsverfahren und Schneidenform | regel: Wie VF (ZollerMsrMode.js, vereinfacht): Bohren (WinTool-Klassen 01xxxx, 0301xx, 0303xx) mit Form 5/38/39 und Drehen (04xxxx/05xxxx) → Measure2dMoveCross, sonst Measure2dCris360. Ohne MsrMode scheitert der Gewindebohrer („Fehler im Schneidenablauf“). Sonderfälle (Torus 5012, Planfräser 5003 Focus360Interval, Messprogramme 12/17/19/87) noch nicht nachgebaut. — server.zoller_messmodus; VF-Datei 10153 (MoveCross) / 10165 (Cris360), 18.12.2026. | bestätigt |
-| `Regel_ExcelSchutzfelder` | Excel-Sammeln leert Teilename, Kunde, Autor, Namen | regel: excel_sammeln.py leert neben der Schwärzliste die Werte neben „Teilename:“/„Teil:“/„Kunde:“/„Erstellt von:“, bei „Autor/Datum:“ bleibt nur das Datum, und die Spalten „Name“/„Kunde“ unter Tabellenköpfen. ruestblatt_excel_lesen.py übernimmt diese Felder nie. — Befund 18.12.2026: Teilename und Kürzel standen trotz Schwärzliste in den anonymisierten Dateien. | bestätigt |
+| `Regel_ExcelSchutzfelder` | Excel-Sammeln leert immer den Kunden, mit --streng auch Teilename, Autor, Namen | regel: excel_sammeln.py leert neben der Schwärzliste immer den Wert neben „Kunde:“ und die Spalte „Kunde“. Teilename, Ersteller-Kürzel und Namensspalten bleiben (interne Daten); mit --streng werden auch sie geleert (bei „Autor/Datum:“ bleibt das Datum). ruestblatt_excel_lesen.py übernimmt den Kunden nie. — Entscheidung Anwender 18.12.2026: Kürzel, Teilename und Namen bleiben drin, „es sind ja eh interne Daten“. | bestätigt |
 | `Regel_ZollerStandardtoleranz` | Messtoleranzen ohne WinTool-Min/Max | regel: Wie VF (LaengenOber/UnterTol.js, QuerOber/UnterTol.js): Fräser/Scheiben/Fasen (5001/5004/5007) Z +3/−0,2, Eckmesserkopf (5002) Z +0,5/−0,3, Bohren Z −0,2, Drehen Z ±2; X ±0,3 bei 5001/5002/5004/5005. Mit WinTool-Min/Max gelten diese. — server.zoller_toleranz_standard; VF-Dateien 18.12.2026. | bestätigt |
+| `Regel_RuestplanBezug` | Rüstplan: Zeichnungsindex und interner Index | regel: Ein Rüstplan gilt für Artikel + Zeichnungsindex + Maschine + NC-Programm. Jede inhaltlich neue Fassung erhöht den internen Index des Rüstplans; jede Fassung trägt den internen Index des NC-Programms an dieser Maschine. Zeigt die Maschine heute einen anderen NC-Index oder verlangt der Auftrag einen anderen Zeichnungsindex, weist die Rüstansicht darauf hin. Unbekannte Maschine = „?“ im Schlüssel, künftig beim Rüsten festhalten. — Anwender 18.12.2026 („unbedingt Zeichnungsindex und internen Index berücksichtigen“). NC-Nummer im Schlüssel wegen mehrerer Aufspannungen je Artikel und Maschine. | bestätigt |
+| `Regel_RuestplanStufen` | Weg von Excel zum digitalen Rüstplan | regel: Stufe 1: Excel führt, FINDUS übernimmt jede neue Fassung (fuehrende_quelle = excel). Stufe 2: je Plan „Ab jetzt führt FINDUS“ – Excel-Importe werden ignoriert, Pflege in FINDUS, Ausdruck als Tabelle. Stufe 3: nur digital in der Rüstumgebung (Revolver als Bild mit anklickbaren Plätzen, später per Scan). — Zielbild Anwender 18.12.2026: „komplett von Excel weg und alles über FINDUS abbilden“. | bestätigt |
+| `Befund_EspritNameKeineID` | Esprit-Werkzeugname ist keine Werkzeug-ID | regel: Die Benennung im Rüstblatt (Esprit, z. B. HSP_W) beschreibt die Rolle eines Werkzeugs, nicht ein bestimmtes Werkzeug: HSP_W kommt 98-mal mit 65 verschiedenen Halter/Schneide-Kombinationen vor, nur 9 von 168 häufigen Namen sind eindeutig. KPW Drehen daher aus Halter + Schneide ableiten; esprit_name bleibt Zusatzangabe. — Auswertung 18.12.2026, docs/analysen/EXCEL-RUESTBLAETTER-EMCO.md. | dokumentiert |
 
 ### Hauptprogramm (.MPF)
 
@@ -1023,13 +1027,16 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `abgelegt_am` | zeitpunkt |  | Ablage einer Fassung |
 | `abk` | text |  | Arbeitsbegleitkarte (Fertigungsauftrag in Prodat) |
 | `aeltester_befund_am` | zeitpunkt |  | Erstes Auftreten des ältesten offenen Befunds |
+| `aenderungen` | liste |  | Änderungen am Rüstplan bzw. Programm (datum_text, maschine_nr, aenderungsgrund, beschreibung, korrektur, ergebnis, mitarbeiter_kuerzel) |
 | `aenderungsart` | text |  | Art einer Änderung im Importlauf: neu, geaendert, entfallen, wieder_da |
+| `aenderungsgrund` | text |  | Grund einer Änderung (Oberfläche, Maß, Laufzeit …) |
 | `ag` | text |  | Arbeitsgang innerhalb der ABK |
 | `aktueller_index` | ganzzahl |  | Interner Index der aktuellen Fassung |
 | `alter_dauer` | dauer |  | Alter der Daten seit dem letzten erfolgreichen Importlauf |
 | `anforderung_nr` | text |  | Nummer einer Ersatzanforderung (EA-00001) |
 | `angefordert_am` | zeitpunkt |  | Anforderung |
 | `angelegt_am` | zeitpunkt |  | Anlage des Datensatzes |
+| `antriebsrichtung` | text |  | axial oder radial (angetriebenes Werkzeug) |
 | `anwahlwert` | zahl |  | Anwahlwert (WinTool AWV) |
 | `anzahl_abbauten` | ganzzahl |  | Anzahl Abbauten (Werkzeug zerlegt) |
 | `anzahl_abgelehnt` | ganzzahl |  | Anzahl abgelehnter Datensätze in einem Importlauf |
@@ -1060,15 +1067,20 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `ausgebaut_am` | zeitpunkt |  | Letzter Ausbau aus einer Maschine |
 | `auskraglaenge_mm` | zahl | mm | Auskraglänge des Werkzeugs |
 | `ausschuss_stueck` | zahl | stueck | Ausschussteile |
+| `ausspannlaenge_mm` | zahl | mm | Ausspannlänge |
+| `backen` | text |  | Backen (Greifer, Spannfutter) |
+| `backenposition` | text |  | Position der Backen |
 | `basis_index` | ganzzahl |  | Fassung, auf der eine zurückgesicherte Fassung beruht |
 | `bauform` | text |  | Bauform aus WinTool |
 | `bedarf_am` | zeitpunkt |  | Ab wann der Ersatz gebraucht wird |
 | `befunde` | liste |  | Befunde des Prüfberichts |
 | `beginn_am` | zeitpunkt |  | Beginn (Importlauf, Einsatz, Rückmeldung, geplanter Auftragsbeginn) |
 | `beleg_nr` | text |  | Nummer eines FINDUS-Lagerbelegs (FINDUS-00001) |
+| `bemerkung` | text |  | Freitext-Bemerkung |
 | `benutzer_kuerzel` | text |  | Verweis auf einen Benutzer über sein Anmeldekürzel |
 | `bereich` | text |  | Fertigungsbereich (z. B. Werk 2) |
 | `bereit_am` | zeitpunkt |  | Ersatz steht bereit |
+| `beschreibung` | text |  | Beschreibung (Freitext) |
 | `bestand` | zahl |  | Lagerbestand |
 | `bestand_prodat` | zahl |  | Lagerbestand laut Prodat |
 | `bestell_nr` | text |  | Bestellnummer in Prodat |
@@ -1078,10 +1090,12 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `cam_systeme` | liste |  | CAM-Systeme, in die das KPW übertragen ist |
 | `datei` | text |  | Dateiname (ohne Ordner, wo nicht anders gesagt) |
 | `daten` | json |  | Inhalt eines Dokuments als JSON |
+| `datum_text` | text |  | Datum, wie eingetragen (nicht normiert) |
 | `dauer_bis_bereit_min` | zahl | min | Dauer von der Anforderung bis zur Bereitstellung |
 | `dauer_bis_eingebaut_min` | zahl | min | Dauer von der Anforderung bis zum Einbau |
 | `dauer_bis_uebernommen_min` | zahl | min | Dauer von der Anforderung bis zur Übernahme |
 | `dauer_min` | zahl | min | Dauer |
+| `distanzstuecke` | text |  | Distanzstücke |
 | `dokument_id` | text |  | Verweis auf ein Dokument (zusammen mit sammlung) |
 | `duplo_nr` | text |  | Nummer des Schwesterwerkzeugs (Heidenhain DUPLO) |
 | `durchmesser_mm` | zahl | mm | Durchmesser (X als Ø) |
@@ -1101,10 +1115,15 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `erledigt_am` | zeitpunkt |  | Erledigung (Befund, Messauftrag, Ersatzanforderung) |
 | `ersatz_fuer_platz` | text |  | Platz des Werkzeugs, das ein Schwesterwerkzeug ersetzt |
 | `ersetzt_durch_nr` | text |  | Messauftrag, der diesen ersetzt |
+| `ersteller` | text |  | Ersteller und Datum, wie im Rüstblatt eingetragen (interne Daten, Entscheidung Anwender 18.12.2026) |
 | `erstellt_am` | datum |  | Erstellungsdatum laut Programmkopf |
 | `erstmals_am` | zeitpunkt |  | Erstes Auftreten eines Befunds |
+| `esprit_name` | text |  | Werkzeugname in Esprit (Benennung im Rüstblatt, z. B. HSP_W) – beschreibt die Rolle, nicht ein bestimmtes Werkzeug |
+| `fassung` | objekt |  | Inhalt einer Fassung eines Rüstplans (Spannung, Portal, Werkzeuge, Prüfmittel, Änderungen) |
 | `felder` | json |  | Geänderte Felder mit altem und neuem Wert |
+| `fertigteil_spannung` | objekt |  | Spannung des Fertigteils am Portal (backen, distanzstuecke, bemerkung) |
 | `fokus` | text |  | Fokus-Code am Zoller (WinTool Focus) |
+| `fuehrende_quelle` | text |  | Wer einen Rüstplan führt: excel (Stufe 1, parallel) oder findus (Stufe 2/3) |
 | `geaendert_am` | zeitpunkt |  | Letzte Änderung des Datensatzes |
 | `geaendert_unix` | unix | s | Änderungszeit einer Datei in Unix-Sekunden |
 | `gebucht_am` | zeitpunkt |  | Buchung eines Belegs |
@@ -1120,8 +1139,11 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `gueltig_bis_unix` | unix | s | Ablauf einer Sitzung in Unix-Sekunden |
 | `haenel_auftrag` | text |  | Inhalt der .job-Datei für den Hänel-Lift |
 | `haenel_nr` | text |  | Hänel-Artikelnummer (art.ak_nrhl) |
+| `halter` | text |  | Halter, wie im Rüstblatt eingetragen (Freitext, später Komponente) |
 | `hat_messpflicht` | wahr |  | Ersatz muss vor dem Einbau gemessen werden |
+| `hat_zeiss_messprogramm` | wahr |  | Für das Teil gibt es ein Zeiss-Messprogramm |
 | `hersteller_nr` | text |  | Bestellnummer des Herstellers |
+| `hoechstdrehzahl` | ganzzahl |  | Höchstdrehzahl eines angetriebenen Halters in 1/min |
 | `hoechste_aufbauten` | ganzzahl |  | Höchste Anzahl Aufbauten |
 | `hoehe_px` | ganzzahl | px | Bildhöhe |
 | `id` | text |  | Schlüssel des Datensatzes in seiner eigenen Tabelle oder Sammlung (nur dort; als Verweis heißt er <gegenstand>_id) |
@@ -1131,10 +1153,12 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `inhalt` | text |  | Unveränderter Inhalt einer Lieferung |
 | `initialisiert_am` | zeitpunkt |  | Zeitpunkt, zu dem der Chip fest mit der Aufnahme verbunden wurde |
 | `inventar_nr` | text |  | Inventarnummer einer Aufnahme |
+| `ist_abgelegt` | wahr |  | Das NC-Programm liegt in der FINDUS-Ablage (ncprogramme) |
 | `ist_adapter` | wahr |  | Komponente ist ein Adapter |
 | `ist_ag_fertig` | wahr |  | Arbeitsgang ist fertig gemeldet |
 | `ist_aktiv` | wahr |  | Datensatz ist in Gebrauch (Benutzer nicht gesperrt, Werkzeug nicht zerlegt, Aufnahme nicht ausgemustert) |
 | `ist_altbestand` | wahr |  | Stammt aus einem Import (Werkzeug stand schon an der Maschine); nichts an die Steuerung |
+| `ist_angetrieben` | wahr |  | Angetriebenes Werkzeug (AGW) |
 | `ist_benutzt` | wahr |  | Komponente kommt in mindestens einem KPW vor |
 | `ist_bevorzugt` | wahr |  | In WinTool als bevorzugt markiert |
 | `ist_geloescht` | wahr |  | Datensatz ist gelöscht (bleibt für den Abgleich der Geräte stehen) |
@@ -1149,11 +1173,13 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `ist_standardwerkzeug` | wahr |  | KPW bleibt montiert (Standardwerkzeug) |
 | `ist_stillstand` | wahr |  | Die Maschine steht |
 | `ist_wintool_gesperrt` | wahr |  | In WinTool gesperrt (Locked, Bedeutung offen) |
+| `kanal` | text |  | Kanal der Steuerung: CH1 (Frässpindel/oberer Revolver) oder CH2 (Revolver) |
 | `kennungen` | liste |  | QR- oder RFID-Kennungen |
 | `kinematik_gruppe` | text |  | Kinematische Gruppe von Maschinen, auf denen ein NC-Programm 1:1 läuft (AA, AE …) |
 | `klasse` | text |  | Werkzeugklasse aus WinTool |
 | `komponente_nr` | text |  | Nummer einer Werkzeugkomponente |
 | `komponenten` | liste |  | Komponenten (Stückliste) eines KPW |
+| `korrektur` | text |  | Durchgeführte Korrektur |
 | `kosten_eur` | zahl | eur | Kosten |
 | `kpw_nr` | text |  | Nummer eines Komplettwerkzeugs (KPW) |
 | `kpw_nr_liste` | liste |  | Mehrere KPW-Nummern |
@@ -1167,6 +1193,7 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `laenge_untergrenze_mm` | zahl | mm | Untere Toleranzgrenze der Länge |
 | `laengenkorrektur_nr` | ganzzahl |  | Nummer der Längenkorrektur (H) aus der Werkzeugliste |
 | `lagerort` | text |  | Lagerplatz als Text (z. B. Hänel-Tableau und Fach) |
+| `laufzeit_text` | text |  | Laufzeit je Teil, wie im Rüstblatt eingetragen (z. B. „7:00 min“) |
 | `letzte_wartung_am` | zeitpunkt |  | Letzte Wartung |
 | `letzter_abbau_am` | zeitpunkt |  | Letzter Abbau |
 | `letzter_aufbau_am` | zeitpunkt |  | Letzter Aufbau |
@@ -1190,6 +1217,7 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `messstatus` | text |  | Messstand des Werkzeugs: offen, gemessen |
 | `messvorgaben` | liste |  | Messpunkte mit Soll und Toleranz für das Einstellgerät |
 | `messwerte` | liste |  | Messwerte des Werkzeugs (Zoller, Hand, Ausbau) |
+| `mitarbeiter_kuerzel` | text |  | Kürzel aus dem Rüstblatt (interne Daten, Entscheidung Anwender 18.12.2026) |
 | `mittel_aufbauten` | zahl |  | Mittlere Anzahl Aufbauten |
 | `mittel_dauer_bis_eingebaut_min` | zahl | min | Mittlere Dauer bis zum Einbau |
 | `mittel_dauer_min` | zahl | min | Mittlere Dauer |
@@ -1198,15 +1226,21 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `mittel_standzeit_verbrauch_prozent` | zahl | prozent | Mittlerer Standzeitverbrauch |
 | `mittel_stueck` | zahl | stueck | Mittlere Stückzahl |
 | `name` | text |  | Name des Gegenstands der Tabelle (Zähler, Benutzer, Ort, Migration …) |
+| `nc_index` | ganzzahl |  | Interner Index des NC-Programms an dieser Maschine (ncprogramme.index_je_maschine) |
 | `nc_nr` | text |  | Nummer eines NC-Programms (zwei Buchstaben = kinematische Gruppe, dann Ziffern) |
+| `nc_programm` | objekt |  | Bezug auf das NC-Programm in der FINDUS-Ablage (nc_nr, ist_abgelegt, nc_index, neuester_index) |
+| `neuester_index` | ganzzahl |  | Höchster interner Index eines NC-Programms über alle Maschinen |
 | `notiz` | text |  | Freie Notiz |
 | `nr` | ganzzahl |  | Laufende Nummer des Datensatzes in seiner eigenen Tabelle (nur dort; als Verweis heißt sie <gegenstand>_nr) |
 | `offen_dauer` | dauer |  | Wie lange ein Befund schon offen ist |
+| `operation` | text |  | Arbeitsschritt des Werkzeugs (aussen schruppen, Bohren axial …) |
 | `ort` | text |  | Aktueller Ort: Maschinennummer, Lagerort oder Rüstkiste |
 | `ortsart` | text |  | Art eines Lagerorts: bereich, regal, fach |
+| `palette` | text |  | Palette bzw. Teileträger des Portals |
 | `passwort_hash` | text |  | Passwort als gesalzener Hash, nie im Klartext |
 | `phase` | text |  | Stand eines Auftrags im Rüstablauf (FINDUS führt) |
 | `platz` | text |  | Platz im Werkzeugmagazin der Maschine (T-Nummer) |
+| `portal` | objekt |  | Portallader: palette, rohteil_spannung, fertigteil_spannung |
 | `position` | ganzzahl |  | Position in einer Stückliste oder Liste |
 | `positionen` | liste |  | Positionen eines Belegs oder einer Liste |
 | `postprozessor` | text |  | Postprozessor laut Programmkopf |
@@ -1217,6 +1251,7 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `prodat_artikel_nr` | text |  | Artikelnummer in Prodat, wo sie von der Hänel-Nummer abweicht |
 | `programmierer_kuerzel` | text |  | Kürzel des Programmierers (Entscheidung 16.12.2026: „Programmiert von“) |
 | `programmkopf` | objekt |  | Angaben aus dem Kopf des NC-Programms |
+| `pruefmittel` | liste |  | Mess- und Prüfmittel (Freitext je Eintrag) |
 | `pruefsumme` | text |  | Prüfsumme eines Inhalts (Datei, Datensatz, Migration) |
 | `push` | objekt |  | Stand der Benachrichtigung (Banner, Webhook) |
 | `quelle` | text |  | Herkunft eines Werts oder Datensatzes (prodat, wintool, zoller, hand …) |
@@ -1224,30 +1259,41 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `radius_obergrenze_mm` | zahl | mm | Obere Toleranzgrenze des Radius |
 | `radius_untergrenze_mm` | zahl | mm | Untere Toleranzgrenze des Radius |
 | `radiuskorrektur_nr` | ganzzahl |  | Nummer der Radiuskorrektur (D) aus der Werkzeugliste |
+| `reduzierbuchsen` | text |  | Reduzierbuchsen |
 | `regel` | text |  | Kennung einer Datenqualitätsregel (DQ01 …) |
 | `reststandzeit_beginn_prozent` | zahl | prozent | Reststandzeit zu Beginn eines Einsatzes |
 | `reststandzeit_ende_prozent` | zahl | prozent | Reststandzeit am Ende eines Einsatzes |
 | `reststandzeit_prozent` | zahl | prozent | Reststandzeit des Werkzeugs |
 | `richtung` | text |  | Buchungsrichtung: - Abgang, + Zugang |
+| `rohteil` | text |  | Rohteil (Abmessung, Werkstoff), wie im Rüstblatt eingetragen |
+| `rohteil_spannung` | objekt |  | Spannung des Rohteils am Portal (backen, distanzstuecke, bemerkung) |
 | `rolle` | text |  | Fachrolle(n) eines Benutzers, kommagetrennt |
 | `rueckmeldung_id` | text |  | Kennung einer Prodat-Rückmeldung |
 | `sammlung` | text |  | Name der Dokument-Sammlung (exemplare, auftraege …) |
 | `schlagworte` | liste |  | Schlagworte (in der Oberfläche „Tags“) |
+| `schneide` | text |  | Schneide/Wendeplatte/Bohrer, wie im Rüstblatt eingetragen (Freitext, später Komponente) |
 | `schwere` | text |  | Schwere eines Befunds: fehler, warnung, hinweis |
+| `seite` | text |  | Spindelseite: HSP (Hauptspindel) oder GSP (Gegenspindel) |
+| `soll_standzeit_stueck` | zahl | stueck | Soll-Standzeit in Stück (Regel_SollStandzeitRuestblatt) |
 | `sorte` | text |  | Werkzeugsorte aus WinTool |
+| `spannbacken` | text |  | Spannbacken bzw. Spannmittel |
+| `spanndruck` | text |  | Spanndruck, wie eingetragen (z. B. „22 bar“) |
+| `spannungen` | liste |  | Spannung je Kanal und Spindelseite (Spanndruck, Backen, Position, Distanzstücke, Reduzierbuchsen) |
 | `spitzenwinkel_grad` | zahl | grad | Spitzenwinkel (WinTool CARC), für den Zoller-Prüfschritt beim Bohrer |
 | `staende` | liste |  | Abgelegte Fassungen eines NC-Programms |
 | `standmenge_stueck` | ganzzahl | stueck | Teile bis zum Ausfall des Werkzeugs |
 | `standort` | text |  | Werk/Standort (HU = Henstedt-Ulzburg) |
 | `standzeit_soll_min` | zahl | min | Soll-Standzeit |
+| `standzeit_text` | text |  | Standzeit, wie eingetragen |
 | `standzeit_verbrauch_prozent` | zahl | prozent | Verbrauchte Standzeit in einem Einsatz |
+| `station` | ganzzahl |  | Station am Revolver (1–12); Platz 13–24 = zweiter Platz derselben Station |
 | `status` | text |  | Bearbeitungsstand des Datensatzes; erlaubte Werte je Tabelle in der Ontologie |
 | `steuerung` | text |  | Steuerung: heidenhain, siemens … |
 | `stichwort` | text |  | Stichwort aus WinTool |
 | `storniert_am` | zeitpunkt |  | Storno |
 | `stueck` | zahl | stueck | Gefertigte Gutteile |
 | `summe_aufbauten` | ganzzahl |  | Summe der Aufbauten |
-| `teilename` | text |  | Teilename laut Programmkopf (bleibt im Haus, nie an Claude) |
+| `teilename` | text |  | Teilename laut Programmkopf bzw. Rüstblatt (interne Daten; in Rüstblättern darf er an Claude, Entscheidung 18.12.2026) |
 | `text` | text |  | Beschreibung für Menschen |
 | `token` | text |  | Sitzungsschlüssel nach der Anmeldung |
 | `traeger` | text |  | Aufnahme-Schnittstelle des KPW (z. B. HSK-A63) |
@@ -1263,14 +1309,17 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `version` | ganzzahl |  | Versionszähler eines Dokuments, steigt mit jeder Änderung (Konfliktprüfung) |
 | `verwendung` | liste |  | Wo eine Vorrichtung verwendet wird (Artikel + AG) |
 | `vorgang` | text |  | Art der Übertragung: einbau, ausbau |
+| `vorlage` | text |  | Excel-Vorlage, aus der ein Rüstplan stammt (hyperturn, duoturn, alt) |
 | `vorrichtung_nr` | text |  | Artikelnummer einer Vorrichtung |
 | `vorschau_datei` | text |  | Dateiname des Vorschaubilds |
 | `wartung_alle_aufbauten` | ganzzahl | aufbauten | Wartungsintervall in Aufbauten |
 | `wartung_status` | text |  | Wartungsstand: ok, bald, fällig |
 | `wartungen` | liste |  | Erfasste Wartungen |
+| `werkstoff` | text |  | Werkstoff des Teils |
 | `werkzeuge` | liste |  | Werkzeuge eines Auftrags bzw. NC-Programms |
 | `werkzeugkosten_eur` | zahl | eur | Werkzeugkosten |
 | `werkzeugkosten_je_stueck_eur` | zahl | eur | Werkzeugkosten je Gutteil |
+| `werkzeugtraeger` | text |  | revolver oder magazin |
 | `wert` | ganzzahl |  | Stand eines Zählers |
 | `winkel1_grad` | zahl | grad | Winkel 1 der Schneide |
 | `winkel2_grad` | zahl | grad | Winkel 2 der Schneide |
@@ -1602,6 +1651,7 @@ erDiagram
     importlauf
     importaenderung
     befund
+    ruestplaene
     dokument
     prodat_abk
     prodat_artikel
@@ -1664,6 +1714,10 @@ erDiagram
     importlauf ||--o{ importaenderung : "importlauf_nr"
     dokument ||--o{ importaenderung : "dokument_id"
     dokument ||--o{ befund : "dokument_id"
+    ncprogramme |o--o{ ruestplaene : "nc_programm.nc_nr"
+    ncprogramme |o--o{ ruestplaene : "staende[].fassung.nc_nr"
+    prodat_maschine |o--o{ ruestplaene : "maschine_nr"
+    prodat_artikel ||--o{ ruestplaene : "artikel_nr"
 ```
 
 ## Offene Punkte (Ontologie-relevant)
@@ -1726,7 +1780,9 @@ erDiagram
 - Dokumentfelder nach dem Pilot umbenennen (DOKUMENTFELDER): Umbau-Migration für die Daten, server.py, Oberfläche (index.html), App; API-Felder (/api/datenqualitaet: start/ende/neu …) dabei mit umstellen.
 - Zeitpunkte in Tabellen sind ISO-Text; prüfen, ob sie nach dem Pilot als timestamptz gespeichert werden sollen.
 - ER-Modell: Feld „ort“ ist mehrdeutig (Lagerort, Rüstkiste oder Maschinennummer) – beim Umbau der Dokumentfelder trennen (ort_id / kiste_nr / maschine_nr) oder als Typ + Kennung speichern.
-- Excel-Rüstblätter EMCO: Fragen in docs/analysen/EXCEL-RUESTBLAETTER-EMCO.md Abschnitt 4 (KST bei „DuoTurn“/„HT65“, Bezug mit/ohne Index, Esprit-IDs einheitlich?, Excel weiter pflegen?), danach Import in Sammlung ruestplaene und KPW-Vorschläge Drehen über das Inventar.
+- Rüstplan Stufe 2: Bearbeiten in FINDUS (Platz belegen, Spannung, Standzeit, Maschine als Pflichtfeld) und Druck als Tabelle wie das Excel.
+- Rüstplan Stufe 3: Scan am Revolver (Chip → Platz) gegen den Rüstplan prüfen, Verbindung zum Einbau per Scan.
+- Rüstplan: KPW-Vorschläge Drehen aus Halter + Schneide über das Inventar (komponenten.py).
 
 ## Pflege
 

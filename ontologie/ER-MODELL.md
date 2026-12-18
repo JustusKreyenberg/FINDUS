@@ -35,6 +35,7 @@ erDiagram
     importlauf
     importaenderung
     befund
+    ruestplaene
     dokument
     prodat_abk
     prodat_artikel
@@ -97,6 +98,10 @@ erDiagram
     importlauf ||--o{ importaenderung : "importlauf_nr"
     dokument ||--o{ importaenderung : "dokument_id"
     dokument ||--o{ befund : "dokument_id"
+    ncprogramme |o--o{ ruestplaene : "nc_programm.nc_nr"
+    ncprogramme |o--o{ ruestplaene : "staende[].fassung.nc_nr"
+    prodat_maschine |o--o{ ruestplaene : "maschine_nr"
+    prodat_artikel ||--o{ ruestplaene : "artikel_nr"
 ```
 
 ## Werkzeuge und Stammdaten
@@ -291,7 +296,15 @@ erDiagram
     preise {
         text artikel_nr PK, FK
     }
+    ruestplaene {
+        text id PK
+        text nc_programm_nc_nr FK
+        text staende_fassung_nc_nr FK
+        text maschine_nr FK
+        text artikel_nr FK
+    }
     benutzer
+    ncprogramme
     prodat_abk
     prodat_artikel
     prodat_kostenstelle
@@ -310,6 +323,10 @@ erDiagram
     prodat_abk ||--o{ rueckmeldungen : "abk+ag"
     prodat_kostenstelle ||--o{ rueckmeldungen : "kst"
     verbrauch ||--o| preise : "artikel_nr"
+    ncprogramme |o--o{ ruestplaene : "nc_programm.nc_nr"
+    ncprogramme |o--o{ ruestplaene : "staende[].fassung.nc_nr"
+    prodat_maschine |o--o{ ruestplaene : "maschine_nr"
+    prodat_artikel ||--o{ ruestplaene : "artikel_nr"
 ```
 
 ## Verwaltung (Tabellen)
@@ -407,6 +424,10 @@ erDiagram
 | importaenderung | `importlauf_nr` | importlauf | n:1 | ja | – | Änderung in diesem Lauf |
 | importaenderung | `dokument_id` | Dokument (Sammlung im Datensatz) | n:1 | ja | – | Geändertes Dokument der Sammlung in importaenderung.sammlung |
 | befund | `dokument_id` | Dokument (Sammlung im Datensatz) | n:1 | ja | – | Befund zu einem Dokument der Sammlung in befund.sammlung |
+| ruestplaene | `nc_programm.nc_nr` | ncprogramme | n:1 | nein | – | Rüstplan gehört zu diesem NC-Programm (falls abgelegt) |
+| ruestplaene | `staende[].fassung.nc_nr` | ncprogramme | n:1 | nein | – | Programmnummer, wie im Rüstblatt eingetragen |
+| ruestplaene | `maschine_nr` | prodat_maschine | n:1 | nein | – | Rüstplan gilt für diese Maschine („?“ = unbekannt) |
+| ruestplaene | `artikel_nr` | prodat_artikel | n:1 | ja | – | Rüstplan für diesen Artikel |
 
 ## Entitäten
 
@@ -439,6 +460,7 @@ erDiagram
 | importlauf | `nr` | Importlauf (Tabelle) |
 | importaenderung | `importlauf_nr` | Änderung eines Datensatzes in einem Importlauf (Tabelle) |
 | befund | `regel` | Befund der Datenqualität (Tabelle) |
+| ruestplaene | `id` | Rüstplan je Artikel + Zeichnungsindex + Maschine mit Fassungen (interner Index); Stufe 1 aus Excel |
 | prodat_maschine | – | Maschine = Prodat-Kostenstelle (Nummer wie 7044) |
 | prodat_abk | – | Fertigungsauftrag (ABK) mit Arbeitsgang in Prodat |
 | prodat_artikel | – | Artikel in Prodat |

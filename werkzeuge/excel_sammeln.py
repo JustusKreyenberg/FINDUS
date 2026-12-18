@@ -11,10 +11,10 @@ ohne Kundendaten zu sehen. Das Skript läuft im Haus und tut Folgendes:
       - Begriffe aus der Schwärzliste (z. B. Kundennamen) werden in Zellen und Blattnamen
         durch [GESCHWÄRZT] ersetzt (Groß-/Kleinschreibung egal)
       - verbundene Zellen bleiben verbunden (wichtig, um das Layout zu verstehen)
-      - Felder neben den Beschriftungen „Teilename:“/„Teil:“ (Artikelbezeichnung), „Kunde:“,
-        „Autor/Datum:“ und „Erstellt von:“ werden geleert ([ENTFERNT]; bei Autor/Datum bleibt das
-        Datum stehen), ebenso die Spalte „Name“ in Änderungstabellen (Kürzel von Personen).
-        Grund: START.md 1.3 – keine Artikelbezeichnung, kein Kunde, keine Personen an Claude.
+      - der Wert neben „Kunde:“ und die Spalte „Kunde“ unter Tabellenköpfen werden geleert ([ENTFERNT]),
+        auch wenn der Kunde nicht in der Schwärzliste steht.
+      - Teilename, Autor-Kürzel und Namensspalten bleiben (interne Daten, Entscheidung Anwender 18.12.2026).
+        Mit --streng werden auch sie geleert (bei Autor/Datum bleibt das Datum), z. B. für Weitergabe nach außen.
   * Inhaltlich gleiche Blätter werden nur einmal geschrieben (Duplikate stehen im Index).
   * index.csv im Zielordner: neutrale Kennzahlen je Datei – darf an Claude gegeben werden.
   * Die Zuordnung RB-Nummer → Originalpfad steht in einer EIGENEN Datei NEBEN dem
@@ -45,17 +45,20 @@ ENDUNGEN = {".xls", ".xlsx", ".xlsm"}
 SCHWARZ = "[GESCHWÄRZT]"
 ENTFERNT = "[ENTFERNT]"
 # Beschriftung → was mit dem Wert rechts daneben passiert ("leer" = ganz entfernen, "datum" = nur Datum behalten)
-SCHUTZFELDER = [(re.compile(r"^\s*(teilename|teil|teilbezeichnung|bezeichnung des teils|kunde|kundenname)\s*:\s*$", re.I), "leer"),
-                (re.compile(r"^\s*(autor|ersteller|erstellt von|bearbeiter|geprüft von|freigabe)\b.*:\s*$", re.I), "datum")]
+KUNDE_FELDER = [(re.compile(r"^\s*(kunde|kundenname)\s*:\s*$", re.I), "leer")]
+STRENG_FELDER = [(re.compile(r"^\s*(teilename|teil|teilbezeichnung|bezeichnung des teils)\s*:\s*$", re.I), "leer"),
+                 (re.compile(r"^\s*(autor|ersteller|erstellt von|bearbeiter|geprüft von|freigabe)\b.*:\s*$", re.I), "datum")]
 # Spaltenköpfe (ohne Doppelpunkt): alle Werte darunter leeren
-SCHUTZSPALTEN = {"name", "namenskürzel", "kürzel", "mitarbeiter", "erstellt von", "kunde", "kunden", "kundenname",
-                 "teilename", "teilbezeichnung"}
+KUNDE_SPALTEN = {"kunde", "kunden", "kundenname"}
+STRENG_SPALTEN = {"name", "namenskürzel", "kürzel", "mitarbeiter", "erstellt von", "teilename", "teilbezeichnung"}
 DATUM = re.compile(r"\d{1,2}\.\d{1,2}\.\d{2,4}|\d{4}-\d{2}-\d{2}")
 
 
-def schutz_felder(zellen):
-    """Leert Werte neben schutzwürdigen Beschriftungen und die Spalte „Name“ in Änderungstabellen.
+def schutz_felder(zellen, streng=False):
+    """Leert den Kunden (Wert neben „Kunde:“, Spalte „Kunde“). Mit streng auch Teilename, Autor und Namensspalten.
     Ändert zellen an Ort und Stelle, gibt die Anzahl entfernter Werte zurück."""
+    SCHUTZFELDER = KUNDE_FELDER + (STRENG_FELDER if streng else [])
+    SCHUTZSPALTEN = KUNDE_SPALTEN | (STRENG_SPALTEN if streng else set())
     n = 0
     for (r, c), v in sorted(zellen.items()):
         if not isinstance(v, str):
@@ -172,7 +175,7 @@ def schwaerze(wert, muster):
     return neu, n
 
 
-def schreibe(blaetter, ziel: Path, muster):
+def schreibe(blaetter, ziel: Path, muster, streng=False):
     import openpyxl
     wb = openpyxl.Workbook()
     wb.remove(wb.active)
@@ -183,7 +186,7 @@ def schreibe(blaetter, ziel: Path, muster):
     h = hashlib.sha256()
     entfernt = 0
     for i, (titel, zellen, merged, _b) in enumerate(blaetter, 1):
-        entfernt += schutz_felder(zellen)
+        entfernt += schutz_felder(zellen, streng)
         t, n = schwaerze(titel, muster)
         treffer += n
         t = re.sub(r"[\[\]\*\?/\\:]", "_", t)[:28] or f"Blatt{i}"
@@ -212,6 +215,8 @@ def main(argv=None):
     ap.add_argument("--ziel", type=Path, help="Zielordner für die anonymisierten Kopien (wird angelegt, muss leer sein)")
     ap.add_argument("--schwaerzliste", type=Path, help="Textdatei mit zu schwärzenden Begriffen, einer je Zeile")
     ap.add_argument("--nur-zaehlen", action="store_true", help="nur zählen, nichts schreiben")
+    ap.add_argument("--streng", action="store_true",
+                    help="auch Teilename, Autor-Kürzel und Namensspalten leeren (Standard: nur Kunde)")
     ap.add_argument("--max", type=int, default=0, help="höchstens so viele Dateien (0 = alle), zum Ausprobieren")
     a = ap.parse_args(argv)
 
@@ -273,7 +278,7 @@ def main(argv=None):
         }
         try:
             blaetter = lies_xls(p) if p.suffix.lower() == ".xls" else lies_xlsx(p)
-            wb, treffer, h, entfernt = schreibe(blaetter, ziel, muster)
+            wb, treffer, h, entfernt = schreibe(blaetter, ziel, muster, a.streng)
             info.update(blaetter=len(blaetter), zellen=sum(len(b[1]) for b in blaetter),
                         bilder_im_original=sum(b[3] for b in blaetter), geschwaerzt=treffer, entfernt=entfernt)
             if h in gesehen:

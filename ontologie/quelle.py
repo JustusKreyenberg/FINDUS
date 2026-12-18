@@ -911,7 +911,7 @@ OFFEN.append("Initialdaten Drehen: keine WinTool-Basis, nur Excel-Rüstblätter 
 # --- 13.12.2026: Initialdaten Drehen und Klarstellung Kundendaten
 I("Regel_KundendatenClaude", "Plausibilitaetspruefung", "Kundendaten nicht an Claude",
   [("regel", "Kundennamen und Artikelbezeichnungen gehen nicht an Claude (Chats, Projektdateien, Repo, freigegebene Ordner). In der FINDUS-Datenbank im Haus sind sie erlaubt. Excel-Rüstblätter werden vorher mit werkzeuge/excel_sammeln.py anonymisiert.")],
-  status="dokumentiert", notiz="Klarstellung Anwender 13.12.2026.")
+  status="dokumentiert", notiz="Klarstellung Anwender 13.12.2026. Ausnahme 18.12.2026: Teilenamen und Mitarbeiterkürzel in Rüstblättern sind interne Daten und dürfen in den Rüstblatt-Auswertungen stehen; Kundennamen weiterhin nicht.")
 OFFEN[:] = [o for o in OFFEN if not o.startswith("Initialdaten Drehen:")]
 OFFEN.append("Initialdaten Drehen: Excel-Rüstblätter mit werkzeuge/excel_sammeln.py anonymisiert herausziehen, Claude wertet den Zielordner aus und schlägt das Import-Schema vor.")
 
@@ -1650,7 +1650,7 @@ FELDER = {
     'erstellt_am': ('datum', '', 'Erstellungsdatum laut Programmkopf'),
     'postprozessor': ('text', '', 'Postprozessor laut Programmkopf'),
     'aufspannung': ('text', '', 'Aufspannung laut Programmkopf (z. B. 2/2)'),
-    'teilename': ('text', '', 'Teilename laut Programmkopf (bleibt im Haus, nie an Claude)'),
+    'teilename': ('text', '', 'Teilename laut Programmkopf bzw. Rüstblatt (interne Daten; in Rüstblättern darf er an Claude, Entscheidung 18.12.2026)'),
     'aktueller_index': ('ganzzahl', '', 'Interner Index der aktuellen Fassung'),
     'index_je_maschine': ('objekt', '', 'Interner Index je Maschine'),
     'staende': ('liste', '', 'Abgelegte Fassungen eines NC-Programms'),
@@ -2383,10 +2383,10 @@ I("Quelle_ExcelRuestblattEMCO", "Datenschnittstelle", "Excel-Rüstblätter der E
                  "Tabelle: Platz, Benennung (= Esprit-Werkzeug-ID), Halter, Schneide, Operation, Ausspannlänge (Sonstiges), Bemerkung, Soll-Standzeit (Stk). "
                  "Portal-Block, Prüfmittel, Änderungen. Blatt Zoller überall leer. Lesen: werkzeuge/ruestblatt_excel_lesen.py.")],
   status="dokumentiert", notiz="141 von 165 anonymisierten Blättern ausgewertet, 2115 Werkzeugzeilen. Vorschlag Sammlung ruestplaene (Artikel + Zeichnungsindex + Maschine).")
-I("Regel_ExcelSchutzfelder", "Plausibilitaetspruefung", "Excel-Sammeln leert Teilename, Kunde, Autor, Namen",
-  [("regel", "excel_sammeln.py leert neben der Schwärzliste die Werte neben „Teilename:“/„Teil:“/„Kunde:“/„Erstellt von:“, bei „Autor/Datum:“ bleibt nur das Datum, "
-             "und die Spalten „Name“/„Kunde“ unter Tabellenköpfen. ruestblatt_excel_lesen.py übernimmt diese Felder nie.")],
-  status="bestätigt", notiz="Befund 18.12.2026: Teilename und Kürzel standen trotz Schwärzliste in den anonymisierten Dateien.")
+I("Regel_ExcelSchutzfelder", "Plausibilitaetspruefung", "Excel-Sammeln leert immer den Kunden, mit --streng auch Teilename, Autor, Namen",
+  [("regel", "excel_sammeln.py leert neben der Schwärzliste immer den Wert neben „Kunde:“ und die Spalte „Kunde“. Teilename, Ersteller-Kürzel und Namensspalten "
+             "bleiben (interne Daten); mit --streng werden auch sie geleert (bei „Autor/Datum:“ bleibt das Datum). ruestblatt_excel_lesen.py übernimmt den Kunden nie.")],
+  status="bestätigt", notiz="Entscheidung Anwender 18.12.2026: Kürzel, Teilename und Namen bleiben drin, „es sind ja eh interne Daten“.")
 OFFEN[:] = [o for o in OFFEN if not o.startswith("Initialdaten Drehen: Excel-Rüstblätter mit werkzeuge/excel_sammeln.py")]
 OFFEN += [
     "Excel-Rüstblätter EMCO: Fragen in docs/analysen/EXCEL-RUESTBLAETTER-EMCO.md Abschnitt 4 (KST bei „DuoTurn“/„HT65“, Bezug mit/ohne Index, Esprit-IDs einheitlich?, Excel weiter pflegen?), danach Import in Sammlung ruestplaene und KPW-Vorschläge Drehen über das Inventar.",
@@ -2411,3 +2411,112 @@ I("Regel_ZollerStandardtoleranz", "Plausibilitaetspruefung", "Messtoleranzen ohn
   status="bestätigt", notiz="server.zoller_toleranz_standard; VF-Dateien 18.12.2026.")
 OFFEN[:] = [o for o in OFFEN if not o.startswith(("Zoller: Prüfschritt (IsCheckStep) wie VF nachbauen",
                                                   "Zoller: Z-Toleranzen der VF-Datei"))]
+
+# =================================================================== 18.12.2026: Rüstpläne (findus/server/ruestplan.py)
+WORTSCHATZ += ["vorlage", "fuehrende", "programm", "neuester", "fassung", "ersteller", "laufzeit", "rohteil", "werkstoff",
+               "spannungen", "kanal", "seite", "spanndruck", "spannbacken", "backenposition", "distanzstuecke",
+               "reduzierbuchsen", "portal", "palette", "spannung", "fertigteil", "backen", "bemerkung", "station", "esprit",
+               "halter", "operation", "ausspannlaenge", "angetrieben", "hoechstdrehzahl", "antriebsrichtung", "pruefmittel",
+               "zeiss", "aenderungen", "beschreibung", "korrektur", "aenderungsgrund", "werkzeugtraeger", "mitarbeiter",
+               "standzeit", "soll", "stueck", "datum"]
+WORTSCHATZ[:] = sorted(set(WORTSCHATZ))
+FELDER.update({
+    "vorlage": ("text", "", "Excel-Vorlage, aus der ein Rüstplan stammt (hyperturn, duoturn, alt)"),
+    "fuehrende_quelle": ("text", "", "Wer einen Rüstplan führt: excel (Stufe 1, parallel) oder findus (Stufe 2/3)"),
+    "nc_programm": ("objekt", "", "Bezug auf das NC-Programm in der FINDUS-Ablage (nc_nr, ist_abgelegt, nc_index, neuester_index)"),
+    "ist_abgelegt": ("wahr", "", "Das NC-Programm liegt in der FINDUS-Ablage (ncprogramme)"),
+    "nc_index": ("ganzzahl", "", "Interner Index des NC-Programms an dieser Maschine (ncprogramme.index_je_maschine)"),
+    "neuester_index": ("ganzzahl", "", "Höchster interner Index eines NC-Programms über alle Maschinen"),
+    "fassung": ("objekt", "", "Inhalt einer Fassung eines Rüstplans (Spannung, Portal, Werkzeuge, Prüfmittel, Änderungen)"),
+    "ersteller": ("text", "", "Ersteller und Datum, wie im Rüstblatt eingetragen (interne Daten, Entscheidung Anwender 18.12.2026)"),
+    "laufzeit_text": ("text", "", "Laufzeit je Teil, wie im Rüstblatt eingetragen (z. B. „7:00 min“)"),
+    "rohteil": ("text", "", "Rohteil (Abmessung, Werkstoff), wie im Rüstblatt eingetragen"),
+    "werkstoff": ("text", "", "Werkstoff des Teils"),
+    "spannungen": ("liste", "", "Spannung je Kanal und Spindelseite (Spanndruck, Backen, Position, Distanzstücke, Reduzierbuchsen)"),
+    "kanal": ("text", "", "Kanal der Steuerung: CH1 (Frässpindel/oberer Revolver) oder CH2 (Revolver)"),
+    "seite": ("text", "", "Spindelseite: HSP (Hauptspindel) oder GSP (Gegenspindel)"),
+    "spanndruck": ("text", "", "Spanndruck, wie eingetragen (z. B. „22 bar“)"),
+    "spannbacken": ("text", "", "Spannbacken bzw. Spannmittel"),
+    "backenposition": ("text", "", "Position der Backen"),
+    "distanzstuecke": ("text", "", "Distanzstücke"),
+    "reduzierbuchsen": ("text", "", "Reduzierbuchsen"),
+    "portal": ("objekt", "", "Portallader: palette, rohteil_spannung, fertigteil_spannung"),
+    "palette": ("text", "", "Palette bzw. Teileträger des Portals"),
+    "rohteil_spannung": ("objekt", "", "Spannung des Rohteils am Portal (backen, distanzstuecke, bemerkung)"),
+    "fertigteil_spannung": ("objekt", "", "Spannung des Fertigteils am Portal (backen, distanzstuecke, bemerkung)"),
+    "backen": ("text", "", "Backen (Greifer, Spannfutter)"),
+    "bemerkung": ("text", "", "Freitext-Bemerkung"),
+    "station": ("ganzzahl", "", "Station am Revolver (1–12); Platz 13–24 = zweiter Platz derselben Station"),
+    "werkzeugtraeger": ("text", "", "revolver oder magazin"),
+    "esprit_name": ("text", "", "Werkzeugname in Esprit (Benennung im Rüstblatt, z. B. HSP_W) – beschreibt die Rolle, nicht ein bestimmtes Werkzeug"),
+    "halter": ("text", "", "Halter, wie im Rüstblatt eingetragen (Freitext, später Komponente)"),
+    "schneide": ("text", "", "Schneide/Wendeplatte/Bohrer, wie im Rüstblatt eingetragen (Freitext, später Komponente)"),
+    "operation": ("text", "", "Arbeitsschritt des Werkzeugs (aussen schruppen, Bohren axial …)"),
+    "ausspannlaenge_mm": ("zahl", "mm", "Ausspannlänge"),
+    "ist_angetrieben": ("wahr", "", "Angetriebenes Werkzeug (AGW)"),
+    "hoechstdrehzahl": ("ganzzahl", "", "Höchstdrehzahl eines angetriebenen Halters in 1/min"),
+    "antriebsrichtung": ("text", "", "axial oder radial (angetriebenes Werkzeug)"),
+    "standzeit_text": ("text", "", "Standzeit, wie eingetragen"),
+    "soll_standzeit_stueck": ("zahl", "stueck", "Soll-Standzeit in Stück (Regel_SollStandzeitRuestblatt)"),
+    "pruefmittel": ("liste", "", "Mess- und Prüfmittel (Freitext je Eintrag)"),
+    "hat_zeiss_messprogramm": ("wahr", "", "Für das Teil gibt es ein Zeiss-Messprogramm"),
+    "aenderungen": ("liste", "", "Änderungen am Rüstplan bzw. Programm (datum_text, maschine_nr, aenderungsgrund, beschreibung, korrektur, ergebnis, mitarbeiter_kuerzel)"),
+    "datum_text": ("text", "", "Datum, wie eingetragen (nicht normiert)"),
+    "aenderungsgrund": ("text", "", "Grund einer Änderung (Oberfläche, Maß, Laufzeit …)"),
+    "beschreibung": ("text", "", "Beschreibung (Freitext)"),
+    "korrektur": ("text", "", "Durchgeführte Korrektur"),
+    "mitarbeiter_kuerzel": ("text", "", "Kürzel aus dem Rüstblatt (interne Daten, Entscheidung Anwender 18.12.2026)"),
+})
+_RP = ["id", "artikel_nr", "zeichnung_nr", "zeichnungsindex", "maschine_nr", "vorlage", "fuehrende_quelle", "aktueller_index",
+       "angelegt_am", "geaendert_am", "nc_programm", "nc_programm.nc_nr", "nc_programm.ist_abgelegt", "nc_programm.nc_index",
+       "nc_programm.neuester_index", "staende", "staende[].index", "staende[].pruefsumme", "staende[].quelle", "staende[].datei",
+       "staende[].erfasst_am", "staende[].nc_index", "staende[].fassung"]
+_RP += ["staende[].fassung." + f for f in (
+    "teilename", "ersteller", "nc_nr", "laufzeit_text", "rohteil", "werkstoff", "maschine_text", "spannungen", "portal",
+    "werkzeuge", "pruefmittel", "hat_zeiss_messprogramm", "aenderungen",
+    "spannungen[].kanal", "spannungen[].seite", "spannungen[].spanndruck", "spannungen[].spannbacken",
+    "spannungen[].backenposition", "spannungen[].distanzstuecke", "spannungen[].reduzierbuchsen",
+    "portal.palette", "portal.rohteil_spannung", "portal.fertigteil_spannung",
+    "portal.rohteil_spannung.backen", "portal.rohteil_spannung.distanzstuecke", "portal.rohteil_spannung.bemerkung",
+    "portal.fertigteil_spannung.backen", "portal.fertigteil_spannung.distanzstuecke", "portal.fertigteil_spannung.bemerkung",
+    "werkzeuge[].kanal", "werkzeuge[].werkzeugtraeger", "werkzeuge[].seite", "werkzeuge[].platz", "werkzeuge[].station",
+    "werkzeuge[].esprit_name", "werkzeuge[].halter", "werkzeuge[].schneide", "werkzeuge[].operation", "werkzeuge[].bemerkung",
+    "werkzeuge[].ausspannlaenge_mm", "werkzeuge[].ist_angetrieben", "werkzeuge[].hoechstdrehzahl", "werkzeuge[].antriebsrichtung",
+    "werkzeuge[].standzeit_text", "werkzeuge[].soll_standzeit_stueck",
+    "aenderungen[].datum_text", "aenderungen[].maschine_nr", "aenderungen[].aenderungsgrund", "aenderungen[].beschreibung",
+    "aenderungen[].korrektur", "aenderungen[].ergebnis", "aenderungen[].mitarbeiter_kuerzel")]
+DOKUMENTFELDER["ruestplaene"] = {p: p for p in _RP}
+ENTITAETEN["ruestplaene"] = ("id", "Rüstplan je Artikel + Zeichnungsindex + Maschine mit Fassungen (interner Index); Stufe 1 aus Excel")
+ER_BEREICHE["Lager, Rüsten, Controlling"].append("ruestplaene")
+BEZIEHUNGEN += [
+    ("ruestplaene", "nc_programm.nc_nr", "ncprogramme", "n:1", False, False, "Rüstplan gehört zu diesem NC-Programm (falls abgelegt)"),
+    ("ruestplaene", "staende[].fassung.nc_nr", "ncprogramme", "n:1", False, False, "Programmnummer, wie im Rüstblatt eingetragen"),
+    ("ruestplaene", "maschine_nr", "prodat_maschine", "n:1", False, False, "Rüstplan gilt für diese Maschine („?“ = unbekannt)"),
+    ("ruestplaene", "artikel_nr", "prodat_artikel", "n:1", True, False, "Rüstplan für diesen Artikel"),
+]
+
+C("Ruestplan", "Rüstplan", None, "findus",
+  "Was beim Rüsten eines Artikels an einer Maschine gilt: Spannung je Kanal/Spindel, Werkzeuge je Platz (Revolver mit 12 Stationen, innen 1–12, "
+  "außen 13–24; Magazin der Frässpindel), Ausspannlänge, Soll-Standzeit, Portal, Prüfmittel, Änderungen. Schlüssel Artikel + Zeichnungsindex + Maschine + NC-Programm. "
+  "Fassungen mit internem Index; jede Fassung merkt sich den internen Index des NC-Programms an der Maschine. Sammlung ruestplaene (ruestplan.py).",
+  synonyme=["Rüstblatt (Excel)", "Einrichteblatt"], verwechsle=["Ruestblatt"], status="bestätigt")
+I("Regel_RuestplanBezug", "Plausibilitaetspruefung", "Rüstplan: Zeichnungsindex und interner Index",
+  [("regel", "Ein Rüstplan gilt für Artikel + Zeichnungsindex + Maschine + NC-Programm. Jede inhaltlich neue Fassung erhöht den internen Index des Rüstplans; "
+             "jede Fassung trägt den internen Index des NC-Programms an dieser Maschine. Zeigt die Maschine heute einen anderen NC-Index oder verlangt der Auftrag "
+             "einen anderen Zeichnungsindex, weist die Rüstansicht darauf hin. Unbekannte Maschine = „?“ im Schlüssel, künftig beim Rüsten festhalten.")],
+  status="bestätigt", notiz="Anwender 18.12.2026 („unbedingt Zeichnungsindex und internen Index berücksichtigen“). NC-Nummer im Schlüssel wegen mehrerer Aufspannungen je Artikel und Maschine.")
+I("Regel_RuestplanStufen", "Plausibilitaetspruefung", "Weg von Excel zum digitalen Rüstplan",
+  [("regel", "Stufe 1: Excel führt, FINDUS übernimmt jede neue Fassung (fuehrende_quelle = excel). Stufe 2: je Plan „Ab jetzt führt FINDUS“ – Excel-Importe "
+             "werden ignoriert, Pflege in FINDUS, Ausdruck als Tabelle. Stufe 3: nur digital in der Rüstumgebung (Revolver als Bild mit anklickbaren Plätzen, später per Scan).")],
+  status="bestätigt", notiz="Zielbild Anwender 18.12.2026: „komplett von Excel weg und alles über FINDUS abbilden“.")
+I("Befund_EspritNameKeineID", "Plausibilitaetspruefung", "Esprit-Werkzeugname ist keine Werkzeug-ID",
+  [("regel", "Die Benennung im Rüstblatt (Esprit, z. B. HSP_W) beschreibt die Rolle eines Werkzeugs, nicht ein bestimmtes Werkzeug: HSP_W kommt 98-mal mit 65 "
+             "verschiedenen Halter/Schneide-Kombinationen vor, nur 9 von 168 häufigen Namen sind eindeutig. KPW Drehen daher aus Halter + Schneide ableiten; "
+             "esprit_name bleibt Zusatzangabe.")],
+  status="dokumentiert", notiz="Auswertung 18.12.2026, docs/analysen/EXCEL-RUESTBLAETTER-EMCO.md.")
+OFFEN[:] = [o for o in OFFEN if not o.startswith("Excel-Rüstblätter EMCO: Fragen in docs/analysen")]
+OFFEN += [
+    "Rüstplan Stufe 2: Bearbeiten in FINDUS (Platz belegen, Spannung, Standzeit, Maschine als Pflichtfeld) und Druck als Tabelle wie das Excel.",
+    "Rüstplan Stufe 3: Scan am Revolver (Chip → Platz) gegen den Rüstplan prüfen, Verbindung zum Einbau per Scan.",
+    "Rüstplan: KPW-Vorschläge Drehen aus Halter + Schneide über das Inventar (komponenten.py).",
+]

@@ -6,6 +6,7 @@ FINDUS – Importe über einen Eingangsordner, solange es keine Live-Verbindung 
     <Daten>\\eingang\\auftraege\\   *.csv aus Grafana (prodat_auftraege.sql)
     <Daten>\\eingang\\rueckmeldungen\\  *.csv aus prodat_rueckmeldungen.sql (Stückzahlen für die Einsätze)
     <Daten>\\eingang\\preise\\   *.csv aus prodat_preise.sql (Preise der Werkzeugartikel)
+    <Daten>\\eingang\\ruestblaetter\\  ruestblaetter.json aus werkzeuge/ruestblatt_excel_lesen.py (Excel-Rüstblätter EMCO)
     <Daten>\\archiv\\JJJJ-MM-TT_HHMM\\<quelle>\\   verarbeitete Dateien + erzeugte JSON
     <Daten>\\fehler\\JJJJ-MM-TT_HHMM\\<quelle>\\   Dateien eines gescheiterten Laufs (zum Nachsehen)
 
@@ -32,6 +33,7 @@ import time
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
 import datenqualitaet as dq  # noqa: E402
+import ruestplan  # noqa: E402
 
 RUHE_S = 60          # Standard; FINDUS_IMPORT_RUHE in der .env (Sekunden, mind. 10)
 
@@ -87,6 +89,30 @@ QUELLEN = {
 }
 
 
+def lieferung_json(ordner):
+    dateien = sorted(glob.glob(os.path.join(ordner, "*.json")), key=os.path.getmtime)
+    if not dateien:
+        return None, None
+    return (dateien, None) if _ruhig(dateien) else (None, "wird noch geschrieben")
+
+
+def _ruestblaetter(db, dateien, log):
+    """Rüstpläne haben einen eigenen internen Index je Fassung → eigene Übernahme statt Feldabgleich."""
+    gesamt = {"status": "ok", "zaehler": {}, "meldung": ""}
+    for p in dateien:
+        erg = ruestplan.excel_uebernehmen(db, json.load(open(p, encoding="utf-8")), os.path.basename(p), log)
+        for k, v in erg["zaehler"].items():
+            gesamt["zaehler"][k] = gesamt["zaehler"].get(k, 0) + v
+        gesamt["meldung"] = erg["meldung"]
+    return gesamt
+
+
+# Quellen mit eigener Übernahme (ohne Umwandeln/Feldabgleich): Unterordner, Lieferung prüfen, übernehmen(db, dateien, log)
+EIGENE = {
+    "ruestblaetter": ("ruestblaetter", lieferung_json, _ruestblaetter),
+}
+
+
 def _verschieben(dateien, ziel):
     os.makedirs(ziel, exist_ok=True)
     for p in dateien:
@@ -99,6 +125,26 @@ def eingang_verarbeiten(db, log=print, nur=None):
     basis = daten_ordner()
     stempel = dt.datetime.now().strftime("%Y-%m-%d_%H%M%S")
     ergebnisse = {}
+    for quelle, (unter, pruefen, uebernehmen) in EIGENE.items():
+        if nur and quelle not in nur:
+            continue
+        ordner = os.path.join(basis, "eingang", unter)
+        os.makedirs(ordner, exist_ok=True)
+        dateien, grund = pruefen(ordner)
+        if not dateien:
+            if grund:
+                log(f"{quelle}: {grund} – später")
+            continue
+        try:
+            erg = uebernehmen(db, dateien, log)
+        except Exception as e:  # noqa: BLE001  (defekte Datei: zur Ansicht nach fehler\)
+            _verschieben(dateien, os.path.join(basis, "fehler", stempel, unter))
+            log(f"{quelle}: FEHLER ({e}) – Dateien nach fehler\\{stempel}\\{unter}")
+            ergebnisse[quelle] = {"status": "fehler", "meldung": str(e)}
+            continue
+        _verschieben(dateien, os.path.join(basis, "archiv", stempel, unter))
+        log(f"{quelle}: ok – {erg['meldung']}")
+        ergebnisse[quelle] = erg
     for quelle, (unter, pruefen, umwandeln) in QUELLEN.items():
         if nur and quelle not in nur:
             continue

@@ -286,7 +286,29 @@ Eine einzelne Anforderung: was gebraucht wird, warum, und wie der Ersatz an die 
 
 > Ein ungemessenes Exemplar bereitzustellen fragt FINDUS nach. Der Verlauf unten zeigt alle Schritte mit Uhrzeit.
 
-## Rüsten: Fotos, Hinweise, Vorrichtungen
+## Rüsten: Rüstpläne, Fotos, Hinweise, Vorrichtungen
+
+### Rüstpläne
+
+Alle Rüstpläne: je Artikel, Zeichnungsindex und Maschine, was beim Rüsten gilt (Spannung, Werkzeuge je Platz, Ausspannlänge, Soll-Standzeit, Portal, Prüfmittel). Heute kommen sie aus den Excel-Rüstblättern.
+
+1. Rüstplan antippen, um Revolver, Spannung und Werkzeuge zu sehen.
+2. „Maschine ?“: Im Excel stand keine eindeutige Maschine (z. B. nur „DuoTurn“). Beim nächsten Rüsten bitte festhalten.
+3. Neue oder geänderte Excel-Blätter kommen mit dem nächsten Import als neue Fassung (interner Index + 1).
+
+> Aus dem Auftrag führt „Rüstplan: Revolver, Spannung, Standzeiten“ direkt zum passenden Plan.
+
+### Rüstplan
+
+Was beim Rüsten dieses Artikels an dieser Maschine gilt: Spannung je Spindel, Revolver mit allen Plätzen, Magazin, Portal, Prüfmittel und Änderungen.
+
+1. Oben stehen Hinweise: anderer Zeichnungsindex als im Auftrag, andere Maschine, NC-Programm inzwischen mit neuerem Index.
+2. Im Revolver einen Platz antippen: darunter stehen Halter, Schneide, Operation, Ausspannlänge und Soll-Standzeit. Innen Plätze 1–12, außen 13–24 (zweiter Platz derselben Station), grüner Punkt = angetriebenes Werkzeug.
+3. „Alle Plätze als Liste“ zeigt den Revolver als Tabelle, „Drucken“ druckt den Plan.
+4. „Fassungen“ zeigt den internen Index jeder Fassung und zu welchem NC-Index sie gehört.
+5. Einrichter, Programmierer und Meister können „Ab jetzt führt FINDUS“ wählen: Dann ändern Excel-Importe diesen Plan nicht mehr.
+
+> Zeichnungsindex und interner Index gehören zusammen: Passt der Rüstplan nicht mehr zum NC-Programm an der Maschine, erscheint ein Hinweis.
 
 ### Rüsten: Fotos und Hinweise
 
