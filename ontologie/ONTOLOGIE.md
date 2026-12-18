@@ -11,7 +11,7 @@ Gemeinsames Vokabular für alle Projekte rund um Werk 2 (Henstedt-Ulzburg): Rüs
 - **Status:** bestätigt · dokumentiert · Annahme · Vorschlag · offen. Nur „bestätigt“ ist an der Maschine/im Test verifiziert.
 - **Personen:** keine Namen und keine einzelnen MA-Nummern in der Ontologie, nur Rollen und Fähigkeiten (Betriebsrat).
 
-Umfang: 147 Begriffe (Klassen), 121 Beziehungen/Merkmale, 327 konkrete Einträge (Maschinen, Parameter, Regeln …).
+Umfang: 147 Begriffe (Klassen), 121 Beziehungen/Merkmale, 328 konkrete Einträge (Maschinen, Parameter, Regeln …).
 
 ## Kernzusammenhang
 
@@ -689,6 +689,7 @@ flowchart LR
 | `Regel_RuestplanBezug` | Rüstplan: Zeichnungsindex und interner Index | regel: Ein Rüstplan gilt für Artikel + Zeichnungsindex + Maschine + NC-Programm. Jede inhaltlich neue Fassung erhöht den internen Index des Rüstplans; jede Fassung trägt den internen Index des NC-Programms an dieser Maschine. Zeigt die Maschine heute einen anderen NC-Index oder verlangt der Auftrag einen anderen Zeichnungsindex, weist die Rüstansicht darauf hin. Unbekannte Maschine = „?“ im Schlüssel, künftig beim Rüsten festhalten. — Anwender 18.12.2026 („unbedingt Zeichnungsindex und internen Index berücksichtigen“). NC-Nummer im Schlüssel wegen mehrerer Aufspannungen je Artikel und Maschine. | bestätigt |
 | `Regel_RuestplanStufen` | Weg von Excel zum digitalen Rüstplan | regel: Stufe 1: Excel führt, FINDUS übernimmt jede neue Fassung (fuehrende_quelle = excel). Stufe 2: je Plan „Ab jetzt führt FINDUS“ – Excel-Importe werden ignoriert, Pflege in FINDUS, Ausdruck als Tabelle. Stufe 3: nur digital in der Rüstumgebung (Revolver als Bild mit anklickbaren Plätzen, später per Scan). — Zielbild Anwender 18.12.2026: „komplett von Excel weg und alles über FINDUS abbilden“. | bestätigt |
 | `Befund_EspritNameKeineID` | Esprit-Werkzeugname ist keine Werkzeug-ID | regel: Die Benennung im Rüstblatt (Esprit, z. B. HSP_W) beschreibt die Rolle eines Werkzeugs, nicht ein bestimmtes Werkzeug: HSP_W kommt 98-mal mit 65 verschiedenen Halter/Schneide-Kombinationen vor, nur 9 von 168 häufigen Namen sind eindeutig. KPW Drehen daher aus Halter + Schneide ableiten; esprit_name bleibt Zusatzangabe. — Auswertung 18.12.2026, docs/analysen/EXCEL-RUESTBLAETTER-EMCO.md. | dokumentiert |
+| `Regel_NCNummerDrehen` | NC-Nummern Drehen wie beim Fräsen | regel: Auch beim Drehen (EMCO) heißen NC-Programme künftig zwei Buchstaben der kinematischen Gruppe + 5 Ziffern (wie AJ00033 beim Fräsen). Die NC-Nummer ist Teil des Rüstplan-Schlüssels und trägt den internen Index. Alte Nummern aus den Excel-Rüstblättern (1000035656_RST7 …) bleiben lesbar; der Rüstplan weist auf sie hin. Hyperturn 7193/7194/7232 = Gruppe AU (laut VF); Gruppe für Duoturn 7158/7159 und Twin 7072 offen. — Anwender 18.12.2026. | bestätigt |
 
 ### Hauptprogramm (.MPF)
 
@@ -1783,6 +1784,8 @@ erDiagram
 - Rüstplan Stufe 2: Bearbeiten in FINDUS (Platz belegen, Spannung, Standzeit, Maschine als Pflichtfeld) und Druck als Tabelle wie das Excel.
 - Rüstplan Stufe 3: Scan am Revolver (Chip → Platz) gegen den Rüstplan prüfen, Verbindung zum Einbau per Scan.
 - Rüstplan: KPW-Vorschläge Drehen aus Halter + Schneide über das Inventar (komponenten.py).
+- Esprit-Werkzeugnamen: Anwender möchte auch beim Drehen echte Werkzeug-IDs (wie KPW-Nummern beim Fräsen) statt Rollennamen wie HSP_W – klärt er mit der Programmierung (18.12.2026).
+- Kinematische Gruppe (2 Buchstaben) für Duoturn 7158/7159 und Twin 7072 festlegen (Hyperturn = AU).
 
 ## Pflege
 

@@ -2520,3 +2520,13 @@ OFFEN += [
     "Rüstplan Stufe 3: Scan am Revolver (Chip → Platz) gegen den Rüstplan prüfen, Verbindung zum Einbau per Scan.",
     "Rüstplan: KPW-Vorschläge Drehen aus Halter + Schneide über das Inventar (komponenten.py).",
 ]
+
+I("Regel_NCNummerDrehen", "Plausibilitaetspruefung", "NC-Nummern Drehen wie beim Fräsen",
+  [("regel", "Auch beim Drehen (EMCO) heißen NC-Programme künftig zwei Buchstaben der kinematischen Gruppe + 5 Ziffern (wie AJ00033 beim Fräsen). "
+             "Die NC-Nummer ist Teil des Rüstplan-Schlüssels und trägt den internen Index. Alte Nummern aus den Excel-Rüstblättern (1000035656_RST7 …) "
+             "bleiben lesbar; der Rüstplan weist auf sie hin. Hyperturn 7193/7194/7232 = Gruppe AU (laut VF); Gruppe für Duoturn 7158/7159 und Twin 7072 offen.")],
+  status="bestätigt", notiz="Anwender 18.12.2026.")
+OFFEN += [
+    "Esprit-Werkzeugnamen: Anwender möchte auch beim Drehen echte Werkzeug-IDs (wie KPW-Nummern beim Fräsen) statt Rollennamen wie HSP_W – klärt er mit der Programmierung (18.12.2026).",
+    "Kinematische Gruppe (2 Buchstaben) für Duoturn 7158/7159 und Twin 7072 festlegen (Hyperturn = AU).",
+]

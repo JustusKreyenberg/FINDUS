@@ -77,3 +77,5 @@ Zahlen aus dem Leseskript: 2115 Werkzeugzeilen (968 Duoturn-Revolver, 536 Hypert
 4. Stufe 3: Scan am Revolver (Chip → Platz) gegen den Rüstplan prüfen; Verbindung zum Einbau per Scan (Bereich 4/7).
 5. Blatt „Zoller“ in der Excel-Vorlage ist überall leer – kann entfallen.
 6. 24 der 165 Blätter (RB_00142–00165) noch nicht ausgewertet (Verbindungsabbruch).
+7. **Esprit-Namen als echte IDs** (Anwender 18.12.2026): Auch beim Drehen sollen eindeutige Werkzeug-IDs entstehen statt Rollennamen wie `HSP_W` – klärt der Anwender mit der Programmierung.
+8. **Nummernkreis Drehen** (Anwender 18.12.2026): NC-Nummern wie beim Fräsen, 2 Buchstaben kinematische Gruppe + 5 Ziffern. Hyperturn = AU (laut VF), Duoturn 7158/7159 und Twin 7072 noch festlegen. Der Rüstplan zeigt bei alten Nummern einen Hinweis.
