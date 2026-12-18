@@ -1103,6 +1103,22 @@ cnc:Ruestplan a owl:Class ;
     cnc:status "bestätigt"@de ;
     cnc:modul "findus" .
 
+cnc:Tastersystem a owl:Class ;
+    rdfs:label "Tastersystem (Messtaster-Rezept)"@de ;
+    skos:definition "Aufbau eines Zeiss-Messtasters aus Tasterelementen: Wechselteller, Verlängerungen, Würfel mit Taststiften je Richtung (Sterntaster) oder ein einzelner Taststift. Hat Antastelemente mit Nummer und Richtungsname (1_-Z, 2_+Y, 3_+X, 4_-Y, 5_-X). Gleiche Elemente in gleicher Richtung ergeben dasselbe System. Sammlung taster_systeme (messtaster.py), angelegt über den Konfigurator."@de ;
+    skos:altLabel "Taster-Konfiguration"@de ;
+    skos:altLabel "Sterntaster (wenn mit Würfel)"@de ;
+    cnc:nichtVerwechselnMit cnc:Komplettwerkzeug ;
+    cnc:status "Vorschlag"@de ;
+    cnc:modul "findus" .
+
+cnc:Messtaster a owl:Class ;
+    rdfs:label "Messtaster (Exemplar)"@de ;
+    skos:definition "Ein vorhandener Taster eines Tastersystems, ohne RFID über seine Nummer (TE-00001) geführt: Ort (Lagerort oder Messmaschine), Status (frei, im Einsatz, gesperrt, ausgemustert), Kalibrierhistorie je Antastelement, Wechselhistorie. Sammlung taster_exemplare."@de ;
+    skos:altLabel "Taster-Exemplar"@de ;
+    cnc:status "Vorschlag"@de ;
+    cnc:modul "findus" .
+
 
 # ==================================================================
 # Eigenschaften
@@ -3072,8 +3088,8 @@ cnc:Prodat_Inventar a owl:NamedIndividual, cnc:Datenschnittstelle ;
     cnc:status "dokumentiert"@de .
 
 cnc:Zeiss_Tastersystem a owl:NamedIndividual, cnc:Dokument ;
-    rdfs:label "Zeiss-Tastersysteme (Idee)"@de ;
-    cnc:bedeutung "Tastersystem QT42xxx aus Tasterelementen (Wechselteller, Verlängerung, Würfel, Taststifte mit Zeiss-Best.-Nr.); Antastelemente mit Nummer und Richtungsname (1_-Z, 2_+Y, 3_+X, 4_-Y, 5_-X, 6_-Z); Abbildung analog KPW (System = KPW, Antastelement = Messpunkt, Kalibrierhistorie je Element). Details claude/findus/zeiss-taster.md." ;
+    rdfs:label "Zeiss-Tastersysteme (Konzept, Prototyp seit 18.12.2026)"@de ;
+    cnc:bedeutung "Tastersystem QT42xxx aus Tasterelementen (Wechselteller, Verlängerung, Würfel, Taststifte mit Zeiss-Best.-Nr.); Antastelemente mit Nummer und Richtungsname (1_-Z, 2_+Y, 3_+X, 4_-Y, 5_-X, 6_-Z); Abbildung analog KPW (System = KPW, Antastelement = Messpunkt, Kalibrierhistorie je Element). Details findus/zeiss-taster.md, umgesetzt als Prototyp in findus/server/messtaster.py (docs/MESSTASTER.md)." ;
     cnc:status "Vorschlag"@de .
 
 cnc:FINDUS_Start a owl:NamedIndividual, cnc:Dokument ;
@@ -3712,5 +3728,23 @@ cnc:Befund_EspritNameKeineID a owl:NamedIndividual, cnc:Plausibilitaetspruefung 
 cnc:Regel_NCNummerDrehen a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
     rdfs:label "NC-Nummern Drehen wie beim Fräsen"@de ;
     cnc:regel "Auch beim Drehen (EMCO) heißen NC-Programme künftig zwei Buchstaben der kinematischen Gruppe + 5 Ziffern (wie AJ00033 beim Fräsen). Die NC-Nummer ist Teil des Rüstplan-Schlüssels und trägt den internen Index. Alte Nummern aus den Excel-Rüstblättern (1000035656_RST7 …) bleiben lesbar; der Rüstplan weist auf sie hin. Hyperturn 7193/7194/7232 = Gruppe AU (laut VF); Gruppe für Duoturn 7158/7159 und Twin 7072 offen." ;
+    cnc:status "bestätigt"@de ;
+    rdfs:comment "Anwender 18.12.2026."@de .
+
+cnc:Regel_TasterPasspruefung a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Messtaster: Passprüfung im Konfigurator"@de ;
+    cnc:regel "Aufbau von der Maschine weg: Wechselteller → Verlängerungen → Würfel mit Taststiften je Richtung, oder ein Taststift. Das Gewinde nach außen eines Gliedes muss zum Gewinde nach innen des nächsten passen (Groß-/Kleinschreibung und Leerzeichen zählen nicht); ein Würfel hat je Richtung einen eigenen Anschluss, jede Richtung höchstens einmal; das Gesamtgewicht darf das Höchstgewicht des Wechseltellers nicht übersteigen (nur geprüft, wenn dort eingetragen). Ein Wechsel im Betrieb muss ebenso passen und dieselbe Art haben." ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Umgesetzt 18.12.2026 in messtaster.pruefen(); der Katalog (Gewinde je Element) kommt aus dem Zeiss-Konfigurator-Export, Anwender pflegt ihn."@de .
+
+cnc:Regel_TasterKalibrierung a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Messtaster: Kalibrierstand je Antastelement"@de ;
+    cnc:regel "Je Antastelement zählt die letzte Kalibrierung. Status: ok; fällig (Intervall in Tagen abgelaufen, nur wenn ein Intervall eingetragen ist); nach_wechsel (seit einem Wechsel nicht neu kalibriert – bei einem Taststift nur dieses Antastelement, bei Wechselteller, Verlängerung, Würfel und Schraube alle); nie. Ein Messtaster ist für ein Messprogramm verfügbar, wenn er frei ist (oder an der Messmaschine des Programms im Einsatz) und alle Antastelemente ok sind. Ein Ø effektiv, der um mehr als 5 % (mindestens 0,05 mm) vom Kugel-Ø abweicht, wird als Tippfehler abgelehnt, außer bewusst bestätigt." ;
+    cnc:status "Vorschlag"@de ;
+    rdfs:comment "Umgesetzt 18.12.2026 in messtaster.kalibrierstatus(); Kalibrierintervall und Plausibilitätsgrenze mit dem Messraum abstimmen."@de .
+
+cnc:Regel_TasterOhneRFID a owl:NamedIndividual, cnc:Plausibilitaetspruefung ;
+    rdfs:label "Messtaster ohne Chip: Nummer eintippen oder aus der Liste wählen"@de ;
+    cnc:regel "Messtaster tragen keinen RFID-Chip und kein QR-Etikett (Entscheidung Anwender 18.12.2026). Gefunden werden sie über die Nummer (TE-00001) in der Liste; Systemnummern sind die Zeiss-Nummer (z. B. QT42001) oder TS-00001 fortlaufend. Nicht gespeichert wird, wer kalibriert oder gewechselt hat (Journal nur mit Kürzel)." ;
     cnc:status "bestätigt"@de ;
     rdfs:comment "Anwender 18.12.2026."@de .

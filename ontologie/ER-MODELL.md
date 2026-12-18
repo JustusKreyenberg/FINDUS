@@ -36,6 +36,10 @@ erDiagram
     importaenderung
     befund
     ruestplaene
+    taster_elemente
+    taster_systeme
+    taster_exemplare
+    taster_bedarf
     dokument
     prodat_abk
     prodat_artikel
@@ -102,6 +106,15 @@ erDiagram
     ncprogramme |o--o{ ruestplaene : "staende[].fassung.nc_nr"
     prodat_maschine |o--o{ ruestplaene : "maschine_nr"
     prodat_artikel ||--o{ ruestplaene : "artikel_nr"
+    taster_elemente ||--o{ taster_systeme : "stueckliste[].element_nr"
+    taster_elemente ||--o{ taster_systeme : "antastelemente[].element_nr"
+    taster_elemente ||--o{ taster_systeme : "konfiguration.wechselteller"
+    taster_elemente |o--o{ taster_systeme : "konfiguration.wuerfel"
+    taster_systeme ||--o{ taster_exemplare : "system_nr"
+    taster_elemente ||--o{ taster_exemplare : "konfiguration.wechselteller"
+    prodat_maschine |o--o{ taster_exemplare : "kalibrierungen[].messmaschine_nr"
+    taster_systeme ||--o{ taster_bedarf : "systeme[].system_nr"
+    prodat_maschine |o--o{ taster_bedarf : "maschine_nr"
 ```
 
 ## Werkzeuge und Stammdaten
@@ -363,6 +376,43 @@ erDiagram
     dokument ||--o{ befund : "dokument_id"
 ```
 
+## Messtaster
+
+```mermaid
+erDiagram
+    taster_elemente {
+        text element_nr PK
+    }
+    taster_systeme {
+        text system_nr PK
+        text stueckliste_element_nr FK
+        text antastelemente_element_nr FK
+        text konfiguration_wechselteller FK
+        text konfiguration_wuerfel FK
+    }
+    taster_exemplare {
+        text exemplar_nr PK
+        text system_nr FK
+        text konfiguration_wechselteller FK
+        text kalibrierungen_messmaschine_nr FK
+    }
+    taster_bedarf {
+        text messprogramm_nr PK
+        text systeme_system_nr FK
+        text maschine_nr FK
+    }
+    prodat_maschine
+    taster_elemente ||--o{ taster_systeme : "stueckliste[].element_nr"
+    taster_elemente ||--o{ taster_systeme : "antastelemente[].element_nr"
+    taster_elemente ||--o{ taster_systeme : "konfiguration.wechselteller"
+    taster_elemente |o--o{ taster_systeme : "konfiguration.wuerfel"
+    taster_systeme ||--o{ taster_exemplare : "system_nr"
+    taster_elemente ||--o{ taster_exemplare : "konfiguration.wechselteller"
+    prodat_maschine |o--o{ taster_exemplare : "kalibrierungen[].messmaschine_nr"
+    taster_systeme ||--o{ taster_bedarf : "systeme[].system_nr"
+    prodat_maschine |o--o{ taster_bedarf : "maschine_nr"
+```
+
 ## Verweise
 
 | von | Feld | nach | Art | Pflicht | Geprüft | Bedeutung |
@@ -428,6 +478,15 @@ erDiagram
 | ruestplaene | `staende[].fassung.nc_nr` | ncprogramme | n:1 | nein | – | Programmnummer, wie im Rüstblatt eingetragen |
 | ruestplaene | `maschine_nr` | prodat_maschine | n:1 | nein | – | Rüstplan gilt für diese Maschine („?“ = unbekannt) |
 | ruestplaene | `artikel_nr` | prodat_artikel | n:1 | ja | – | Rüstplan für diesen Artikel |
+| taster_systeme | `stueckliste[].element_nr` | taster_elemente | n:1 | ja | DQ27 | Dieses Element steckt im Tastersystem |
+| taster_systeme | `antastelemente[].element_nr` | taster_elemente | n:1 | ja | DQ27 | Taststift des Antastelements |
+| taster_systeme | `konfiguration.wechselteller` | taster_elemente | n:1 | ja | DQ27 | Wechselteller des Systems |
+| taster_systeme | `konfiguration.wuerfel` | taster_elemente | n:1 | nein | DQ27 | Würfel des Systems (leer bei Einzeltaster) |
+| taster_exemplare | `system_nr` | taster_systeme | n:1 | ja | DQ27 | Exemplar dieses Tastersystems |
+| taster_exemplare | `konfiguration.wechselteller` | taster_elemente | n:1 | ja | DQ27 | Aktueller Wechselteller (nach Wechseln) |
+| taster_exemplare | `kalibrierungen[].messmaschine_nr` | prodat_maschine | n:1 | nein | – | Kalibriert an dieser Messmaschine |
+| taster_bedarf | `systeme[].system_nr` | taster_systeme | n:1 | ja | DQ27 | Das Messprogramm braucht dieses Tastersystem |
+| taster_bedarf | `maschine_nr` | prodat_maschine | n:1 | nein | – | Messmaschine des Messprogramms |
 
 ## Entitäten
 
@@ -461,6 +520,10 @@ erDiagram
 | importaenderung | `importlauf_nr` | Änderung eines Datensatzes in einem Importlauf (Tabelle) |
 | befund | `regel` | Befund der Datenqualität (Tabelle) |
 | ruestplaene | `id` | Rüstplan je Artikel + Zeichnungsindex + Maschine mit Fassungen (interner Index); Stufe 1 aus Excel |
+| taster_elemente | `element_nr` | Tasterelement (Wechselteller, Verlängerung, Würfel, Taststift, Schraube) mit Hersteller-Bestellnummer und Gewinde-Anschlüssen |
+| taster_systeme | `system_nr` | Tastersystem (Rezept wie ein KPW): Stückliste der Elemente und Antastelemente (1_-Z …) |
+| taster_exemplare | `exemplar_nr` | Vorhandener Messtaster mit Ort, Status, Kalibrierhistorie je Antastelement und Wechselhistorie (ohne RFID) |
+| taster_bedarf | `messprogramm_nr` | Welche Tastersysteme ein Zeiss-Messprogramm braucht |
 | prodat_maschine | – | Maschine = Prodat-Kostenstelle (Nummer wie 7044) |
 | prodat_abk | – | Fertigungsauftrag (ABK) mit Arbeitsgang in Prodat |
 | prodat_artikel | – | Artikel in Prodat |

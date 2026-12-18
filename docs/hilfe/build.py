@@ -30,6 +30,7 @@ GRUPPEN = [
     ("Rüsten: Rüstpläne, Fotos, Hinweise, Vorrichtungen", ["ruestplaene", "ruestplan", "ruesten", "foto", "fotobild", "vorrichtungen", "vorrichtung"]),
     ("Lager und Stammdaten", ["nach", "kisten", "kiste", "kpw", "stamm"]),
     ("Weitere Funktionen", ["ruest", "stand", "journal", "report"]),
+    ("Messtaster", ["taster", "tkonfig", "tkatalog", "tsystem", "texemplar", "tbedarf"]),
     ("Programme und Datenqualität", ["nc", "ncp", "dq"]),
     ("Anmeldung und Verwaltung", ["konto", "benutzer", "nutzer"]),
 ]

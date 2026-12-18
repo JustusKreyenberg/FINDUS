@@ -26,6 +26,8 @@ Ein Prozess liefert:
   POST /api/foto/aendern {id, tags|notiz|haupt|status}    Foto pflegen (Einrichter, Admin)
   /api/foto/F-000001.jpg[?k=1]   Bild bzw. Vorschaubild (angemeldet)
   POST /api/vorrichtung {artnr, bez, ort}   Vorrichtung anlegen (QR FINDUS:VR:<Artikelnr>)
+  /api/taster/status   Kalibrierstand je Messtaster und Bereitschaft je Messprogramm (messtaster.py)
+  POST /api/taster/element|pruefen|system|exemplar|bewegen|kalibrieren|wechseln|bedarf   Messtaster (Schreiben nur QS und Admin)
   /app/version.json, /app/findus.apk   App-Update für Android (ohne Anmeldung), Quelle --app-ordner
   /CM3Core.Adapters.SettingDevice.Receiver/api/v1/toolMeasurementResult
                     Messergebnisse vom Zoller (gleicher Pfad wie bei ValueFacturing)
@@ -56,19 +58,22 @@ import ncprogramm  # noqa: E402  (NC-Programme ablegen, Werkzeugliste, interner 
 import fotos  # noqa: E402  (Rüstfotos und Hinweise zu Artikel/AG, Maschine, Vorrichtung)
 import ruestplan  # noqa: E402  (Rüstpläne je Artikel + Zeichnungsindex + Maschine, interner Index)
 import ersatz  # noqa: E402  (Ersatzanforderung bei Bruch/Verschleiß, Arbeitsliste Werkzeugraum, Push)
+import messtaster  # noqa: E402  (Messtaster: Katalog, Konfigurator, Exemplare, Kalibrierung, Bedarf je Messprogramm)
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HIER, "static")
 SAMMLUNGEN = {"kpw", "auftraege", "exemplare", "aufnahmen", "verbrauch", "buchungen", "montagen",
               "werkzeuglisten", "ncmaschinen", "komponenten", "lagerbelege", "messauftraege",
               "orte", "kisten", "einsaetze", "rueckmeldungen", "preise", "ncprogramme",
-              "fotos", "vorrichtungen", "uebertragungen", "anforderungen", "ruestplaene"}
+              "fotos", "vorrichtungen", "uebertragungen", "anforderungen", "ruestplaene",
+              "taster_elemente", "taster_systeme", "taster_exemplare", "taster_bedarf"}
 NUR_SERVER = {"einsaetze",    # schreibt nur der Server selbst (Einsatz öffnen/schließen beim Ortswechsel)
               "ncprogramme",  # nur über ncprogramm.py / /api/ncprogramm (interner Index darf nicht von Hand springen)
               "fotos",        # nur über fotos.py / /api/foto (Bilddatei und Angaben gehören zusammen)
               "uebertragungen",  # Zeilen für die Werkzeugtabelle der Steuerung, entstehen beim Ein-/Ausbau
               "anforderungen",   # Ersatzanforderungen nur über ersatz.py / /api/ersatz (Status mit Zeitstempeln)
-              "ruestplaene"}     # nur über ruestplan.py (Import aus Excel, interner Index, führend excel/findus)
+              "ruestplaene",     # nur über ruestplan.py (Import aus Excel, interner Index, führend excel/findus)
+              "taster_elemente", "taster_systeme", "taster_exemplare", "taster_bedarf"}   # nur über messtaster.py (Passprüfung, Kalibrierstand)
 SITZUNG_H = 12  # Stunden
 UID_RE = re.compile(r"E0(?::?[0-9A-Fa-f]{2}){7}")
 
@@ -1746,6 +1751,8 @@ class H(BaseHTTPRequestHandler):
             if d is None:
                 return self.antwort(404, {"fehler": f"NC-Programm {nr} unbekannt"})
             return self.antwort(200, d | {"v": v, "je_maschine": ncprogramm.stand_je_maschine(d)})
+        if u.path == "/api/taster/status":
+            return self.antwort(200, messtaster.status_alle(self.db))
         if u.path == "/api/datenqualitaet":
             return self.antwort(200, dq.uebersicht(self.db))
         if u.path == "/api/importlauf":
@@ -1884,6 +1891,14 @@ class H(BaseHTTPRequestHandler):
             "/api/ruestplan/fuehrend": lambda j: ruestplan.fuehrend_setzen(self.db, j.get("id"), j.get("fuehrend"), me),
             "/api/foto": lambda j: fotos.ablegen(self.db, j, H.foto_ordner),
             "/api/foto/aendern": lambda j: fotos.aendern(self.db, j.get("id"), j, me),
+            "/api/taster/element": lambda j: messtaster.element_speichern(self.db, j, me),
+            "/api/taster/pruefen": lambda j: messtaster.pruefen(self.db, j),
+            "/api/taster/system": lambda j: messtaster.system_anlegen(self.db, j, me),
+            "/api/taster/exemplar": lambda j: messtaster.exemplar_anlegen(self.db, j, me),
+            "/api/taster/bewegen": lambda j: messtaster.bewegen(self.db, j, me),
+            "/api/taster/kalibrieren": lambda j: messtaster.kalibrieren(self.db, j, me),
+            "/api/taster/wechseln": lambda j: messtaster.wechseln(self.db, j, me),
+            "/api/taster/bedarf": lambda j: messtaster.bedarf_speichern(self.db, j, me),
             "/api/ersatz": lambda j: ersatz.anfordern(self.db, j, chip=chip_aus(self.db, j.get("chip")), wer=me["id"]),
             "/api/ersatz/bearbeiten": lambda j: ersatz.bearbeiten(self.db, j, chip=chip_aus(self.db, j.get("chip")),
                                                                   rollen=me["rollen"], admin=me["admin"], wer=me["id"]),

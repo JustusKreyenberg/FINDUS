@@ -1260,6 +1260,32 @@
     "Ruestblatt"
    ],
    "status": "bestätigt"
+  },
+  {
+   "id": "Tastersystem",
+   "label": "Tastersystem (Messtaster-Rezept)",
+   "ober": null,
+   "modul": "findus",
+   "definition": "Aufbau eines Zeiss-Messtasters aus Tasterelementen: Wechselteller, Verlängerungen, Würfel mit Taststiften je Richtung (Sterntaster) oder ein einzelner Taststift. Hat Antastelemente mit Nummer und Richtungsname (1_-Z, 2_+Y, 3_+X, 4_-Y, 5_-X). Gleiche Elemente in gleicher Richtung ergeben dasselbe System. Sammlung taster_systeme (messtaster.py), angelegt über den Konfigurator.",
+   "synonyme": [
+    "Taster-Konfiguration",
+    "Sterntaster (wenn mit Würfel)"
+   ],
+   "verwechsle": [
+    "Komplettwerkzeug"
+   ],
+   "status": "Vorschlag"
+  },
+  {
+   "id": "Messtaster",
+   "label": "Messtaster (Exemplar)",
+   "ober": null,
+   "modul": "findus",
+   "definition": "Ein vorhandener Taster eines Tastersystems, ohne RFID über seine Nummer (TE-00001) geführt: Ort (Lagerort oder Messmaschine), Status (frei, im Einsatz, gesperrt, ausgemustert), Kalibrierhistorie je Antastelement, Wechselhistorie. Sammlung taster_exemplare.",
+   "synonyme": [
+    "Taster-Exemplar"
+   ],
+   "status": "Vorschlag"
   }
  ],
  "eigenschaften": [
@@ -6181,11 +6207,11 @@
   {
    "id": "Zeiss_Tastersystem",
    "klasse": "Dokument",
-   "label": "Zeiss-Tastersysteme (Idee)",
+   "label": "Zeiss-Tastersysteme (Konzept, Prototyp seit 18.12.2026)",
    "props": [
     [
      "bedeutung",
-     "Tastersystem QT42xxx aus Tasterelementen (Wechselteller, Verlängerung, Würfel, Taststifte mit Zeiss-Best.-Nr.); Antastelemente mit Nummer und Richtungsname (1_-Z, 2_+Y, 3_+X, 4_-Y, 5_-X, 6_-Z); Abbildung analog KPW (System = KPW, Antastelement = Messpunkt, Kalibrierhistorie je Element). Details claude/findus/zeiss-taster.md.",
+     "Tastersystem QT42xxx aus Tasterelementen (Wechselteller, Verlängerung, Würfel, Taststifte mit Zeiss-Best.-Nr.); Antastelemente mit Nummer und Richtungsname (1_-Z, 2_+Y, 3_+X, 4_-Y, 5_-X, 6_-Z); Abbildung analog KPW (System = KPW, Antastelement = Messpunkt, Kalibrierhistorie je Element). Details findus/zeiss-taster.md, umgesetzt als Prototyp in findus/server/messtaster.py (docs/MESSTASTER.md).",
      false
     ]
    ],
@@ -7850,6 +7876,48 @@
    ],
    "status": "bestätigt",
    "notiz": "Anwender 18.12.2026."
+  },
+  {
+   "id": "Regel_TasterPasspruefung",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Messtaster: Passprüfung im Konfigurator",
+   "props": [
+    [
+     "regel",
+     "Aufbau von der Maschine weg: Wechselteller → Verlängerungen → Würfel mit Taststiften je Richtung, oder ein Taststift. Das Gewinde nach außen eines Gliedes muss zum Gewinde nach innen des nächsten passen (Groß-/Kleinschreibung und Leerzeichen zählen nicht); ein Würfel hat je Richtung einen eigenen Anschluss, jede Richtung höchstens einmal; das Gesamtgewicht darf das Höchstgewicht des Wechseltellers nicht übersteigen (nur geprüft, wenn dort eingetragen). Ein Wechsel im Betrieb muss ebenso passen und dieselbe Art haben.",
+     false
+    ]
+   ],
+   "status": "Vorschlag",
+   "notiz": "Umgesetzt 18.12.2026 in messtaster.pruefen(); der Katalog (Gewinde je Element) kommt aus dem Zeiss-Konfigurator-Export, Anwender pflegt ihn."
+  },
+  {
+   "id": "Regel_TasterKalibrierung",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Messtaster: Kalibrierstand je Antastelement",
+   "props": [
+    [
+     "regel",
+     "Je Antastelement zählt die letzte Kalibrierung. Status: ok; fällig (Intervall in Tagen abgelaufen, nur wenn ein Intervall eingetragen ist); nach_wechsel (seit einem Wechsel nicht neu kalibriert – bei einem Taststift nur dieses Antastelement, bei Wechselteller, Verlängerung, Würfel und Schraube alle); nie. Ein Messtaster ist für ein Messprogramm verfügbar, wenn er frei ist (oder an der Messmaschine des Programms im Einsatz) und alle Antastelemente ok sind. Ein Ø effektiv, der um mehr als 5 % (mindestens 0,05 mm) vom Kugel-Ø abweicht, wird als Tippfehler abgelehnt, außer bewusst bestätigt.",
+     false
+    ]
+   ],
+   "status": "Vorschlag",
+   "notiz": "Umgesetzt 18.12.2026 in messtaster.kalibrierstatus(); Kalibrierintervall und Plausibilitätsgrenze mit dem Messraum abstimmen."
+  },
+  {
+   "id": "Regel_TasterOhneRFID",
+   "klasse": "Plausibilitaetspruefung",
+   "label": "Messtaster ohne Chip: Nummer eintippen oder aus der Liste wählen",
+   "props": [
+    [
+     "regel",
+     "Messtaster tragen keinen RFID-Chip und kein QR-Etikett (Entscheidung Anwender 18.12.2026). Gefunden werden sie über die Nummer (TE-00001) in der Liste; Systemnummern sind die Zeiss-Nummer (z. B. QT42001) oder TS-00001 fortlaufend. Nicht gespeichert wird, wer kalibriert oder gewechselt hat (Journal nur mit Kürzel).",
+     false
+    ]
+   ],
+   "status": "bestätigt",
+   "notiz": "Anwender 18.12.2026."
   }
  ],
  "begriffsfallen": [
@@ -8041,7 +8109,11 @@
   "Rüstplan Stufe 3: Scan am Revolver (Chip → Platz) gegen den Rüstplan prüfen, Verbindung zum Einbau per Scan.",
   "Rüstplan: KPW-Vorschläge Drehen aus Halter + Schneide über das Inventar (komponenten.py).",
   "Esprit-Werkzeugnamen: Anwender möchte auch beim Drehen echte Werkzeug-IDs (wie KPW-Nummern beim Fräsen) statt Rollennamen wie HSP_W – klärt er mit der Programmierung (18.12.2026).",
-  "Kinematische Gruppe (2 Buchstaben) für Duoturn 7158/7159 und Twin 7072 festlegen (Hyperturn = AU)."
+  "Kinematische Gruppe (2 Buchstaben) für Duoturn 7158/7159 und Twin 7072 festlegen (Hyperturn = AU).",
+  "Messtaster: Katalog der Tasterelemente aus dem Zeiss-Konfigurator-Export (Tasterelemente.xlsx) einlesen – bisher legt der Messraum Elemente von Hand an; Gewinde je Element und Höchstgewicht je Wechselteller aus dem Zeiss-Katalog bestätigen.",
+  "Messtaster: Zuordnung der alten Tasternamen (probe_mapping.csv, 43 Systeme) zu neuen Systemnummern QT42xxx einlesen; sind die QT42xxx feste Stammnummern?",
+  "Messtaster: Kalibrierintervall je Taster (heute leer = nie fällig) und Plausibilitätsgrenze für Ø effektiv mit dem Messraum festlegen; Rechte (heute nur QS und Admin) → Bereich 16.",
+  "Messtaster: Kalibrierergebnisse aus der Zeiss-Software (Calypso?) automatisch übernehmen statt von Hand eintragen; Liste der Messmaschinen (KST)."
  ],
  "datenbank": {
   "regeln": [
@@ -8110,7 +8182,9 @@
    "byte": "Byte",
    "grad": "Winkelgrad",
    "prozent": "Prozent",
-   "v": "Sicht (Präfix vor dem Namen einer Sicht)"
+   "v": "Sicht (Präfix vor dem Namen einer Sicht)",
+   "g": "Gramm",
+   "tage": "Tage"
   },
   "wortschatz": [
    "abbau",
@@ -8126,6 +8200,7 @@
    "aktiv",
    "aktueller",
    "alle",
+   "alt",
    "altbestand",
    "alter",
    "am",
@@ -8134,6 +8209,10 @@
    "angefordert",
    "angelegt",
    "angetrieben",
+   "anschluesse",
+   "antastelement",
+   "antastelemente",
+   "antastrichtung",
    "antriebsrichtung",
    "anwahlwert",
    "anzahl",
@@ -8169,6 +8248,7 @@
    "beschreibung",
    "bestand",
    "bestell",
+   "betrifft",
    "bevorzugt",
    "bewegt",
    "bezeichnung",
@@ -8184,12 +8264,16 @@
    "duplo",
    "durch",
    "durchmesser",
+   "effektiv",
    "effektivzeit",
+   "ein",
    "eingebaut",
    "eingegangen",
    "eingespielt",
    "einsaetze",
    "einsatz",
+   "element",
+   "elementart",
    "eltern",
    "ende",
    "entfallen",
@@ -8204,12 +8288,15 @@
    "erstellt",
    "erstmals",
    "esprit",
+   "exemplar",
    "faellig",
    "fassung",
    "felder",
    "fertig",
    "fertigteil",
    "fokus",
+   "form",
+   "formabweichung",
    "fuehrende",
    "fuer",
    "geaendert",
@@ -8222,6 +8309,8 @@
    "gesendet",
    "gesperrt",
    "gewartet",
+   "gewicht",
+   "gewinde",
    "gewindeanschnitt",
    "groesse",
    "grund",
@@ -8236,6 +8325,7 @@
    "hersteller",
    "hoechstdrehzahl",
    "hoechste",
+   "hoechstgewicht",
    "hoehe",
    "import",
    "importaenderung",
@@ -8246,16 +8336,21 @@
    "inventar",
    "ist",
    "je",
+   "kalibrierintervall",
+   "kalibriert",
+   "kalibrierungen",
    "kanal",
    "kennungen",
    "kinematik",
    "klasse",
    "komponente",
    "komponenten",
+   "konfiguration",
    "korrektur",
    "kosten",
    "kuehlung",
    "kuerzel",
+   "kugel",
    "kunden",
    "kurzname",
    "laenge",
@@ -8272,10 +8367,13 @@
    "magazin",
    "maschine",
    "maschinen",
+   "material",
    "meldung",
    "meldungsart",
    "menge",
    "messauftrag",
+   "messlaenge",
+   "messmaschine",
    "messpflicht",
    "messprogramm",
    "messpunkt",
@@ -8329,9 +8427,12 @@
    "rueckmeldungen",
    "ruesten",
    "sammlung",
+   "schaft",
    "schema",
    "schlagworte",
+   "schluessel",
    "schneide",
+   "schrauben",
    "schwere",
    "seit",
    "seite",
@@ -8343,6 +8444,7 @@
    "spannung",
    "spannungen",
    "spitzenwinkel",
+   "staebe",
    "staende",
    "stand",
    "standardwerkzeug",
@@ -8356,8 +8458,11 @@
    "stillstand",
    "storniert",
    "stueck",
+   "stueckliste",
    "summe",
+   "system",
    "systeme",
+   "taster",
    "teilename",
    "text",
    "token",
@@ -8369,6 +8474,7 @@
    "unveraendert",
    "veraltet",
    "verbrauch",
+   "verlaengerungen",
    "verlauf",
    "verschleiss",
    "verschlissen",
@@ -8381,6 +8487,8 @@
    "waermezyklen",
    "wartung",
    "wartungen",
+   "wechsel",
+   "wechselteller",
    "werkstoff",
    "werkzeuge",
    "werkzeugkosten",
@@ -8390,6 +8498,7 @@
    "winkel1",
    "winkel2",
    "wintool",
+   "wuerfel",
    "zaehler",
    "zaehne",
    "zeichnung",
@@ -9970,6 +10079,206 @@
     "typ": "text",
     "einheit": "",
     "bedeutung": "Kürzel aus dem Rüstblatt (interne Daten, Entscheidung Anwender 18.12.2026)"
+   },
+   "element_nr": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Bestellnummer des Herstellers eines Tasterelements (Schlüssel des Katalogs taster_elemente)"
+   },
+   "elementart": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Art eines Tasterelements: wechselteller, verlaengerung, wuerfel, taststift, schraube"
+   },
+   "hersteller": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Hersteller eines Bauteils (Standard Zeiss)"
+   },
+   "material": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Werkstoff eines Tasterelements (z. B. Titan, Kohlefaser)"
+   },
+   "form": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Bauform eines Taststifts (gerade, Zylinder …)"
+   },
+   "gewicht_g": {
+    "typ": "zahl",
+    "einheit": "g",
+    "bedeutung": "Gewicht in Gramm"
+   },
+   "hoechstgewicht_g": {
+    "typ": "zahl",
+    "einheit": "g",
+    "bedeutung": "Höchstgewicht, das ein Wechselteller tragen darf (Summe aller Elemente)"
+   },
+   "gewinde_ein": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Gewinde-Anschluss zur Maschine hin; passt nur an das Gewinde nach außen (gewinde_aus) des vorigen Gliedes"
+   },
+   "gewinde_aus": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Gewinde-Anschluss nach außen, vom Sensor weg"
+   },
+   "anschluesse": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "Anschlüsse eines Würfels je Richtung (antastrichtung, gewinde)"
+   },
+   "gewinde": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Gewinde eines Würfel-Anschlusses (z. B. M2)"
+   },
+   "antastrichtung": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Richtung eines Antastelements bzw. Würfel-Anschlusses: -Z, +Y, +X, -Y, -X"
+   },
+   "kugel_durchmesser_mm": {
+    "typ": "zahl",
+    "einheit": "mm",
+    "bedeutung": "Durchmesser der Tastkugel (Nennwert)"
+   },
+   "messlaenge_mm": {
+    "typ": "zahl",
+    "einheit": "mm",
+    "bedeutung": "Messlänge eines Taststifts"
+   },
+   "schaft_durchmesser_mm": {
+    "typ": "zahl",
+    "einheit": "mm",
+    "bedeutung": "Durchmesser des Schafts eines Taststifts"
+   },
+   "system_nr": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Nummer eines Tastersystems (z. B. Zeiss QT42001 oder FINDUS TS-00001)"
+   },
+   "schluessel": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Kurzschlüssel einer Konfiguration: gleiche Elemente in gleicher Richtung = gleicher Schlüssel"
+   },
+   "konfiguration": {
+    "typ": "objekt",
+    "einheit": "",
+    "bedeutung": "Aufbau eines Tasters: wechselteller, verlaengerungen, wuerfel, staebe, schrauben"
+   },
+   "wechselteller": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Element_nr des Wechseltellers einer Konfiguration"
+   },
+   "verlaengerungen": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "Element_nr der Verlängerungen, von der Maschine weg"
+   },
+   "wuerfel": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Element_nr des Würfels (leer = Einzeltaster)"
+   },
+   "staebe": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "Taststifte einer Konfiguration (antastrichtung, element_nr)"
+   },
+   "schrauben": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "Schrauben einer Konfiguration; mit antastrichtung verschließen sie einen freien Würfelanschluss"
+   },
+   "stueckliste": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "Stückliste eines Tasters: position, elementart, element_nr, bezeichnung, antastrichtung"
+   },
+   "antastelemente": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "Antastelemente (Taststifte) eines Tastersystems mit Nummer, Name (1_-Z), Richtung, Kugel-Ø"
+   },
+   "antastelement_nr": {
+    "typ": "ganzzahl",
+    "einheit": "",
+    "bedeutung": "Nummer eines Antastelements innerhalb eines Tasters (1, 2, 3 …)"
+   },
+   "exemplar_nr": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Nummer eines Messtaster-Exemplars (TE-00001)"
+   },
+   "kalibrierintervall_tage": {
+    "typ": "ganzzahl",
+    "einheit": "tage",
+    "bedeutung": "Nach wie vielen Tagen eine Kalibrierung fällig wird (leer = nie fällig)"
+   },
+   "kalibrierungen": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "Kalibrierhistorie eines Messtasters, ein Eintrag je Antastelement und Lauf"
+   },
+   "kalibriert_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Zeitpunkt einer Kalibrierung"
+   },
+   "messmaschine_nr": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Messmaschine (Kostenstellen-Nummer), an der kalibriert wurde"
+   },
+   "durchmesser_effektiv_mm": {
+    "typ": "zahl",
+    "einheit": "mm",
+    "bedeutung": "Effektiver Kugeldurchmesser aus der Kalibrierung"
+   },
+   "formabweichung_mm": {
+    "typ": "zahl",
+    "einheit": "mm",
+    "bedeutung": "Formabweichung der Kugel aus der Kalibrierung"
+   },
+   "wechsel": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "Wechselhistorie eines Messtasters (getauschte Elemente mit Grund)"
+   },
+   "wechsel_am": {
+    "typ": "zeitpunkt",
+    "einheit": "",
+    "bedeutung": "Zeitpunkt eines Elementwechsels"
+   },
+   "element_nr_alt": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Element_nr vor dem Wechsel"
+   },
+   "element_nr_neu": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Element_nr nach dem Wechsel"
+   },
+   "betrifft": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Welche Kalibrierung ein Wechsel ungültig macht: alle oder der Name eines Antastelements (z. B. 3_+X)"
+   },
+   "messprogramm_nr": {
+    "typ": "text",
+    "einheit": "",
+    "bedeutung": "Name bzw. Nummer eines Zeiss-Messprogramms (Schlüssel von taster_bedarf)"
+   },
+   "systeme": {
+    "typ": "liste",
+    "einheit": "",
+    "bedeutung": "Tastersysteme, die ein Messprogramm braucht (system_nr, bemerkung)"
    }
   },
   "tabellen": {
@@ -10770,6 +11079,100 @@
     "staende[].fassung.aenderungen[].korrektur": "staende[].fassung.aenderungen[].korrektur",
     "staende[].fassung.aenderungen[].ergebnis": "staende[].fassung.aenderungen[].ergebnis",
     "staende[].fassung.aenderungen[].mitarbeiter_kuerzel": "staende[].fassung.aenderungen[].mitarbeiter_kuerzel"
+   },
+   "taster_elemente": {
+    "element_nr": "element_nr",
+    "elementart": "elementart",
+    "bezeichnung": "bezeichnung",
+    "hersteller": "hersteller",
+    "material": "material",
+    "form": "form",
+    "ist_aktiv": "ist_aktiv",
+    "laenge_mm": "laenge_mm",
+    "gewicht_g": "gewicht_g",
+    "notiz": "notiz",
+    "gewinde_ein": "gewinde_ein",
+    "gewinde_aus": "gewinde_aus",
+    "hoechstgewicht_g": "hoechstgewicht_g",
+    "kugel_durchmesser_mm": "kugel_durchmesser_mm",
+    "messlaenge_mm": "messlaenge_mm",
+    "schaft_durchmesser_mm": "schaft_durchmesser_mm",
+    "anschluesse": "anschluesse",
+    "anschluesse[].antastrichtung": "anschluesse[].antastrichtung",
+    "anschluesse[].gewinde": "anschluesse[].gewinde",
+    "angelegt_am": "angelegt_am",
+    "geaendert_am": "geaendert_am"
+   },
+   "taster_systeme": {
+    "system_nr": "system_nr",
+    "bezeichnung": "bezeichnung",
+    "schluessel": "schluessel",
+    "konfiguration": "konfiguration",
+    "konfiguration.wechselteller": "konfiguration.wechselteller",
+    "konfiguration.verlaengerungen": "konfiguration.verlaengerungen",
+    "konfiguration.wuerfel": "konfiguration.wuerfel",
+    "konfiguration.staebe": "konfiguration.staebe",
+    "konfiguration.schrauben": "konfiguration.schrauben",
+    "stueckliste": "stueckliste",
+    "stueckliste[].position": "stueckliste[].position",
+    "stueckliste[].elementart": "stueckliste[].elementart",
+    "stueckliste[].element_nr": "stueckliste[].element_nr",
+    "stueckliste[].bezeichnung": "stueckliste[].bezeichnung",
+    "stueckliste[].antastrichtung": "stueckliste[].antastrichtung",
+    "antastelemente": "antastelemente",
+    "antastelemente[].antastelement_nr": "antastelemente[].antastelement_nr",
+    "antastelemente[].name": "antastelemente[].name",
+    "antastelemente[].antastrichtung": "antastelemente[].antastrichtung",
+    "antastelemente[].element_nr": "antastelemente[].element_nr",
+    "antastelemente[].kugel_durchmesser_mm": "antastelemente[].kugel_durchmesser_mm",
+    "antastelemente[].messlaenge_mm": "antastelemente[].messlaenge_mm",
+    "gewicht_g": "gewicht_g",
+    "ist_aktiv": "ist_aktiv",
+    "notiz": "notiz",
+    "angelegt_am": "angelegt_am",
+    "geaendert_am": "geaendert_am"
+   },
+   "taster_exemplare": {
+    "exemplar_nr": "exemplar_nr",
+    "system_nr": "system_nr",
+    "konfiguration": "konfiguration",
+    "konfiguration.wechselteller": "konfiguration.wechselteller",
+    "konfiguration.verlaengerungen": "konfiguration.verlaengerungen",
+    "konfiguration.wuerfel": "konfiguration.wuerfel",
+    "konfiguration.staebe": "konfiguration.staebe",
+    "konfiguration.schrauben": "konfiguration.schrauben",
+    "ort": "ort",
+    "status": "status",
+    "ist_aktiv": "ist_aktiv",
+    "kalibrierintervall_tage": "kalibrierintervall_tage",
+    "notiz": "notiz",
+    "kalibrierungen": "kalibrierungen",
+    "kalibrierungen[].kalibriert_am": "kalibrierungen[].kalibriert_am",
+    "kalibrierungen[].antastelement_nr": "kalibrierungen[].antastelement_nr",
+    "kalibrierungen[].durchmesser_effektiv_mm": "kalibrierungen[].durchmesser_effektiv_mm",
+    "kalibrierungen[].formabweichung_mm": "kalibrierungen[].formabweichung_mm",
+    "kalibrierungen[].messmaschine_nr": "kalibrierungen[].messmaschine_nr",
+    "wechsel": "wechsel",
+    "wechsel[].wechsel_am": "wechsel[].wechsel_am",
+    "wechsel[].position": "wechsel[].position",
+    "wechsel[].elementart": "wechsel[].elementart",
+    "wechsel[].element_nr_alt": "wechsel[].element_nr_alt",
+    "wechsel[].element_nr_neu": "wechsel[].element_nr_neu",
+    "wechsel[].grund": "wechsel[].grund",
+    "wechsel[].betrifft": "wechsel[].betrifft",
+    "wechsel[].notiz": "wechsel[].notiz",
+    "angelegt_am": "angelegt_am",
+    "geaendert_am": "geaendert_am"
+   },
+   "taster_bedarf": {
+    "messprogramm_nr": "messprogramm_nr",
+    "bezeichnung": "bezeichnung",
+    "maschine_nr": "maschine_nr",
+    "systeme": "systeme",
+    "systeme[].system_nr": "systeme[].system_nr",
+    "systeme[].bemerkung": "systeme[].bemerkung",
+    "angelegt_am": "angelegt_am",
+    "geaendert_am": "geaendert_am"
    }
   },
   "entitaeten": {
@@ -10884,6 +11287,22 @@
    "ruestplaene": {
     "schluessel": "id",
     "bedeutung": "Rüstplan je Artikel + Zeichnungsindex + Maschine mit Fassungen (interner Index); Stufe 1 aus Excel"
+   },
+   "taster_elemente": {
+    "schluessel": "element_nr",
+    "bedeutung": "Tasterelement (Wechselteller, Verlängerung, Würfel, Taststift, Schraube) mit Hersteller-Bestellnummer und Gewinde-Anschlüssen"
+   },
+   "taster_systeme": {
+    "schluessel": "system_nr",
+    "bedeutung": "Tastersystem (Rezept wie ein KPW): Stückliste der Elemente und Antastelemente (1_-Z …)"
+   },
+   "taster_exemplare": {
+    "schluessel": "exemplar_nr",
+    "bedeutung": "Vorhandener Messtaster mit Ort, Status, Kalibrierhistorie je Antastelement und Wechselhistorie (ohne RFID)"
+   },
+   "taster_bedarf": {
+    "schluessel": "messprogramm_nr",
+    "bedeutung": "Welche Tastersysteme ein Zeiss-Messprogramm braucht"
    }
   },
   "externe_entitaeten": {
@@ -10911,7 +11330,8 @@
    "duplo_nr": "",
    "messpunkt_nr": "",
    "radiuskorrektur_nr": "",
-   "laengenkorrektur_nr": ""
+   "laengenkorrektur_nr": "",
+   "antastelement_nr": ""
   },
   "beziehungen": [
    {
@@ -11462,6 +11882,87 @@
     "pflicht": true,
     "pruefen": false,
     "bedeutung": "Rüstplan für diesen Artikel"
+   },
+   {
+    "von": "taster_systeme",
+    "feld": "stueckliste[].element_nr",
+    "nach": "taster_elemente",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": true,
+    "bedeutung": "Dieses Element steckt im Tastersystem"
+   },
+   {
+    "von": "taster_systeme",
+    "feld": "antastelemente[].element_nr",
+    "nach": "taster_elemente",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": true,
+    "bedeutung": "Taststift des Antastelements"
+   },
+   {
+    "von": "taster_systeme",
+    "feld": "konfiguration.wechselteller",
+    "nach": "taster_elemente",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": true,
+    "bedeutung": "Wechselteller des Systems"
+   },
+   {
+    "von": "taster_systeme",
+    "feld": "konfiguration.wuerfel",
+    "nach": "taster_elemente",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": true,
+    "bedeutung": "Würfel des Systems (leer bei Einzeltaster)"
+   },
+   {
+    "von": "taster_exemplare",
+    "feld": "system_nr",
+    "nach": "taster_systeme",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": true,
+    "bedeutung": "Exemplar dieses Tastersystems"
+   },
+   {
+    "von": "taster_exemplare",
+    "feld": "konfiguration.wechselteller",
+    "nach": "taster_elemente",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": true,
+    "bedeutung": "Aktueller Wechselteller (nach Wechseln)"
+   },
+   {
+    "von": "taster_exemplare",
+    "feld": "kalibrierungen[].messmaschine_nr",
+    "nach": "prodat_maschine",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": false,
+    "bedeutung": "Kalibriert an dieser Messmaschine"
+   },
+   {
+    "von": "taster_bedarf",
+    "feld": "systeme[].system_nr",
+    "nach": "taster_systeme",
+    "art": "n:1",
+    "pflicht": true,
+    "pruefen": true,
+    "bedeutung": "Das Messprogramm braucht dieses Tastersystem"
+   },
+   {
+    "von": "taster_bedarf",
+    "feld": "maschine_nr",
+    "nach": "prodat_maschine",
+    "art": "n:1",
+    "pflicht": false,
+    "pruefen": false,
+    "bedeutung": "Messmaschine des Messprogramms"
    }
   ]
  }

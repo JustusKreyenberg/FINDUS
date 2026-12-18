@@ -464,6 +464,73 @@ Kennzahlen live aus der Datenbank: Werkzeuge in Maschinen, durchschnittliche Res
 
 > Ausführliche Auswertungen gehören später nach Grafana.
 
+## Messtaster
+
+### Messtaster
+
+Alle Messtaster und Tastersysteme mit Ort, Status und Kalibrierstand. Ein Tastersystem ist das Rezept (wie ein KPW), ein Messtaster das vorhandene Stück davon. Messtaster haben keinen Chip: Nummer in der Liste antippen.
+
+1. Messtaster antippen: Kalibrierstand, Wechsel- und Kalibrierhistorie.
+2. Tastersystem antippen: Stückliste, Antastelemente und alle Messtaster dieses Systems.
+3. „Tastersystem konfigurieren“ baut einen neuen Taster aus dem Katalog zusammen (nur QS und Administratoren).
+4. „Bedarf je Messprogramm“ zeigt, ob für ein Programm alle nötigen Messtaster bereit sind.
+
+> Die Pille am Messtaster zeigt den schlechtesten Antastelement-Stand: nicht kalibriert, nach Wechsel neu kalibrieren, fällig oder kalibriert.
+
+### Tastersystem konfigurieren
+
+Hier wird ein Taster oder Sterntaster Schritt für Schritt aus dem Katalog zusammengesetzt, von der Maschine weg: Wechselteller, Verlängerungen, Würfel, Taststifte. FINDUS bietet nur an, was am vorigen Glied passt, und prüft Gewinde, Richtungen und Gewicht.
+
+1. Wechselteller wählen.
+2. Bei Bedarf „+ Verlängerung“ antippen und wählen.
+3. Würfel wählen für einen Sterntaster, ohne Würfel entsteht ein Einzeltaster.
+4. Je Richtung (-Z, +Y, +X, -Y, -X) Taststift oder Schraube wählen, nicht benutzte Richtungen bleiben frei.
+5. Ergebnis und Skizze prüfen, bei „Passt“ optional Nummer und Bezeichnung eintragen und „Tastersystem anlegen“ tippen.
+
+> Gleiche Elemente in gleicher Richtung ergeben dasselbe System. Gibt es es schon, zeigt FINDUS die vorhandene Nummer an und legt nichts doppelt an.
+
+### Katalog der Tasterelemente
+
+Alle Bausteine, aus denen Taster konfiguriert werden: Wechselteller, Verlängerungen, Würfel, Taststifte und Schrauben, jeweils mit Bestellnummer und Gewinden.
+
+1. Element antippen, um es zu ändern.
+2. Neues Element: Art wählen, Bestellnummer, Gewinde nach innen und außen sowie Maße eintragen.
+3. Beim Würfel zusätzlich je Richtung das Gewinde des Anschlusses eintragen, leer heißt kein Anschluss.
+4. „Wird noch verwendet“ abwählen, wenn ein Element nicht mehr bestellt wird, es bleibt in alten Tastern erhalten.
+
+> Das Gewinde nach außen eines Elements muss zum Gewinde nach innen des nächsten passen, danach richtet sich der Konfigurator.
+
+### Tastersystem
+
+Aufbau eines Tastersystems mit Skizze, Antastelementen und Stückliste sowie alle Messtaster, die danach gebaut wurden.
+
+1. Antastelemente prüfen: Nummer_Richtung, zum Beispiel 2_+Y, mit Kugeldurchmesser.
+2. Messtaster antippen, um Kalibrierung oder Ort zu bearbeiten.
+3. Unten „Messtaster anlegen“: Lagerort oder Messmaschine, Kalibrierintervall in Tagen und Notiz eintragen.
+
+> Das Kalibrierintervall ist optional. Ohne Intervall wird ein Messtaster nie fällig, nur nach einem Wechsel neu kalibrieren.
+
+### Messtaster-Exemplar
+
+Ein einzelner Messtaster mit Ort, Status, Kalibrierstand je Antastelement, Stückliste, Wechselhistorie und Kalibrierhistorie.
+
+1. Kalibrierung erfassen: Datum, Messmaschine und je Antastelement Ø effektiv und Formabweichung eintragen, leere Antastelemente bleiben unverändert.
+2. Weicht der Ø deutlich von der Kugel ab, fragt FINDUS nach. Stimmen die Werte, Haken setzen und erneut speichern.
+3. Element tauschen: Position und neues Element wählen, Grund angeben. Danach muss neu kalibriert werden: bei einem Taststift dieses Antastelement, sonst alle.
+4. Ort und Status ändern: Lagerort oder Messmaschine, frei, im Einsatz, gesperrt oder ausgemustert.
+
+> Schreiben dürfen nur QS und Administratoren. Es wird keine Person gespeichert, nur Datum, Maschine und Werte.
+
+### Bedarf je Messprogramm
+
+Welche Tastersysteme ein Messprogramm braucht und ob dafür ein passender Messtaster bereit ist.
+
+1. Messprogramm antippen: Bereit oder nicht bereit.
+2. „Messprogramm erfassen“: Name, optional Messmaschine, Tastersysteme per Haken wählen und speichern.
+3. Bei jedem System steht, wie viele Messtaster verfügbar sind.
+
+> Bereit heißt: frei oder an der Messmaschine des Programms und an allen Antastelementen gültig kalibriert.
+
 ## Programme und Datenqualität
 
 ### NC-Programme

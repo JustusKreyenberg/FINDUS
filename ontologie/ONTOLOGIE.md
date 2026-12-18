@@ -11,7 +11,7 @@ Gemeinsames Vokabular für alle Projekte rund um Werk 2 (Henstedt-Ulzburg): Rüs
 - **Status:** bestätigt · dokumentiert · Annahme · Vorschlag · offen. Nur „bestätigt“ ist an der Maschine/im Test verifiziert.
 - **Personen:** keine Namen und keine einzelnen MA-Nummern in der Ontologie, nur Rollen und Fähigkeiten (Betriebsrat).
 
-Umfang: 147 Begriffe (Klassen), 121 Beziehungen/Merkmale, 329 konkrete Einträge (Maschinen, Parameter, Regeln …).
+Umfang: 149 Begriffe (Klassen), 121 Beziehungen/Merkmale, 332 konkrete Einträge (Maschinen, Parameter, Regeln …).
 
 ## Kernzusammenhang
 
@@ -245,6 +245,8 @@ flowchart LR
 | **Werkzeugtabellenzeile (Übertragung)** (`Werkzeugtabellenzeile`) | – | Zeile für die Werkzeugtabelle einer Steuerung, die FINDUS beim Ein- oder Ausbau anlegt: Name = KPW, T, Länge, Radius, Verschleiß DL/DR bzw. Freigabe beim Ausbau. Status vorbereitet → geschrieben (sobald LSV2/OPC UA angebunden sind). Sammlung uebertragungen, schreibt nur der Server. |  | Vorschlag |
 | **Ersatzanforderung (Eilanforderung)** (`Ersatzanforderung`) | – | Anforderung eines Ersatz-KPW für eine Maschine bei Bruch oder vorzeitigem Verschleiß (ersatz.py, Sammlung anforderungen, Nummer EA-00001, schreibt nur der Server). Felder: KPW, Maschine, Platz, Revolver, ABK/AG, Grund, Maschine steht, Standmenge, Notiz, Status (offen, in Arbeit, bereitgestellt, erledigt, storniert) mit Zeiten, Lösung (Exemplar oder neu bauen), Verlauf. Ohne Personenbezug. Grafana v_ersatzanforderung, v_ersatzanforderung_je_kpw (Migration 0007). |  | dokumentiert |
 | **Rüstplan** (`Ruestplan`) <br>*auch: Rüstblatt (Excel), Einrichteblatt* | – | Was beim Rüsten eines Artikels an einer Maschine gilt: Spannung je Kanal/Spindel, Werkzeuge je Platz (Revolver mit 12 Stationen, innen 1–12, außen 13–24; Magazin der Frässpindel), Ausspannlänge, Soll-Standzeit, Portal, Prüfmittel, Änderungen. Schlüssel Artikel + Zeichnungsindex + Maschine + NC-Programm. Fassungen mit internem Index; jede Fassung merkt sich den internen Index des NC-Programms an der Maschine. Sammlung ruestplaene (ruestplan.py). ⚠ nicht verwechseln mit Rüstblatt (Einrichter). |  | bestätigt |
+| **Tastersystem (Messtaster-Rezept)** (`Tastersystem`) <br>*auch: Taster-Konfiguration, Sterntaster (wenn mit Würfel)* | – | Aufbau eines Zeiss-Messtasters aus Tasterelementen: Wechselteller, Verlängerungen, Würfel mit Taststiften je Richtung (Sterntaster) oder ein einzelner Taststift. Hat Antastelemente mit Nummer und Richtungsname (1_-Z, 2_+Y, 3_+X, 4_-Y, 5_-X). Gleiche Elemente in gleicher Richtung ergeben dasselbe System. Sammlung taster_systeme (messtaster.py), angelegt über den Konfigurator. ⚠ nicht verwechseln mit Komplettwerkzeug (KPW). |  | Vorschlag |
+| **Messtaster (Exemplar)** (`Messtaster`) <br>*auch: Taster-Exemplar* | – | Ein vorhandener Taster eines Tastersystems, ohne RFID über seine Nummer (TE-00001) geführt: Ort (Lagerort oder Messmaschine), Status (frei, im Einsatz, gesperrt, ausgemustert), Kalibrierhistorie je Antastelement, Wechselhistorie. Sammlung taster_exemplare. |  | Vorschlag |
 
 ## Beziehungen
 
@@ -691,6 +693,9 @@ flowchart LR
 | `Regel_RuestplanStufen` | Weg von Excel zum digitalen Rüstplan | regel: Stufe 1: Excel führt, FINDUS übernimmt jede neue Fassung (fuehrende_quelle = excel). Stufe 2: je Plan „Ab jetzt führt FINDUS“ – Excel-Importe werden ignoriert, Pflege in FINDUS, Ausdruck als Tabelle. Stufe 3: nur digital in der Rüstumgebung (Revolver als Bild mit anklickbaren Plätzen, später per Scan). — Zielbild Anwender 18.12.2026: „komplett von Excel weg und alles über FINDUS abbilden“. | bestätigt |
 | `Befund_EspritNameKeineID` | Esprit-Werkzeugname ist keine Werkzeug-ID | regel: Die Benennung im Rüstblatt (Esprit, z. B. HSP_W) beschreibt die Rolle eines Werkzeugs, nicht ein bestimmtes Werkzeug: HSP_W kommt 98-mal mit 65 verschiedenen Halter/Schneide-Kombinationen vor, nur 9 von 168 häufigen Namen sind eindeutig. KPW Drehen daher aus Halter + Schneide ableiten; esprit_name bleibt Zusatzangabe. — Auswertung 18.12.2026, docs/analysen/EXCEL-RUESTBLAETTER-EMCO.md. | dokumentiert |
 | `Regel_NCNummerDrehen` | NC-Nummern Drehen wie beim Fräsen | regel: Auch beim Drehen (EMCO) heißen NC-Programme künftig zwei Buchstaben der kinematischen Gruppe + 5 Ziffern (wie AJ00033 beim Fräsen). Die NC-Nummer ist Teil des Rüstplan-Schlüssels und trägt den internen Index. Alte Nummern aus den Excel-Rüstblättern (1000035656_RST7 …) bleiben lesbar; der Rüstplan weist auf sie hin. Hyperturn 7193/7194/7232 = Gruppe AU (laut VF); Gruppe für Duoturn 7158/7159 und Twin 7072 offen. — Anwender 18.12.2026. | bestätigt |
+| `Regel_TasterPasspruefung` | Messtaster: Passprüfung im Konfigurator | regel: Aufbau von der Maschine weg: Wechselteller → Verlängerungen → Würfel mit Taststiften je Richtung, oder ein Taststift. Das Gewinde nach außen eines Gliedes muss zum Gewinde nach innen des nächsten passen (Groß-/Kleinschreibung und Leerzeichen zählen nicht); ein Würfel hat je Richtung einen eigenen Anschluss, jede Richtung höchstens einmal; das Gesamtgewicht darf das Höchstgewicht des Wechseltellers nicht übersteigen (nur geprüft, wenn dort eingetragen). Ein Wechsel im Betrieb muss ebenso passen und dieselbe Art haben. — Umgesetzt 18.12.2026 in messtaster.pruefen(); der Katalog (Gewinde je Element) kommt aus dem Zeiss-Konfigurator-Export, Anwender pflegt ihn. | Vorschlag |
+| `Regel_TasterKalibrierung` | Messtaster: Kalibrierstand je Antastelement | regel: Je Antastelement zählt die letzte Kalibrierung. Status: ok; fällig (Intervall in Tagen abgelaufen, nur wenn ein Intervall eingetragen ist); nach_wechsel (seit einem Wechsel nicht neu kalibriert – bei einem Taststift nur dieses Antastelement, bei Wechselteller, Verlängerung, Würfel und Schraube alle); nie. Ein Messtaster ist für ein Messprogramm verfügbar, wenn er frei ist (oder an der Messmaschine des Programms im Einsatz) und alle Antastelemente ok sind. Ein Ø effektiv, der um mehr als 5 % (mindestens 0,05 mm) vom Kugel-Ø abweicht, wird als Tippfehler abgelehnt, außer bewusst bestätigt. — Umgesetzt 18.12.2026 in messtaster.kalibrierstatus(); Kalibrierintervall und Plausibilitätsgrenze mit dem Messraum abstimmen. | Vorschlag |
+| `Regel_TasterOhneRFID` | Messtaster ohne Chip: Nummer eintippen oder aus der Liste wählen | regel: Messtaster tragen keinen RFID-Chip und kein QR-Etikett (Entscheidung Anwender 18.12.2026). Gefunden werden sie über die Nummer (TE-00001) in der Liste; Systemnummern sind die Zeiss-Nummer (z. B. QT42001) oder TS-00001 fortlaufend. Nicht gespeichert wird, wer kalibriert oder gewechselt hat (Journal nur mit Kürzel). — Anwender 18.12.2026. | bestätigt |
 
 ### Hauptprogramm (.MPF)
 
@@ -739,7 +744,7 @@ flowchart LR
 | ID | Bezeichnung | Angaben | Status |
 |---|---|---|---|
 | `FINDUS_Ideen` | FINDUS – Ideenspeicher (Stand 11.12.2026) | bedeutung: Rüst-Oberfläche mit Fotos (ansehen und am Gerät hinterlegen), Fotos mit Tags/Textfeldern, 3D-Viewer, Zeichnungen anzeigen, Prüfplan und Prüfmittel inkl. Bereitschaft, Chat/Ticketsystem für Störungen, Bildschirm spiegeln (Link auf Hallenmonitor), Zielbild: jeder Mitarbeiter hat ein FINDUS-Gerät für Fertigungsbuchungen (BDE) und PZE, Mehrmaschinenbedienung mit Zeitanteilen je Maschine für die Deckungsbeitragsrechnung, morgendlicher Arbeitsvorrat personenbezogen; (11.12.) Standzeitwarnung an den Bediener; Zeiss-Messmaschinen: Verwaltung der NC-Messprogramme und Messtasterverwaltung (Tastersysteme mit vielen Tastkugeln, Aufbau analog KPW: Komponenten → Tastersystem → Tastkugel mit Kalibrierwerten). — In der Roadmap als Status 'Idee' (Bereich Vision). Personenbezogene Punkte (PZE, Zeitanteile je Person, persönlicher Arbeitsvorrat) sind Beschäftigtendaten (DSGVO/BDSG): vor Umsetzung Zweck, Umfang, Speicherdauer und Information der Mitarbeiter klären, ggf. Datenschutzbeauftragten einbinden. Es gibt keinen Betriebsrat. | Vorschlag |
-| `Zeiss_Tastersystem` | Zeiss-Tastersysteme (Idee) | bedeutung: Tastersystem QT42xxx aus Tasterelementen (Wechselteller, Verlängerung, Würfel, Taststifte mit Zeiss-Best.-Nr.); Antastelemente mit Nummer und Richtungsname (1_-Z, 2_+Y, 3_+X, 4_-Y, 5_-X, 6_-Z); Abbildung analog KPW (System = KPW, Antastelement = Messpunkt, Kalibrierhistorie je Element). Details claude/findus/zeiss-taster.md. | Vorschlag |
+| `Zeiss_Tastersystem` | Zeiss-Tastersysteme (Konzept, Prototyp seit 18.12.2026) | bedeutung: Tastersystem QT42xxx aus Tasterelementen (Wechselteller, Verlängerung, Würfel, Taststifte mit Zeiss-Best.-Nr.); Antastelemente mit Nummer und Richtungsname (1_-Z, 2_+Y, 3_+X, 4_-Y, 5_-X, 6_-Z); Abbildung analog KPW (System = KPW, Antastelement = Messpunkt, Kalibrierhistorie je Element). Details findus/zeiss-taster.md, umgesetzt als Prototyp in findus/server/messtaster.py (docs/MESSTASTER.md). | Vorschlag |
 | `FINDUS_Start` | FINDUS – Einstieg für neue Threads | bedeutung: findus/START.md: Stand, feste Regeln, Dateiübersicht und Startsätze je Thema (Zoller, Maschinenanbindung, Lager/Prodat/Hänel, App/Server, Ideen). Neue Threads lesen diese Datei zuerst. — Angelegt 12.12.2026 bei Aufteilung in Themen-Threads. | bestätigt |
 | `FINDUS_Schaubild` | FINDUS Schaubild (Funktionen, Ablauf, Datenflüsse) | dateiname: docs/SCHAUBILD.md → docs/schaubild/index.html; bedeutung: Mermaid-Diagramme: Lebenslauf eines Werkzeugs, Funktionen der App, Datenflüsse; Status fertig/Prototyp/wartet/geplant. Wird in jedem Thread mit Änderungen an Funktionen oder Abläufen nachgeführt und als Artifact „FINDUS Schaubild“ veröffentlicht. — Angelegt 12.12.2026. Die Prüfung auf GitHub meldet, wenn index.html nicht neu gebaut wurde. | bestätigt |
 | `FINDUS_ServerAufbau` | FINDUS-Server aufbauen (Anleitung) | dateiname: docs/SERVER-AUFBAU.md; bedeutung: Schritt für Schritt einen neuen FINDUS-Server aufbauen: Pakete, Datenbank, Zugangsdaten in /etc/findus/findus.env, Migrationen (db/migrate.py), Datenübernahme aus Sicherung oder Quellen, Dienst (findus.service), HTTPS (Caddyfile), tägliche Sicherung (sicherung.sh). Programm und Schema liegen im Repo, Zugangsdaten im Passwort-Manager, Daten in PostgreSQL + Sicherung. — Angelegt 12.12.2026. Migrationen an PostgreSQL 16 geprüft: identisches Schema wie server.py --init. | bestätigt |
@@ -988,7 +993,7 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 
 ### Abkürzungen
 
-`abk` Arbeitsbegleitkarte (Fertigungsauftrag in Prodat), `ag` Arbeitsgang, `kst` Kostenstelle (Prodat), `kpw` Komplettwerkzeug (nie KW), `nc` Numerical Control: NC-Programm, `uid` UID des NFC-Chips, `id` Schlüssel (Text), `nr` Nummer, `cam` CAM-System, `eur` Euro, `mm` Millimeter, `min` Minuten (nie Minimum), `h` Stunden, `s` Sekunden, `px` Bildpunkte, `unix` Unix-Zeit in Sekunden, `byte` Byte, `grad` Winkelgrad, `prozent` Prozent, `v` Sicht (Präfix vor dem Namen einer Sicht)
+`abk` Arbeitsbegleitkarte (Fertigungsauftrag in Prodat), `ag` Arbeitsgang, `kst` Kostenstelle (Prodat), `kpw` Komplettwerkzeug (nie KW), `nc` Numerical Control: NC-Programm, `uid` UID des NFC-Chips, `id` Schlüssel (Text), `nr` Nummer, `cam` CAM-System, `eur` Euro, `mm` Millimeter, `min` Minuten (nie Minimum), `h` Stunden, `s` Sekunden, `px` Bildpunkte, `unix` Unix-Zeit in Sekunden, `byte` Byte, `grad` Winkelgrad, `prozent` Prozent, `v` Sicht (Präfix vor dem Namen einer Sicht), `g` Gramm, `tage` Tage
 
 ### Tabellen und Sichten (Schema findus)
 
@@ -1038,6 +1043,10 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `anforderung_nr` | text |  | Nummer einer Ersatzanforderung (EA-00001) |
 | `angefordert_am` | zeitpunkt |  | Anforderung |
 | `angelegt_am` | zeitpunkt |  | Anlage des Datensatzes |
+| `anschluesse` | liste |  | Anschlüsse eines Würfels je Richtung (antastrichtung, gewinde) |
+| `antastelement_nr` | ganzzahl |  | Nummer eines Antastelements innerhalb eines Tasters (1, 2, 3 …) |
+| `antastelemente` | liste |  | Antastelemente (Taststifte) eines Tastersystems mit Nummer, Name (1_-Z), Richtung, Kugel-Ø |
+| `antastrichtung` | text |  | Richtung eines Antastelements bzw. Würfel-Anschlusses: -Z, +Y, +X, -Y, -X |
 | `antriebsrichtung` | text |  | axial oder radial (angetriebenes Werkzeug) |
 | `anwahlwert` | zahl |  | Anwahlwert (WinTool AWV) |
 | `anzahl_abbauten` | ganzzahl |  | Anzahl Abbauten (Werkzeug zerlegt) |
@@ -1086,6 +1095,7 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `bestand` | zahl |  | Lagerbestand |
 | `bestand_prodat` | zahl |  | Lagerbestand laut Prodat |
 | `bestell_nr` | text |  | Bestellnummer in Prodat |
+| `betrifft` | text |  | Welche Kalibrierung ein Wechsel ungültig macht: alle oder der Name eines Antastelements (z. B. 3_+X) |
 | `bewegt_am` | zeitpunkt |  | Letzte Umlagerung |
 | `bezeichnung` | text |  | Bezeichnung des Gegenstands (Werkzeug, Aufnahme, Vorrichtung …), nie eine Artikelbezeichnung von Kundenteilen |
 | `breite_px` | ganzzahl | px | Bildbreite |
@@ -1100,6 +1110,7 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `distanzstuecke` | text |  | Distanzstücke |
 | `dokument_id` | text |  | Verweis auf ein Dokument (zusammen mit sammlung) |
 | `duplo_nr` | text |  | Nummer des Schwesterwerkzeugs (Heidenhain DUPLO) |
+| `durchmesser_effektiv_mm` | zahl | mm | Effektiver Kugeldurchmesser aus der Kalibrierung |
 | `durchmesser_mm` | zahl | mm | Durchmesser (X als Ø) |
 | `durchmesser_obergrenze_mm` | zahl | mm | Obere Toleranzgrenze des Durchmessers |
 | `durchmesser_untergrenze_mm` | zahl | mm | Untere Toleranzgrenze des Durchmessers |
@@ -1107,6 +1118,10 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `eingegangen_am` | zeitpunkt |  | Eingang einer Lieferung (Zoller-Datei, REST-Aufruf) |
 | `eingespielt_am` | zeitpunkt |  | Zeitpunkt, zu dem eine Migration eingespielt wurde |
 | `einsatz_id` | text |  | Verweis auf den offenen Einsatz an einer Maschine |
+| `element_nr` | text |  | Bestellnummer des Herstellers eines Tasterelements (Schlüssel des Katalogs taster_elemente) |
+| `element_nr_alt` | text |  | Element_nr vor dem Wechsel |
+| `element_nr_neu` | text |  | Element_nr nach dem Wechsel |
+| `elementart` | text |  | Art eines Tasterelements: wechselteller, verlaengerung, wuerfel, taststift, schraube |
 | `eltern_id` | text |  | Übergeordneter Lagerort |
 | `ende_am` | zeitpunkt |  | Ende (Importlauf, Einsatz, Rückmeldung, geplantes Auftragsende) |
 | `entfallen_am` | zeitpunkt |  | Seit wann der Datensatz in der Quelle fehlt (nicht gelöscht, nur markiert) |
@@ -1121,10 +1136,13 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `erstellt_am` | datum |  | Erstellungsdatum laut Programmkopf |
 | `erstmals_am` | zeitpunkt |  | Erstes Auftreten eines Befunds |
 | `esprit_name` | text |  | Werkzeugname in Esprit (Benennung im Rüstblatt, z. B. HSP_W) – beschreibt die Rolle, nicht ein bestimmtes Werkzeug |
+| `exemplar_nr` | text |  | Nummer eines Messtaster-Exemplars (TE-00001) |
 | `fassung` | objekt |  | Inhalt einer Fassung eines Rüstplans (Spannung, Portal, Werkzeuge, Prüfmittel, Änderungen) |
 | `felder` | json |  | Geänderte Felder mit altem und neuem Wert |
 | `fertigteil_spannung` | objekt |  | Spannung des Fertigteils am Portal (backen, distanzstuecke, bemerkung) |
 | `fokus` | text |  | Fokus-Code am Zoller (WinTool Focus) |
+| `form` | text |  | Bauform eines Taststifts (gerade, Zylinder …) |
+| `formabweichung_mm` | zahl | mm | Formabweichung der Kugel aus der Kalibrierung |
 | `fuehrende_quelle` | text |  | Wer einen Rüstplan führt: excel (Stufe 1, parallel) oder findus (Stufe 2/3) |
 | `geaendert_am` | zeitpunkt |  | Letzte Änderung des Datensatzes |
 | `geaendert_unix` | unix | s | Änderungszeit einer Datei in Unix-Sekunden |
@@ -1135,6 +1153,10 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `geraet_nr` | text |  | Einstellgerät, angegeben mit seiner Kostenstelle (z. B. 7229) |
 | `gesendet_am` | zeitpunkt |  | Versand einer Benachrichtigung |
 | `gewartet_am` | zeitpunkt |  | Zeitpunkt der Wartung |
+| `gewicht_g` | zahl | g | Gewicht in Gramm |
+| `gewinde` | text |  | Gewinde eines Würfel-Anschlusses (z. B. M2) |
+| `gewinde_aus` | text |  | Gewinde-Anschluss nach außen, vom Sensor weg |
+| `gewinde_ein` | text |  | Gewinde-Anschluss zur Maschine hin; passt nur an das Gewinde nach außen (gewinde_aus) des vorigen Gliedes |
 | `gewindeanschnitt_mm` | zahl | mm | Länge des Gewindeanschnitts (WinTool-Komponente ZNOSE), für den Zoller-Prüfschritt beim Gewindebohrer |
 | `groesse_byte` | ganzzahl | byte | Dateigröße |
 | `grund` | text |  | Grund einer Ersatzanforderung (Liste aus dem Werkzeugraum-Konzept) |
@@ -1144,9 +1166,11 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `halter` | text |  | Halter, wie im Rüstblatt eingetragen (Freitext, später Komponente) |
 | `hat_messpflicht` | wahr |  | Ersatz muss vor dem Einbau gemessen werden |
 | `hat_zeiss_messprogramm` | wahr |  | Für das Teil gibt es ein Zeiss-Messprogramm |
+| `hersteller` | text |  | Hersteller eines Bauteils (Standard Zeiss) |
 | `hersteller_nr` | text |  | Bestellnummer des Herstellers |
 | `hoechstdrehzahl` | ganzzahl |  | Höchstdrehzahl eines angetriebenen Halters in 1/min |
 | `hoechste_aufbauten` | ganzzahl |  | Höchste Anzahl Aufbauten |
+| `hoechstgewicht_g` | zahl | g | Höchstgewicht, das ein Wechselteller tragen darf (Summe aller Elemente) |
 | `hoehe_px` | ganzzahl | px | Bildhöhe |
 | `id` | text |  | Schlüssel des Datensatzes in seiner eigenen Tabelle oder Sammlung (nur dort; als Verweis heißt er <gegenstand>_id) |
 | `importlauf_nr` | ganzzahl |  | Verweis auf einen Importlauf |
@@ -1175,12 +1199,16 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `ist_standardwerkzeug` | wahr |  | KPW bleibt montiert (Standardwerkzeug) |
 | `ist_stillstand` | wahr |  | Die Maschine steht |
 | `ist_wintool_gesperrt` | wahr |  | In WinTool gesperrt (Locked, Bedeutung offen) |
+| `kalibrierintervall_tage` | ganzzahl | tage | Nach wie vielen Tagen eine Kalibrierung fällig wird (leer = nie fällig) |
+| `kalibriert_am` | zeitpunkt |  | Zeitpunkt einer Kalibrierung |
+| `kalibrierungen` | liste |  | Kalibrierhistorie eines Messtasters, ein Eintrag je Antastelement und Lauf |
 | `kanal` | text |  | Kanal der Steuerung: CH1 (Frässpindel/oberer Revolver) oder CH2 (Revolver) |
 | `kennungen` | liste |  | QR- oder RFID-Kennungen |
 | `kinematik_gruppe` | text |  | Kinematische Gruppe von Maschinen, auf denen ein NC-Programm 1:1 läuft (AA, AE …) |
 | `klasse` | text |  | Werkzeugklasse aus WinTool |
 | `komponente_nr` | text |  | Nummer einer Werkzeugkomponente |
 | `komponenten` | liste |  | Komponenten (Stückliste) eines KPW |
+| `konfiguration` | objekt |  | Aufbau eines Tasters: wechselteller, verlaengerungen, wuerfel, staebe, schrauben |
 | `korrektur` | text |  | Durchgeführte Korrektur |
 | `kosten_eur` | zahl | eur | Kosten |
 | `kpw_nr` | text |  | Nummer eines Komplettwerkzeugs (KPW) |
@@ -1188,6 +1216,7 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `kst` | text |  | Prodat-Kostenstelle, auf die gebucht wird (bei Maschinen = Maschinennummer) |
 | `kuehlung` | ganzzahl |  | Kühlungsart (WinTool-Code) |
 | `kuerzel` | text |  | Anmeldekürzel eines Benutzers (eigene Tabelle benutzer) |
+| `kugel_durchmesser_mm` | zahl | mm | Durchmesser der Tastkugel (Nennwert) |
 | `kunden_nr` | text |  | Kundennummer (nie der Kundenname) |
 | `kurzname` | text |  | Kurzname aus WinTool |
 | `laenge_mm` | zahl | mm | Länge (Z) |
@@ -1209,12 +1238,16 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `maschine_nr` | text |  | Maschine, angegeben mit ihrer Kostenstellen-Nummer (z. B. 7044) |
 | `maschine_text` | text |  | Maschinenangabe, wie sie im NC-Programm steht |
 | `maschinen` | liste |  | Mehrere Maschinennummern |
+| `material` | text |  | Werkstoff eines Tasterelements (z. B. Titan, Kohlefaser) |
 | `meldung` | text |  | Meldung eines Laufs für Menschen |
 | `meldungsart` | text |  | Art der Benachrichtigung |
 | `menge` | zahl |  | Menge in der Einheit des Artikels bzw. Auftragsmenge |
 | `messauftrag` | objekt |  | Offener Messauftrag am Einstellgerät |
 | `messauftrag_nr` | text |  | Nummer eines Messauftrags (9xxxxxxx) |
+| `messlaenge_mm` | zahl | mm | Messlänge eines Taststifts |
+| `messmaschine_nr` | text |  | Messmaschine (Kostenstellen-Nummer), an der kalibriert wurde |
 | `messprogramm` | text |  | Messprogramm am Zoller |
+| `messprogramm_nr` | text |  | Name bzw. Nummer eines Zeiss-Messprogramms (Schlüssel von taster_bedarf) |
 | `messpunkt_nr` | ganzzahl |  | Nummer des Messpunkts (1–3) |
 | `messstatus` | text |  | Messstand des Werkzeugs: offen, gemessen |
 | `messvorgaben` | liste |  | Messpunkte mit Soll und Toleranz für das Einstellgerät |
@@ -1272,8 +1305,11 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `rolle` | text |  | Fachrolle(n) eines Benutzers, kommagetrennt |
 | `rueckmeldung_id` | text |  | Kennung einer Prodat-Rückmeldung |
 | `sammlung` | text |  | Name der Dokument-Sammlung (exemplare, auftraege …) |
+| `schaft_durchmesser_mm` | zahl | mm | Durchmesser des Schafts eines Taststifts |
 | `schlagworte` | liste |  | Schlagworte (in der Oberfläche „Tags“) |
+| `schluessel` | text |  | Kurzschlüssel einer Konfiguration: gleiche Elemente in gleicher Richtung = gleicher Schlüssel |
 | `schneide` | text |  | Schneide/Wendeplatte/Bohrer, wie im Rüstblatt eingetragen (Freitext, später Komponente) |
+| `schrauben` | liste |  | Schrauben einer Konfiguration; mit antastrichtung verschließen sie einen freien Würfelanschluss |
 | `schwere` | text |  | Schwere eines Befunds: fehler, warnung, hinweis |
 | `seite` | text |  | Spindelseite: HSP (Hauptspindel) oder GSP (Gegenspindel) |
 | `soll_standzeit_stueck` | zahl | stueck | Soll-Standzeit in Stück (Regel_SollStandzeitRuestblatt) |
@@ -1282,6 +1318,7 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `spanndruck` | text |  | Spanndruck, wie eingetragen (z. B. „22 bar“) |
 | `spannungen` | liste |  | Spannung je Kanal und Spindelseite (Spanndruck, Backen, Position, Distanzstücke, Reduzierbuchsen) |
 | `spitzenwinkel_grad` | zahl | grad | Spitzenwinkel (WinTool CARC), für den Zoller-Prüfschritt beim Bohrer |
+| `staebe` | liste |  | Taststifte einer Konfiguration (antastrichtung, element_nr) |
 | `staende` | liste |  | Abgelegte Fassungen eines NC-Programms |
 | `standmenge_stueck` | ganzzahl | stueck | Teile bis zum Ausfall des Werkzeugs |
 | `standort` | text |  | Werk/Standort (HU = Henstedt-Ulzburg) |
@@ -1294,7 +1331,10 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `stichwort` | text |  | Stichwort aus WinTool |
 | `storniert_am` | zeitpunkt |  | Storno |
 | `stueck` | zahl | stueck | Gefertigte Gutteile |
+| `stueckliste` | liste |  | Stückliste eines Tasters: position, elementart, element_nr, bezeichnung, antastrichtung |
 | `summe_aufbauten` | ganzzahl |  | Summe der Aufbauten |
+| `system_nr` | text |  | Nummer eines Tastersystems (z. B. Zeiss QT42001 oder FINDUS TS-00001) |
+| `systeme` | liste |  | Tastersysteme, die ein Messprogramm braucht (system_nr, bemerkung) |
 | `teilename` | text |  | Teilename laut Programmkopf bzw. Rüstblatt (interne Daten; in Rüstblättern darf er an Claude, Entscheidung 18.12.2026) |
 | `text` | text |  | Beschreibung für Menschen |
 | `token` | text |  | Sitzungsschlüssel nach der Anmeldung |
@@ -1305,6 +1345,7 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `uid` | text |  | UID des NFC-Chips; der Chip ist fest an der Aufnahme |
 | `uid_ersetzt` | text |  | UID des Werkzeugs, das ersetzt werden soll |
 | `veraltet_am` | zeitpunkt |  | Seit wann ein Foto veraltet ist |
+| `verlaengerungen` | liste |  | Element_nr der Verlängerungen, von der Maschine weg |
 | `verlauf` | liste |  | Verlauf eines Vorgangs |
 | `verschleiss_laenge_mm` | zahl | mm | Verschleiß in der Länge (DL) |
 | `verschleiss_radius_mm` | zahl | mm | Verschleiß im Radius (DR) |
@@ -1317,6 +1358,9 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `wartung_alle_aufbauten` | ganzzahl | aufbauten | Wartungsintervall in Aufbauten |
 | `wartung_status` | text |  | Wartungsstand: ok, bald, fällig |
 | `wartungen` | liste |  | Erfasste Wartungen |
+| `wechsel` | liste |  | Wechselhistorie eines Messtasters (getauschte Elemente mit Grund) |
+| `wechsel_am` | zeitpunkt |  | Zeitpunkt eines Elementwechsels |
+| `wechselteller` | text |  | Element_nr des Wechseltellers einer Konfiguration |
 | `werkstoff` | text |  | Werkstoff des Teils |
 | `werkzeuge` | liste |  | Werkzeuge eines Auftrags bzw. NC-Programms |
 | `werkzeugkosten_eur` | zahl | eur | Werkzeugkosten |
@@ -1327,6 +1371,7 @@ Einzige Quelle: `FELDER`, `TABELLEN`, `SICHTEN`, `DOKUMENTFELDER` in `quelle.py`
 | `winkel2_grad` | zahl | grad | Winkel 2 der Schneide |
 | `wintool_id` | text |  | Schlüssel in WinTool |
 | `wintool_nr` | text |  | Nummer in WinTool |
+| `wuerfel` | text |  | Element_nr des Würfels (leer = Einzeltaster) |
 | `zeichnung_nr` | text |  | Zeichnungsnummer |
 | `zeichnungsindex` | text |  | Index der Zeichnung |
 | `zeile` | objekt |  | Fremdformat: Zeile der Werkzeugtabelle in den Spaltennamen der Steuerung (T, NAME, L, R, DL, DR …) |
@@ -1654,6 +1699,10 @@ erDiagram
     importaenderung
     befund
     ruestplaene
+    taster_elemente
+    taster_systeme
+    taster_exemplare
+    taster_bedarf
     dokument
     prodat_abk
     prodat_artikel
@@ -1720,6 +1769,15 @@ erDiagram
     ncprogramme |o--o{ ruestplaene : "staende[].fassung.nc_nr"
     prodat_maschine |o--o{ ruestplaene : "maschine_nr"
     prodat_artikel ||--o{ ruestplaene : "artikel_nr"
+    taster_elemente ||--o{ taster_systeme : "stueckliste[].element_nr"
+    taster_elemente ||--o{ taster_systeme : "antastelemente[].element_nr"
+    taster_elemente ||--o{ taster_systeme : "konfiguration.wechselteller"
+    taster_elemente |o--o{ taster_systeme : "konfiguration.wuerfel"
+    taster_systeme ||--o{ taster_exemplare : "system_nr"
+    taster_elemente ||--o{ taster_exemplare : "konfiguration.wechselteller"
+    prodat_maschine |o--o{ taster_exemplare : "kalibrierungen[].messmaschine_nr"
+    taster_systeme ||--o{ taster_bedarf : "systeme[].system_nr"
+    prodat_maschine |o--o{ taster_bedarf : "maschine_nr"
 ```
 
 ## Offene Punkte (Ontologie-relevant)
@@ -1787,6 +1845,10 @@ erDiagram
 - Rüstplan: KPW-Vorschläge Drehen aus Halter + Schneide über das Inventar (komponenten.py).
 - Esprit-Werkzeugnamen: Anwender möchte auch beim Drehen echte Werkzeug-IDs (wie KPW-Nummern beim Fräsen) statt Rollennamen wie HSP_W – klärt er mit der Programmierung (18.12.2026).
 - Kinematische Gruppe (2 Buchstaben) für Duoturn 7158/7159 und Twin 7072 festlegen (Hyperturn = AU).
+- Messtaster: Katalog der Tasterelemente aus dem Zeiss-Konfigurator-Export (Tasterelemente.xlsx) einlesen – bisher legt der Messraum Elemente von Hand an; Gewinde je Element und Höchstgewicht je Wechselteller aus dem Zeiss-Katalog bestätigen.
+- Messtaster: Zuordnung der alten Tasternamen (probe_mapping.csv, 43 Systeme) zu neuen Systemnummern QT42xxx einlesen; sind die QT42xxx feste Stammnummern?
+- Messtaster: Kalibrierintervall je Taster (heute leer = nie fällig) und Plausibilitätsgrenze für Ø effektiv mit dem Messraum festlegen; Rechte (heute nur QS und Admin) → Bereich 16.
+- Messtaster: Kalibrierergebnisse aus der Zeiss-Software (Calypso?) automatisch übernehmen statt von Hand eintragen; Liste der Messmaschinen (KST).
 
 ## Pflege
 

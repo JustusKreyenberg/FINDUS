@@ -26,3 +26,5 @@ Prodat-Vorbild für Einzelstücke mit Prüfzyklus: `artinventar` (Prüfzyklus, l
 - Zeiss-Software (Calypso?): Ablage der Messprogramme; Export der Kalibrierergebnisse je Antastelement (Datei/Format)
 - Sind die QT42xxx-Nummern als Stammnummern festgelegt?
 - Liste der Messmaschinen (KST)
+
+> **Stand 18.12.2026:** Die Verwaltung ist als Prototyp umgesetzt, siehe `docs/MESSTASTER.md` und START.md Bereich 17.

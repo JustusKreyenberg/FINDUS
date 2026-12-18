@@ -28,7 +28,11 @@
   "importlauf": "nr",
   "importaenderung": "importlauf_nr",
   "befund": "regel",
-  "ruestplaene": "id"
+  "ruestplaene": "id",
+  "taster_elemente": "element_nr",
+  "taster_systeme": "system_nr",
+  "taster_exemplare": "exemplar_nr",
+  "taster_bedarf": "messprogramm_nr"
  },
  "beziehungen": [
   {
@@ -579,6 +583,87 @@
    "pflicht": true,
    "pruefen": false,
    "bedeutung": "Rüstplan für diesen Artikel"
+  },
+  {
+   "von": "taster_systeme",
+   "feld": "stueckliste[].element_nr",
+   "nach": "taster_elemente",
+   "art": "n:1",
+   "pflicht": true,
+   "pruefen": true,
+   "bedeutung": "Dieses Element steckt im Tastersystem"
+  },
+  {
+   "von": "taster_systeme",
+   "feld": "antastelemente[].element_nr",
+   "nach": "taster_elemente",
+   "art": "n:1",
+   "pflicht": true,
+   "pruefen": true,
+   "bedeutung": "Taststift des Antastelements"
+  },
+  {
+   "von": "taster_systeme",
+   "feld": "konfiguration.wechselteller",
+   "nach": "taster_elemente",
+   "art": "n:1",
+   "pflicht": true,
+   "pruefen": true,
+   "bedeutung": "Wechselteller des Systems"
+  },
+  {
+   "von": "taster_systeme",
+   "feld": "konfiguration.wuerfel",
+   "nach": "taster_elemente",
+   "art": "n:1",
+   "pflicht": false,
+   "pruefen": true,
+   "bedeutung": "Würfel des Systems (leer bei Einzeltaster)"
+  },
+  {
+   "von": "taster_exemplare",
+   "feld": "system_nr",
+   "nach": "taster_systeme",
+   "art": "n:1",
+   "pflicht": true,
+   "pruefen": true,
+   "bedeutung": "Exemplar dieses Tastersystems"
+  },
+  {
+   "von": "taster_exemplare",
+   "feld": "konfiguration.wechselteller",
+   "nach": "taster_elemente",
+   "art": "n:1",
+   "pflicht": true,
+   "pruefen": true,
+   "bedeutung": "Aktueller Wechselteller (nach Wechseln)"
+  },
+  {
+   "von": "taster_exemplare",
+   "feld": "kalibrierungen[].messmaschine_nr",
+   "nach": "prodat_maschine",
+   "art": "n:1",
+   "pflicht": false,
+   "pruefen": false,
+   "bedeutung": "Kalibriert an dieser Messmaschine"
+  },
+  {
+   "von": "taster_bedarf",
+   "feld": "systeme[].system_nr",
+   "nach": "taster_systeme",
+   "art": "n:1",
+   "pflicht": true,
+   "pruefen": true,
+   "bedeutung": "Das Messprogramm braucht dieses Tastersystem"
+  },
+  {
+   "von": "taster_bedarf",
+   "feld": "maschine_nr",
+   "nach": "prodat_maschine",
+   "art": "n:1",
+   "pflicht": false,
+   "pruefen": false,
+   "bedeutung": "Messmaschine des Messprogramms"
   }
  ],
  "heute": {
@@ -1092,6 +1177,100 @@
    "staende.fassung.aenderungen.korrektur": "staende.fassung.aenderungen.korrektur",
    "staende.fassung.aenderungen.ergebnis": "staende.fassung.aenderungen.ergebnis",
    "staende.fassung.aenderungen.mitarbeiter_kuerzel": "staende.fassung.aenderungen.mitarbeiter_kuerzel"
+  },
+  "taster_elemente": {
+   "element_nr": "element_nr",
+   "elementart": "elementart",
+   "bezeichnung": "bezeichnung",
+   "hersteller": "hersteller",
+   "material": "material",
+   "form": "form",
+   "ist_aktiv": "ist_aktiv",
+   "laenge_mm": "laenge_mm",
+   "gewicht_g": "gewicht_g",
+   "notiz": "notiz",
+   "gewinde_ein": "gewinde_ein",
+   "gewinde_aus": "gewinde_aus",
+   "hoechstgewicht_g": "hoechstgewicht_g",
+   "kugel_durchmesser_mm": "kugel_durchmesser_mm",
+   "messlaenge_mm": "messlaenge_mm",
+   "schaft_durchmesser_mm": "schaft_durchmesser_mm",
+   "anschluesse": "anschluesse",
+   "anschluesse.antastrichtung": "anschluesse.antastrichtung",
+   "anschluesse.gewinde": "anschluesse.gewinde",
+   "angelegt_am": "angelegt_am",
+   "geaendert_am": "geaendert_am"
+  },
+  "taster_systeme": {
+   "system_nr": "system_nr",
+   "bezeichnung": "bezeichnung",
+   "schluessel": "schluessel",
+   "konfiguration": "konfiguration",
+   "konfiguration.wechselteller": "konfiguration.wechselteller",
+   "konfiguration.verlaengerungen": "konfiguration.verlaengerungen",
+   "konfiguration.wuerfel": "konfiguration.wuerfel",
+   "konfiguration.staebe": "konfiguration.staebe",
+   "konfiguration.schrauben": "konfiguration.schrauben",
+   "stueckliste": "stueckliste",
+   "stueckliste.position": "stueckliste.position",
+   "stueckliste.elementart": "stueckliste.elementart",
+   "stueckliste.element_nr": "stueckliste.element_nr",
+   "stueckliste.bezeichnung": "stueckliste.bezeichnung",
+   "stueckliste.antastrichtung": "stueckliste.antastrichtung",
+   "antastelemente": "antastelemente",
+   "antastelemente.antastelement_nr": "antastelemente.antastelement_nr",
+   "antastelemente.name": "antastelemente.name",
+   "antastelemente.antastrichtung": "antastelemente.antastrichtung",
+   "antastelemente.element_nr": "antastelemente.element_nr",
+   "antastelemente.kugel_durchmesser_mm": "antastelemente.kugel_durchmesser_mm",
+   "antastelemente.messlaenge_mm": "antastelemente.messlaenge_mm",
+   "gewicht_g": "gewicht_g",
+   "ist_aktiv": "ist_aktiv",
+   "notiz": "notiz",
+   "angelegt_am": "angelegt_am",
+   "geaendert_am": "geaendert_am"
+  },
+  "taster_exemplare": {
+   "exemplar_nr": "exemplar_nr",
+   "system_nr": "system_nr",
+   "konfiguration": "konfiguration",
+   "konfiguration.wechselteller": "konfiguration.wechselteller",
+   "konfiguration.verlaengerungen": "konfiguration.verlaengerungen",
+   "konfiguration.wuerfel": "konfiguration.wuerfel",
+   "konfiguration.staebe": "konfiguration.staebe",
+   "konfiguration.schrauben": "konfiguration.schrauben",
+   "ort": "ort",
+   "status": "status",
+   "ist_aktiv": "ist_aktiv",
+   "kalibrierintervall_tage": "kalibrierintervall_tage",
+   "notiz": "notiz",
+   "kalibrierungen": "kalibrierungen",
+   "kalibrierungen.kalibriert_am": "kalibrierungen.kalibriert_am",
+   "kalibrierungen.antastelement_nr": "kalibrierungen.antastelement_nr",
+   "kalibrierungen.durchmesser_effektiv_mm": "kalibrierungen.durchmesser_effektiv_mm",
+   "kalibrierungen.formabweichung_mm": "kalibrierungen.formabweichung_mm",
+   "kalibrierungen.messmaschine_nr": "kalibrierungen.messmaschine_nr",
+   "wechsel": "wechsel",
+   "wechsel.wechsel_am": "wechsel.wechsel_am",
+   "wechsel.position": "wechsel.position",
+   "wechsel.elementart": "wechsel.elementart",
+   "wechsel.element_nr_alt": "wechsel.element_nr_alt",
+   "wechsel.element_nr_neu": "wechsel.element_nr_neu",
+   "wechsel.grund": "wechsel.grund",
+   "wechsel.betrifft": "wechsel.betrifft",
+   "wechsel.notiz": "wechsel.notiz",
+   "angelegt_am": "angelegt_am",
+   "geaendert_am": "geaendert_am"
+  },
+  "taster_bedarf": {
+   "messprogramm_nr": "messprogramm_nr",
+   "bezeichnung": "bezeichnung",
+   "maschine_nr": "maschine_nr",
+   "systeme": "systeme",
+   "systeme.system_nr": "systeme.system_nr",
+   "systeme.bemerkung": "systeme.bemerkung",
+   "angelegt_am": "angelegt_am",
+   "geaendert_am": "geaendert_am"
   }
  }
 }

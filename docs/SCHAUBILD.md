@@ -60,6 +60,7 @@ flowchart LR
         W5["Ausbauen"]:::prototyp
         W6["Werkzeug finden / erkennen<br/>Typ, Ø, Länge, Aufnahme, Schneiden-Nr., Tippfehler"]:::prototyp
         W7["Bestand aufnehmen<br/>Ersterfassung Scan → erkennen → aufbauen"]:::prototyp
+        W8["Messtaster<br/>Katalog, Konfigurator mit Passprüfung, Kalibrierung, Wechsel, Bedarf je Messprogramm (ohne Chip)"]:::prototyp
     end
 
     subgraph Fertigung["Fertigung"]
@@ -197,3 +198,4 @@ flowchart LR
 | 18.12.2026 | Oberfläche: Arbeitskontext Auftrag beim Zusammenbauen (neuer Chip mit vorgewähltem KPW und passender Aufnahme, danach „Weiter: nächstes Werkzeug des Auftrags“); „Am Zoller einmessen“ nennt fehlende Zoller-Einrichtung (FINDUS_ZOLLER_AUS) und steht auch in der Zoller-Liste |
 | 18.12.2026 | Rüstpläne aus den Excel-Rüstblättern (Zeichnungsindex, interner Index, NC-Index), Ansicht mit Revolver als Bild und anklickbaren Plätzen; Pflege in FINDUS und Scan geplant |
 | 18.12.2026 | Rüstplan: Revolver im Maßstab (Halter, Platten, Ausspannlängen), Seitenansicht der gewählten Station, Skizze für Magazinplätze |
+| 18.12.2026 | Messtaster: Katalog der Tasterelemente, Konfigurator für Taster und Sterntaster mit Passprüfung und Skizze, Messtaster mit Ort/Status, Kalibrierhistorie je Antastelement, Wechselhistorie, Bedarf je Messprogramm; ohne Chip, Nummer eintippen oder wählen (Prototyp, `docs/MESSTASTER.md`) |

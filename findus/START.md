@@ -1,4 +1,4 @@
-# CNCnow / FINDUS – Einstieg für neue Threads (Stand 18.12.2026, 12)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 18.12.2026, 14)
 
 **Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
@@ -92,7 +92,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 - Mehrmaschinenbedienung (DB-Rechnung)
 - Arbeitsvorrat je Person
 - Standzeitwarnung an den Bediener
-- Zeiss-Messprogramme und Messtasterverwaltung
+- Zeiss-Messprogramme (Messtasterverwaltung: umgesetzt als Prototyp, Bereich 17)
 
 ### 1.6 Bereiche (je Bereich ein eigener Thread)
 | Abschn. | Bereich | Branch-Präfix | Ordner am PC |
@@ -112,6 +112,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 | 14 | LUNA (Ursprung, Nachweise, Ausfuhr) | `luna/` | Luna |
 | 15 | Ontologie / Dokumentation / Schaubild | `doku/` | – |
 | 16 | Rollen und Rechte | `rollen/` | – |
+| 17 | Messtaster | `messtaster/` | Findus |
 
 **Abgrenzung bei Überschneidungen:**
 - WinTool-*Datenmodell* (KPW, Stückliste, Messvorgabe) → 8; *Importlauf und Ablösung* → 10.
@@ -419,9 +420,15 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Programmierer: eigene Startseite und Ansichten (Programm ablegen, Programme mit Index je Maschine, Werkzeugkatalog) – Vorschlag `docs/NC-PROGRAMM-ABLAGE.md` Abschnitt 8. Rechte heute: ablegen Programmierer/Admin, zurücksichern auch Einrichter.
 - **Entschieden (13.12.2026):** Controller = Controlling. KPW legt nur der Programmierer an (Kollisionskontrolle nur im CAM). Eine App für alle Rollen mit Bereichen je Rolle. Werkzeug-Ausnahmen: Stufe 1 Werkzeugraum, Stufe 2 Programmierer.
 
+## 17. Messtaster
+- **Umfang:** Verwaltung der Zeiss-Messtaster (Tastersysteme und Exemplare) mit Konfigurator. Konzept `docs/MESSTASTER.md`, älteres Konzept `findus/zeiss-taster.md`.
+- **Stand (18.12.2026, Prototyp):** Katalog der Tasterelemente, Konfigurator mit Passprüfung (Gewinde, Richtung, Gewicht) und Skizze, Tastersysteme (gleiche Kombination = gleiches System, `TS-…`), Messtaster `TE-…` mit Ort (Lagerort oder Maschinennummer) und Status, Kalibrierhistorie je Antastelement, Wechselhistorie, Bedarf je Messprogramm („bereit“). Ohne Chip und QR, Nummer wählen oder eintippen. Rechte: QS und Admin. Dokument-Sammlungen `taster_*`, keine Migration, keine Änderung in Prodat. Tests `tests/test_messtaster.py`, `tests/test_e2e_messtaster.py`; Hilfe, Ontologie und Schaubild nachgezogen.
+- **Offen:** Katalog füllen (Messraum; Import aus Tasterelemente.xlsx), Zuordnung QT42xxx, Kalibrierintervall und Plausibilitätsgrenzen mit QS abstimmen, Rechte feiner (→ Bereich 16), Kalibrierwerte aus Calypso, Programm-Bedarf aus den Zeiss-Messprogrammen automatisch.
+
 ---
 
 ## Änderungen
+- 18.12.2026 (14): Neuer Bereich 17 Messtaster: Prototyp der Verwaltung mit Konfigurator (Branch `messtaster/verwaltung`); Idee in 1.5 umgesetzt.
 - 18.12.2026 (13): Idee Pick by Light an den Schubladenschränken, zwei LED-Streifen für Höhe und Breite, geplant Februar 2027 (1.5).
 - 18.12.2026 (12): Idee STEP-Import der bestückten Revolverstation aus Esprit (1.5).
 - 18.12.2026 (11): Rüstplan – Revolver im Maßstab, Seitenansicht der Station, Skizze für Magazinplätze (Bereich 4).
