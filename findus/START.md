@@ -1,4 +1,4 @@
-# CNCnow / FINDUS – Einstieg für neue Threads (Stand 18.12.2026, 12)
+# CNCnow / FINDUS – Einstieg für neue Threads (Stand 18.12.2026, 14)
 
 **Jeder Thread liest Abschnitt 1 ganz.** Danach nur den Abschnitt des Bereichs, um den es im Thread geht (Übersicht in 1.6). Details stehen in den verlinkten Dateien.
 
@@ -37,6 +37,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Personenfelder nicht übernehmen: Who, MSign, GSign, USign, WindowsUser, WinToolUser, Signed, UserIDInserted/Modified, Personennamen in lifsch.l_azutx
   - Es gibt keinen Betriebsrat; die Begründung ist DSGVO/BDSG.
   - Ausnahme (Entscheidung Anwender 16.12.2026): Wer ein NC-Programm gemacht hat, wird gespeichert – aus Prodat `a2w_ncby` und aus dem NC-Programmkopf (AUTOR/ERSTELLDATUM). Zweck: Der Einrichter muss wissen, wen er bei Änderungswünschen anspricht. Nur in der FINDUS-Datenbank im Haus, keine Auswertung über Personen, nicht in Testdaten (dort erfundene Kürzel).
+  - Ausnahme (Entscheidung Anwender 18.12.2026): Wer eine Inventurzählung durchführt und eine Bestandsdifferenz freigibt, wird gespeichert (`gezaehlt_von`, `freigegeben_von`), damit die Inventur wirtschaftsprüfungstauglich ist. Nur in der FINDUS-Datenbank im Haus, sichtbar für Lager/Einkauf, Controller, Admin und den Prüfexport, keine Auswertung über Personen, nicht in Testdaten, Repo und Claude-Chats. Konzept `docs/inventur/permanente-inventur.md`.
 - **Keine IP- oder MAC-Adressen** von Maschinen in Chats oder Projektdateien. FINDUS liest sie selbst auf dem eigenen Server aus Prodat.
 - **Kein Kundenname und keine Artikelbezeichnung an Claude** (Chats, Projektdateien, Repo, Dateien, die Claude liest). In der FINDUS-Datenbank im Haus sind sie erlaubt (Klarstellung Anwender 13.12.2026). **Ausnahme Rüstblätter (18.12.2026):** Teilename und Mitarbeiterkürzel in den Excel-Rüstblättern sind interne Daten und dürfen an Claude; der Kunde wird weiterhin immer geleert (`excel_sammeln.py`, `--streng` für mehr).
 - **Keine Zugangsdaten im Repo** (`.env`, Vorlage `.env.example`).
@@ -58,6 +59,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 | Neuen Server aufbauen, Sicherung, Wiederherstellung | `docs/SERVER-AUFBAU.md`, `db/migrations/` + `db/migrate.py`; Windows: `docs/WINDOWS-TESTSERVER.md` |
 | Prodat-Lager, Hänel, Inventar (Befund) | `findus/server/prodat_lager_befund.md` |
 | Inventur Hänel | `docs/inventur/haenel-hu-inventur.md` |
+| Permanente Inventur (Konzept) | `docs/inventur/permanente-inventur.md` |
 | Android-App | `findus/android/`, `findus/android/README.md` |
 | Prototyp-Oberfläche | Artifact „FINDUS Prototyp“ (https://claude.ai/artifact/TYhK9Q2dyqmrmwW2ucHAf9) = `findus/server/static/index.html` |
 | NC-Programm ablegen, Werkzeugliste, interner Index je Maschine (Programmierer) | `docs/NC-PROGRAMM-ABLAGE.md`, `findus/server/ncprogramm.py` |
@@ -337,6 +339,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
   - Inventar für Aufnahmen bauen (Inventar-Nr., Anschaffung, Ausmusterung; Prodat `artinventar`). Die Zyklen je Aufnahme laufen schon (siehe Stand).
   - **Spannzyklen (15.12.2026):** Wartungsintervalle je Art der Aufnahme festlegen (z. B. Schrumpffutter: nach wie vielen Aufbauten Rundlauf/Spannkraft prüfen?) und was bei „Wartung fällig“ passieren soll (nur Hinweis oder Sperre beim Zusammenbauen). Klären, ob Rundlauf/Spannkraft als Messwerte der Wartung erfasst werden sollen.
   - Offene Bestellungen für die Bestandsübersicht des Werkzeugraums (Bereich 4): aus welcher Prodat-Tabelle?
+  - **Permanente Inventur (Konzept 18.12.2026):** `docs/inventur/permanente-inventur.md`, Verbrauchsware, Aufnahmen/KPW und Inventar in einem Zählablauf, Name des Zählers wird gespeichert (Ausnahme in 1.3). Offen: Abstimmung mit Buchhaltung/Wirtschaftsprüfer, Rechtsgrundlage und Aufbewahrung, Toleranzen und Freigabegrenzen; Umsetzung in Stufen (Zählung am Handy → Bereich 4, Tabellen → Bereich 3, Korrekturbuchung in Prodat → Bereich 10).
 
 ## 10. Prodat-Anbindung und Ablösung VF/WinTool
 - **Umfang:** alle Importe und Abgleiche mit Prodat, VF und WinTool; Parallelbetrieb; Übernahme der Altdaten; späteres Schreiben in Prodat; langfristige Ablösung von Prodat.
@@ -422,6 +425,7 @@ Weitere Teilprojekte im selben Repo: Rüstblatt-Pipeline, Plantafel (Grafana), P
 ---
 
 ## Änderungen
+- 18.12.2026 (14): Konzept permanente Inventur (alle Zählobjekte, Zählername gespeichert als Ausnahme in 1.3, Freigabe von Differenzen, Prüfexport) (Bereich 9).
 - 18.12.2026 (13): Idee Pick by Light an den Schubladenschränken, zwei LED-Streifen für Höhe und Breite, geplant Februar 2027 (1.5).
 - 18.12.2026 (12): Idee STEP-Import der bestückten Revolverstation aus Esprit (1.5).
 - 18.12.2026 (11): Rüstplan – Revolver im Maßstab, Seitenansicht der Station, Skizze für Magazinplätze (Bereich 4).
