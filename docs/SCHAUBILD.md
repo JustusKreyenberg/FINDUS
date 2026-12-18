@@ -1,6 +1,6 @@
 # FINDUS – Schaubild: Funktionen und Ablauf
 
-Stand: 18.12.2026
+Stand: 19.12.2026
 
 **Pflege:** Diese Datei ist die einzige Quelle des Schaubilds. Ändert ein Thread eine Funktion der App oder einen Ablauf, passt er sie hier an. Danach `python3 docs/schaubild/build.py` ausführen und das Artifact „FINDUS Schaubild“ neu veröffentlichen. Die Prüfung auf GitHub meldet, wenn die HTML-Seite nicht neu gebaut wurde.
 
@@ -93,7 +93,7 @@ flowchart LR
         L3["Inventar für Aufnahmen"]:::geplant
         L7["Aufnahme: Auf- und Abbauten zählen<br/>Wartungsintervall, Wartung erfassen"]:::prototyp
         L4["Lagerorte Bereich → Regal → Fach<br/>Umlagern per Scan, Kiste nimmt Inhalt mit"]:::prototyp
-        L5["Etiketten-PDF (QR)<br/>Avery L4776 Kisten, L4773 Fächer"]:::prototyp
+        L5["Etiketten-PDF (QR)<br/>Avery L4776 Kisten und Maschinen, L4773 Fächer"]:::prototyp
         L6["Bestandsübersicht in Stück und Schneiden"]:::geplant
     end
 
@@ -197,3 +197,4 @@ flowchart LR
 | 18.12.2026 | Oberfläche: Arbeitskontext Auftrag beim Zusammenbauen (neuer Chip mit vorgewähltem KPW und passender Aufnahme, danach „Weiter: nächstes Werkzeug des Auftrags“); „Am Zoller einmessen“ nennt fehlende Zoller-Einrichtung (FINDUS_ZOLLER_AUS) und steht auch in der Zoller-Liste |
 | 18.12.2026 | Rüstpläne aus den Excel-Rüstblättern (Zeichnungsindex, interner Index, NC-Index), Ansicht mit Revolver als Bild und anklickbaren Plätzen; Pflege in FINDUS und Scan geplant |
 | 18.12.2026 | Rüstplan: Revolver im Maßstab (Halter, Platten, Ausspannlängen), Seitenansicht der gewählten Station, Skizze für Magazinplätze |
+| 19.12.2026 | Etiketten: Maschinen-QR (FINDUS:MA:<Nr>) auf Avery L4776, Knopf in „Rüstkisten und Lagerorte“ (Prototyp) |

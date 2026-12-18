@@ -271,7 +271,8 @@
       "Kiste umlagern: Alle Werkzeuge darin wandern mit. In die Maschine wird weiter über den Auftrag gebucht.",
       "Neue Kisten: Anzahl eingeben, „Nummern vergeben“. Danach „Etiketten Rüstkisten (PDF)“ auf Avery L4776 drucken.",
       "Lagerort anlegen: Code (z. B. A-03-02), Name, Art und übergeordneten Ort wählen.",
-      "Etiketten für Fächer: Regal oder Bereich wählen, PDF auf Avery L4773 drucken."
+      "Etiketten für Fächer: Regal oder Bereich wählen, PDF auf Avery L4773 drucken.",
+  "Etiketten für Maschinen: „Etiketten Maschinen (PDF, L4776)“ druckt je Maschine, die in FINDUS vorkommt, ein Etikett mit QR-Code. Er wird beim Einbau an der Maschine gescannt."
     ],
     "scan": "Ein Chip-Scan landet im Feld „Was“, ist es schon gefüllt, im Feld „Wohin“.",
     "tipp": "Vor dem ersten Druck auf Folie einmal auf Normalpapier drucken und gegen den Bogen halten (Drucken in tatsächlicher Größe)."

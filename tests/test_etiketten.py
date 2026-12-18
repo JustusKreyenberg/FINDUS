@@ -55,3 +55,11 @@ def test_etikett_inhalte():
     e = etiketten.etikett_kiste("RK-00017")
     assert e["qr"] == "FINDUS:RK:00017" and e["nummer"][e["gross_ab"]:] == "017"
     assert etiketten.etikett_ort("A-03-02")["fuss"] == "Regal A · Ebene 3 · Platz 2"
+
+
+def test_etikett_maschine():
+    e = etiketten.etikett_maschine(" 7044 ")
+    assert e["qr"] == "FINDUS:MA:7044" and e["nummer"] == "7044" and e["gross_ab"] is None
+    assert etiketten.STANDARD_FORMAT["maschine"] == "L4776"
+    # gleiches Etikett wie bei Kisten: lässt sich als PDF setzen
+    assert etiketten.pdf_etiketten([e], "L4776").startswith(b"%PDF-1.4")

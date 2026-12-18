@@ -266,7 +266,7 @@ FORMATE = {
     "3474": {"name": "Avery Zweckform 3474 (Papier, 70 × 37 mm, 24 je Bogen – Probedruck)",
              "b": 70.0, "h": 37.0, "sp": 3, "ze": 8, "links": 0.0, "oben": 0.5, "dx": 70.0, "dy": 37.0},
 }
-STANDARD_FORMAT = {"kiste": "L4776", "ort": "L4773", "vorrichtung": "L4776"}
+STANDARD_FORMAT = {"kiste": "L4776", "ort": "L4773", "vorrichtung": "L4776", "maschine": "L4776"}
 PT = 72 / 25.4
 
 
@@ -288,6 +288,14 @@ def etikett_vorrichtung(artnr, bez=""):
     """Inhalt eines Vorrichtungs-Etiketts. artnr = Artikelnummer der Vorrichtung."""
     return {"qr": f"FINDUS:VR:{artnr}", "kopf": "FINDUS · Vorrichtung", "nummer": artnr, "gross_ab": None,
             "fuss": (bez or "Werk 2 · vor dem Rüsten scannen")[:48]}
+
+
+def etikett_maschine(nr):
+    """Inhalt eines Maschinen-Etiketts. nr = Maschinennummer (Kostenstelle), z. B. '7044'. Der QR-Code
+    (FINDUS:MA:<nr>) wird beim Einbau gescannt (Regel_EinbauScan)."""
+    nr = str(nr).strip().upper()
+    return {"qr": f"FINDUS:MA:{nr}", "kopf": "FINDUS · Maschine", "nummer": nr, "gross_ab": None,
+            "fuss": "Werk 2 · beim Einbau scannen"}
 
 
 # Zeichenbreiten Helvetica-Bold (1/1000 em) für die großen Nummern

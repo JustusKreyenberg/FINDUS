@@ -395,6 +395,7 @@ Hier werden Werkzeuge und Rüstkisten umgelagert, neue Kistennummern vergeben, L
 3. Neue Kisten: Anzahl eingeben, „Nummern vergeben“. Danach „Etiketten Rüstkisten (PDF)“ auf Avery L4776 drucken.
 4. Lagerort anlegen: Code (z. B. A-03-02), Name, Art und übergeordneten Ort wählen.
 5. Etiketten für Fächer: Regal oder Bereich wählen, PDF auf Avery L4773 drucken.
+6. Etiketten für Maschinen: „Etiketten Maschinen (PDF, L4776)“ druckt je Maschine, die in FINDUS vorkommt, ein Etikett mit QR-Code. Er wird beim Einbau an der Maschine gescannt.
 
 **Chip scannen:** Ein Chip-Scan landet im Feld „Was“, ist es schon gefüllt, im Feld „Wohin“.
 

@@ -100,6 +100,19 @@ def test_kiste_nicht_doppelt_binden(db):
         server.kiste_binden(db, "RK-00001", "105999", "10")
 
 
+def test_etiketten_maschinen_aus_db(db):
+    db.schreiben([
+        {"op": "set", "c": "auftraege", "id": "600-20", "d": {"abk": "600", "ag": "20", "m": "7158", "wkz": []}},
+        {"op": "set", "c": "exemplare", "id": "E0:04:01:00:00:00:09:01", "d": {"kw": "10067", "ort": "7044", "aktiv": True}},
+    ], wer="test")
+    assert server.maschinen_bekannt(db) == ["7044", "7158"]          # Auftrag und Exemplar an der Maschine, nicht das Regal VR
+    pdf = server.etiketten_pdf(db, "maschine")
+    assert pdf.startswith(b"%PDF") and b"(7044)" in pdf and b"(7158)" in pdf and b"/Count 1" in pdf
+    assert b"(7232)" not in server.etiketten_pdf(db, "maschine", ids=["7044"])   # nur die gewünschte
+    with pytest.raises(LookupError):
+        server.etiketten_pdf(db, "maschine", ids=["§§§"])                          # ungültige Nummer wird verworfen
+
+
 def test_etiketten_pdf_aus_db(db):
     server.nummern_vergeben(db, "kiste", 3)
     pdf = server.etiketten_pdf(db, "kiste", von=1, bis=3)

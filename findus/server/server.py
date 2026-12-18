@@ -21,7 +21,7 @@ Ein Prozess liefert:
   POST /api/nummern {kreis, anzahl}  Nummerngenerator (Rüstkisten RK-00001 …, KPW-Nummern)
   POST /api/bewegen {was, nach}      Chip → Kiste/Ort, Kiste → Ort/Maschine (Kiste nimmt ihren Inhalt mit)
   POST /api/kiste/binden {kiste, abk, ag, m}, /api/kiste/freigeben {kiste}, /api/kennung {id, kennung}
-  /api/etiketten.pdf?art=kiste|ort&ids=…&format=L4776&start=1   Etiketten (QR + Klartext) auf Avery-Bögen
+  /api/etiketten.pdf?art=kiste|ort|vorrichtung|maschine&ids=…&format=L4776&start=1   Etiketten (QR + Klartext) auf Avery-Bögen
   POST /api/foto {artikel, ag, abk, m, vorrichtung, tags, notiz, bild, vorschau}  Rüstfoto oder Hinweis ablegen (fotos.py)
   POST /api/foto/aendern {id, tags|notiz|haupt|status}    Foto pflegen (Einrichter, Admin)
   /api/foto/F-000001.jpg[?k=1]   Bild bzw. Vorschaubild (angemeldet)
@@ -1568,6 +1568,19 @@ def kennung_zuordnen(db, ziel, kennung, wer=""):
     return {"ok": True}
 
 
+def maschinen_bekannt(db):
+    """Maschinennummern, die in FINDUS vorkommen: Maschine der Aufträge und Exemplare, die an einer Maschine stehen
+    (ort = vierstellige Nummer). Eine eigene Maschinenliste gibt es nicht, sie kommt aus Prodat über die Aufträge."""
+    nr = set()
+    for i in db.finde("auftraege", lambda d: True):
+        m = str((db.hole("auftraege", i)[0] or {}).get("m") or "").strip()
+        if m:
+            nr.add(m)
+    for i in db.finde("exemplare", lambda d: bool(re.fullmatch(r"\d{4}", str(d.get("ort") or "")))):
+        nr.add(str(db.hole("exemplare", i)[0]["ort"]))
+    return sorted(nr)
+
+
 def etiketten_pdf(db, art, ids=None, von=None, bis=None, unter=None, format=None, start=1):
     """PDF mit Etiketten für Rüstkisten (art=kiste) oder Orte (art=ort)."""
     if art == "kiste":
@@ -1603,8 +1616,12 @@ def etiketten_pdf(db, art, ids=None, von=None, bis=None, unter=None, format=None
             d = db.hole("vorrichtungen", i)[0]
             if d:
                 et.append(etiketten.etikett_vorrichtung(i, d.get("bez", "")))
+    elif art == "maschine":
+        nr = ids or maschinen_bekannt(db)
+        nr = sorted({str(i).strip().upper() for i in nr if re.fullmatch(r"[0-9A-Za-z][0-9A-Za-z-]{0,11}", str(i).strip())})
+        et = [etiketten.etikett_maschine(i) for i in nr]
     else:
-        raise ValueError("art muss kiste, ort oder vorrichtung sein")
+        raise ValueError("art muss kiste, ort, vorrichtung oder maschine sein")
     if not et:
         raise LookupError("keine passenden Einträge für Etiketten")
     return etiketten.pdf_etiketten(et, format or etiketten.STANDARD_FORMAT[art], int(start or 1))
