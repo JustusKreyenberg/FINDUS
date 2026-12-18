@@ -154,6 +154,7 @@
     "titel": "Standzeiten anpassen",
     "wozu": "Passt die geplanten Standzeiten der Werkzeuge eines Auftrags an die Erfahrung an.",
     "schritte": [
+      "Sind mehrere Aufträge offen, oben den Auftrag wählen (ABK und AG).",
       "Je KPW die neue Standzeit in Minuten eintragen.",
       "„Übernehmen“ tippen."
     ]

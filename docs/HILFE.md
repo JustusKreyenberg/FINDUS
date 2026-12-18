@@ -447,8 +447,9 @@ Erzeugt das Rüstblatt für einen Arbeitsgang.
 
 Passt die geplanten Standzeiten der Werkzeuge eines Auftrags an die Erfahrung an.
 
-1. Je KPW die neue Standzeit in Minuten eintragen.
-2. „Übernehmen“ tippen.
+1. Sind mehrere Aufträge offen, oben den Auftrag wählen (ABK und AG).
+2. Je KPW die neue Standzeit in Minuten eintragen.
+3. „Übernehmen“ tippen.
 
 ### Buchungsjournal
 
