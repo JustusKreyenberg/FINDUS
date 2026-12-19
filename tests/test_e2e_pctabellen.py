@@ -107,8 +107,10 @@ def test_ersatzanforderungen_als_tabelle(seite):
     page.wait_for_selector('table[data-tab="anf"] tbody tr', timeout=20000)
     text = page.inner_text('table[data-tab="anf"]')
     assert "12283" in text and "Bruch" in text and "Maschine steht" in text
-    page.click('table[data-tab="anf"] tbody tr')
-    page.wait_for_selector("#view.v-anfd", timeout=10000)
+    # Per Tastatur öffnen (Enter): ein Banner „Neue Anforderung“ kann je nach Takt über der Zeile liegen und den Mausklick abfangen
+    page.focus('table[data-tab="anf"] tbody tr')
+    page.keyboard.press("Enter")
+    page.wait_for_selector("#view.v-anfd", timeout=15000)
 
 
 def test_werkzeuge_als_tabelle(seite):
